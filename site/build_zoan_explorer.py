@@ -114,6 +114,28 @@ def compact_caching(raw: dict) -> dict:
     return out
 
 
+def compact_vision(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("models") or {}).items():
+        crows = []
+        for r in rows:
+            if "error" in r or "skipped" in r:
+                continue
+            marks = "".join("✓" if (r.get("per_line") or {}).get(l, {}).get("exact") else "✗" for l in ("L1", "L2", "L3", "L4", "L5", "L6"))
+            crows.append({
+                "tag": r.get("tag"),
+                "exact_lines": r.get("exact_lines"),
+                "marks": marks,
+                "finest_px": r.get("finest_exact_px"),
+                "chars": r.get("char_hits_of_36"),
+                "ptok": r.get("prompt_tokens"),
+            })
+        out["models"][m] = crows
+    return out
+
+
 payload = {
     "built": dt.date.today().isoformat(),
     "clusters": compact_cluster(load_glob("results/cluster")),
@@ -124,6 +146,7 @@ payload = {
     "billing": compact_billing(load_json_opt("experiments/results/billing_inflation_audit.json")),
     "tools": compact_tools(load_json_opt("experiments/results/tool_schema_forensics.json")),
     "caching": compact_caching(load_json_opt("experiments/results/prompt_caching_audit.json")),
+    "vision": compact_vision(load_json_opt("experiments/results/vision_eye_chart.json")),
 }
 
 HTML = r"""<!doctype html>
@@ -198,6 +221,7 @@ HTML = r"""<!doctype html>
     <button data-tab="cache">5. Prefix Cache</button>
     <button data-tab="billing">6. Billing &amp; Tool Forensics</button>
     <button data-tab="caching">7. Prompt-Cache Honesty</button>
+    <button data-tab="vision">8. Vision Eye Chart</button>
   </div>
 
   <section id="tab-clusters" class="pane active">
@@ -325,6 +349,21 @@ HTML = r"""<!doctype html>
       </ul>
     </div>
     <div class="table" id="caching-table"></div>
+  </section>
+
+  <section id="tab-vision" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">AI Vision Snellen Eye Chart (1600×1200 PNG, 64px → 8px)</h2>
+      <select id="vision-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>Identical high-contrast PNG sent with <code>detail: "high"</code> across 68 multimodal endpoints:</b>
+      <ul>
+        <li><b>3.52× vision-token billing spread on Qwen3.8:</b> <code>tenstorrent/fp8</code> bills 566 prompt tokens, <code>ionstream/fp8</code> bills 1,063, <code>darkbloom/fp4</code> bills 1,321 (and still gets 6/6 down to 8px!), while standard peers bill 1,991.</li>
+        <li><b>Acuity divergence on Gemma-4-26B:</b> <code>google-vertex/global</code> and <code>primeintellect/*</code> read only 4/6 lines (18px, 24/36 chars) where 9 peers read 5/6 (12px, 30–34/36 chars).</li>
+      </ul>
+    </div>
+    <div class="table" id="vision-table"></div>
   </section>
 
   <div class="foot">Built from <code>results/cluster/</code>, <code>results/structured/</code>, <code>results/closed/</code>,
@@ -639,6 +678,30 @@ function renderCaching(m) {
 }
 caSel.onchange = () => renderCaching(caSel.value);
 if (caSel.value) renderCaching(caSel.value);
+
+// --- Vision Eye Chart ---
+const vSel = document.getElementById("vision-select");
+Object.keys((DATA.vision || {}).models || {}).forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = `${m} (${DATA.vision.models[m].length} endpoints)`;
+  vSel.appendChild(o);
+});
+function renderVision(m) {
+  const rows = ((DATA.vision || {}).models || {})[m] || [];
+  const sorted = [...rows].sort((a, b) => (b.exact_lines || 0) - (a.exact_lines || 0) || (b.chars || 0) - (a.chars || 0));
+  let h = "<table><thead><tr><th>Endpoint</th><th>Lines (L1–L6)</th><th>Finest px</th><th>Chars / 36</th><th>Billed prompt toks</th></tr></thead><tbody>";
+  sorted.forEach(r => {
+    const cls = r.exact_lines === 6 ? "good" : (r.exact_lines === 5 ? "ref" : "warn");
+    h += `<tr><td class="mono">${esc(r.tag)}</td>
+      <td class="mono"><span class="pill ${cls}">${r.exact_lines}/6 [${esc(r.marks)}]</span></td>
+      <td class="num">${r.finest_px ? r.finest_px + "px" : "—"}</td>
+      <td class="num">${r.chars}/36</td>
+      <td class="num">${r.ptok ?? "—"}</td></tr>`;
+  });
+  document.getElementById("vision-table").innerHTML = h + "</tbody></table>";
+}
+vSel.onchange = () => renderVision(vSel.value);
+if (vSel.value) renderVision(vSel.value);
 </script>
 </body>
 </html>

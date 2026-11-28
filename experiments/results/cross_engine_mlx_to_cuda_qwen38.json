@@ -1,0 +1,108 @@
+{
+  "provider_model": "mlx-community/Qwen3.8-27B-4bit",
+  "provider_hardware": "Apple M5 Max (MLX 0.32.0)",
+  "referee_model": "Qwen3.8-27B-Q8_0.gguf",
+  "referee_hardware": "NVIDIA DGX Spark GB10 (CUDA, lv-engine)",
+  "runs": [
+    {
+      "mode": "honest_greedy_T0",
+      "prompt_idx": 0,
+      "n_tokens": 64,
+      "exact_checks_ok": true,
+      "exact_problems": [],
+      "ref_score_s": 0.4,
+      "metrics": {
+        "regret": 0.00809,
+        "agree": 0.96875,
+        "wgap": 0.10198,
+        "topk": 0.43679
+      }
+    },
+    {
+      "mode": "honest_greedy_T0",
+      "prompt_idx": 1,
+      "n_tokens": 64,
+      "exact_checks_ok": true,
+      "exact_problems": [],
+      "ref_score_s": 0.27,
+      "metrics": {
+        "regret": 0.01177,
+        "agree": 0.98438,
+        "wgap": 0.0466,
+        "topk": 0.7038
+      }
+    },
+    {
+      "mode": "honest_greedy_T0",
+      "prompt_idx": 2,
+      "n_tokens": 64,
+      "exact_checks_ok": true,
+      "exact_problems": [],
+      "ref_score_s": 0.31,
+      "metrics": {
+        "regret": 0.0545,
+        "agree": 0.89062,
+        "wgap": 0.07885,
+        "topk": 0.3879
+      }
+    },
+    {
+      "mode": "honest_gumbel_T0.8",
+      "prompt_idx": 0,
+      "n_tokens": 64,
+      "exact_checks_ok": true,
+      "exact_problems": [],
+      "ref_score_s": 0.37,
+      "metrics": {
+        "regret": 0.00936,
+        "agree": 0.96875,
+        "wgap": 0.11622,
+        "topk": 0.38865
+      }
+    },
+    {
+      "mode": "honest_gumbel_T0.8",
+      "prompt_idx": 1,
+      "n_tokens": 64,
+      "exact_checks_ok": true,
+      "exact_problems": [],
+      "ref_score_s": 0.27,
+      "metrics": {
+        "regret": 0.03684,
+        "agree": 0.96875,
+        "wgap": 0.0365,
+        "topk": 0.6449
+      }
+    },
+    {
+      "mode": "honest_gumbel_T0.8",
+      "prompt_idx": 2,
+      "n_tokens": 64,
+      "exact_checks_ok": true,
+      "exact_problems": [],
+      "ref_score_s": 0.28,
+      "metrics": {
+        "regret": 0.03506,
+        "agree": 0.96875,
+        "wgap": 0.08809,
+        "topk": 0.40129
+      }
+    },
+    {
+      "mode": "cheat_seed_grinding",
+      "prompt_idx": 0,
+      "n_tokens": 64,
+      "exact_checks_ok": false,
+      "exact_problems": [
+        "seed grinding: tokens do not follow claimed seed=1337"
+      ],
+      "ref_score_s": 0.25,
+      "metrics": {
+        "regret": 0.3072,
+        "agree": 0.82812,
+        "wgap": 0.12703,
+        "topk": 0.41184
+      }
+    }
+  ]
+}
