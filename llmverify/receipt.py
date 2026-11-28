@@ -122,6 +122,31 @@ class Trace:
 
 
 @dataclass
+class MediaCommitment:
+    """Canonical commitment to a multimodal input (e.g. image) included in a signed receipt.
+
+    Prevents silent provider-side image downscaling (e.g. capping 2400x1800 images to 575 vision tokens
+    instead of 4,300) or lossy re-encoding: both client and referee verify the raw pixel hash, canonical
+    resize spec, and vision token count committed by the serving node.
+    """
+    sha256: str               # SHA-256 hex of raw input media bytes
+    mime: str = "image/png"
+    width: int = 0
+    height: int = 0
+    max_pixels: Optional[int] = None
+    resizer: str = "native"   # e.g. "native", "bicubic-smart-resize"
+    n_vision_tokens: Optional[int] = None
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        return {k: v for k, v in d.items() if v is not None}
+
+
+def media_digest(data: bytes) -> str:
+    return sha256_hex(data)
+
+
+@dataclass
 class Receipt:
     provider_key: str         # Ed25519 public key, hex
     model: dict               # {"name": ..., "weights_sha256": ...}: what the provider claims to run
@@ -140,6 +165,9 @@ class Receipt:
     # Optional binary Merkle root over individual step commitments (llmverify/merkle.py), enabling compact O(log N)
     # span-reveal proofs for challenged windows without fetching the entire trace.
     steps_merkle_root: str = ""
+    # Optional multimodal input commitments (list of MediaCommitment dicts); omitted from signed body when empty
+    # for 100% backward compatibility with text-only v2 receipts.
+    media: List[dict] = field(default_factory=list)
     version: str = VERSION
     signature: str = ""
 
@@ -148,6 +176,8 @@ class Receipt:
         d.pop("signature")
         if not d.get("steps_merkle_root"):
             d.pop("steps_merkle_root", None)
+        if not d.get("media"):
+            d.pop("media", None)
         return d
 
     def digest(self) -> bytes:
@@ -192,16 +222,21 @@ def signature_ok(receipt: Receipt) -> bool:
 
 
 def make_receipt(signer: Signer, trace: Trace, model: dict, spec: SamplingSpec, client_nonce: str,
-                 max_tokens: int, text: Optional[str] = None, merkle: bool = False) -> Receipt:
+                 max_tokens: int, text: Optional[str] = None, merkle: bool = False,
+                 media: Optional[Sequence] = None) -> Receipt:
     mroot = ""
     if merkle:
         from .merkle import merkle_root
         mroot = merkle_root(trace.tokens, trace.tops)
+    media_list = [
+        (m.to_dict() if isinstance(m, MediaCommitment) else dict(m))
+        for m in (media or ())
+    ]
     r = Receipt(provider_key="", model=dict(model), client_nonce=client_nonce, sampling=spec.to_dict(),
                 max_tokens=int(max_tokens), prompt_sha256=trace.prompt_digest(), n_prompt=len(trace.prompt_ids),
                 steps_sha256=trace.steps_digest(), n_tokens=len(trace.tokens), finish_reason=trace.finish_reason,
                 created=int(time.time()), text_sha256=text_digest(text) if text is not None else "",
-                steps_merkle_root=mroot)
+                steps_merkle_root=mroot, media=media_list)
     return signer.sign(r)
 
 
@@ -229,11 +264,48 @@ def _model_problems(receipt: Receipt, expected_model: Optional[dict]) -> List[st
     return []
 
 
+def _media_problems(receipt: Receipt, expected_media: Optional[Sequence],
+                    min_vision_tokens: Optional[int] = None) -> List[str]:
+    p: List[str] = []
+    if expected_media is not None:
+        exp = [(m.to_dict() if isinstance(m, MediaCommitment) else dict(m)) for m in expected_media]
+        got = receipt.media or []
+        if len(got) != len(exp):
+            p.append(f"receipt commits {len(got)} media item(s), expected {len(exp)}")
+        else:
+            for idx, (g, e) in enumerate(zip(got, exp)):
+                for key in ("sha256", "mime", "width", "height", "max_pixels", "resizer"):
+                    if key in e and g.get(key) != e[key]:
+                        p.append(f"media[{idx}].{key} mismatch: got {g.get(key)!r}, expected {e[key]!r}")
+                if "n_vision_tokens" in e and e["n_vision_tokens"] is not None:
+                    gt = g.get("n_vision_tokens")
+                    if gt != e["n_vision_tokens"]:
+                        p.append(
+                            f"media[{idx}].n_vision_tokens mismatch: got {gt!r}, expected {e['n_vision_tokens']!r} "
+                            "(possible silent image downscaling)"
+                        )
+    if min_vision_tokens is not None:
+        got = receipt.media or []
+        if not got:
+            p.append("receipt omits media commitments while min_vision_tokens was required")
+        else:
+            for idx, g in enumerate(got):
+                vt = g.get("n_vision_tokens")
+                if not isinstance(vt, int) or vt < min_vision_tokens:
+                    p.append(
+                        f"media[{idx}].n_vision_tokens={vt!r} below floor {min_vision_tokens} "
+                        "(silent image downscaling)"
+                    )
+    return p
+
+
 def check_receipt_header(receipt: Receipt, *, text: Optional[str] = None,
                          expected_prompt_ids: Optional[Sequence[int]] = None,
                          expected_spec: Optional[SamplingSpec] = None, expected_nonce: Optional[str] = None,
                          expected_max_tokens: Optional[int] = None, pinned_key: Optional[str] = None,
-                         expected_model: Optional[dict] = None) -> ReceiptCheck:
+                         expected_model: Optional[dict] = None,
+                         expected_media: Optional[Sequence] = None,
+                         min_vision_tokens: Optional[int] = None) -> ReceiptCheck:
     """The checks that need no trace (deferred mode, before or instead of a challenge): signature and key, that the
     receipt is for this request (nonce, prompt, spec, max_tokens, model) and that the returned text is the text the
     provider signed for. What it cannot check without the trace: that each token follows the sampling rule, and
@@ -260,6 +332,7 @@ def check_receipt_header(receipt: Receipt, *, text: Optional[str] = None,
     if expected_max_tokens is not None and receipt.max_tokens != expected_max_tokens:
         p.append("max_tokens differs from the request")
     p += _model_problems(receipt, expected_model) + _count_problems(receipt)
+    p += _media_problems(receipt, expected_media, min_vision_tokens)
     if text is not None:
         if not receipt.text_sha256:
             p.append("receipt does not commit to the reply text")
@@ -312,7 +385,9 @@ def check_receipt(receipt: Receipt, trace: Trace, *, expected_prompt_ids: Option
                   expected_spec: Optional[SamplingSpec] = None, expected_nonce: Optional[str] = None,
                   expected_max_tokens: Optional[int] = None, pinned_key: Optional[str] = None,
                   expected_model: Optional[dict] = None, eos_ids: Sequence[int] = (),
-                  vocab: Optional[int] = None) -> ReceiptCheck:
+                  vocab: Optional[int] = None,
+                  expected_media: Optional[Sequence] = None,
+                  min_vision_tokens: Optional[int] = None) -> ReceiptCheck:
     """Everything a client can check without a referee. Each failed check is a reason to distrust the reply;
     signature, hash and rule failures are cryptographic or exact, not statistical, so they never fire on an
     honest provider."""
@@ -358,6 +433,7 @@ def check_receipt(receipt: Receipt, trace: Trace, *, expected_prompt_ids: Option
     if expected_max_tokens is not None and receipt.max_tokens != expected_max_tokens:
         p.append("max_tokens differs from the request")
     p += _model_problems(receipt, expected_model) + _count_problems(receipt)
+    p += _media_problems(receipt, expected_media, min_vision_tokens)
     if len(trace.tops) != len(trace.tokens):
         p.append("trace has a different number of steps and tokens")
     elif any(top_problem(top, vocab) for top in trace.tops):
