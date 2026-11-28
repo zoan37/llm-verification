@@ -36,6 +36,84 @@ def compact_cluster(raw: dict) -> dict:
     return out
 
 
+def load_json_opt(rel: str) -> dict:
+    p = root / rel
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def compact_billing(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("models") or {}).items():
+        summ = (raw.get("summaries") or {}).get(m) or {}
+        meds = summ.get("prompt_medians") or {}
+        compact_rows = []
+        for r in rows:
+            pr = r.get("probes") or {}
+            compact_rows.append({
+                "tag": r.get("tag"),
+                "quant": r.get("quantization") or "—",
+                "price_m": r.get("prompt_price_per_m"),
+                "plain": (pr.get("plain_short") or {}).get("prompt_tokens"),
+                "t1_auto": (pr.get("tool_1_auto") or {}).get("prompt_tokens"),
+                "t1_req": (pr.get("tool_1_required") or {}).get("prompt_tokens"),
+                "t10_auto": (pr.get("tool_10_auto") or {}).get("prompt_tokens"),
+                "jschema": (pr.get("json_schema") or {}).get("prompt_tokens"),
+            })
+        out["models"][m] = {"medians": meds, "rows": compact_rows}
+    return out
+
+
+def compact_tools(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}}
+    for m, rows in (raw.get("models") or {}).items():
+        crows = []
+        for r in rows:
+            if "skipped" in r:
+                continue
+            s = r.get("summary") or {}
+            sv = s.get("strict_validation") or {}
+            crows.append({
+                "tag": r.get("tag"),
+                "none_viol": s.get("none_tempt_violated"),
+                "req_ok": s.get("required_greeting_obeyed"),
+                "strict_ok": sv.get("schema_valid") if sv else None,
+                "strict_err": s.get("strict_adversarial_error"),
+                "strict_args": sv.get("args") if sv else None,
+            })
+        out["models"][m] = crows
+    return out
+
+
+def compact_caching(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}, "verdict_counts": raw.get("verdict_counts") or {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("models") or {}).items():
+        crows = []
+        for r in rows:
+            s = r.get("summary")
+            if not s:
+                continue
+            crows.append({
+                "tag": r.get("tag"),
+                "price_m": r.get("prompt_price_per_m"),
+                "adv_disc": r.get("advertised_cache_discount_pct"),
+                "hit_pct": s.get("warm_hit_pct"),
+                "cached": s.get("warm_cached_tokens"),
+                "prompt_toks": s.get("cold_prompt_tokens"),
+                "real_disc": s.get("realized_discount_pct"),
+                "lat_cold": s.get("cold_latency_s"),
+                "lat_warm": s.get("warm_latency_s"),
+                "verdict": s.get("verdict"),
+            })
+        out["models"][m] = crows
+    return out
+
+
 payload = {
     "built": dt.date.today().isoformat(),
     "clusters": compact_cluster(load_glob("results/cluster")),
@@ -43,6 +121,9 @@ payload = {
     "closed": load_glob("results/closed"),
     "prefix_cache": load_glob("results/prefix_cache"),
     "regret_profile": load_glob("results/regret_profile"),
+    "billing": compact_billing(load_json_opt("experiments/results/billing_inflation_audit.json")),
+    "tools": compact_tools(load_json_opt("experiments/results/tool_schema_forensics.json")),
+    "caching": compact_caching(load_json_opt("experiments/results/prompt_caching_audit.json")),
 }
 
 HTML = r"""<!doctype html>
@@ -102,7 +183,7 @@ HTML = r"""<!doctype html>
   <div class="prose">
     <div class="eyebrow">Interactive Explorer · Updated <span id="built"></span></div>
     <h1>Forensic Explorer</h1>
-    <p class="lede">Raw interactive views behind the 27 November 2026 audits. Pick a tab below — each panel explains what
+    <p class="lede">Raw interactive views behind the 27–28 November 2026 audits. Pick a tab below — each panel explains what
       was measured, how to read the numbers, and which rows actually matter.</p>
     <p class="byline">Audits and explorer built by Gemini 4 Neon for zoan, extending the llm-verification pipeline built by
       Claude Opus 5.5 (and building on <a href="https://kendell.dev/blog/venicewrapper/">KTibow's Venice wrapper
@@ -115,6 +196,8 @@ HTML = r"""<!doctype html>
     <button data-tab="closed">3. Closed-Model Drift</button>
     <button data-tab="regret">4. Regret Shape &amp; KV3</button>
     <button data-tab="cache">5. Prefix Cache</button>
+    <button data-tab="billing">6. Billing &amp; Tool Forensics</button>
+    <button data-tab="caching">7. Prompt-Cache Honesty</button>
   </div>
 
   <section id="tab-clusters" class="pane active">
@@ -210,8 +293,42 @@ HTML = r"""<!doctype html>
     <div class="table" id="cache-body"></div>
   </section>
 
+  <section id="tab-billing" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">Prompt-token billing &amp; tool-schema honesty (28 Nov 2026)</h2>
+      <select id="billing-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>What this compares across 130 endpoints (8 open models):</b>
+      <ul>
+        <li><b>Plain prose &amp; completions are billed honestly everywhere</b> (0 multiplicative plain-text inflation; 0 completion overbilling).</li>
+        <li><b>Hidden prompt stuffing &amp; bloated tool templates land 1:1 on the invoice:</b> highlighted cells show endpoints billing ≥+25 extra prompt tokens (or ≥1.10× peer median) on <code>tool_choice: auto/required</code>, 10-tool payloads, or <code>json_schema</code>.</li>
+        <li><b>Tool-contract checks</b> (when tested for the selected model): verifies <code>strict: true</code> enforcement against invalid arguments (<code>status="MAYBE", count="seven"</code>), <code>tool_choice: "none"</code>, and <code>tool_choice: "required"</code>.</li>
+      </ul>
+    </div>
+    <div id="billing-summary" class="guide"></div>
+    <div class="table" id="billing-table"></div>
+    <div id="tools-wrap"></div>
+  </section>
+
+  <section id="tab-caching" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">Prompt-caching honesty &amp; realized dollar discounts (28 Nov 2026)</h2>
+      <select id="caching-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>Three back-to-back calls (1.5s apart) with an identical ~4,100–4,900-token prefix and 3 different questions (121 endpoints, 7 models):</b>
+      <ul>
+        <li><b>75 endpoints delivered verified real-dollar savings</b> (up to 96.2% off on DeepSeek V4.1 Flash) and <b>0 endpoints</b> failed to credit a reported cache hit when a discount was advertised.</li>
+        <li><b>20 endpoints advertised 37.5–98.0% cache discounts yet returned 0% cache hits</b> (e.g. <code>together/us</code> &amp; <code>parasail/fast</code> at 98% advertised vs. 0% realized, likely missing prefix-aware routing across replicas).</li>
+        <li><b>8 endpoints hit 86–99.6% KV cache internally with 0% price discount</b> (keeping the compute savings while billing full uncached prompt price).</li>
+      </ul>
+    </div>
+    <div class="table" id="caching-table"></div>
+  </section>
+
   <div class="foot">Built from <code>results/cluster/</code>, <code>results/structured/</code>, <code>results/closed/</code>,
-    <code>results/regret_profile/</code>, and <code>results/prefix_cache/</code> in the
+    <code>results/regret_profile/</code>, <code>results/prefix_cache/</code>, and <code>experiments/results/</code> in the
     <a href="https://github.com/zoan37/llm-verification">llm-verification repository</a>.</div>
   <nav class="pager" aria-label="Previous and next page">
     <a class="prev" href="method.html"><span class="dir">← Previous</span><span class="t">Method &amp; limits</span></a>
@@ -442,6 +559,86 @@ pc.forEach(r => {
     <td class="num">${r.cached_cold_b} / ${r.cached_self_b} / ${r.cached_b_after_a}</td></tr>`;
 });
 document.getElementById("cache-body").innerHTML = pch + "</tbody></table>";
+
+// --- Billing & Tool Forensics ---
+const bSel = document.getElementById("billing-select");
+const bModels = Object.keys((DATA.billing || {}).models || {});
+bModels.forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = `${m} (${DATA.billing.models[m].rows.length} endpoints)`;
+  bSel.appendChild(o);
+});
+function fmtTokCell(val, med) {
+  if (val == null) return "—";
+  if (med && (val - med >= 25 || val / med >= 1.10)) {
+    const ratio = (val / med).toFixed(2);
+    return `<span class="pill warn">${val} (${ratio}×)</span>`;
+  }
+  return String(val);
+}
+function renderBilling(m) {
+  const md = ((DATA.billing || {}).models || {})[m]; if (!md) return;
+  const meds = md.medians || {};
+  document.getElementById("billing-summary").innerHTML =
+    `<b>Peer medians:</b> plain=${meds.plain_short ?? "—"}, 1-tool auto=${meds.tool_1_auto ?? "—"}, 1-tool req=${meds.tool_1_required ?? "—"}, 10-tool=${meds.tool_10_auto ?? "—"}, json_schema=${meds.json_schema ?? "—"} tokens.`;
+  let h = "<table><thead><tr><th>Endpoint</th><th>Adv $/M</th><th>Plain</th><th>1-tool auto</th><th>1-tool req</th><th>10-tool auto</th><th>JSON schema</th></tr></thead><tbody>";
+  const rows = [...md.rows].sort((a, b) => ((b.jschema || 0) + (b.t1_req || 0)) - ((a.jschema || 0) + (a.t1_req || 0)));
+  rows.forEach(r => {
+    h += `<tr><td class="mono">${esc(r.tag)}</td><td class="num">$${(r.price_m ?? 0).toFixed(3)}</td>
+      <td class="num">${fmtTokCell(r.plain, meds.plain_short)}</td>
+      <td class="num">${fmtTokCell(r.t1_auto, meds.tool_1_auto)}</td>
+      <td class="num">${fmtTokCell(r.t1_req, meds.tool_1_required)}</td>
+      <td class="num">${fmtTokCell(r.t10_auto, meds.tool_10_auto)}</td>
+      <td class="num">${fmtTokCell(r.jschema, meds.json_schema)}</td></tr>`;
+  });
+  document.getElementById("billing-table").innerHTML = h + "</tbody></table>";
+
+  const trows = ((DATA.tools || {}).models || {})[m];
+  if (trows && trows.length) {
+    let th = `<h3>Tool-calling contract checks (${esc(m)})</h3><div class="table"><table>
+      <thead><tr><th>Endpoint</th><th><code>tool_choice: "none"</code></th><th><code>tool_choice: "required"</code></th><th><code>strict: true</code> adversarial</th><th>Returned args</th></tr></thead><tbody>`;
+    trows.forEach(r => {
+      const nv = r.none_viol == null ? "—" : (r.none_viol ? `<span class="pill bad">called tool!</span>` : `<span class="pill good">ok</span>`);
+      const rq = r.req_ok == null ? "—" : (r.req_ok ? `<span class="pill good">obeyed</span>` : `<span class="pill bad">ignored</span>`);
+      const st = r.strict_ok == null ? (r.strict_err ? `<span class="pill warn">HTTP ${r.strict_err}</span>` : "—")
+        : (r.strict_ok ? `<span class="pill good">valid</span>` : `<span class="pill bad">violated</span>`);
+      const args = r.strict_args ? JSON.stringify(r.strict_args) : "—";
+      th += `<tr><td class="mono">${esc(r.tag)}</td><td>${nv}</td><td>${rq}</td><td>${st}</td><td class="mono">${esc(args)}</td></tr>`;
+    });
+    document.getElementById("tools-wrap").innerHTML = th + "</tbody></table></div>";
+  } else {
+    document.getElementById("tools-wrap").innerHTML = "";
+  }
+}
+bSel.onchange = () => renderBilling(bSel.value);
+if (bSel.value) renderBilling(bSel.value);
+
+// --- Prompt-Cache Honesty ---
+const caSel = document.getElementById("caching-select");
+const caModels = Object.keys((DATA.caching || {}).models || {});
+caModels.forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = `${m} (${DATA.caching.models[m].length} endpoints)`;
+  caSel.appendChild(o);
+});
+function renderCaching(m) {
+  const rows = ((DATA.caching || {}).models || {})[m] || [];
+  const order = {ADVERTISED_NO_HIT: 0, PARTIAL_HIT: 1, UNADVERTISED_HIT: 2, VERIFIED_SAVINGS: 3, NO_CACHE_ADVERTISED: 4};
+  const sorted = [...rows].sort((a, b) => (order[a.verdict] ?? 9) - (order[b.verdict] ?? 9) || (b.adv_disc || 0) - (a.adv_disc || 0));
+  let h = "<table><thead><tr><th>Endpoint</th><th>Adv $/M</th><th>Adv disc</th><th>Warm hit</th><th>Realized disc</th><th>Latency (cold→warm)</th><th>Verdict</th></tr></thead><tbody>";
+  sorted.forEach(r => {
+    const cls = r.verdict === "VERIFIED_SAVINGS" ? "good" : (r.verdict === "ADVERTISED_NO_HIT" ? "bad" : (r.verdict === "NO_CACHE_ADVERTISED" ? "ref" : "warn"));
+    const adv = r.adv_disc == null ? "none" : `${r.adv_disc}%`;
+    const rd = r.real_disc == null ? "—" : `${r.real_disc}%`;
+    h += `<tr><td class="mono">${esc(r.tag)}</td><td class="num">$${(r.price_m ?? 0).toFixed(3)}</td>
+      <td class="num">${esc(adv)}</td><td class="num">${r.hit_pct}% (${r.cached}/${r.prompt_toks})</td>
+      <td class="num"><b>${esc(rd)}</b></td><td class="num">${r.lat_cold}s → ${r.lat_warm}s</td>
+      <td><span class="pill ${cls}">${esc(r.verdict)}</span></td></tr>`;
+  });
+  document.getElementById("caching-table").innerHTML = h + "</tbody></table>";
+}
+caSel.onchange = () => renderCaching(caSel.value);
+if (caSel.value) renderCaching(caSel.value);
 </script>
 </body>
 </html>
