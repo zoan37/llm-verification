@@ -313,10 +313,137 @@ class HttpVllmReferee:
         return steps
 
 
+class HttpSglangReferee:
+    """Zero-compile HTTP referee talking to any stock SGLang server (`/generate` with `return_logprob=True`).
+
+    Scores `context + tokens` in a single prefill pass (`max_new_tokens=0`, `logprob_start_len=len(context)-1`,
+    `top_logprobs_num=k`). Uses a Hugging Face tokenizer (defaulting to `model`) for `tokenize`/`detokenize`
+    and chat-template metadata.
+    """
+
+    def __init__(self, base_url: str, model: str, *, tokenizer: Optional[str] = None, timeout: float = 120.0):
+        self.base = base_url.rstrip("/")
+        self.model = model
+        self.tokenizer_name = tokenizer or model
+        self.timeout = float(timeout)
+        self._tok: Optional[object] = None
+        self._meta: Optional[dict] = None
+
+    def _post(self, path: str, payload: dict) -> dict:
+        import urllib.request
+        req = urllib.request.Request(
+            f"{self.base}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            return json.loads(resp.read())
+
+    def _ensure_tok(self):
+        if self._tok is None:
+            from transformers import AutoTokenizer
+            self._tok = AutoTokenizer.from_pretrained(self.tokenizer_name)
+        return self._tok
+
+    @property
+    def meta(self) -> dict:
+        if self._meta is None:
+            try:
+                tok = self._ensure_tok()
+                bos = tok.bos_token_id
+                add_bos = bool(bos is not None and tok.encode("a", add_special_tokens=True)[:1] == [bos])
+                eos = [int(tok.eos_token_id)] if tok.eos_token_id is not None else []
+                self._meta = {
+                    "chat_template": tok.chat_template or "",
+                    "add_bos": add_bos,
+                    "bos": int(bos) if bos is not None else -1,
+                    "eos": eos,
+                    "n_vocab": int(getattr(tok, "vocab_size", 0) or len(tok)),
+                    "desc": f"sglang:{self.model}",
+                }
+            except Exception:
+                self._meta = {"chat_template": "", "add_bos": False, "bos": -1, "eos": [], "n_vocab": 0,
+                              "desc": f"sglang:{self.model}"}
+        return self._meta
+
+    @property
+    def eos_ids(self) -> List[int]:
+        return list(self.meta.get("eos") or [])
+
+    @property
+    def n_vocab(self) -> int:
+        return int(self.meta.get("n_vocab") or 0)
+
+    def tokenize(self, text: str, special: bool = False) -> List[int]:
+        tok = self._ensure_tok()
+        return [int(t) for t in tok.encode(text, add_special_tokens=False, split_special_tokens=not special)]
+
+    def detokenize(self, tokens: Sequence[int]) -> str:
+        tok = self._ensure_tok()
+        return str(tok.decode([int(t) for t in tokens], skip_special_tokens=False))
+
+    @staticmethod
+    def _parse_sglang_top(raw_top, k: int) -> TopK:
+        # SGLang returns each entry as [logprob, token_id] or [logprob, token_id, text] (or {token_id, logprob}).
+        pairs = []
+        for entry in raw_top or []:
+            if isinstance(entry, dict):
+                pairs.append((int(entry["token_id"]), float(entry["logprob"])))
+            elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+                pairs.append((int(entry[1]), float(entry[0])))
+        return sorted(pairs, key=lambda x: (-x[1], x[0]))[:k]
+
+    def score(self, context: Sequence[int], tokens: Sequence[int], k: int = 20,
+              temperature: float = 1.0, stats: bool = False) -> List[RefStep]:
+        ctx = [int(t) for t in context]
+        toks = [int(t) for t in tokens]
+        if not toks:
+            return []
+        if not ctx:
+            raise ValueError("context must be non-empty")
+        r = self._post("/generate", {
+            "input_ids": ctx + toks,
+            "sampling_params": {"max_new_tokens": 0, "temperature": 0.0},
+            "return_logprob": True,
+            "logprob_start_len": len(ctx) - 1,
+            "top_logprobs_num": int(k),
+        })
+        meta_info = r.get("meta_info") or {}
+        in_tok_lps = meta_info.get("input_token_logprobs") or []
+        in_top_lps = meta_info.get("input_top_logprobs") or []
+        # SGLang returns logprob for input_ids[start_len..end]: index 0 corresponds to ctx[-1] (or toks[0] depending
+        # on whether start_len is inclusive of the first predicted token). Align strictly by token_id match.
+        if len(in_tok_lps) == len(toks) + 1:
+            in_tok_lps = in_tok_lps[1:]
+            in_top_lps = in_top_lps[1:]
+        elif len(in_tok_lps) == len(ctx) + len(toks):
+            in_tok_lps = in_tok_lps[len(ctx):]
+            in_top_lps = in_top_lps[len(ctx):]
+        if len(in_tok_lps) < len(toks) or len(in_top_lps) < len(toks):
+            raise RuntimeError(
+                f"SGLang returned {len(in_tok_lps)} input_token_logprobs / {len(in_top_lps)} input_top_logprobs, "
+                f"need {len(toks)}"
+            )
+        steps: List[RefStep] = []
+        for j, tok in enumerate(toks):
+            top = self._parse_sglang_top(in_top_lps[j], k)
+            tok_entry = in_tok_lps[j]
+            if isinstance(tok_entry, (list, tuple)) and tok_entry and tok_entry[0] is not None:
+                lp = float(tok_entry[0])
+            elif isinstance(tok_entry, dict) and tok_entry.get("logprob") is not None:
+                lp = float(tok_entry["logprob"])
+            else:
+                lp = float(dict(top).get(tok, -20.0))
+            steps.append(RefStep(top=top, lp=lp))
+        return steps
+
+
 def open_referee(spec: str):
     """Open a referee from a CLI string:
       - `http://host:port` or `https://host:port` -> zero-compile `HttpLlamaReferee` (stock `llama-server`)
       - `vllm://host:port/model_id`               -> zero-compile `HttpVllmReferee` (stock `vLLM`)
+      - `sglang://host:port/model_id`             -> zero-compile `HttpSglangReferee` (stock `SGLang`)
+      - `mlx://model_path_or_hf_id`               -> native Apple Silicon `MlxEngine` (`mlx-lm`)
       - anything else                             -> `LlamaEngine(shlex.split(spec))` (native C++ `lv-engine`)
     """
     import shlex
@@ -327,6 +454,18 @@ def open_referee(spec: str):
         if not model_id:
             raise ValueError("vllm:// referee requires a model id: vllm://host:port/model_id")
         return HttpVllmReferee(f"http://{host_port}", model_id)
+    if s.startswith("sglang://"):
+        rest = s[len("sglang://"):]
+        host_port, _, model_id = rest.partition("/")
+        if not model_id:
+            raise ValueError("sglang:// referee requires a model id: sglang://host:port/model_id")
+        return HttpSglangReferee(f"http://{host_port}", model_id)
+    if s.startswith("mlx://"):
+        model_id = s[len("mlx://"):]
+        if not model_id:
+            raise ValueError("mlx:// referee requires a model path or Hugging Face repo id")
+        from .mlx_rule import MlxEngine
+        return MlxEngine(model_id)
     if s.startswith("http://") or s.startswith("https://"):
         return HttpLlamaReferee(s)
     return LlamaEngine(shlex.split(s))

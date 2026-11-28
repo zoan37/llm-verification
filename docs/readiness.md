@@ -30,8 +30,8 @@ or degraded model, but honest machines differ slightly, so a threshold must come
 
 | Check | Status |
 |---|---|
-| Referee distance (regret, top-k drift) over audited spans | honest noise measured on CPU, Apple Metal, NVIDIA CUDA (GB10, RTX 4090 under WSL2, RTX PRO 6000), AMD R9700 on Vulkan under Windows, Intel Arc Pro B70 on Vulkan under Linux; same-weights cross-vendor differences are far below quantization differences (docs/soundness.md, Calibration). Not yet: ROCm/HIP |
-| Sequential evidence per provider (`stats.EProcess`) | implemented; a threshold should be set from the honest false-positive rate on the network's own hardware mix |
+| Referee distance (regret, top-k drift) over audited spans | honest noise measured on CPU, Apple Metal (llama.cpp + native MLX on M5 Max), NVIDIA CUDA (GB10, RTX 4090 under WSL2, RTX PRO 6000), AMD Radeon 8060S (Vulkan, Linux), AMD R9700 (Vulkan, Windows), and Intel Arc Pro B70 (Vulkan, Linux); same-weights cross-vendor differences are far below quantization and covert-modification differences (docs/soundness.md, Calibration). Not yet: ROCm/HIP |
+| Sequential evidence per provider (`stats.EProcess`, `ChangepointEProcess`, `TailSpikeEProcess`, `CombinedEProcess`, `MultivariateEProcess`) | implemented; `MultivariateEProcess` fuses correlated metrics without independence assumptions (0/600 false alarms over 600k honest tokens, 1.66× faster than Bonferroni/Vovk–Wang on coordinated multi-metric drift); thresholds should be calibrated from the network's own hardware mix |
 | Confident-draft and similar shortcuts | caught with 74-100% power by 2,048 audited tokens depending on the threshold (experiments/README.md) |
 | Exact tier (referee on the provider's GPU model and build, token-by-token replay) | honest replies match to the last digit and every nudge is an exact failure (gpt-oss-20b on an RTX 4090: 0 differing positions in 14,361 honest tokens, all 721 rigged flips caught); needs a referee per GPU model/build. With vLLM's batch-invariant mode the tier spans Ampere and Ada (and, as a separate group, Blackwell: RTX 5090 and RTX PRO 6000) and the referee checks a reply in one prefill pass (gpt-oss-20b: an RTX A6000 reproduced an RTX 4090's 8,588 positions exactly in 7 s; signed receipts from an RTX 4090 checked on an RTX 3090: 0 false alarms in 144 honest replies, all 144 tampered replies caught at the edited token; the same on dense BF16 Qwen3-8B, RTX 4090 and RTX 3090 each checking the other's receipts). Requires torch.compile off (eager, or CUDA graphs alone, which match eager exactly); compiled, numbers differ and can change on restart; prefix caching, chunked prefill and n-gram speculative decoding (rule supported since 2026-11-01) keep exactness; tensor-parallel size is part of the tier; hybrid linear-attention models cannot run batch-invariant |
 | Tie steering (near-tie flip test, `Ledger(flip_curve=...)`) | steering beyond the closest ~1% of ties shows after 50-8,500 audited tokens depending on the tolerance exploited; the honest flip curve must be calibrated per tier (docs/soundness.md) |
@@ -70,7 +70,9 @@ attributable). The network:
   has a small, bounded freedom to steer (a steering cheat was flagged in only 3-13% of audits in tests); exact
   checks cannot remove it.
 - **Near-lossless shortcuts look honest.** A Q6/Q8 copy instead of BF16, an fp8 KV cache (gpt-oss-20b), or a 4-bit
-  KV cache on hybrid-attention models (Qwen3.5) sits inside honest noise. A 4-bit cache on gpt-oss-20b does not.
+  KV cache on hybrid-attention models (Qwen3.5) sits inside honest noise. A 4-bit cache on gpt-oss-20b does not. On
+  Gemma-4-26B at 60k tokens, a 4-bit KV cache keeps 3/3 needle recall and flat greedy regret (0.00407, invisible to
+  black-box token-only checks), yet cooperative top-20 `wgap` jumps 3.5× vs. `f16` (5.6× vs. `q8_0`) to 0.13765.
 - **Statistics need volume.** A provider that cheats rarely is caught slowly; challenge rates and evidence windows
   set how slowly.
 - **Privacy is not verified.** Verification proves which model ran, not who saw the prompt. Hiding prompts from the
@@ -94,5 +96,7 @@ clients, against 47 for the original per-token path).
    about 40% of a generating GPU, and at a 5% spot-check rate one referee GPU covers roughly fifty generating GPUs of
    the same kind (the exact checks run on every reply at negligible cost).
 4. The rule inside mainstream serving stacks, so providers can turn it on without running this server: done for
-   llama-server (a small patch plus `llmverify serve --upstream`, docs/llama-server.md) and vLLM (a logits processor,
-   docs/vllm.md; about 10% throughput on gpt-oss-20b at 16-32 concurrent requests).
+   `llama-server` (a small patch plus `llmverify serve --upstream`, `docs/llama-server.md`), `vLLM` (a logits processor,
+   `docs/vllm.md`; about 10% throughput on gpt-oss-20b at 16-32 concurrent requests), `SGLang` (`CustomLogitProcessor`
+   plus `SglangUpstream` and zero-compile `HttpSglangReferee`, `docs/sglang.md`), and Apple Silicon `MLX`
+   (`MlxRuleSampler` + `MlxEngine` single-pass referee measured at ~9–10× generation speed on M5 Max, `docs/mlx.md`).

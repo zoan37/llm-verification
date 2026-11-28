@@ -44,17 +44,35 @@ def cmd_serve(a):
     from .provider import VerifiableProvider
     from .receipt import Signer
     from .server import App, serve
-    if a.upstream:  # a llama-server with the llmverify patch generates; this process checks and signs
-        from .upstream import UpstreamLlama, UpstreamProvider, VllmUpstream
+    if a.upstream:  # llama-server, vLLM, or SGLang generates with the public rule; this process checks and signs
+        from .upstream import SglangUpstream, UpstreamLlama, UpstreamProvider, VllmUpstream
         eos = json.loads(a.eos) if a.eos else None
-        up = (VllmUpstream(a.upstream, a.vllm_model, a.tokenizer or a.vllm_model, eos_ids=eos, parallel=a.parallel)
-              if a.vllm_model else UpstreamLlama(a.upstream, eos_ids=eos, parallel=a.parallel))
+        if a.sglang_model:
+            up = SglangUpstream(a.upstream, a.sglang_model, a.tokenizer or a.sglang_model,
+                                trace_dir=a.sglang_trace_dir, eos_ids=eos, parallel=a.parallel)
+        elif a.vllm_model:
+            up = VllmUpstream(a.upstream, a.vllm_model, a.tokenizer or a.vllm_model, eos_ids=eos, parallel=a.parallel)
+        else:
+            up = UpstreamLlama(a.upstream, eos_ids=eos, parallel=a.parallel)
         signer = Signer.from_hex(Path(a.key).read_text().strip())
         info = {"name": a.name, "weights_sha256": a.weights_sha256 or (_sha256_file(a.model) if a.model else None)}
         app = App(UpstreamProvider(up, signer, info), up.meta["chat_template"],
                   bos=up.meta["bos"] if up.meta.get("add_bos") else None, template_kwargs=json.loads(a.template_kwargs))
         srv = serve(app, a.host, a.port)
         print(f"serving {a.name} on http://{a.host}:{a.port} via {a.upstream} key {signer.public_hex}", flush=True)
+        srv.serve_forever()
+    if a.mlx_model:
+        from .mlx_rule import MlxEngine
+        eos = json.loads(a.eos) if a.eos else None
+        eng = MlxEngine(a.mlx_model, eos_ids=eos)
+        signer = Signer.from_hex(Path(a.key).read_text().strip())
+        info = {"name": a.name, "weights_sha256": a.weights_sha256}
+        meta = eng.meta
+        app = App(VerifiableProvider(eng, signer, info), meta["chat_template"],
+                  bos=meta["bos"] if meta.get("add_bos") else None, template_kwargs=json.loads(a.template_kwargs),
+                  continuous=False)
+        srv = serve(app, a.host, a.port)
+        print(f"serving {a.name} (mlx:{a.mlx_model}) on http://{a.host}:{a.port} key {signer.public_hex}", flush=True)
         srv.serve_forever()
     eng = LlamaEngine(shlex.split(a.engine) if a.engine else
                       [a.lv_engine, "-m", a.model, "-c", str(a.ctx * a.parallel), "-np", str(a.parallel)])
@@ -406,7 +424,10 @@ def main():
     s.add_argument("--upstream", help="base URL of a llama-server with the llmverify patch (docs/llama-server.md)")
     s.add_argument("--eos", help="end-of-generation token ids as a JSON list (with --upstream; default: the server's eos)")
     s.add_argument("--vllm-model", help="with --upstream: the upstream is vLLM serving this model (docs/vllm.md)")
-    s.add_argument("--tokenizer", help="with --vllm-model: Hugging Face tokenizer (default: the model name)")
+    s.add_argument("--sglang-model", help="with --upstream: the upstream is SGLang serving this model (docs/sglang.md)")
+    s.add_argument("--sglang-trace-dir", help="with --sglang-model: shared tmpfs dir for decode-time top-20 traces")
+    s.add_argument("--mlx-model", help="serve directly on Apple Silicon MLX via mlx-lm (docs/mlx.md)")
+    s.add_argument("--tokenizer", help="with --vllm-model/--sglang-model: Hugging Face tokenizer (default: the model name)")
     s.add_argument("--lv-engine", default="engine/build/lv-engine")
     s.add_argument("--ctx", type=int, default=8192, help="context per request")
     s.add_argument("--parallel", type=int, default=8, help="requests generated together in one batch")

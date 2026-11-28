@@ -1,0 +1,65 @@
+{
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "hardware": "Apple M5 Max (MLX 0.32.0 / mlx-lm 0.31.3)",
+  "load_s": 2.01,
+  "n_vocab": 248077,
+  "eos_ids": [248044, 248046],
+  "runs": [
+    {
+      "mode": "greedy_T0",
+      "prompt_idx": 0,
+      "n_tokens": 48,
+      "finish": "length",
+      "gen_tok_s": 24.7,
+      "score_tok_s": 256.5,
+      "receipt_ok": true,
+      "merkle_root": "6540294b2b1215da",
+      "audit": {"regret": 0.002619, "agree": 0.979167, "wgap": 0.02279, "topk": 0.054143},
+      "preview": "Floating-point addition is not associative because the finite precision of floating-point "
+    },
+    {
+      "mode": "greedy_T0",
+      "prompt_idx": 1,
+      "n_tokens": 48,
+      "finish": "length",
+      "gen_tok_s": 27.6,
+      "score_tok_s": 255.6,
+      "receipt_ok": true,
+      "merkle_root": "7f49658747149756",
+      "audit": {"regret": 1.3e-05, "agree": 1.0, "wgap": 0.005847, "topk": 0.056428},
+      "preview": "```python\ndef is_power_of_two(n: int) -> bool:\n    return n > 0 and (n & (n - 1)) == 0\n```"
+    },
+    {
+      "mode": "gumbel_T0.8",
+      "prompt_idx": 0,
+      "n_tokens": 48,
+      "finish": "length",
+      "gen_tok_s": 27.9,
+      "score_tok_s": 257.5,
+      "receipt_ok": true,
+      "merkle_root": "2de6a5b203eca8dd",
+      "audit": {"regret": 1.1e-05, "agree": 1.0, "wgap": 0.024645, "topk": 0.053177},
+      "preview": "Floating-point addition is not associative because the finite precision of fixed-width for"
+    },
+    {
+      "mode": "gumbel_T0.8",
+      "prompt_idx": 1,
+      "n_tokens": 23,
+      "finish": "stop",
+      "gen_tok_s": 25.4,
+      "score_tok_s": 185.7,
+      "receipt_ok": true,
+      "merkle_root": "01c170148ab9d252",
+      "audit": {"regret": 1.8e-05, "agree": 1.0, "wgap": 0.009957, "topk": 0.068201},
+      "preview": "```python\nn > 0 and (n & (n - 1)) == 0\n```"
+    }
+  ],
+  "verifiable_provider_ok": true,
+  "verifiable_provider_audit": {"regret": 0.0, "agree": 1.0, "wgap": 0.014923, "topk": 0.038365},
+  "tamper_caught": true,
+  "tamper_problems": [
+    "trace output does not match the receipt",
+    "trace output does not match the receipt's steps_merkle_root",
+    "1 of 4 tokens do not follow the sampling rule (first at step 0)"
+  ]
+}

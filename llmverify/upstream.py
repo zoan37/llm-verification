@@ -118,6 +118,92 @@ class VllmUpstream(UpstreamLlama):
                 [[(tid(k), float(v)) for k, v in top.items()] for top in lp["top_logprobs"]])
 
 
+class SglangUpstream(VllmUpstream):
+    """An SGLang server launched with `--enable-custom-logit-processor` (llmverify/sglang_rule.py, docs/sglang.md).
+
+    When `trace_dir` is set (recommended, e.g. `/dev/shm/llmverify-sglang` on the same host), the
+    `LlmverifySglangProcessor` writes each step's exact pre-mask rounded top-20 logprobs keyed by
+    the request's hex nonce, and this upstream reads + unlinks that trace with zero extra forward
+    pass. When `trace_dir` is None (remote SGLang with `--enable-deterministic-inference`), it
+    recovers top-20 logprobs via a single `max_new_tokens=0` prefill pass on `/generate`. In both
+    modes `UpstreamProvider` verifies `choose(top, spec, nonce, step) == tok` on every step before
+    signing a receipt.
+    """
+
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        tokenizer: str,
+        *,
+        trace_dir: Optional[str] = None,
+        processor_str: Optional[str] = None,
+        eos_ids: Optional[Sequence[int]] = None,
+        parallel: int = 8,
+        timeout: float = 600,
+    ):
+        super().__init__(base_url, model, tokenizer, eos_ids=eos_ids, parallel=parallel, timeout=timeout)
+        self.trace_dir = trace_dir
+        self._processor_str = processor_str
+
+    def _get_processor_str(self) -> str:
+        if self._processor_str is None:
+            from .sglang_rule import LlmverifySglangProcessor
+            self._processor_str = LlmverifySglangProcessor.to_str()
+        return self._processor_str
+
+    def complete(self, prompt_ids: Sequence[int], spec: SamplingSpec, max_tokens: int, nonce: str):
+        from .engine import HttpSglangReferee
+        from .sglang_rule import make_sglang_custom_params, read_sglang_trace
+
+        custom_params = make_sglang_custom_params(spec, nonce, trace_dir=self.trace_dir)
+        r = self.post("/generate", {
+            "input_ids": [int(x) for x in prompt_ids],
+            "sampling_params": {
+                "max_new_tokens": int(max_tokens),
+                "temperature": 0.0,
+                "custom_params": custom_params,
+                "skip_special_tokens": False,
+                "stop_token_ids": list(self.eos_ids),
+            },
+            "custom_logit_processor": self._get_processor_str(),
+            "return_logprob": True,
+        })
+        meta_info = r.get("meta_info") or {}
+        out_ids = r.get("output_ids")
+        if out_ids is None:
+            out_lps = meta_info.get("output_token_logprobs") or []
+            out_ids = [int(entry[1]) for entry in out_lps if isinstance(entry, (list, tuple)) and len(entry) >= 2]
+        tokens = [int(t) for t in out_ids]
+
+        if self.trace_dir:
+            trace_tokens, tops = read_sglang_trace(self.trace_dir, nonce, unlink=True)
+            if trace_tokens[:len(tokens)] != tokens:
+                raise RuntimeError("SGLang returned tokens that differ from its decode trace")
+            return tokens, tops[:len(tokens)]
+
+        # Deterministic prefill fallback (no shared trace_dir): recover unmasked top-20 via 1 prefill pass.
+        if not tokens:
+            return [], []
+        pr = self.post("/generate", {
+            "input_ids": [int(x) for x in prompt_ids] + tokens,
+            "sampling_params": {"max_new_tokens": 0, "temperature": 0.0},
+            "return_logprob": True,
+            "logprob_start_len": len(prompt_ids) - 1,
+            "top_logprobs_num": COMMIT_K,
+        })
+        pm = pr.get("meta_info") or {}
+        in_top = pm.get("input_top_logprobs") or []
+        if len(in_top) == len(tokens) + 1:
+            in_top = in_top[1:]
+        elif len(in_top) == len(prompt_ids) + len(tokens):
+            in_top = in_top[len(prompt_ids):]
+        if len(in_top) < len(tokens):
+            raise RuntimeError(f"SGLang prefill returned {len(in_top)} top_logprobs for {len(tokens)} tokens")
+        tops = [HttpSglangReferee._parse_sglang_top(in_top[j], COMMIT_K) for j in range(len(tokens))]
+        return tokens, tops
+
+
 class UpstreamProvider(VerifiableProvider):
     def __init__(self, model: UpstreamLlama, signer: Signer, model_info: dict, eos_ids: Optional[Sequence[int]] = None):
         super().__init__(model, signer, model_info, eos_ids)

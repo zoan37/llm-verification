@@ -28,7 +28,8 @@ Two modes, the second with a stricter exact tier:
 [zoan.space/llm-verification](https://zoan.space/llm-verification/).
 
 Guides: [black-box method](docs/black-box.md), [cooperative mode](docs/cooperative.md),
-[receipt spec](docs/receipt-spec.md), [vLLM integration](docs/vllm.md), [running an exact tier](docs/exact-tier.md),
+[receipt spec](docs/receipt-spec.md), [vLLM integration](docs/vllm.md), [SGLang integration](docs/sglang.md),
+[Apple Silicon MLX integration](docs/mlx.md), [running an exact tier](docs/exact-tier.md),
 [deployment readiness](docs/readiness.md).
 
 ## How it works (one paragraph)
@@ -49,7 +50,7 @@ and referee run batch-invariant kernels on GPUs of one group, the numbers agree 
 | `llmverify/metrics.py`, `stats.py`, `power.py` | per-token metrics; bootstrap CIs, PIT/likelihood tests, anytime-valid e-process triad (`EProcess`, `ChangepointEProcess`, `TailSpikeEProcess`, `CombinedEProcess`), power & audit-cost calculator |
 | `llmverify/receipt.py`, `provider.py`, `server.py`, `client.py` | cooperative mode: signed receipts, generation, OpenAI-compatible server, verifying client |
 | `llmverify/merkle.py`, `guard.py` | compact binary Merkle span proofs (`LVM1+zlib`) and `VerifyBeforeActGuard` (`RiskPolicy`) for pre-execution tool-call verification |
-| `llmverify/vllm_rule.py`, `upstream.py` | the sampling rule as a vLLM logits processor (speculative decoding supported); signing front end for vLLM or llama-server |
+| `llmverify/vllm_rule.py`, `sglang_rule.py`, `mlx_rule.py`, `upstream.py` | the sampling rule for vLLM, SGLang (`CustomLogitProcessor`), and Apple Silicon MLX (`MlxRuleSampler` + `MlxEngine`); signing front end for vLLM, SGLang, llama-server, or MLX |
 | `llmverify/audit.py` | challenges, referee audits, multi-referee corroboration, honeypots, per-provider evidence ledger |
 | `llmverify/attacks.py` | cheating providers (swap, laundering, confident draft, KV/context truncation, sampler skew, lossy vs lossless speculative decoding, multi-turn tool-history tamper, prompt injection, grinding, tie steering, covert channel, part-time) |
 | `llmverify/openrouter.py`, `blackbox.py`, `localgen.py`, `report.py` | black-box audits of OpenRouter endpoints |
