@@ -352,7 +352,7 @@ class MlxEngine:
                     tok_cursor += 1
                     top = extract_top_k(row, k)
                     if stats:
-                        np_row = np.array(row, dtype=np.float64, copy=False)
+                        np_row = np.asarray(row, dtype=np.float64)
                         st = _compute_full_vocab_stats_np(np_row, tok, temperature=temperature)
                         steps.append(RefStep(
                             top=top,
