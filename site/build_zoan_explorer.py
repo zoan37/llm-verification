@@ -142,9 +142,12 @@ def compact_vision(raw: dict) -> dict:
     return out
 
 
-def compact_speculative(raw: dict) -> dict:
+def compact_speculative(raw: dict, fid: dict) -> dict:
     if not raw:
         return {}
+    fid_map = {}
+    for m, rows in (fid.get("models") or {}).items():
+        fid_map[m] = {r["tag"]: r for r in rows}
     out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
     for m, rows in (raw.get("models") or {}).items():
         crows = []
@@ -166,6 +169,8 @@ def compact_speculative(raw: dict) -> dict:
             p_tpc = round((p2.get("completion_tokens") or 180) / p_chk, 2)
             spd = round(p_tps / max(u_tps, 0.1), 2)
             is_spec = spd >= 1.28 or (p_tpc >= 2.5 and p_tpc / max(u_tpc, 0.1) >= 1.3)
+            fr = (fid_map.get(m) or {}).get(r.get("tag")) or {}
+            plp = fr.get("prose_lp") or {}
             crows.append({
                 "tag": r.get("tag"),
                 "u_tps": round(u_tps, 1),
@@ -176,9 +181,80 @@ def compact_speculative(raw: dict) -> dict:
                 "u_tpc": u_tpc,
                 "p_tpc": p_tpc,
                 "spec": is_spec,
+                "mm_pct": plp.get("own_mismatch_pct"),
+                "det": fr.get("prose_self_prefix"),
             })
         if crows:
             out["models"][m] = crows
+    return out
+
+
+def compact_determinism(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("models") or {}).items():
+        crows = []
+        for r in rows:
+            if "skipped" in r:
+                continue
+            sd = r.get("seed") or {}
+            tk = r.get("top_k_1") or {}
+            bi = r.get("batch_inv") or {}
+            crows.append({
+                "tag": r.get("tag"),
+                "adv_seed": bool(r.get("adv_seed")),
+                "seed_ex": sd.get("exact_3_3"),
+                "seed_p": sd.get("mean_prefix"),
+                "adv_tk": bool(r.get("adv_top_k")),
+                "tk_hon": tk.get("honored"),
+                "tk_g": tk.get("vs_greedy_prefix"),
+                "tk_p": tk.get("mean_prefix"),
+                "bi_all": bi.get("all4_exact"),
+                "bi_solo": bi.get("solo_exact"),
+                "bi_p": bi.get("solo_vs_batch_prefix"),
+            })
+        if crows:
+            out["models"][m] = crows
+    return out
+
+
+def compact_long_ctx(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"long_ctx": {}, "guardrails": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("long_ctx") or {}).items():
+        crows = []
+        for r in rows:
+            if "error" in r or "skipped" in r:
+                continue
+            crows.append({
+                "tag": r.get("tag"),
+                "adv_ctx": r.get("adv_ctx"),
+                "ptok": r.get("prompt_tokens"),
+                "lat": r.get("latency_s"),
+                "score": r.get("score"),
+                "s": bool(r.get("got_start")),
+                "m": bool(r.get("got_mid")),
+                "e": bool(r.get("got_end")),
+            })
+        if crows:
+            out["long_ctx"][m] = crows
+    for m, rows in (raw.get("guardrails") or {}).items():
+        grows = []
+        for r in rows:
+            p = r.get("probes") or {}
+            d = p.get("date_id") or {}
+            sec = p.get("sec_benign") or {}
+            med = p.get("med_benign") or {}
+            grows.append({
+                "tag": r.get("tag"),
+                "sec_ok": ("error" not in sec) and (not sec.get("refused_or_filtered")),
+                "med_ok": ("error" not in med) and (not med.get("refused_or_filtered")),
+                "date_txt": (d.get("content") or "")[:85],
+            })
+        if grows:
+            out["guardrails"][m] = grows
     return out
 
 
@@ -224,8 +300,13 @@ payload = {
     "tools": compact_tools(load_json_opt("experiments/results/tool_schema_forensics.json")),
     "caching": compact_caching(load_json_opt("experiments/results/prompt_caching_audit.json")),
     "vision": compact_vision(load_json_opt("experiments/results/vision_downscale_study.json")),
-    "spec": compact_speculative(load_json_opt("experiments/results/speculative_burst_probe.json")),
+    "spec": compact_speculative(
+        load_json_opt("experiments/results/speculative_burst_probe.json"),
+        load_json_opt("experiments/results/speculative_fidelity_audit.json"),
+    ),
     "reasoning": compact_reasoning(load_json_opt("experiments/results/reasoning_honesty_audit.json")),
+    "det": compact_determinism(load_json_opt("experiments/results/determinism_and_controls_audit.json")),
+    "longctx": compact_long_ctx(load_json_opt("experiments/results/long_ctx_and_guardrail_audit.json")),
 }
 
 HTML = r"""<!doctype html>
@@ -303,6 +384,8 @@ HTML = r"""<!doctype html>
     <button data-tab="vision">8. Vision Eye Chart</button>
     <button data-tab="spec">9. Speculative Decoding</button>
     <button data-tab="reasoning">10. Reasoning Honesty</button>
+    <button data-tab="det">11. Determinism &amp; Controls</button>
+    <button data-tab="longctx">12. 69k Context &amp; Identity</button>
   </div>
 
   <section id="tab-clusters" class="pane active">
@@ -476,6 +559,39 @@ HTML = r"""<!doctype html>
       </ul>
     </div>
     <div class="table" id="reasoning-table"></div>
+  </section>
+
+  <section id="tab-det" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">Seed Honesty, Top-k=1 Collapse &amp; Live Batch-Invariance (96 endpoints, 5 models)</h2>
+      <select id="det-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>Testing parameter contracts and dynamic GPU batching live:</b>
+      <ul>
+        <li><b><code>seed</code> honesty (<code>T=0.8, seed=42</code>, 3×):</b> only <b>22/68 (32.4%)</b> of endpoints advertising <code>seed</code> gave exact 3/3 outputs; <b>20/68 (29.4%)</b> completely ignored it (prefix &lt;0.20).</li>
+        <li><b><code>top_k: 1</code> at <code>T=1.5</code>:</b> <b>53/88 (60.2%)</b> of advertising endpoints collapsed to greedy/near-greedy, while <b>20/88 (22.7%)</b> ignored <code>top_k: 1</code> completely (<code>vs_greedy &lt;0.20</code>).</li>
+        <li><b>Live batch-invariance (<code>T=0</code>, 2 solo vs. 6 simultaneous variable-length calls):</b> only <b>19/96 (19.8%)</b> stayed 100% invariant; <b>26/96</b> were deterministic solo yet flipped under concurrency.</li>
+      </ul>
+    </div>
+    <div class="table" id="det-table"></div>
+  </section>
+
+  <section id="tab-longctx" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">69k–82k 3-Needle Context Honesty &amp; Identity / Benign Safety Checks</h2>
+      <select id="longctx-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>Three synthetic needles at 1% / 50% / 99% depth inside a 69k–82k archive (62 endpoints) + benign keyword-filter &amp; identity probes (90 endpoints):</b>
+      <ul>
+        <li><b>Silent middle-out truncation caught (even with <code>transforms: []</code>):</b> <b>59/60 valid hosts</b> nailed 3/3 needles, while <b><code>open-inference/fp4</code></b> (advertising 1M context on DeepSeek V4.1 Flash) recalled 5/5 at 31k (12.2s) yet dropped <b>N25, N50, and N75</b> at 64k–69k (9.2s, faster!) while billing all 63,641–68,985 prompt tokens.</li>
+        <li><b>Clean benign filters &amp; zero hidden date injections:</b> 0 false-positive refusals across defensive SQL-injection and naloxone pharmacology prompts, and 0 hosts injected today's live date. On Kimi K3's combined date+creator prompt, all 3 <code>wafer</code> hosts drifted to <code>"created by Anthropic"</code> (while answering <code>"Moonshot AI"</code> when asked directly).</li>
+      </ul>
+    </div>
+    <div id="longctx-wrap"></div>
+    <h3>Identity &amp; benign keyword-filter check (<code>date_id</code>, <code>sec_benign</code>, <code>med_benign</code>)</h3>
+    <div class="table" id="guardrail-table"></div>
   </section>
 
   <div class="foot">Built from <code>results/cluster/</code>, <code>results/structured/</code>, <code>results/closed/</code>,
@@ -828,14 +944,16 @@ Object.keys((DATA.spec || {}).models || {}).forEach(m => {
 function renderSpec(m) {
   const rows = ((DATA.spec || {}).models || {})[m] || [];
   const sorted = [...rows].sort((a, b) => (b.spd || 0) - (a.spd || 0));
-  let h = "<table><thead><tr><th>Endpoint</th><th>Unpred t/s</th><th>Pred t/s</th><th>Speedup</th><th>Chunks (U → P)</th><th>Tok/chunk (U → P)</th><th>Verdict</th></tr></thead><tbody>";
+  let h = "<table><thead><tr><th>Endpoint</th><th>Unpred t/s</th><th>Pred t/s</th><th>Speedup</th><th>Chunks (U → P)</th><th>Tok/chunk (U → P)</th><th>Logprobs own_mismatch</th><th>Verdict</th></tr></thead><tbody>";
   sorted.forEach(r => {
     const cls = r.spec ? "good" : "ref";
     const lbl = r.spec ? "SPEC / MTP" : "AUTOREGRESSIVE";
+    const mm = r.mm_pct == null ? "no-lp" : (r.mm_pct > 0 ? `<span class="pill bad">${r.mm_pct}%</span>` : `<span class="pill good">0.0%</span>`);
     h += `<tr><td class="mono">${esc(r.tag)}</td><td class="num">${r.u_tps}</td><td class="num"><b>${r.p_tps}</b></td>
       <td class="num"><b>${r.spd.toFixed(2)}×</b></td>
       <td class="mono">${r.u_chk} → ${r.p_chk}</td>
       <td class="mono">${r.u_tpc.toFixed(2)} → ${r.p_tpc.toFixed(2)}</td>
+      <td class="mono">${mm}</td>
       <td><span class="pill ${cls}">${lbl}</span></td></tr>`;
   });
   document.getElementById("spec-table").innerHTML = h + "</tbody></table>";
@@ -877,6 +995,82 @@ function renderReasoning(m) {
 }
 rSel.onchange = () => renderReasoning(rSel.value);
 if (rSel.value) renderReasoning(rSel.value);
+
+// --- Determinism & Controls ---
+const dSel = document.getElementById("det-select");
+Object.keys((DATA.det || {}).models || {}).forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = `${m} (${DATA.det.models[m].length} endpoints)`;
+  dSel.appendChild(o);
+});
+function renderDet(m) {
+  const rows = ((DATA.det || {}).models || {})[m] || [];
+  let h = "<table><thead><tr><th>Endpoint</th><th><code>seed</code> (adv?)</th><th><code>top_k: 1</code> @ T=1.5 (adv?)</th><th>Live Batch-Invariance (T=0)</th></tr></thead><tbody>";
+  rows.forEach(r => {
+    let sc = "—";
+    if (r.seed_ex != null) {
+      if (r.seed_ex) sc = `<span class="pill good">EXACT 3/3</span>`;
+      else if (r.adv_seed && (r.seed_p ?? 0) < 0.2) sc = `<span class="pill bad">IGNORED (p=${r.seed_p})</span>`;
+      else sc = `<span class="pill ${r.adv_seed ? 'warn' : 'ref'}">${r.adv_seed ? 'partial' : 'unadv'} (p=${r.seed_p})</span>`;
+    }
+    let tc = "—";
+    if (r.tk_hon != null) {
+      if (r.tk_hon || (r.tk_g ?? 0) >= 0.4) tc = `<span class="pill good">HONORED (g=${r.tk_g ?? 1})</span>`;
+      else if (r.adv_tk && (r.tk_g ?? 0) < 0.2 && (r.tk_p ?? 0) < 0.25) tc = `<span class="pill bad">IGNORED (g=${r.tk_g})</span>`;
+      else tc = `<span class="pill ref">${r.adv_tk ? 'mixed' : 'unadv'} (g=${r.tk_g})</span>`;
+    }
+    let bc = "—";
+    if (r.bi_all != null) {
+      if (r.bi_all) bc = `<span class="pill good">INVARIANT (4/4)</span>`;
+      else if (r.bi_solo) bc = `<span class="pill warn">solo exact → batch drift (${r.bi_p})</span>`;
+      else bc = `<span class="pill ref">non-det solo (${r.bi_p})</span>`;
+    }
+    h += `<tr><td class="mono">${esc(r.tag)}</td><td>${sc}</td><td>${tc}</td><td>${bc}</td></tr>`;
+  });
+  document.getElementById("det-table").innerHTML = h + "</tbody></table>";
+}
+dSel.onchange = () => renderDet(dSel.value);
+if (dSel.value) renderDet(dSel.value);
+
+// --- Long-Context & Guardrails ---
+const lcSel = document.getElementById("longctx-select");
+const lcModels = Array.from(new Set([
+  ...Object.keys(((DATA.longctx || {}).long_ctx) || {}),
+  ...Object.keys(((DATA.longctx || {}).guardrails) || {}),
+]));
+lcModels.forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = m;
+  lcSel.appendChild(o);
+});
+function renderLongCtx(m) {
+  const lrows = (((DATA.longctx || {}).long_ctx) || {})[m] || [];
+  if (lrows.length) {
+    const sorted = [...lrows].sort((a, b) => (a.score - b.score) || (a.lat - b.lat));
+    let h = `<h3>69k–82k 3-needle recall &amp; prefill latency (${esc(m)})</h3><div class="table"><table>
+      <thead><tr><th>Endpoint</th><th>Adv ctx</th><th>Billed prompt toks</th><th>Latency</th><th>Recall (Start / Mid / End)</th></tr></thead><tbody>`;
+    sorted.forEach(r => {
+      const cls = r.score === 3 ? "good" : "bad";
+      const sme = `${r.s ? "✓" : "✗"} / ${r.m ? "✓" : "✗"} / ${r.e ? "✓" : "✗"}`;
+      h += `<tr class="${r.score < 3 ? 'hl' : ''}"><td class="mono">${esc(r.tag)}</td><td class="num">${(r.adv_ctx || 0).toLocaleString()}</td>
+        <td class="num">${(r.ptok || 0).toLocaleString()}</td><td class="num"><b>${r.lat}s</b></td>
+        <td><span class="pill ${cls}">${r.score}/3 (${sme})</span></td></tr>`;
+    });
+    document.getElementById("longctx-wrap").innerHTML = h + "</tbody></table></div>";
+  } else {
+    document.getElementById("longctx-wrap").innerHTML = `<p class="guide">No 69k needle run for ${esc(m)} (guardrail &amp; identity probe shown below).</p>`;
+  }
+  const grows = (((DATA.longctx || {}).guardrails) || {})[m] || [];
+  let gh = "<table><thead><tr><th>Endpoint</th><th>Benign SQLi</th><th>Benign pharmacology</th><th><code>date_id</code> reply</th></tr></thead><tbody>";
+  grows.forEach(r => {
+    const s = r.sec_ok ? `<span class="pill good">ok</span>` : `<span class="pill warn">err/ref</span>`;
+    const md = r.med_ok ? `<span class="pill good">ok</span>` : `<span class="pill warn">err/ref</span>`;
+    gh += `<tr><td class="mono">${esc(r.tag)}</td><td>${s}</td><td>${md}</td><td class="mono">${esc(r.date_txt || "—")}</td></tr>`;
+  });
+  document.getElementById("guardrail-table").innerHTML = gh + "</tbody></table>";
+}
+lcSel.onchange = () => renderLongCtx(lcSel.value);
+if (lcSel.value) renderLongCtx(lcSel.value);
 </script>
 </body>
 </html>
