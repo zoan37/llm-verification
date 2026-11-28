@@ -142,6 +142,77 @@ def compact_vision(raw: dict) -> dict:
     return out
 
 
+def compact_speculative(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("models") or {}).items():
+        crows = []
+        for r in rows:
+            s = r.get("summary")
+            if not s:
+                continue
+            p = r.get("probes") or {}
+            u2 = p.get("unpred_2") or {}
+            p1, p2 = p.get("pred_1") or {}, p.get("pred_2") or {}
+            # Guard against a single SSE flush hiccup (gen_s < 0.12s when other pred was >2x longer)
+            p_tps = p2.get("tok_s") or 0
+            if (p2.get("gen_s") or 1) < 0.12 and (p1.get("gen_s") or 0) > 2 * (p2.get("gen_s") or 0.01):
+                p_tps = p1.get("tok_s") or p_tps
+            u_tps = u2.get("tok_s") or 0.1
+            u_chk = u2.get("n_chunks") or 1
+            p_chk = p2.get("n_chunks") or 1
+            u_tpc = round((u2.get("completion_tokens") or 160) / u_chk, 2)
+            p_tpc = round((p2.get("completion_tokens") or 180) / p_chk, 2)
+            spd = round(p_tps / max(u_tps, 0.1), 2)
+            is_spec = spd >= 1.28 or (p_tpc >= 2.5 and p_tpc / max(u_tpc, 0.1) >= 1.3)
+            crows.append({
+                "tag": r.get("tag"),
+                "u_tps": round(u_tps, 1),
+                "p_tps": round(p_tps, 1),
+                "spd": spd,
+                "u_chk": u_chk,
+                "p_chk": p_chk,
+                "u_tpc": u_tpc,
+                "p_tpc": p_tpc,
+                "spec": is_spec,
+            })
+        if crows:
+            out["models"][m] = crows
+    return out
+
+
+def compact_reasoning(raw: dict) -> dict:
+    if not raw:
+        return {}
+    out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    for m, rows in (raw.get("models") or {}).items():
+        crows = []
+        for r in rows:
+            pr = r.get("probes") or {}
+            def _mini(d):
+                if not d or "error" in d:
+                    return None
+                return {
+                    "ct": d.get("completion_tokens"),
+                    "rt": d.get("reasoning_tokens"),
+                    "rl": d.get("reasoning_len"),
+                    "ok": d.get("answer_ok"),
+                    "fin": d.get("finish_reason"),
+                }
+            crows.append({
+                "tag": r.get("tag"),
+                "off": _mini(pr.get("off")),
+                "low": _mini(pr.get("low")),
+                "med": _mini(pr.get("medium")),
+                "high": _mini(pr.get("high")),
+                "flags": r.get("flags") or [],
+            })
+        if crows:
+            out["models"][m] = crows
+    return out
+
+
 payload = {
     "built": dt.date.today().isoformat(),
     "clusters": compact_cluster(load_glob("results/cluster")),
@@ -153,6 +224,8 @@ payload = {
     "tools": compact_tools(load_json_opt("experiments/results/tool_schema_forensics.json")),
     "caching": compact_caching(load_json_opt("experiments/results/prompt_caching_audit.json")),
     "vision": compact_vision(load_json_opt("experiments/results/vision_downscale_study.json")),
+    "spec": compact_speculative(load_json_opt("experiments/results/speculative_burst_probe.json")),
+    "reasoning": compact_reasoning(load_json_opt("experiments/results/reasoning_honesty_audit.json")),
 }
 
 HTML = r"""<!doctype html>
@@ -228,6 +301,8 @@ HTML = r"""<!doctype html>
     <button data-tab="billing">6. Billing &amp; Tool Forensics</button>
     <button data-tab="caching">7. Prompt-Cache Honesty</button>
     <button data-tab="vision">8. Vision Eye Chart</button>
+    <button data-tab="spec">9. Speculative Decoding</button>
+    <button data-tab="reasoning">10. Reasoning Honesty</button>
   </div>
 
   <section id="tab-clusters" class="pane active">
@@ -370,6 +445,37 @@ HTML = r"""<!doctype html>
       </ul>
     </div>
     <div class="table" id="vision-table"></div>
+  </section>
+
+  <section id="tab-spec" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">Speculative Decoding &amp; MTP Fingerprinting (75 endpoints, 3 models)</h2>
+      <select id="spec-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>Streaming predictable (180-tok repetition) vs. unpredictable (160-tok obscure pairs) at temp 0, reasoning off:</b>
+      <ul>
+        <li><b>How to read it:</b> non-speculative hosts run at <code>~1.0×</code> with <code>1.00 tok/chunk</code> on both prompts. Speculative/MTP hosts accelerate <code>1.3×–6.8×</code>, and unbuffered hosts expose their exact draft depth <code>k</code> directly in <code>tok/chunk</code> (e.g. <code>32</code> chunks = <code>5.62 tok/step</code> → <code>k ≈ 5</code>; <code>25</code> chunks = <code>7.20 tok/step</code> → <code>k ≈ 7</code>).</li>
+        <li><b>Highlights:</b> 36/37 DeepSeek V4.1 Flash hosts run MTP (only <code>novita/fp8</code> has it off); 24/26 Kimi K3 hosts run MTP across five <code>k</code> tiers (only <code>digitalocean</code> &amp; <code>chutes/mxfp4</code> are off); 5/12 Qwen3.6-35B hosts run speculative decoding (<code>darkbloom/fp4</code>, <code>ambient/fp8</code>, <code>primeintellect/*</code>).</li>
+      </ul>
+    </div>
+    <div class="table" id="spec-table"></div>
+  </section>
+
+  <section id="tab-reasoning" class="pane">
+    <div class="ctrl">
+      <h2 style="margin:0">Reasoning-Effort Honesty &amp; Token Accounting (138 endpoints, 7 models)</h2>
+      <select id="reasoning-select"></select>
+    </div>
+    <div class="takeaway">
+      <b>Probing <code>reasoning: off</code> vs. <code>effort: low</code> vs. <code>effort: high</code> (<code>max_tokens = 1024</code>, answer = <code>7</code>):</b>
+      <ul>
+        <li><b>Live bug:</b> <code>siliconflow/fp8</code> on Gemma-4-26B &amp; 31B truncates <code>effort: high</code> at exact <code>0.20× max_tokens</code> (<code>205</code> tokens, <code>finish=length</code>, empty <code>content=""</code>) while <code>low</code> succeeds.</li>
+        <li><b>Ignored effort tiers:</b> <code>siliconflow/fp8</code> on <code>gpt-oss-20b</code> outputs identical <code>132t</code> (medium) for low/med/high; all 3 <code>wafer</code> hosts on Kimi K3 run <code>high</code> (<code>113t</code>) even when asked for <code>low</code>.</li>
+        <li><b><code>~2×</code> reasoning-token under-reporting:</b> 34 endpoints across 6 models report only 46%–62% of actual reasoning tokens in <code>completion_tokens_details.reasoning_tokens</code> (<code>~chars/4</code> fallback on ~2 chars/tok algebra) while billing full <code>completion_tokens</code>.</li>
+      </ul>
+    </div>
+    <div class="table" id="reasoning-table"></div>
   </section>
 
   <div class="foot">Built from <code>results/cluster/</code>, <code>results/structured/</code>, <code>results/closed/</code>,
@@ -711,6 +817,66 @@ function renderVision(m) {
 }
 vSel.onchange = () => renderVision(vSel.value);
 if (vSel.value) renderVision(vSel.value);
+
+// --- Speculative Decoding ---
+const spSel = document.getElementById("spec-select");
+Object.keys((DATA.spec || {}).models || {}).forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = `${m} (${DATA.spec.models[m].length} endpoints)`;
+  spSel.appendChild(o);
+});
+function renderSpec(m) {
+  const rows = ((DATA.spec || {}).models || {})[m] || [];
+  const sorted = [...rows].sort((a, b) => (b.spd || 0) - (a.spd || 0));
+  let h = "<table><thead><tr><th>Endpoint</th><th>Unpred t/s</th><th>Pred t/s</th><th>Speedup</th><th>Chunks (U → P)</th><th>Tok/chunk (U → P)</th><th>Verdict</th></tr></thead><tbody>";
+  sorted.forEach(r => {
+    const cls = r.spec ? "good" : "ref";
+    const lbl = r.spec ? "SPEC / MTP" : "AUTOREGRESSIVE";
+    h += `<tr><td class="mono">${esc(r.tag)}</td><td class="num">${r.u_tps}</td><td class="num"><b>${r.p_tps}</b></td>
+      <td class="num"><b>${r.spd.toFixed(2)}×</b></td>
+      <td class="mono">${r.u_chk} → ${r.p_chk}</td>
+      <td class="mono">${r.u_tpc.toFixed(2)} → ${r.p_tpc.toFixed(2)}</td>
+      <td><span class="pill ${cls}">${lbl}</span></td></tr>`;
+  });
+  document.getElementById("spec-table").innerHTML = h + "</tbody></table>";
+}
+spSel.onchange = () => renderSpec(spSel.value);
+if (spSel.value) renderSpec(spSel.value);
+
+// --- Reasoning Honesty ---
+const rSel = document.getElementById("reasoning-select");
+Object.keys((DATA.reasoning || {}).models || {}).forEach(m => {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = `${m} (${DATA.reasoning.models[m].length} endpoints)`;
+  rSel.appendChild(o);
+});
+function fmtReasCell(p) {
+  if (!p) return "—";
+  const ok = p.ok ? "" : (p.fin === "length" ? " [EMPTY/LEN!]" : " [wrong]");
+  const pct = (p.rl >= 100 && p.ct > 0 && p.rt != null && p.rt / p.ct < 0.72) ? ` (${Math.round(100 * p.rt / p.ct)}%)` : "";
+  const txt = `ct=${p.ct} / rt=${p.rt ?? "—"} / rl=${p.rl}${pct}${ok}`;
+  if (p.fin === "length" && !p.ok) return `<span class="pill bad">${esc(txt)}</span>`;
+  if (pct) return `<span class="pill warn">${esc(txt)}</span>`;
+  return esc(txt);
+}
+function renderReasoning(m) {
+  const rows = ((DATA.reasoning || {}).models || {})[m] || [];
+  const hasMed = rows.some(r => r.med);
+  let h = `<table><thead><tr><th>Endpoint</th><th>${hasMed ? "Medium" : "Off"}</th><th>Low</th><th>High</th><th>Notes</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    const c1 = hasMed ? fmtReasCell(r.med) : fmtReasCell(r.off);
+    const notes = [];
+    if (r.high && r.high.fin === "length" && !r.high.ok) notes.push(`<span class="pill bad">0.20× cap / empty</span>`);
+    if (r.high && r.high.rl >= 100 && r.high.ct > 0 && (r.high.rt || 0) / r.high.ct < 0.72) notes.push(`<span class="pill warn">rt under-reported</span>`);
+    if (r.flags.includes("IDENTICAL_LOW_HIGH")) notes.push(`<span class="pill ref">low == high</span>`);
+    if (r.off && r.off.ct > 40 && m === "qwen/qwen3.8-27b") notes.push(`<span class="pill warn">57× verbose off</span>`);
+    h += `<tr><td class="mono">${esc(r.tag)}</td><td class="mono">${c1}</td><td class="mono">${fmtReasCell(r.low)}</td>
+      <td class="mono">${fmtReasCell(r.high)}</td><td>${notes.join(" ") || `<span class="pill good">ok</span>`}</td></tr>`;
+  });
+  document.getElementById("reasoning-table").innerHTML = h + "</tbody></table>";
+}
+rSel.onchange = () => renderReasoning(rSel.value);
+if (rSel.value) renderReasoning(rSel.value);
 </script>
 </body>
 </html>
