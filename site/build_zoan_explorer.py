@@ -117,22 +117,28 @@ def compact_caching(raw: dict) -> dict:
 def compact_vision(raw: dict) -> dict:
     if not raw:
         return {}
-    out = {"models": {}, "total_spend_usd": raw.get("total_spend_usd")}
+    out = {"models": {}, "summaries": raw.get("model_summaries") or {}, "total_spend_usd": raw.get("total_spend_usd")}
     for m, rows in (raw.get("models") or {}).items():
         crows = []
         for r in rows:
-            if "error" in r or "skipped" in r:
+            s = r.get("summary") or {}
+            if not isinstance(s.get("ptok_2400_high"), int):
                 continue
-            marks = "".join("✓" if (r.get("per_line") or {}).get(l, {}).get("exact") else "✗" for l in ("L1", "L2", "L3", "L4", "L5", "L6"))
             crows.append({
                 "tag": r.get("tag"),
-                "exact_lines": r.get("exact_lines"),
-                "marks": marks,
-                "finest_px": r.get("finest_exact_px"),
-                "chars": r.get("char_hits_of_36"),
-                "ptok": r.get("prompt_tokens"),
+                "p512": s.get("ptok_512"),
+                "p1024": s.get("ptok_1024"),
+                "p2400d": s.get("ptok_2400_default"),
+                "p2400h": s.get("ptok_2400_high"),
+                "lines": s.get("high_lines"),
+                "chars": s.get("high_chars"),
+                "finest_px": s.get("high_finest_px"),
+                "l5": s.get("high_l5"),
+                "l6": s.get("high_l6"),
+                "l7": s.get("high_l7"),
             })
-        out["models"][m] = crows
+        if crows:
+            out["models"][m] = crows
     return out
 
 
@@ -146,7 +152,7 @@ payload = {
     "billing": compact_billing(load_json_opt("experiments/results/billing_inflation_audit.json")),
     "tools": compact_tools(load_json_opt("experiments/results/tool_schema_forensics.json")),
     "caching": compact_caching(load_json_opt("experiments/results/prompt_caching_audit.json")),
-    "vision": compact_vision(load_json_opt("experiments/results/vision_eye_chart.json")),
+    "vision": compact_vision(load_json_opt("experiments/results/vision_downscale_study.json")),
 }
 
 HTML = r"""<!doctype html>
@@ -353,14 +359,14 @@ HTML = r"""<!doctype html>
 
   <section id="tab-vision" class="pane">
     <div class="ctrl">
-      <h2 style="margin:0">AI Vision Snellen Eye Chart (1600×1200 PNG, 64px → 8px)</h2>
+      <h2 style="margin:0">Vision Downscaling &amp; Acuity Study (120 endpoints, 9 models, 512→1024→2400px)</h2>
       <select id="vision-select"></select>
     </div>
     <div class="takeaway">
-      <b>Identical high-contrast PNG sent with <code>detail: "high"</code> across 68 multimodal endpoints:</b>
+      <b>4-step resolution ladder (512×384 → 1024×768 → 2400×1800 default &amp; <code>detail: "high"</code>) with a 7-line forced-guess Snellen eye chart (72px → 7px):</b>
       <ul>
-        <li><b>3.52× vision-token billing spread on Qwen3.8:</b> <code>tenstorrent/fp8</code> bills 566 prompt tokens, <code>ionstream/fp8</code> bills 1,063, <code>darkbloom/fp4</code> bills 1,321 (and still gets 6/6 down to 8px!), while standard peers bill 1,991.</li>
-        <li><b>Acuity divergence on Gemma-4-26B:</b> <code>google-vertex/global</code> and <code>primeintellect/*</code> read only 4/6 lines (18px, 24/36 chars) where 9 peers read 5/6 (12px, 30–34/36 chars).</li>
+        <li><b>Up to 7.5× silent image downscaling on Qwen3.5/3.6/3.8:</b> <code>tenstorrent/fp8</code> caps at 575 tokens (even below 1024px, failing 22px text), <code>deepinfra</code>/<code>venice</code>/<code>ionstream</code> cap at 1,072 (4.0×), <code>darkbloom</code> at 1,330 (3.2×), <code>cerebras</code> at 1,828 (2.4×), and <code>nebius</code> at 2,128 (2.0×) vs. 4,300 full-res.</li>
+        <li><b>Clean families:</b> Kimi K3 (27/27 identical at 5,704–5,708 toks, 41/42), Claude Haiku 5.5 (5/5 clouds 4,871 toks, 42/42 on default), Mistral Small 3.2 (5/5 at 2,443), Gemma-4-31B (16/16). Only <code>alibaba</code> on Qwen3.8 changed tokens on <code>detail: "high"</code> (2,607 → 4,313).</li>
       </ul>
     </div>
     <div class="table" id="vision-table"></div>
@@ -688,15 +694,18 @@ Object.keys((DATA.vision || {}).models || {}).forEach(m => {
 });
 function renderVision(m) {
   const rows = ((DATA.vision || {}).models || {})[m] || [];
-  const sorted = [...rows].sort((a, b) => (b.exact_lines || 0) - (a.exact_lines || 0) || (b.chars || 0) - (a.chars || 0));
-  let h = "<table><thead><tr><th>Endpoint</th><th>Lines (L1–L6)</th><th>Finest px</th><th>Chars / 36</th><th>Billed prompt toks</th></tr></thead><tbody>";
+  const maxPt = Math.max(...rows.map(r => r.p2400h || 0), 1);
+  const sorted = [...rows].sort((a, b) => (b.chars || 0) - (a.chars || 0) || (b.p2400h || 0) - (a.p2400h || 0));
+  let h = "<table><thead><tr><th>Endpoint</th><th>512 → 1024 → 2400 (def / high)</th><th>Cap vs max</th><th>Acuity</th><th>Chars / 42</th><th>L5 (D4F8Z6) / L6 (G5J3Y9) / L7 (W2C8N5)</th></tr></thead><tbody>";
   sorted.forEach(r => {
-    const cls = r.exact_lines === 6 ? "good" : (r.exact_lines === 5 ? "ref" : "warn");
-    h += `<tr><td class="mono">${esc(r.tag)}</td>
-      <td class="mono"><span class="pill ${cls}">${r.exact_lines}/6 [${esc(r.marks)}]</span></td>
-      <td class="num">${r.finest_px ? r.finest_px + "px" : "—"}</td>
-      <td class="num">${r.chars}/36</td>
-      <td class="num">${r.ptok ?? "—"}</td></tr>`;
+    const ratio = r.p2400h ? (maxPt / r.p2400h) : 1;
+    const capHtml = ratio >= 1.3 ? `<span class="pill bad">${ratio.toFixed(1)}× smaller</span>` : `<span class="pill good">full</span>`;
+    const cls = r.lines >= 6 ? "good" : (r.lines >= 5 ? "ref" : "bad");
+    const ladder = `${r.p512 ?? "—"} → ${r.p1024 ?? "—"} → ${r.p2400d ?? "—"} / ${r.p2400h ?? "—"}`;
+    h += `<tr><td class="mono">${esc(r.tag)}</td><td class="mono">${esc(ladder)}</td><td>${capHtml}</td>
+      <td class="mono"><span class="pill ${cls}">${r.lines}/7 (${r.finest_px ? r.finest_px + "px" : "—"})</span></td>
+      <td class="num">${r.chars ?? "—"}/42</td>
+      <td class="mono">${esc(r.l5 ?? "—")} / ${esc(r.l6 ?? "—")} / ${esc(r.l7 ?? "—")}</td></tr>`;
   });
   document.getElementById("vision-table").innerHTML = h + "</tbody></table>";
 }
