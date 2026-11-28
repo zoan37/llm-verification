@@ -608,14 +608,28 @@ document.getElementById("built").textContent = DATA.built;
 const isDark = () => window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
 function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+function activateTab(tabName, updateHash) {
+  const btn = document.querySelector(`#tabs button[data-tab="${tabName}"]`);
+  const pane = document.getElementById("tab-" + tabName);
+  if (!btn || !pane) return false;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll("main section.pane").forEach(s => s.classList.remove("active"));
+  btn.classList.add("active");
+  pane.classList.add("active");
+  if (updateHash && location.hash !== "#" + tabName) {
+    history.replaceState(null, "", "#" + tabName);
+  }
+  return true;
+}
 document.querySelectorAll("#tabs button").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll("main section.pane").forEach(s => s.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-  };
+  btn.onclick = () => activateTab(btn.dataset.tab, true);
 });
+function syncTabFromHash() {
+  const h = (location.hash || "").replace(/^#/, "").trim();
+  if (h) activateTab(h, false);
+}
+window.addEventListener("hashchange", syncTabFromHash);
+syncTabFromHash();
 
 // Per-model human-readable takeaways for Cluster Heatmaps
 const CLUSTER_NOTES = {
