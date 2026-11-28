@@ -585,7 +585,7 @@ HTML = r"""<!doctype html>
     <div class="takeaway">
       <b>Three synthetic needles at 1% / 50% / 99% depth inside a 69k–82k archive (62 endpoints) + benign keyword-filter &amp; identity probes (90 endpoints):</b>
       <ul>
-        <li><b>Silent middle-out truncation caught (even with <code>transforms: []</code>):</b> <b>59/60 valid hosts</b> nailed 3/3 needles, while <b><code>open-inference/fp4</code></b> (advertising 1M context on DeepSeek V4.1 Flash) recalled 5/5 at 31k (12.2s) yet dropped <b>N25, N50, and N75</b> at 64k–69k (9.2s, faster!) while billing all 63,641–68,985 prompt tokens.</li>
+        <li><b>Silent 23.8k middle-out cap caught (even with <code>transforms: []</code>):</b> <b>59/60 valid hosts</b> nailed 3/3 needles, while <b><code>open-inference/fp4</code></b> (advertising 1M context on DeepSeek V4.1 Flash) kept an invariant <b><code>23,780 ± 15</code> tokens</b> (~11.9k start + ~11.9k end) across every cold prompt from 33k to 100k tokens, dropped the middle (<code>NOT_FOUND</code> even on a single-needle reasoning-ON control where <code>relace/fp4</code> passed in 1.77s), and reported the <code>ptok − 23,780</code> dropped tokens as <code>cached_tokens</code> (billing them at <code>$0.025/M</code>).</li>
         <li><b>Clean benign filters &amp; zero hidden date injections:</b> 0 false-positive refusals across defensive SQL-injection and naloxone pharmacology prompts, and 0 hosts injected today's live date. On Kimi K3's combined date+creator prompt, all 3 <code>wafer</code> hosts drifted to <code>"created by Anthropic"</code> (while answering <code>"Moonshot AI"</code> when asked directly).</li>
       </ul>
     </div>
