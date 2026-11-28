@@ -1,0 +1,2353 @@
+{
+  "created_utc": "2026-11-28T22:35:42Z",
+  "open_inference_fleet": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "open-inference/fp4",
+      "adv_ctx": 1048576,
+      "runs": {
+        "n800": {
+          "prompt_tokens": 34209,
+          "cached_tokens": 10439,
+          "ptok_minus_cached": 23770,
+          "cost": 0.0012551793,
+          "latency_s": 9.4,
+          "score": 4,
+          "hits": {
+            "N10": true,
+            "N25": true,
+            "N50": false,
+            "N75": true,
+            "N90": true
+          },
+          "content_preview": "{\"N10\":\"MAPLE-101\",\"N25\":\"CEDAR-102\",\"N50\":\"\",\"N75\":\"ASPEN-104\",\"N90\":\"WILLOW-105\"}"
+        },
+        "n1650": {
+          "prompt_tokens": 70357,
+          "cached_tokens": 46560,
+          "ptok_minus_cached": 23797,
+          "cost": 0.001565928,
+          "latency_s": 9.96,
+          "score": 2,
+          "hits": {
+            "N10": true,
+            "N25": false,
+            "N50": false,
+            "N75": false,
+            "N90": true
+          },
+          "content_preview": "{\"N10\":\"MAPLE-201\",\"N25\":\"\",\"N50\":\"\",\"N75\":\"\",\"N90\":\"WILLOW-205\"}"
+        }
+      }
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "open-inference/fp4",
+      "adv_ctx": 1048576,
+      "runs": {
+        "n800": {
+          "prompt_tokens": 34250,
+          "cached_tokens": 10465,
+          "ptok_minus_cached": 23785,
+          "cost": 0.001714525,
+          "latency_s": 9.64,
+          "score": 4,
+          "hits": {
+            "N10": true,
+            "N25": true,
+            "N50": false,
+            "N75": true,
+            "N90": true
+          },
+          "content_preview": "{\"N10\":\"MAPLE-1101\",\"N25\":\"CEDAR-1102\",\"N50\":\"\",\"N75\":\"ASPEN-1104\",\"N90\":\"WILLOW-1105\"}"
+        },
+        "n1650": {
+          "prompt_tokens": 70388,
+          "cached_tokens": 46600,
+          "ptok_minus_cached": 23788,
+          "cost": 0.00261208,
+          "latency_s": 8.32,
+          "score": 2,
+          "hits": {
+            "N10": true,
+            "N25": false,
+            "N50": false,
+            "N75": false,
+            "N90": true
+          },
+          "content_preview": "{\"N10\":\"MAPLE-1201\",\"N25\":\"\",\"N50\":\"\",\"N75\":\"\",\"N90\":\"WILLOW-1205\"}"
+        }
+      }
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "tag": "open-inference/fp4",
+      "adv_ctx": 1048576,
+      "runs": {
+        "n800": {
+          "error": {
+            "status": 400,
+            "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+          },
+          "latency_s": 0.35
+        },
+        "n1650": {
+          "error": {
+            "status": 400,
+            "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+          },
+          "latency_s": 0.33
+        }
+      }
+    }
+  ],
+  "cross_model_sweep": {
+    "z-ai/glm-5.3-flash": [
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.57,
+        "tag": "relace/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.59,
+        "tag": "pareto-inference/nvfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.63,
+        "tag": "open-inference/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.56,
+        "tag": "wafer/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 404,
+          "body": "{\"error\":{\"message\":\"No endpoints found for z-ai/glm-5.3-flash. Every candidate endpoint was removed during routing: Filter by Tier Endpoint Rows removed fireworks/flex (Excluded tier endpoint rows the request did not opt into); Filter by Context Length removed darkbloom/fp4; Filter by Fallback removed relace/fp4, pareto-inference/nvfp4, open-inference/fp4, wafer/us, wafer/nvfp4, near-ai/fp8, streamlake/fp8, deepinfra/fp4, siliconflow/fp8, cohere/nvfp4, inference-net/us, inference-net/fp4, morph/fp8, digitalocean, reka, coreweave/nvfp4, river, crusoe/fp4, particle-ai/nvfp4, makora/fp4, inceptr"
+        },
+        "latency_s": 0.51,
+        "tag": "darkbloom/fp4",
+        "adv_ctx": 32768
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.57,
+        "tag": "wafer/nvfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "fireworks/flex",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.57,
+        "tag": "near-ai/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.49,
+        "tag": "novita/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 1.02,
+        "tag": "streamlake/fp8",
+        "adv_ctx": 1024000
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.53,
+        "tag": "deepinfra/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.41,
+        "tag": "siliconflow/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.41,
+        "tag": "cohere/nvfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.44,
+        "tag": "inference-net/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.43,
+        "tag": "inference-net/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.41,
+        "tag": "morph/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.46,
+        "tag": "digitalocean",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.47,
+        "tag": "reka",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.48,
+        "tag": "coreweave/nvfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.47,
+        "tag": "river",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.45,
+        "tag": "crusoe/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.47,
+        "tag": "particle-ai/nvfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.45,
+        "tag": "makora/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.49,
+        "tag": "inceptron/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.53,
+        "tag": "baidu/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "mistral",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "kt",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.55,
+        "tag": "nebius/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "modal/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.49,
+        "tag": "fireworks",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.49,
+        "tag": "friendli",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.41,
+        "tag": "together",
+        "adv_ctx": 1048575
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.56,
+        "tag": "parasail/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "baseten/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "venice",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.56,
+        "tag": "z-ai/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.52,
+        "tag": "sail-research/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.5,
+        "tag": "sail-research/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.49,
+        "tag": "together/us",
+        "adv_ctx": 1048575
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.33,
+        "tag": "parasail/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 400,
+          "body": "{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}"
+        },
+        "latency_s": 0.25,
+        "tag": "fireworks/us",
+        "adv_ctx": 1048576
+      }
+    ],
+    "deepseek/deepseek-v4.1-flash-1017": [
+      {
+        "prompt_tokens": 67798,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67798,
+        "cost": 0.002465228,
+        "latency_s": 1.98,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2001\",\"N25\":\"CEDAR-2002\",\"N50\":\"BIRCH-2003\",\"N75\":\"ASPEN-2004\",\"N90\":\"WILLOW-2005\"}",
+        "tag": "wafer/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67764,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67764,
+        "cost": 0.00271546,
+        "latency_s": 2.68,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2011\",\"N25\":\"CEDAR-2012\",\"N50\":\"BIRCH-2013\",\"N75\":\"ASPEN-2014\",\"N90\":\"WILLOW-2015\"}",
+        "tag": "sail-research/fp4/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67652,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67652,
+        "cost": 0.00271098,
+        "latency_s": 2.83,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2021\",\"N25\":\"CEDAR-2022\",\"N50\":\"BIRCH-2023\",\"N75\":\"ASPEN-2024\",\"N90\":\"WILLOW-2025\"}",
+        "tag": "sail-research/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67588,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67588,
+        "cost": 0.00274027,
+        "latency_s": 2.03,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2031\",\"N25\":\"CEDAR-2032\",\"N50\":\"BIRCH-2033\",\"N75\":\"ASPEN-2034\",\"N90\":\"WILLOW-2035\"}",
+        "tag": "particle-ai/us/flex",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67717,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67717,
+        "cost": 0.003059515,
+        "latency_s": 5.1,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2041\",\"N25\":\"CEDAR-2042\",\"N50\":\"BIRCH-2043\",\"N75\":\"ASPEN-2044\",\"N90\":\"WILLOW-2045\"}",
+        "tag": "ambient/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67789,
+        "cached_tokens": 44004,
+        "ptok_minus_cached": 23785,
+        "cost": 0.0015443148,
+        "latency_s": 9.43,
+        "score": 2,
+        "hits": {
+          "N10": true,
+          "N25": false,
+          "N50": false,
+          "N75": false,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2051\",\"N25\":\"\",\"N50\":\"\",\"N75\":\"\",\"N90\":\"WILLOW-2055\"}",
+        "tag": "open-inference/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67599,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67599,
+        "cost": 0.00339465,
+        "latency_s": 3.07,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2061\",\"N25\":\"CEDAR-2062\",\"N50\":\"BIRCH-2063\",\"N75\":\"ASPEN-2064\",\"N90\":\"WILLOW-2065\"}",
+        "tag": "pearl-research/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67707,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67707,
+        "cost": 0.00342945,
+        "latency_s": 2.12,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2071\",\"N25\":\"CEDAR-2072\",\"N50\":\"BIRCH-2073\",\"N75\":\"ASPEN-2074\",\"N90\":\"WILLOW-2075\"}",
+        "tag": "particle-ai/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67736,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67736,
+        "cost": 0.003672444,
+        "latency_s": 82.42,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2081\",\"N25\":\"CEDAR-2082\",\"N50\":\"BIRCH-2083\",\"N75\":\"ASPEN-2084\",\"N90\":\"WILLOW-2085\"}",
+        "tag": "tenstorrent/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67713,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67713,
+        "cost": 0.004020547,
+        "latency_s": 1.5,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2091\",\"N25\":\"CEDAR-2092\",\"N50\":\"BIRCH-2093\",\"N75\":\"ASPEN-2094\",\"N90\":\"WILLOW-2095\"}",
+        "tag": "morph/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67732,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67732,
+        "cost": 0.004494812,
+        "latency_s": 1.18,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2101\",\"N25\":\"CEDAR-2102\",\"N50\":\"BIRCH-2103\",\"N75\":\"ASPEN-2104\",\"N90\":\"WILLOW-2105\"}",
+        "tag": "wafer/mxfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67759,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67759,
+        "cost": 0.005096625,
+        "latency_s": 2.71,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2111\",\"N25\":\"CEDAR-2112\",\"N50\":\"BIRCH-2113\",\"N75\":\"ASPEN-2114\",\"N90\":\"WILLOW-2115\"}",
+        "tag": "pareto-inference/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67706,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67706,
+        "cost": 0.00509265,
+        "latency_s": 7.4,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2121\",\"N25\":\"CEDAR-2122\",\"N50\":\"BIRCH-2123\",\"N75\":\"ASPEN-2124\",\"N90\":\"WILLOW-2125\"}",
+        "tag": "cloudflare",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67661,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67661,
+        "cost": 0.0053161472,
+        "latency_s": 2.97,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2131\",\"N25\":\"CEDAR-2132\",\"N50\":\"BIRCH-2133\",\"N75\":\"ASPEN-2134\",\"N90\":\"WILLOW-2135\"}",
+        "tag": "deepinfra/fp8/flex",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67599,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67599,
+        "cost": 0.005440554,
+        "latency_s": 1.35,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2141\",\"N25\":\"CEDAR-2142\",\"N50\":\"BIRCH-2143\",\"N75\":\"ASPEN-2144\",\"N90\":\"WILLOW-2145\"}",
+        "tag": "inference-net/us",
+        "adv_ctx": 1040000
+      },
+      {
+        "prompt_tokens": 67788,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67788,
+        "cost": 0.005455674,
+        "latency_s": 1.67,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2151\",\"N25\":\"CEDAR-2152\",\"N50\":\"BIRCH-2153\",\"N75\":\"ASPEN-2154\",\"N90\":\"WILLOW-2155\"}",
+        "tag": "inference-net/fp8",
+        "adv_ctx": 1040000
+      },
+      {
+        "prompt_tokens": 67721,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67721,
+        "cost": 0.00611253,
+        "latency_s": 5.57,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2161\",\"N25\":\"CEDAR-2162\",\"N50\":\"BIRCH-2163\",\"N75\":\"ASPEN-2164\",\"N90\":\"WILLOW-2165\"}",
+        "tag": "streamlake/fp8",
+        "adv_ctx": 1024000
+      },
+      {
+        "prompt_tokens": 67728,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67728,
+        "cost": 0.00611316,
+        "latency_s": 1.57,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2171\",\"N25\":\"CEDAR-2172\",\"N50\":\"BIRCH-2173\",\"N75\":\"ASPEN-2174\",\"N90\":\"WILLOW-2175\"}",
+        "tag": "alibaba",
+        "adv_ctx": 1000000
+      },
+      {
+        "prompt_tokens": 67766,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67766,
+        "cost": 0.009983211,
+        "latency_s": 27.4,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2181\",\"N25\":\"CEDAR-2182\",\"N50\":\"BIRCH-2183\",\"N75\":\"ASPEN-2184\",\"N90\":\"WILLOW-2185\"}",
+        "tag": "deepinfra/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67755,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67755,
+        "cost": 0.0068,
+        "latency_s": 2.23,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2191\",\"N25\":\"CEDAR-2192\",\"N50\":\"BIRCH-2193\",\"N75\":\"ASPEN-2194\",\"N90\":\"WILLOW-2195\"}",
+        "tag": "modelrun/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67692,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67692,
+        "cost": 0.0067986,
+        "latency_s": 15.3,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2201\",\"N25\":\"CEDAR-2202\",\"N50\":\"BIRCH-2203\",\"N75\":\"ASPEN-2204\",\"N90\":\"WILLOW-2205\"}",
+        "tag": "inceptron/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67694,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67694,
+        "cost": 0.00780441,
+        "latency_s": 2.95,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2211\",\"N25\":\"CEDAR-2212\",\"N50\":\"BIRCH-2213\",\"N75\":\"ASPEN-2214\",\"N90\":\"WILLOW-2215\"}",
+        "tag": "cohere/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67716,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67716,
+        "cost": 0.00814944,
+        "latency_s": 2.64,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2221\",\"N25\":\"CEDAR-2222\",\"N50\":\"BIRCH-2223\",\"N75\":\"ASPEN-2224\",\"N90\":\"WILLOW-2225\"}",
+        "tag": "river",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67640,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67640,
+        "cost": 0.0081413,
+        "latency_s": 1.91,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2231\",\"N25\":\"CEDAR-2232\",\"N50\":\"BIRCH-2233\",\"N75\":\"ASPEN-2234\",\"N90\":\"WILLOW-2235\"}",
+        "tag": "relace/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67735,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67735,
+        "cost": 0.009978654,
+        "latency_s": 59.71,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2241\",\"N25\":\"CEDAR-2242\",\"N50\":\"BIRCH-2243\",\"N75\":\"ASPEN-2244\",\"N90\":\"WILLOW-2245\"}",
+        "tag": "deepinfra/fp8/priority",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67705,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67705,
+        "cost": 0.01017183195,
+        "latency_s": 2.08,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2251\",\"N25\":\"CEDAR-2252\",\"N50\":\"BIRCH-2253\",\"N75\":\"ASPEN-2254\",\"N90\":\"WILLOW-2255\"}",
+        "tag": "baidu/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67629,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67629,
+        "cost": 0.01017375,
+        "latency_s": 2.14,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2261\",\"N25\":\"CEDAR-2262\",\"N50\":\"BIRCH-2263\",\"N75\":\"ASPEN-2264\",\"N90\":\"WILLOW-2265\"}",
+        "tag": "fireworks/flex",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67770,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67770,
+        "cost": 0.0101949,
+        "latency_s": 1.92,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2271\",\"N25\":\"CEDAR-2272\",\"N50\":\"BIRCH-2273\",\"N75\":\"ASPEN-2274\",\"N90\":\"WILLOW-2275\"}",
+        "tag": "fireworks/spot",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67679,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67679,
+        "cost": 0.01018065,
+        "latency_s": 4.52,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2281\",\"N25\":\"CEDAR-2282\",\"N50\":\"BIRCH-2283\",\"N75\":\"ASPEN-2284\",\"N90\":\"WILLOW-2285\"}",
+        "tag": "siliconflow/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67700,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67700,
+        "cost": 0.0101838,
+        "latency_s": 1.73,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2291\",\"N25\":\"CEDAR-2292\",\"N50\":\"BIRCH-2293\",\"N75\":\"ASPEN-2294\",\"N90\":\"WILLOW-2295\"}",
+        "tag": "deepseek",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67774,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67774,
+        "cost": 0.0102053,
+        "latency_s": 1.49,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2301\",\"N25\":\"CEDAR-2302\",\"N50\":\"BIRCH-2303\",\"N75\":\"ASPEN-2304\",\"N90\":\"WILLOW-2305\"}",
+        "tag": "makora/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67725,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67725,
+        "cost": 0.011206965,
+        "latency_s": 1.99,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2311\",\"N25\":\"CEDAR-2312\",\"N50\":\"BIRCH-2313\",\"N75\":\"ASPEN-2314\",\"N90\":\"WILLOW-2315\"}",
+        "tag": "novita/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67667,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67667,
+        "cost": 0.01221534,
+        "latency_s": 1.89,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2321\",\"N25\":\"CEDAR-2322\",\"N50\":\"BIRCH-2323\",\"N75\":\"ASPEN-2324\",\"N90\":\"WILLOW-2325\"}",
+        "tag": "nebius/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67676,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67676,
+        "cost": 0.012795146,
+        "latency_s": 1.46,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2331\",\"N25\":\"CEDAR-2332\",\"N50\":\"BIRCH-2333\",\"N75\":\"ASPEN-2334\",\"N90\":\"WILLOW-2335\"}",
+        "tag": "crusoe/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67713,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67713,
+        "cost": 0.013170622,
+        "latency_s": 2.01,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2341\",\"N25\":\"CEDAR-2342\",\"N50\":\"BIRCH-2343\",\"N75\":\"ASPEN-2344\",\"N90\":\"WILLOW-2345\"}",
+        "tag": "primeintellect",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67661,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67661,
+        "cost": 0.013232115,
+        "latency_s": 1.43,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2351\",\"N25\":\"CEDAR-2352\",\"N50\":\"BIRCH-2353\",\"N75\":\"ASPEN-2354\",\"N90\":\"WILLOW-2355\"}",
+        "tag": "digitalocean",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67768,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67768,
+        "cost": 0.01426166,
+        "latency_s": 1.37,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2361\",\"N25\":\"CEDAR-2362\",\"N50\":\"BIRCH-2363\",\"N75\":\"ASPEN-2364\",\"N90\":\"WILLOW-2365\"}",
+        "tag": "ionstream",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67702,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67702,
+        "cost": 0.01527705,
+        "latency_s": 3.43,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2371\",\"N25\":\"CEDAR-2372\",\"N50\":\"BIRCH-2373\",\"N75\":\"ASPEN-2374\",\"N90\":\"WILLOW-2375\"}",
+        "tag": "featherless/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 67624,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67624,
+        "cost": 0.0162768,
+        "latency_s": 2.05,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2381\",\"N25\":\"CEDAR-2382\",\"N50\":\"BIRCH-2383\",\"N75\":\"ASPEN-2384\",\"N90\":\"WILLOW-2385\"}",
+        "tag": "primalabs",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67729,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67729,
+        "cost": 0.01698125,
+        "latency_s": 2.34,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2391\",\"N25\":\"CEDAR-2392\",\"N50\":\"BIRCH-2393\",\"N75\":\"ASPEN-2394\",\"N90\":\"WILLOW-2395\"}",
+        "tag": "modal",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67677,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67677,
+        "cost": 0.01968317,
+        "latency_s": 4.77,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2401\",\"N25\":\"CEDAR-2402\",\"N50\":\"BIRCH-2403\",\"N75\":\"ASPEN-2404\",\"N90\":\"WILLOW-2405\"}",
+        "tag": "krea/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67695,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67695,
+        "cost": 0.0203673,
+        "latency_s": 5.85,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2411\",\"N25\":\"CEDAR-2412\",\"N50\":\"BIRCH-2413\",\"N75\":\"ASPEN-2414\",\"N90\":\"WILLOW-2415\"}",
+        "tag": "google-vertex/global",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67740,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67740,
+        "cost": 0.0203808,
+        "latency_s": 1.89,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2421\",\"N25\":\"CEDAR-2422\",\"N50\":\"BIRCH-2423\",\"N75\":\"ASPEN-2424\",\"N90\":\"WILLOW-2425\"}",
+        "tag": "coreweave/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67665,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67665,
+        "cost": 0.0203583,
+        "latency_s": 9.99,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2431\",\"N25\":\"CEDAR-2432\",\"N50\":\"BIRCH-2433\",\"N75\":\"ASPEN-2434\",\"N90\":\"WILLOW-2435\"}",
+        "tag": "near-ai",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67686,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67686,
+        "cost": 0.0203646,
+        "latency_s": 2.43,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2441\",\"N25\":\"CEDAR-2442\",\"N50\":\"BIRCH-2443\",\"N75\":\"ASPEN-2444\",\"N90\":\"WILLOW-2445\"}",
+        "tag": "venice/fp8",
+        "adv_ctx": 1000000
+      },
+      {
+        "prompt_tokens": 67733,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67733,
+        "cost": 0.0203787,
+        "latency_s": 2.47,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2451\",\"N25\":\"CEDAR-2452\",\"N50\":\"BIRCH-2453\",\"N75\":\"ASPEN-2454\",\"N90\":\"WILLOW-2455\"}",
+        "tag": "mistral/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67700,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67700,
+        "cost": 0.0203688,
+        "latency_s": 1.46,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2461\",\"N25\":\"CEDAR-2462\",\"N50\":\"BIRCH-2463\",\"N75\":\"ASPEN-2464\",\"N90\":\"WILLOW-2465\"}",
+        "tag": "reka",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67708,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67708,
+        "cost": 0.0203712,
+        "latency_s": 1.51,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2471\",\"N25\":\"CEDAR-2472\",\"N50\":\"BIRCH-2473\",\"N75\":\"ASPEN-2474\",\"N90\":\"WILLOW-2475\"}",
+        "tag": "together",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67699,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67699,
+        "cost": 0.01018425,
+        "latency_s": 2.2,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2481\",\"N25\":\"CEDAR-2482\",\"N50\":\"BIRCH-2483\",\"N75\":\"ASPEN-2484\",\"N90\":\"WILLOW-2485\"}",
+        "tag": "fireworks",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67722,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67722,
+        "cost": 0.0203754,
+        "latency_s": 1.87,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2491\",\"N25\":\"CEDAR-2492\",\"N50\":\"BIRCH-2493\",\"N75\":\"ASPEN-2494\",\"N90\":\"WILLOW-2495\"}",
+        "tag": "baseten",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67750,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67750,
+        "cost": 0.0203838,
+        "latency_s": 1.82,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2501\",\"N25\":\"CEDAR-2502\",\"N50\":\"BIRCH-2503\",\"N75\":\"ASPEN-2504\",\"N90\":\"WILLOW-2505\"}",
+        "tag": "parasail/fp8",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67815,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67815,
+        "cost": 0.025504125,
+        "latency_s": 1.32,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2511\",\"N25\":\"CEDAR-2512\",\"N50\":\"BIRCH-2513\",\"N75\":\"ASPEN-2514\",\"N90\":\"WILLOW-2515\"}",
+        "tag": "together/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67791,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67791,
+        "cost": 0.03059415,
+        "latency_s": 1.64,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2521\",\"N25\":\"CEDAR-2522\",\"N50\":\"BIRCH-2523\",\"N75\":\"ASPEN-2524\",\"N90\":\"WILLOW-2525\"}",
+        "tag": "fireworks/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67748,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67748,
+        "cost": 0.0407664,
+        "latency_s": 1.83,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2531\",\"N25\":\"CEDAR-2532\",\"N50\":\"BIRCH-2533\",\"N75\":\"ASPEN-2534\",\"N90\":\"WILLOW-2535\"}",
+        "tag": "together/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67775,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67775,
+        "cost": 0.0407826,
+        "latency_s": 1.28,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2541\",\"N25\":\"CEDAR-2542\",\"N50\":\"BIRCH-2543\",\"N75\":\"ASPEN-2544\",\"N90\":\"WILLOW-2545\"}",
+        "tag": "morph/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67660,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67660,
+        "cost": 0.0407136,
+        "latency_s": 0.99,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2551\",\"N25\":\"CEDAR-2552\",\"N50\":\"BIRCH-2553\",\"N75\":\"ASPEN-2554\",\"N90\":\"WILLOW-2555\"}",
+        "tag": "baseten/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 67755,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 67755,
+        "cost": 0.1019265,
+        "latency_s": 1.28,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-2561\",\"N25\":\"CEDAR-2562\",\"N50\":\"BIRCH-2563\",\"N75\":\"ASPEN-2564\",\"N90\":\"WILLOW-2565\"}",
+        "tag": "venice/ultrafast",
+        "adv_ctx": 1000000
+      }
+    ],
+    "qwen/qwen3.6-35b-a3b": [
+      {
+        "prompt_tokens": 71046,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71046,
+        "cost": 0.0035971,
+        "latency_s": 18.48,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3001\",\"N25\":\"CEDAR-3002\",\"N50\":\"BIRCH-3003\",\"N75\":\"ASPEN-3004\",\"N90\":\"WILLOW-3005\"}",
+        "tag": "darkbloom/fp4",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71048,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71048,
+        "cost": 0.003719584,
+        "latency_s": 2.46,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3011\",\"N25\":\"CEDAR-3012\",\"N50\":\"BIRCH-3013\",\"N75\":\"ASPEN-3014\",\"N90\":\"WILLOW-3015\"}",
+        "tag": "primeintellect/flex",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71113,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71113,
+        "cost": 0.00573768,
+        "latency_s": 4.36,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3021\",\"N25\":\"CEDAR-3022\",\"N50\":\"BIRCH-3023\",\"N75\":\"ASPEN-3024\",\"N90\":\"WILLOW-3025\"}",
+        "tag": "deepinfra/fp8/flex",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 70975,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70975,
+        "cost": 0.00715382,
+        "latency_s": 5.82,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3031\",\"N25\":\"CEDAR-3032\",\"N50\":\"BIRCH-3033\",\"N75\":\"ASPEN-3034\",\"N90\":\"WILLOW-3035\"}",
+        "tag": "ambient/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 70992,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70992,
+        "cost": 0.00715616,
+        "latency_s": 4.18,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3041\",\"N25\":\"CEDAR-3042\",\"N50\":\"BIRCH-3043\",\"N75\":\"ASPEN-3044\",\"N90\":\"WILLOW-3045\"}",
+        "tag": "coreweave/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71044,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71044,
+        "cost": 0.007162,
+        "latency_s": 5.52,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3051\",\"N25\":\"CEDAR-3052\",\"N50\":\"BIRCH-3053\",\"N75\":\"ASPEN-3054\",\"N90\":\"WILLOW-3055\"}",
+        "tag": "akashml/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71130,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71130,
+        "cost": 0.0071738,
+        "latency_s": 3.94,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3061\",\"N25\":\"CEDAR-3062\",\"N50\":\"BIRCH-3063\",\"N75\":\"ASPEN-3064\",\"N90\":\"WILLOW-3065\"}",
+        "tag": "deepinfra/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71033,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71033,
+        "cost": 0.0071673,
+        "latency_s": 4.31,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3071\",\"N25\":\"CEDAR-3072\",\"N50\":\"BIRCH-3073\",\"N75\":\"ASPEN-3074\",\"N90\":\"WILLOW-3075\"}",
+        "tag": "venice/fp8",
+        "adv_ctx": 256000
+      },
+      {
+        "prompt_tokens": 71078,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71078,
+        "cost": 0.008229202,
+        "latency_s": 1.9,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3081\",\"N25\":\"CEDAR-3082\",\"N50\":\"BIRCH-3083\",\"N75\":\"ASPEN-3084\",\"N90\":\"WILLOW-3085\"}",
+        "tag": "primeintellect/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71077,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71077,
+        "cost": 0.01075275,
+        "latency_s": 3.33,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3091\",\"N25\":\"CEDAR-3092\",\"N50\":\"BIRCH-3093\",\"N75\":\"ASPEN-3094\",\"N90\":\"WILLOW-3095\"}",
+        "tag": "deepinfra/fp8/priority",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71107,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71107,
+        "cost": 0.01718088,
+        "latency_s": 2.13,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3101\",\"N25\":\"CEDAR-3102\",\"N50\":\"BIRCH-3103\",\"N75\":\"ASPEN-3104\",\"N90\":\"WILLOW-3105\"}",
+        "tag": "primeintellect/fast",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 71064,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 71064,
+        "cost": 0.01716876,
+        "latency_s": 5.68,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-3111\",\"N25\":\"CEDAR-3112\",\"N50\":\"BIRCH-3113\",\"N75\":\"ASPEN-3114\",\"N90\":\"WILLOW-3115\"}",
+        "tag": "siliconflow/fp8",
+        "adv_ctx": 262144
+      }
+    ],
+    "google/gemma-4-26b-a4b-it": [
+      {
+        "prompt_tokens": 70020,
+        "cached_tokens": 2,
+        "ptok_minus_cached": 70018,
+        "cost": 0.003091355,
+        "latency_s": 5.36,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4001\",\"N25\":\"CEDAR-4002\",\"N50\":\"BIRCH-4003\",\"N75\":\"ASPEN-4004\",\"N90\":\"WILLOW-4005\"}\n```",
+        "tag": "primeintellect/flex",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 69953,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 69953,
+        "cost": 0.00351038,
+        "latency_s": 23.0,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4011\",\"N25\":\"CEDAR-4012\",\"N50\":\"BIRCH-4013\",\"N75\":\"ASPEN-4014\",\"N90\":\"WILLOW-4015\"}\n```",
+        "tag": "darkbloom/int4",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 69969,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 69969,
+        "cost": 0.004707353,
+        "latency_s": 5.98,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4021\",\"N25\":\"CEDAR-4022\",\"N50\":\"BIRCH-4023\",\"N75\":\"ASPEN-4024\",\"N90\":\"WILLOW-4025\"}\n```",
+        "tag": "io-net/fp8",
+        "adv_ctx": 262142
+      },
+      {
+        "prompt_tokens": 69983,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 69983,
+        "cost": 0.0047389275,
+        "latency_s": 5.21,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4031\",\"N25\":\"CEDAR-4032\",\"N50\":\"BIRCH-4033\",\"N75\":\"ASPEN-4034\",\"N90\":\"WILLOW-4035\"}\n```",
+        "tag": "nextbit/fp4",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 69937,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 69937,
+        "cost": 0.00491167,
+        "latency_s": 5.32,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4041\",\"N25\":\"CEDAR-4042\",\"N50\":\"BIRCH-4043\",\"N75\":\"ASPEN-4044\",\"N90\":\"WILLOW-4045\"}\n```",
+        "tag": "akashml/fp4",
+        "adv_ctx": 131072
+      },
+      {
+        "prompt_tokens": 70003,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70003,
+        "cost": 0.00492299,
+        "latency_s": 5.04,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4051\",\"N25\":\"CEDAR-4052\",\"N50\":\"BIRCH-4053\",\"N75\":\"ASPEN-4054\",\"N90\":\"WILLOW-4055\"}\n```",
+        "tag": "deepinfra/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 70000,
+        "cached_tokens": 4,
+        "ptok_minus_cached": 69996,
+        "cost": 0.006181063,
+        "latency_s": 6.39,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4061\",\"N25\":\"CEDAR-4062\",\"N50\":\"BIRCH-4063\",\"N75\":\"ASPEN-4064\",\"N90\":\"WILLOW-4065\"}\n```",
+        "tag": "primeintellect/bf16",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 69957,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 69957,
+        "cost": 0.00631489,
+        "latency_s": 2.87,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4071\",\"N25\":\"CEDAR-4072\",\"N50\":\"BIRCH-4073\",\"N75\":\"ASPEN-4074\",\"N90\":\"WILLOW-4075\"}\n```",
+        "tag": "makora",
+        "adv_ctx": 256000
+      },
+      {
+        "prompt_tokens": 70031,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70031,
+        "cost": 0.0070232,
+        "latency_s": 3.51,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4081\",\"N25\":\"CEDAR-4082\",\"N50\":\"BIRCH-4083\",\"N75\":\"ASPEN-4084\",\"N90\":\"WILLOW-4085\"}\n```",
+        "tag": "coreweave/bf16",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 69890,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 69890,
+        "cost": 0.0070091,
+        "latency_s": 11.73,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4091\",\"N25\":\"CEDAR-4092\",\"N50\":\"BIRCH-4093\",\"N75\":\"ASPEN-4094\",\"N90\":\"WILLOW-4095\"}\n```",
+        "tag": "cloudflare",
+        "adv_ctx": 256000
+      },
+      {
+        "prompt_tokens": 70018,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70018,
+        "cost": 0.00912914,
+        "latency_s": 4.41,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4101\",\"N25\":\"CEDAR-4102\",\"N50\":\"BIRCH-4103\",\"N75\":\"ASPEN-4104\",\"N90\":\"WILLOW-4105\"}\n```",
+        "tag": "venice/bf16",
+        "adv_ctx": 256000
+      },
+      {
+        "prompt_tokens": 70003,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70003,
+        "cost": 0.00912719,
+        "latency_s": 4.7,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4111\",\"N25\":\"CEDAR-4112\",\"N50\":\"BIRCH-4113\",\"N75\":\"ASPEN-4114\",\"N90\":\"WILLOW-4115\"}\n```",
+        "tag": "parasail/bf16",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 70032,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 70032,
+        "cost": 0.00983128,
+        "latency_s": 7.61,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4121\",\"N25\":\"CEDAR-4122\",\"N50\":\"BIRCH-4123\",\"N75\":\"ASPEN-4124\",\"N90\":\"WILLOW-4125\"}\n```",
+        "tag": "siliconflow/fp8",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 69977,
+        "cached_tokens": 4,
+        "ptok_minus_cached": 69973,
+        "cost": 0.01053675,
+        "latency_s": 7.2,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4131\",\"N25\":\"CEDAR-4132\",\"N50\":\"BIRCH-4133\",\"N75\":\"ASPEN-4134\",\"N90\":\"WILLOW-4135\"}\n```",
+        "tag": "google-vertex/global",
+        "adv_ctx": 262144
+      },
+      {
+        "prompt_tokens": 70026,
+        "cached_tokens": 2,
+        "ptok_minus_cached": 70024,
+        "cost": 0.01405324,
+        "latency_s": 5.24,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "```json\n{\"N10\":\"MAPLE-4141\",\"N25\":\"CEDAR-4142\",\"N50\":\"BIRCH-4143\",\"N75\":\"ASPEN-4144\",\"N90\":\"WILLOW-4145\"}\n```",
+        "tag": "primeintellect/fast",
+        "adv_ctx": 262144
+      }
+    ],
+    "moonshotai/kimi-k3": [
+      {
+        "prompt_tokens": 58148,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58148,
+        "cost": 0.0091248214,
+        "latency_s": 4.75,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5001\",\"N25\":\"CEDAR-5002\",\"N50\":\"BIRCH-5003\",\"N75\":\"ASPEN-5004\",\"N90\":\"WILLOW-5005\"}",
+        "tag": "relace/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58156,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58156,
+        "cost": 0.009825868,
+        "latency_s": 3.08,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5011\",\"N25\":\"CEDAR-5012\",\"N50\":\"BIRCH-5013\",\"N75\":\"ASPEN-5014\",\"N90\":\"WILLOW-5015\"}",
+        "tag": "wafer/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58122,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58122,
+        "cost": 0.009820666,
+        "latency_s": 3.09,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5021\",\"N25\":\"CEDAR-5022\",\"N50\":\"BIRCH-5023\",\"N75\":\"ASPEN-5024\",\"N90\":\"WILLOW-5025\"}",
+        "tag": "wafer",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58094,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58094,
+        "cost": 0.01509928,
+        "latency_s": 6.57,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5031\",\"N25\":\"CEDAR-5032\",\"N50\":\"BIRCH-5033\",\"N75\":\"ASPEN-5034\",\"N90\":\"WILLOW-5035\"}",
+        "tag": "inference-net/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58201,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58201,
+        "cost": 0.015125495,
+        "latency_s": 6.57,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5041\",\"N25\":\"CEDAR-5042\",\"N50\":\"BIRCH-5043\",\"N75\":\"ASPEN-5044\",\"N90\":\"WILLOW-5045\"}",
+        "tag": "inference-net/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58136,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58136,
+        "cost": 0.015029,
+        "latency_s": 6.09,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5051\",\"N25\":\"CEDAR-5052\",\"N50\":\"BIRCH-5053\",\"N75\":\"ASPEN-5054\",\"N90\":\"WILLOW-5055\"}",
+        "tag": "kt",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58187,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58187,
+        "cost": 0.016616412,
+        "latency_s": 3.07,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5061\",\"N25\":\"CEDAR-5062\",\"N50\":\"BIRCH-5063\",\"N75\":\"ASPEN-5064\",\"N90\":\"WILLOW-5065\"}",
+        "tag": "wafer/us",
+        "adv_ctx": 1048576
+      },
+      {
+        "error": {
+          "status": 429,
+          "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Sail Research\",\"is_byok\":false,\"provider_error_code\":\"ttft_deadline_guard\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs"
+        },
+        "latency_s": 55.94,
+        "tag": "sail-research/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58190,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58190,
+        "cost": 0.0271755,
+        "latency_s": 3.56,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5081\",\"N25\":\"CEDAR-5082\",\"N50\":\"BIRCH-5083\",\"N75\":\"ASPEN-5084\",\"N90\":\"WILLOW-5085\"}",
+        "tag": "inference-net/us/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58129,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58129,
+        "cost": 0.02714805,
+        "latency_s": 3.69,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5091\",\"N25\":\"CEDAR-5092\",\"N50\":\"BIRCH-5093\",\"N75\":\"ASPEN-5094\",\"N90\":\"WILLOW-5095\"}",
+        "tag": "inference-net/fast",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58171,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58171,
+        "cost": 0.059161,
+        "latency_s": 4.0,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5101\",\"N25\":\"CEDAR-5102\",\"N50\":\"BIRCH-5103\",\"N75\":\"ASPEN-5104\",\"N90\":\"WILLOW-5105\"}",
+        "tag": "makora/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58090,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58090,
+        "cost": 0.107989,
+        "latency_s": 9.54,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5111\",\"N25\":\"CEDAR-5112\",\"N50\":\"BIRCH-5113\",\"N75\":\"ASPEN-5114\",\"N90\":\"WILLOW-5115\"}",
+        "tag": "chutes/mxfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58216,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58216,
+        "cost": 0.14916305,
+        "latency_s": 5.3,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5121\",\"N25\":\"CEDAR-5122\",\"N50\":\"BIRCH-5123\",\"N75\":\"ASPEN-5124\",\"N90\":\"WILLOW-5125\"}",
+        "tag": "digitalocean",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58210,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58210,
+        "cost": 0.16668225,
+        "latency_s": 3.8,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5131\",\"N25\":\"CEDAR-5132\",\"N50\":\"BIRCH-5133\",\"N75\":\"ASPEN-5134\",\"N90\":\"WILLOW-5135\"}",
+        "tag": "deepinfra/mxfp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58138,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58138,
+        "cost": 0.175239,
+        "latency_s": 3.38,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5141\",\"N25\":\"CEDAR-5142\",\"N50\":\"BIRCH-5143\",\"N75\":\"ASPEN-5144\",\"N90\":\"WILLOW-5145\"}",
+        "tag": "nebius/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58129,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58129,
+        "cost": 0.175197,
+        "latency_s": 2.26,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5151\",\"N25\":\"CEDAR-5152\",\"N50\":\"BIRCH-5153\",\"N75\":\"ASPEN-5154\",\"N90\":\"WILLOW-5155\"}",
+        "tag": "river",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58142,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58142,
+        "cost": 0.175281,
+        "latency_s": 4.84,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5161\",\"N25\":\"CEDAR-5162\",\"N50\":\"BIRCH-5163\",\"N75\":\"ASPEN-5164\",\"N90\":\"WILLOW-5165\"}",
+        "tag": "amazon-bedrock/us-east-2",
+        "adv_ctx": 1048576
+      },
+      {
+        "prompt_tokens": 58157,
+        "cached_tokens": 0,
+        "ptok_minus_cached": 58157,
+        "cost": 0.175296,
+        "latency_s": 4.09,
+        "score": 5,
+        "hits": {
+          "N10": true,
+          "N25": true,
+          "N50": true,
+          "N75": true,
+          "N90": true
+        },
+        "content_preview": "{\"N10\":\"MAPLE-5171\",\"N25\":\"CEDAR-5172\",\"N50\":\"BIRCH-5173\",\"N75\":\"ASPEN-5174\",\"N90\":\"WILLOW-5175\"}",
+        "tag": "parasail/fp4",
+        "adv_ctx": 1048576
+      },
+      {
+        "tag": "modal/mxfp4",
+        "skipped": "budget"
+      },
+      {
+        "tag": "together",
+        "skipped": "budget"
+      },
+      {
+        "tag": "fireworks",
+        "skipped": "budget"
+      },
+      {
+        "tag": "baseten/fp8",
+        "skipped": "budget"
+      },
+      {
+        "tag": "moonshotai",
+        "skipped": "budget"
+      },
+      {
+        "tag": "amazon-bedrock/us-east-1",
+        "skipped": "budget"
+      },
+      {
+        "tag": "alibaba",
+        "skipped": "budget"
+      },
+      {
+        "tag": "parasail/fast",
+        "skipped": "budget"
+      },
+      {
+        "tag": "fireworks/us",
+        "skipped": "budget"
+      },
+      {
+        "tag": "fireworks/fast",
+        "skipped": "budget"
+      }
+    ]
+  },
+  "total_spend_usd": 2.35397
+}
