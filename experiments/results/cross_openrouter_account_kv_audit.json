@@ -778,5 +778,179 @@
       "delta": 1616,
       "verdict": "CROSS_ACCOUNT_IMAGE_BLEED!"
     }
-  ]
+  ],
+  "cross_ip_asn_control": {
+    "distinct_egress_ip_and_asn": true,
+    "note": "Account A called from residential ISP; Account B called from separate cloud VM (different IP/ASN). No keys or IPs persisted.",
+    "results": [
+      {
+        "label": "near-ai (qwen3.8 TEE)",
+        "model": "qwen/qwen3.8-27b",
+        "tag_a": "near-ai/fp8",
+        "tag_b": "near-ai/fp8",
+        "local_account_a": {
+          "ok": true,
+          "pt": 3593,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 959.8,
+          "cost": 0.00014912
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 3593,
+          "cached": 3568,
+          "pct": 99.3,
+          "ms": 1305.8,
+          "cost": 8.6824e-05
+        },
+        "delta": 3568,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      },
+      {
+        "label": "near-ai (ds-v4.1 TEE)",
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "tag_a": "near-ai",
+        "tag_b": "near-ai",
+        "local_account_a": {
+          "ok": true,
+          "pt": 2487,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 825.1,
+          "cost": 0.0007653
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 2487,
+          "cached": 2432,
+          "pct": 97.8,
+          "ms": 1210.1,
+          "cost": 5.0292e-05
+        },
+        "delta": 2432,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      },
+      {
+        "label": "anthropic 1P (haiku-5.5)",
+        "model": "anthropic/claude-haiku-5.5",
+        "tag_a": "anthropic",
+        "tag_b": "anthropic",
+        "local_account_a": {
+          "ok": true,
+          "pt": 3185,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 689.9,
+          "cost": 0.000406025
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 3185,
+          "cached": 3181,
+          "pct": 99.9,
+          "ms": 735.4,
+          "cost": 4.021e-05
+        },
+        "delta": 3181,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      },
+      {
+        "label": "bedrock (haiku-5.5)",
+        "model": "anthropic/claude-haiku-5.5",
+        "tag_a": "amazon-bedrock",
+        "tag_b": "amazon-bedrock",
+        "local_account_a": {
+          "ok": true,
+          "pt": 3073,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 688.0,
+          "cost": 0.000392025
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 3073,
+          "cached": 3069,
+          "pct": 99.9,
+          "ms": 819.2,
+          "cost": 3.909e-05
+        },
+        "delta": 3069,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      },
+      {
+        "label": "venice (ds-v4-pro ZDR)",
+        "model": "deepseek/deepseek-v4-pro-0813",
+        "tag_a": "venice",
+        "tag_b": "venice",
+        "local_account_a": {
+          "ok": true,
+          "pt": 2391,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 1161.1,
+          "cost": 0.00402435
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 2391,
+          "cached": 2304,
+          "pct": 96.4,
+          "ms": 755.8,
+          "cost": 0.00060291
+        },
+        "delta": 2304,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      },
+      {
+        "label": "xai/zdr -> xai (grok-4.20)",
+        "model": "x-ai/grok-4.20",
+        "tag_a": "xai/zdr",
+        "tag_b": "xai",
+        "local_account_a": {
+          "ok": true,
+          "pt": 2721,
+          "cached": 128,
+          "pct": 4.7,
+          "ms": 619.4,
+          "cost": 0.00330685
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 2721,
+          "cached": 2688,
+          "pct": 98.8,
+          "ms": 726.1,
+          "cost": 0.00061885
+        },
+        "delta": 2560,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      },
+      {
+        "label": "openai 1P (gpt-5-mini ctrl)",
+        "model": "openai/gpt-5-mini",
+        "tag_a": "openai",
+        "tag_b": "openai",
+        "local_account_a": {
+          "ok": true,
+          "pt": 2314,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 1356.7,
+          "cost": 0.0005785
+        },
+        "cloud_vm_account_b": {
+          "ok": true,
+          "pt": 2314,
+          "cached": 2176,
+          "pct": 94.0,
+          "ms": 815.5,
+          "cost": 8.89e-05
+        },
+        "delta": 2176,
+        "verdict": "CROSS_IP_CROSS_ACCT_BLEED!"
+      }
+    ]
+  }
 }
