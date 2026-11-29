@@ -402,3 +402,37 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     kv_iso = check_kv_cache_isolation(a_cold_cached=0, b_cross_cached=0, prompt_tokens=3776, a_self_cached=3584)
     assert kv_bleed.shared_kv_pool_proven and not kv_bleed.isolated and kv_bleed.bleed_tokens == 3584
     assert kv_iso.isolated and not kv_iso.shared_kv_pool_proven and kv_iso.status == "ISOLATED_KV_POOLS"
+
+    # 14. Timing-only KV-cache side-channel detector (catches TEE / hidden-counter prefix bleed)
+    from llmverify.forensics import check_kv_cache_timing_sidechannel
+
+    t_hidden = check_kv_cache_timing_sidechannel(
+        cold_ttft_ms=[920.0, 1076.0, 955.0],
+        warm_ttft_ms=[477.0, 646.0, 516.0],
+        cold_cached_tokens=[0, 0, 0],
+        warm_cached_tokens=[0, 0, 0],
+    )
+    t_both = check_kv_cache_timing_sidechannel(
+        cold_ttft_ms=[920.0, 1076.0, 955.0],
+        warm_ttft_ms=[477.0, 646.0, 516.0],
+        cold_cached_tokens=[0, 0, 0],
+        warm_cached_tokens=[6384, 6608, 6048],
+    )
+    t_clean = check_kv_cache_timing_sidechannel(
+        cold_ttft_ms=[800.0, 820.0, 790.0],
+        warm_ttft_ms=[810.0, 795.0, 805.0],
+        cold_cached_tokens=[0, 0, 0],
+        warm_cached_tokens=[0, 0, 0],
+    )
+    assert t_hidden.hidden_cache_suspected and t_hidden.timing_oracle_detected and t_hidden.status == "HIDDEN_TIMING_CACHE_BLEED"
+    assert t_both.timing_oracle_detected and t_both.reported_cache_detected and t_both.status == "TIMING_AND_REPORTED_BLEED"
+    assert not t_clean.timing_oracle_detected and t_clean.status == "ISOLATED_NO_TIMING_LEAK"
+
+    # 15. Sampler pipeline order-of-operations classifier (`top_p` vs `temperature`)
+    from llmverify.forensics import classify_sampler_pipeline
+
+    base_lp = {"Blue": -0.51, "Green": -1.61, "Red": -2.30, "Amber": -2.81, "Violet": -3.22}
+    sp_topp = classify_sampler_pipeline(base_lp, ["Blue"] * 24, top_p=0.50, temperature=2.0)
+    sp_temp = classify_sampler_pipeline(base_lp, ["Blue"] * 9 + ["Green"] * 7 + ["Red"] * 5 + ["Amber"] * 3, top_p=0.50, temperature=2.0)
+    assert sp_topp.verdict == "TOPP_BEFORE_TEMP" and sp_topp.pval_vs_temp_first < 0.001
+    assert sp_temp.verdict == "TEMP_BEFORE_TOPP" and sp_temp.n_distinct == 4

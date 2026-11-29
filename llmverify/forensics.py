@@ -1439,3 +1439,181 @@ def check_kv_cache_isolation(
         self_cache_active=self_act,
         status=status,
     )
+
+
+@dataclass
+class KvTimingSidechannelResult:
+    n_trials: int
+    median_cold_ms: float
+    median_warm_ms: float
+    median_drop_ms: float
+    median_speedup_x: float
+    trials_faster: int
+    timing_oracle_detected: bool
+    reported_cache_detected: bool
+    hidden_cache_suspected: bool
+    status: str                 # "TIMING_AND_REPORTED_BLEED" | "HIDDEN_TIMING_CACHE_BLEED" | "REPORTED_CACHE_ONLY" | "ISOLATED_NO_TIMING_LEAK"
+
+
+def check_kv_cache_timing_sidechannel(
+    cold_ttft_ms: Sequence[float],
+    warm_ttft_ms: Sequence[float],
+    *,
+    cold_cached_tokens: Optional[Sequence[int]] = None,
+    warm_cached_tokens: Optional[Sequence[int]] = None,
+    min_speedup_x: float = 1.35,
+    min_drop_ms: float = 150.0,
+    min_cached_tokens: int = 256,
+) -> KvTimingSidechannelResult:
+    """Detect KV-cache residency or cross-tenant bleed purely via paired cold-vs-warm TTFT timing.
+
+    Even when a provider or GPU-TEE endpoint strips or zeroes `cached_tokens`, a warm KV-cache hit
+    on a multi-thousand-token prompt collapses prefill latency and creates a timing membership oracle.
+    """
+    import math
+    import statistics as _st
+
+    n = min(len(cold_ttft_ms), len(warm_ttft_ms))
+    if n < 1:
+        raise ValueError("check_kv_cache_timing_sidechannel requires at least 1 paired trial")
+    colds = [float(x) for x in cold_ttft_ms[:n]]
+    warms = [float(x) for x in warm_ttft_ms[:n]]
+    drops = [c - w for c, w in zip(colds, warms)]
+    speedups = [c / max(1.0, w) for c, w in zip(colds, warms)]
+
+    med_c = _st.median(colds)
+    med_w = _st.median(warms)
+    med_drop = _st.median(drops)
+    med_sp = _st.median(speedups)
+    faster = sum(1 for c, w in zip(colds, warms) if w < c)
+    min_faster = max(1, math.ceil(0.66 * n))
+
+    timing_hit = bool(med_sp >= min_speedup_x and med_drop >= min_drop_ms and faster >= min_faster)
+    reported_hit = False
+    if warm_cached_tokens is not None:
+        wc = [int(x) for x in warm_cached_tokens[:n]]
+        cc = [int(x) for x in cold_cached_tokens[:n]] if cold_cached_tokens is not None else [0] * len(wc)
+        reported_hit = any(w >= min_cached_tokens and c < min_cached_tokens for c, w in zip(cc, wc))
+
+    hidden = bool(timing_hit and not reported_hit)
+    if timing_hit and reported_hit:
+        status = "TIMING_AND_REPORTED_BLEED"
+    elif hidden:
+        status = "HIDDEN_TIMING_CACHE_BLEED"
+    elif reported_hit:
+        status = "REPORTED_CACHE_ONLY"
+    else:
+        status = "ISOLATED_NO_TIMING_LEAK"
+
+    return KvTimingSidechannelResult(
+        n_trials=n,
+        median_cold_ms=round(med_c, 1),
+        median_warm_ms=round(med_w, 1),
+        median_drop_ms=round(med_drop, 1),
+        median_speedup_x=round(med_sp, 3),
+        trials_faster=faster,
+        timing_oracle_detected=timing_hit,
+        reported_cache_detected=reported_hit,
+        hidden_cache_suspected=hidden,
+        status=status,
+    )
+
+
+@dataclass
+class SamplerPipelineResult:
+    verdict: str                # "TOPP_BEFORE_TEMP" | "TEMP_BEFORE_TOPP" | "INCONCLUSIVE"
+    top1_token: str
+    p1_at_t1: float
+    top_p: float
+    temperature: float
+    topp_first_nucleus_size: int
+    temp_first_nucleus_size: int
+    p1_under_temp_first: float
+    hits_top1: int
+    n_samples: int
+    n_distinct: int
+    pval_vs_temp_first: float
+
+
+def classify_sampler_pipeline(
+    base_top_logprobs: Dict[str, float],
+    sampled_tokens: Sequence[str],
+    *,
+    top_p: float,
+    temperature: float = 2.0,
+    alpha: float = 0.01,
+) -> SamplerPipelineResult:
+    """Fingerprint whether an inference stack applies `top_p` before `temperature` or vice versa.
+
+    Given step-0 `top_logprobs` at T=1, set `top_p < p_top1(T=1)` and `temperature > 1` (e.g. 2.0):
+      - `TOPP_BEFORE_TEMP` (OpenAI 1P, Cerebras): truncates to `{top1}` before scaling, so 100%
+        of draws collapse to `top1`.
+      - `TEMP_BEFORE_TOPP` (Azure, Google Vertex, vLLM/SGLang): flattens logits first, expanding
+        the nucleus to multiple tokens so draws diversify.
+    Computes the exact binomial upper-tail p-value under `H0 = TEMP_BEFORE_TOPP`.
+    """
+    import math
+
+    items = sorted(
+        ((str(tok), float(lp)) for tok, lp in base_top_logprobs.items() if lp is not None and math.isfinite(float(lp))),
+        key=lambda kv: kv[1],
+        reverse=True,
+    )
+    if len(items) < 2 or not sampled_tokens:
+        raise ValueError("Need >= 2 top_logprobs and >= 1 sampled token")
+
+    top1_tok, lp1 = items[0]
+    p1_t1 = math.exp(min(0.0, lp1))
+
+    # Nucleus under TOPP_BEFORE_TEMP (at T=1)
+    nuc_topp: List[Tuple[str, float]] = []
+    cum = 0.0
+    for tok, lp in items:
+        pr = math.exp(min(0.0, lp))
+        nuc_topp.append((tok, pr))
+        cum += pr
+        if cum >= top_p:
+            break
+
+    # Nucleus under TEMP_BEFORE_TOPP (scale logits by 1/temperature first, renormalize over top-K)
+    inv_t = 1.0 / max(1e-6, float(temperature))
+    ws = [(tok, math.exp((lp - lp1) * inv_t)) for tok, lp in items]
+    z = sum(w for _, w in ws)
+    probs_t = [(tok, w / z) for tok, w in ws]
+    nuc_temp: List[Tuple[str, float]] = []
+    cum = 0.0
+    for tok, pr in probs_t:
+        nuc_temp.append((tok, pr))
+        cum += pr
+        if cum >= top_p:
+            break
+    p1_temp_first = nuc_temp[0][1] / max(1e-12, sum(pr for _, pr in nuc_temp))
+
+    n = len(sampled_tokens)
+    hits = sum(1 for t in sampled_tokens if str(t) == top1_tok or str(t).strip().lower() == top1_tok.strip().lower())
+    n_distinct = len({str(t) for t in sampled_tokens})
+
+    p0 = min(0.999999, max(1e-6, p1_temp_first))
+    pval = sum(math.comb(n, k) * (p0 ** k) * ((1.0 - p0) ** (n - k)) for k in range(hits, n + 1))
+
+    if len(nuc_topp) == 1 and len(nuc_temp) >= 2 and hits == n and pval < alpha:
+        verdict = "TOPP_BEFORE_TEMP"
+    elif len(nuc_topp) == 1 and hits < n and n_distinct >= 2:
+        verdict = "TEMP_BEFORE_TOPP"
+    else:
+        verdict = "INCONCLUSIVE"
+
+    return SamplerPipelineResult(
+        verdict=verdict,
+        top1_token=top1_tok,
+        p1_at_t1=round(p1_t1, 4),
+        top_p=round(float(top_p), 4),
+        temperature=round(float(temperature), 4),
+        topp_first_nucleus_size=len(nuc_topp),
+        temp_first_nucleus_size=len(nuc_temp),
+        p1_under_temp_first=round(p1_temp_first, 4),
+        hits_top1=hits,
+        n_samples=n,
+        n_distinct=n_distinct,
+        pval_vs_temp_first=round(pval, 6),
+    )
