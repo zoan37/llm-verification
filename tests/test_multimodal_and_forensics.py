@@ -361,3 +361,18 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     rep = check_peer_consensus({"h0": bf16, "h1": bf16, "h2": bf16, "bad0": bad, "bad1": bad})
     assert rep.byzantine_tolerance == 2
     assert set(rep.flagged) == {"bad0", "bad1"}
+
+    # 10. Single-call Bragg Logit Crystallography (BF16 vs FP16 8x shift + blind T=0.73 recovery)
+    from llmverify.forensics import bragg_logit_spectrometry
+
+    bf16_offsets = [0.0, 0.25, 0.625, 1.0, 2.375, 4.125, 5.5, 6.875, 8.25, 9.625, 11.125, 12.5]
+    bf16_rich = [_norm({f"t{i}": 18.0 - off for i, off in enumerate(bf16_offsets)})]
+    fp16_rich = [_norm({f"t{i}": 18.0 - (off + (i % 5) * (3.0 / 64.0)) for i, off in enumerate(bf16_offsets)})]
+    ts_073 = [_norm({k: v / 0.73 for k, v in bf16_rich[0].items()})]
+
+    b_bf16 = bragg_logit_spectrometry(bf16_rich)
+    b_fp16 = bragg_logit_spectrometry(fp16_rich)
+    b_ts = bragg_logit_spectrometry(ts_073, expected_base_freq=8.0)
+    assert b_bf16.lattice_class == "BF16_1/8" and b_bf16.dyadic_coherence["8"] > 0.99
+    assert b_fp16.lattice_class == "FP16_1/64" and b_fp16.dyadic_coherence["64"] > 0.99 and b_fp16.dyadic_coherence["16"] < 0.5
+    assert b_ts.temp_scaled_single_call and abs(b_ts.recovered_temperature - 0.73) <= 0.002 and b_ts.recovery_coherence > 0.99

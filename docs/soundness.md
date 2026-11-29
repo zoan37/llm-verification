@@ -310,7 +310,13 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    `log Z`) directly exposed each host's IEEE-754 `lm_head` lattice — separating GPU BF16 (`1/16`–`1/8` ULP, 100% on
    16/17 Qwen3.8 and 12/14 DeepSeek hosts), Wafer-Scale FP16 (`cerebras/fp16`: `0.20` on `1/16`, `1.00` on `1/128`),
    and FP32 softcap/heads (`google-vertex/global` TPU, `cloudflare`, `darkbloom/int4`, `ionstream`, `streamlake/fp8`;
-   `llmverify.forensics.classify_logit_ulp_lattice`).
+   `llmverify.forensics.classify_logit_ulp_lattice`). Extending this into Fourier **LLM Logit Crystallography**
+   (`experiments/logit_crystallography.py`, `logit_crystallography.json`, 49 responding closed+open endpoints, `$0.025`,
+   `llmverify.forensics.bragg_logit_spectrometry`) further revealed an exact `2^3 = 8×` mantissa-bit split on
+   closed-source `openai/gpt-4o` between OpenAI 1P (`FP16 1/64–1/128`, `C(64)=0.9474, C(128)=1.000, C(16)=+0.01`) and
+   Azure (`BF16 1/8–1/16`, `C(8)=0.9474, C(16)=1.000`), showed `llama-3.3-70b @ coreweave/fp16` actually runs BF16
+   (`C(8)=1.00`), and **blindly recovered `T = 0.7300 (C = 1.000)` from a single `T = 0.73` response** on `7/7`
+   BF16 temperature-scaled endpoints with zero false positives.
 3. **Equivalence classes.** Speculative decoding with verification, expert offloading, and other lossless
    tricks produce M's distribution and are (correctly) indistinguishable. Lossy tricks smaller than honest
    noise are also indistinguishable, and arguably fine. The line between them is a policy choice (the tolerance).

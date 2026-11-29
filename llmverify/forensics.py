@@ -1172,3 +1172,97 @@ def check_peer_consensus(
         flagged=flagged,
         scores=scores,
     )
+
+
+@dataclass
+class BraggSpectrometryResult:
+    n_gaps: int
+    lattice_class: str          # "BF16_1/8" | "BF16_1/16" | "FP16_1/64" | "FP16_1/128" | "FP32_CONTINUOUS" | "insufficient_data"
+    base_freq: Optional[float]
+    dyadic_coherence: Dict[str, float]
+    recovered_temperature: Optional[float] = None
+    recovery_coherence: Optional[float] = None
+    temp_scaled_single_call: bool = False
+
+
+def bragg_logit_spectrometry(
+    step_dists: Sequence[Dict[str, float]],
+    *,
+    expected_base_freq: Optional[float] = None,
+    t_min: float = 0.40,
+    t_max: float = 1.35,
+    t_step: float = 0.002,
+    coherence_threshold: float = 0.65,
+) -> BraggSpectrometryResult:
+    """Single-call LLM Logit Crystallography via Fourier Bragg coherence over pairwise top-K gaps.
+
+    Computes `C(f) = (1/m) * sum_i cos(2*pi*f*g_i)` over `g_i = lp_0 - lp_i = z_0 - z_i`.
+    Identifies exact IEEE-754 `lm_head` lattices (BF16 1/8 or 1/16 vs. FP16 1/64 or 1/128 vs.
+    continuous FP32), and when `expected_base_freq` is provided (e.g. `8.0` or `16.0` for a known
+    BF16 model), blindly recovers a hidden/scaled temperature `T` from ONE single API response!
+    """
+    import math
+
+    gaps: List[float] = []
+    for d in step_dists:
+        vals = sorted((float(v) for v in d.values() if v is not None and math.isfinite(float(v))), reverse=True)
+        if len(vals) < 2:
+            continue
+        t0 = vals[0]
+        for v in vals[1:20]:
+            g = t0 - v
+            if 0.02 < g < 40.0:
+                gaps.append(g)
+
+    def _coh(freq: float) -> float:
+        if not gaps:
+            return 0.0
+        w = 2.0 * math.pi * freq
+        return sum(math.cos(w * g) for g in gaps) / len(gaps)
+
+    dyadic_freqs = (8, 16, 32, 64, 128)
+    dyadic = {str(f): round(_coh(float(f)), 4) for f in dyadic_freqs}
+
+    if len(gaps) < 6:
+        return BraggSpectrometryResult(len(gaps), "insufficient_data", None, dyadic)
+
+    if dyadic["8"] >= 0.70:
+        lcls, bf = "BF16_1/8", 8.0
+    elif dyadic["16"] >= 0.70:
+        lcls, bf = "BF16_1/16", 16.0
+    elif dyadic["64"] >= 0.70 and dyadic["16"] < 0.50:
+        lcls, bf = "FP16_1/64", 64.0
+    elif dyadic["128"] >= 0.70 and dyadic["16"] < 0.50:
+        lcls, bf = "FP16_1/128", 128.0
+    else:
+        lcls, bf = "FP32_CONTINUOUS", None
+
+    scan_bf = expected_base_freq if expected_base_freq is not None else (bf if (bf is not None and bf <= 32.0) else None)
+    rec_t: Optional[float] = None
+    rec_c: Optional[float] = None
+    scaled = False
+    if scan_bf is not None:
+        n_steps = int(round((t_max - t_min) / t_step))
+        best_t, best_c = 1.0, -2.0
+        for i in range(n_steps + 1):
+            tc = t_min + i * t_step
+            c = _coh(tc * scan_bf)
+            if c > best_c:
+                best_c = c
+                best_t = tc
+        c1 = _coh(1.0 * scan_bf)
+        if c1 >= best_c - 0.04 and c1 >= 0.70:
+            best_t, best_c = 1.0, c1
+        rec_t = round(best_t, 4)
+        rec_c = round(best_c, 4)
+        scaled = bool(best_c >= coherence_threshold and abs(best_t - 1.0) > 0.05)
+
+    return BraggSpectrometryResult(
+        n_gaps=len(gaps),
+        lattice_class=lcls,
+        base_freq=bf,
+        dyadic_coherence=dyadic,
+        recovered_temperature=rec_t,
+        recovery_coherence=rec_c,
+        temp_scaled_single_call=scaled,
+    )
