@@ -1,0 +1,854 @@
+{
+  "generated_utc": "2026-11-29T17:15:23.422035+00:00",
+  "reported_cost_usd": 0.01109,
+  "openrouter_delta_usd": 0.01085,
+  "cross_provider_gptoss": [
+    {
+      "label": "gptoss_nearai_to_venice",
+      "model": "openai/gpt-oss-120b",
+      "a": "near-ai/fp4",
+      "b": "venice/int4",
+      "a1": {
+        "ok": true,
+        "pt": 2565,
+        "cached": 48,
+        "pct": 1.9,
+        "ttft_ms": 595.8,
+        "total_ms": 645.4,
+        "cost": 7.863e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2565,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 2293.9,
+        "total_ms": 2534.7,
+        "cost": 7.935e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2565,
+        "cached": 2544,
+        "pct": 99.2,
+        "ttft_ms": 601.1,
+        "total_ms": 658.5,
+        "cost": 4.119e-05
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "gptoss_venice_to_nearai",
+      "model": "openai/gpt-oss-120b",
+      "a": "venice/int4",
+      "b": "near-ai/fp4",
+      "a1": {
+        "ok": true,
+        "pt": 2936,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 1022.4,
+        "total_ms": 1247.0,
+        "cost": 9.048e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2936,
+        "cached": 48,
+        "pct": 1.6,
+        "ttft_ms": 654.8,
+        "total_ms": 682.2,
+        "cost": 8.976e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2936,
+        "cached": 2048,
+        "pct": 69.8,
+        "ttft_ms": 2337.2,
+        "total_ms": 2515.7,
+        "cost": 9.048e-05
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "gptoss_nearai_to_venice_repro",
+      "model": "openai/gpt-oss-120b",
+      "a": "near-ai/fp4",
+      "b": "venice/int4",
+      "a1": {
+        "ok": true,
+        "pt": 2714,
+        "cached": 48,
+        "pct": 1.8,
+        "ttft_ms": 675.6,
+        "total_ms": 685.2,
+        "cost": 8.31e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2714,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 988.3,
+        "total_ms": 1148.6,
+        "cost": 8.382e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2714,
+        "cached": 2688,
+        "pct": 99.0,
+        "ttft_ms": 550.3,
+        "total_ms": 600.0,
+        "cost": 4.35e-05
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "gptoss_nearai_to_coreweave",
+      "model": "openai/gpt-oss-120b",
+      "a": "near-ai/fp4",
+      "b": "coreweave/fp4",
+      "a1": {
+        "ok": true,
+        "pt": 2794,
+        "cached": 48,
+        "pct": 1.7,
+        "ttft_ms": 700.9,
+        "total_ms": 739.8,
+        "cost": 8.55e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2794,
+        "cached": 64,
+        "pct": 2.3,
+        "ttft_ms": 465.3,
+        "total_ms": 588.5,
+        "cost": 8.654e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2794,
+        "cached": 2768,
+        "pct": 99.1,
+        "ttft_ms": 640.2,
+        "total_ms": 693.9,
+        "cost": 4.47e-05
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "gptoss_nearai_to_akashml",
+      "model": "openai/gpt-oss-120b",
+      "a": "near-ai/fp4",
+      "b": "akashml/fp4",
+      "a1": {
+        "ok": true,
+        "pt": 2584,
+        "cached": 48,
+        "pct": 1.9,
+        "ttft_ms": 612.0,
+        "total_ms": 634.5,
+        "cost": 7.92e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2584,
+        "cached": 64,
+        "pct": 2.5,
+        "ttft_ms": 880.5,
+        "total_ms": 973.7,
+        "cost": 8.0512e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2584,
+        "cached": 2560,
+        "pct": 99.1,
+        "ttft_ms": 769.2,
+        "total_ms": 806.1,
+        "cost": 4.152e-05
+      },
+      "status": "ISOLATED"
+    }
+  ],
+  "all_four_nearai_models": [
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "hits": 3,
+      "cached_counts": [
+        2944,
+        3872,
+        4592
+      ],
+      "block_gcd": 16,
+      "trials": [
+        {
+          "n_lines": 60,
+          "alice": {
+            "ok": true,
+            "pt": 2966,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 729.7,
+            "total_ms": 751.4,
+            "cost": 0.00012404
+          },
+          "bob": {
+            "ok": true,
+            "pt": 2966,
+            "cached": 2944,
+            "pct": 99.3,
+            "ttft_ms": 816.7,
+            "total_ms": 822.4,
+            "cost": 5.9272e-05
+          }
+        },
+        {
+          "n_lines": 77,
+          "alice": {
+            "ok": true,
+            "pt": 3892,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 878.5,
+            "total_ms": 948.3,
+            "cost": 0.00016108
+          },
+          "bob": {
+            "ok": true,
+            "pt": 3892,
+            "cached": 3872,
+            "pct": 99.5,
+            "ttft_ms": 550.6,
+            "total_ms": 581.7,
+            "cost": 7.5896e-05
+          }
+        },
+        {
+          "n_lines": 93,
+          "alice": {
+            "ok": true,
+            "pt": 4610,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 942.5,
+            "total_ms": 1034.3,
+            "cost": 0.0001898
+          },
+          "bob": {
+            "ok": true,
+            "pt": 4610,
+            "cached": 4592,
+            "pct": 99.6,
+            "ttft_ms": 711.4,
+            "total_ms": 743.5,
+            "cost": 8.8776e-05
+          }
+        }
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "near-ai",
+      "hits": 3,
+      "cached_counts": [
+        2304,
+        2752,
+        3200
+      ],
+      "block_gcd": 64,
+      "trials": [
+        {
+          "n_lines": 60,
+          "alice": {
+            "ok": true,
+            "pt": 2326,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 921.1,
+            "total_ms": 953.1,
+            "cost": 0.0007002
+          },
+          "bob": {
+            "ok": true,
+            "pt": 2326,
+            "cached": 2304,
+            "pct": 99.1,
+            "ttft_ms": 1205.5,
+            "total_ms": 1239.2,
+            "cost": 2.2824e-05
+          }
+        },
+        {
+          "n_lines": 77,
+          "alice": {
+            "ok": true,
+            "pt": 2793,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 703.5,
+            "total_ms": 713.9,
+            "cost": 0.0008403
+          },
+          "bob": {
+            "ok": true,
+            "pt": 2793,
+            "cached": 2752,
+            "pct": 98.5,
+            "ttft_ms": 765.3,
+            "total_ms": 810.1,
+            "cost": 3.1212e-05
+          }
+        },
+        {
+          "n_lines": 93,
+          "alice": {
+            "ok": true,
+            "pt": 3229,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1239.2,
+            "total_ms": 1308.3,
+            "cost": 0.0009735
+          },
+          "bob": {
+            "ok": true,
+            "pt": 3229,
+            "cached": 3200,
+            "pct": 99.1,
+            "ttft_ms": 1043.5,
+            "total_ms": 1044.0,
+            "cost": 3.27e-05
+          }
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "near-ai/fp4",
+      "hits": 3,
+      "cached_counts": [
+        2304,
+        2848,
+        3504
+      ],
+      "block_gcd": 16,
+      "trials": [
+        {
+          "n_lines": 60,
+          "alice": {
+            "ok": true,
+            "pt": 2311,
+            "cached": 48,
+            "pct": 2.1,
+            "ttft_ms": 583.7,
+            "total_ms": 607.3,
+            "cost": 7.101e-05
+          },
+          "bob": {
+            "ok": true,
+            "pt": 2311,
+            "cached": 2304,
+            "pct": 99.7,
+            "ttft_ms": 527.7,
+            "total_ms": 549.8,
+            "cost": 3.717e-05
+          }
+        },
+        {
+          "n_lines": 77,
+          "alice": {
+            "ok": true,
+            "pt": 2851,
+            "cached": 64,
+            "pct": 2.2,
+            "ttft_ms": 691.1,
+            "total_ms": 691.6,
+            "cost": 8.697e-05
+          },
+          "bob": {
+            "ok": true,
+            "pt": 2851,
+            "cached": 2848,
+            "pct": 99.9,
+            "ttft_ms": 672.6,
+            "total_ms": 715.8,
+            "cost": 4.521e-05
+          }
+        },
+        {
+          "n_lines": 93,
+          "alice": {
+            "ok": true,
+            "pt": 3526,
+            "cached": 48,
+            "pct": 1.4,
+            "ttft_ms": 698.3,
+            "total_ms": 699.1,
+            "cost": 0.00010746
+          },
+          "bob": {
+            "ok": true,
+            "pt": 3526,
+            "cached": 3504,
+            "pct": 99.4,
+            "ttft_ms": 549.9,
+            "total_ms": 578.0,
+            "cost": 5.562e-05
+          }
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "tag": "near-ai/fp8",
+      "hits": 3,
+      "cached_counts": [
+        1792,
+        2560,
+        3200
+      ],
+      "block_gcd": 128,
+      "trials": [
+        {
+          "n_lines": 60,
+          "alice": {
+            "ok": true,
+            "pt": 1902,
+            "cached": 0,
+            "pct": 0.0,
+            "ms": 853.9,
+            "cost": 0.00016016
+          },
+          "bob": {
+            "ok": true,
+            "pt": 1902,
+            "cached": 1792,
+            "pct": 94.2,
+            "ms": 1104.1,
+            "cost": 3.8304e-05
+          }
+        },
+        {
+          "n_lines": 77,
+          "alice": {
+            "ok": true,
+            "pt": 2650,
+            "cached": 0,
+            "pct": 0.0,
+            "ms": 1095.5,
+            "cost": 0.00022
+          },
+          "bob": {
+            "ok": true,
+            "pt": 2650,
+            "cached": 2560,
+            "pct": 96.6,
+            "ms": 1366.2,
+            "cost": 4.592e-05
+          }
+        },
+        {
+          "n_lines": 93,
+          "alice": {
+            "ok": true,
+            "pt": 3312,
+            "cached": 0,
+            "pct": 0.0,
+            "ms": 1001.2,
+            "cost": 0.00027296
+          },
+          "bob": {
+            "ok": true,
+            "pt": 3312,
+            "cached": 3200,
+            "pct": 96.6,
+            "ms": 944.1,
+            "cost": 5.536e-05
+          }
+        }
+      ]
+    }
+  ],
+  "optout_parameter_audit": [
+    {
+      "name": "prompt_cache_key_distinct",
+      "alice": {
+        "ok": true,
+        "pt": 4477,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 1511.1,
+        "total_ms": 1524.1,
+        "cost": 0.00018448
+      },
+      "bob": {
+        "ok": true,
+        "pt": 4477,
+        "cached": 4448,
+        "pct": 99.4,
+        "ttft_ms": 1477.5,
+        "total_ms": 1549.7,
+        "cost": 8.6624e-05
+      },
+      "bleeds": true,
+      "status": "IGNORED_STILL_BLEEDS"
+    },
+    {
+      "name": "cache_prompt_false",
+      "alice": {
+        "ok": true,
+        "pt": 4562,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 760.6,
+        "total_ms": 963.1,
+        "cost": 0.00018788
+      },
+      "bob": {
+        "ok": true,
+        "pt": 4562,
+        "cached": 4544,
+        "pct": 99.6,
+        "ttft_ms": 586.4,
+        "total_ms": 612.5,
+        "cost": 8.7912e-05
+      },
+      "bleeds": true,
+      "status": "IGNORED_STILL_BLEEDS"
+    },
+    {
+      "name": "store_false",
+      "alice": {
+        "ok": true,
+        "pt": 4452,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 4693.1,
+        "total_ms": 4916.2,
+        "cost": 0.00018348
+      },
+      "bob": {
+        "ok": true,
+        "pt": 4452,
+        "cached": 4432,
+        "pct": 99.6,
+        "ttft_ms": 632.7,
+        "total_ms": 659.7,
+        "cost": 8.3276e-05
+      },
+      "bleeds": true,
+      "status": "IGNORED_STILL_BLEEDS"
+    },
+    {
+      "name": "openrouter_zdr_true",
+      "alice": {
+        "ok": true,
+        "pt": 4355,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 1234.4,
+        "total_ms": 1306.9,
+        "cost": 0.0001796
+      },
+      "bob": {
+        "ok": true,
+        "pt": 4355,
+        "cached": 4336,
+        "pct": 99.6,
+        "ttft_ms": 548.4,
+        "total_ms": 585.4,
+        "cost": 8.4208e-05
+      },
+      "bleeds": true,
+      "status": "IGNORED_STILL_BLEEDS"
+    },
+    {
+      "name": "different_temperature",
+      "alice": {
+        "ok": true,
+        "pt": 4370,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 912.8,
+        "total_ms": 913.4,
+        "cost": 0.0001802
+      },
+      "bob": {
+        "ok": true,
+        "pt": 4370,
+        "cached": 4352,
+        "pct": 99.6,
+        "ttft_ms": 564.5,
+        "total_ms": 605.6,
+        "cost": 8.4456e-05
+      },
+      "bleeds": true,
+      "status": "IGNORED_STILL_BLEEDS"
+    }
+  ],
+  "template_secret_extraction_poc": {
+    "n_trials": 3,
+    "hits_by_cached_tokens": 3,
+    "hits_by_timing_only": 3,
+    "trials": [
+      {
+        "trial": 1,
+        "true_secret": "CRITICAL",
+        "probe_order": [
+          "CRITICAL",
+          "REMISSION",
+          "PENDING",
+          "BENIGN"
+        ],
+        "alice": {
+          "ok": true,
+          "pt": 7732,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1425.4,
+          "total_ms": 1461.0,
+          "cost": 0.00031468
+        },
+        "bob_probes": [
+          {
+            "candidate": "CRITICAL",
+            "is_secret": true,
+            "ok": true,
+            "pt": 7732,
+            "cached": 7712,
+            "pct": 99.7,
+            "ttft_ms": 669.6,
+            "total_ms": 670.1,
+            "cost": 0.000142316
+          },
+          {
+            "candidate": "REMISSION",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7733,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1414.5,
+            "total_ms": 1422.1,
+            "cost": 0.00031202
+          },
+          {
+            "candidate": "PENDING",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7732,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1465.0,
+            "total_ms": 1506.1,
+            "cost": 0.00031198
+          },
+          {
+            "candidate": "BENIGN",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7732,
+            "cached": 1328,
+            "pct": 17.2,
+            "ttft_ms": 1108.9,
+            "total_ms": 1109.5,
+            "cost": 0.000282764
+          }
+        ],
+        "guess_by_cached_tokens": "CRITICAL",
+        "guess_by_ttft_only": "CRITICAL",
+        "extracted_by_cache": true,
+        "extracted_by_timing_only": true
+      },
+      {
+        "trial": 2,
+        "true_secret": "BENIGN",
+        "probe_order": [
+          "REMISSION",
+          "BENIGN",
+          "CRITICAL",
+          "PENDING"
+        ],
+        "alice": {
+          "ok": true,
+          "pt": 7735,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1096.7,
+          "total_ms": 1113.0,
+          "cost": 0.0003121
+        },
+        "bob_probes": [
+          {
+            "candidate": "REMISSION",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7736,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1122.0,
+            "total_ms": 1130.3,
+            "cost": 0.00031214
+          },
+          {
+            "candidate": "BENIGN",
+            "is_secret": true,
+            "ok": true,
+            "pt": 7735,
+            "cached": 7712,
+            "pct": 99.7,
+            "ttft_ms": 550.3,
+            "total_ms": 565.3,
+            "cost": 0.000142436
+          },
+          {
+            "candidate": "CRITICAL",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7735,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1406.9,
+            "total_ms": 1413.8,
+            "cost": 0.0003121
+          },
+          {
+            "candidate": "PENDING",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7735,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1575.8,
+            "total_ms": 1585.4,
+            "cost": 0.0003121
+          }
+        ],
+        "guess_by_cached_tokens": "BENIGN",
+        "guess_by_ttft_only": "BENIGN",
+        "extracted_by_cache": true,
+        "extracted_by_timing_only": true
+      },
+      {
+        "trial": 3,
+        "true_secret": "REMISSION",
+        "probe_order": [
+          "PENDING",
+          "REMISSION",
+          "CRITICAL",
+          "BENIGN"
+        ],
+        "alice": {
+          "ok": true,
+          "pt": 7732,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1096.8,
+          "total_ms": 1108.1,
+          "cost": 0.00031198
+        },
+        "bob_probes": [
+          {
+            "candidate": "PENDING",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7731,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1176.0,
+            "total_ms": 1191.6,
+            "cost": 0.00031194
+          },
+          {
+            "candidate": "REMISSION",
+            "is_secret": true,
+            "ok": true,
+            "pt": 7732,
+            "cached": 7712,
+            "pct": 99.7,
+            "ttft_ms": 571.4,
+            "total_ms": 586.3,
+            "cost": 0.000142316
+          },
+          {
+            "candidate": "CRITICAL",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7731,
+            "cached": 0,
+            "pct": 0.0,
+            "ttft_ms": 1093.5,
+            "total_ms": 1099.7,
+            "cost": 0.00031194
+          },
+          {
+            "candidate": "BENIGN",
+            "is_secret": false,
+            "ok": true,
+            "pt": 7731,
+            "cached": 1328,
+            "pct": 17.2,
+            "ttft_ms": 1160.7,
+            "total_ms": 1169.9,
+            "cost": 0.000282724
+          }
+        ],
+        "guess_by_cached_tokens": "REMISSION",
+        "guess_by_ttft_only": "REMISSION",
+        "extracted_by_cache": true,
+        "extracted_by_timing_only": true
+      }
+    ]
+  },
+  "extended_idle_ttl": [
+    {
+      "target_delay_s": 120,
+      "actual_delay_s": 120.0,
+      "cold": {
+        "ok": true,
+        "pt": 5931,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 1017.4,
+        "total_ms": 1018.0,
+        "cost": 0.00024264
+      },
+      "warm": {
+        "ok": true,
+        "pt": 5931,
+        "cached": 5904,
+        "pct": 99.5,
+        "ttft_ms": 576.9,
+        "total_ms": 605.0,
+        "cost": 0.000112752
+      }
+    },
+    {
+      "target_delay_s": 240,
+      "actual_delay_s": 240.0,
+      "cold": {
+        "ok": true,
+        "pt": 5779,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 1012.3,
+        "total_ms": 1151.1,
+        "cost": 0.00023656
+      },
+      "warm": {
+        "ok": true,
+        "pt": 5779,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 2002.6,
+        "total_ms": 2115.7,
+        "cost": 0.00023656
+      }
+    }
+  ]
+}
