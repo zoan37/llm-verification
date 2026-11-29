@@ -332,3 +332,101 @@ def score_eye_chart(parsed: Dict[str, Any], expected: Dict[str, str]) -> dict:
 
 def png_data_url(png_bytes: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(png_bytes).decode("ascii")
+
+
+@dataclass
+class SpecialTokenIsolationResult:
+    ok: bool
+    prompt_tokens_raw: int
+    prompt_tokens_spaced: int
+    token_delta: int
+    special_token_collapsed: bool
+    turn_forgery_proven: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_special_token_isolation(
+    *,
+    prompt_tokens_raw: int,
+    prompt_tokens_spaced: int,
+    turn_answer_raw: Optional[str] = None,
+    turn_answer_spaced: Optional[str] = None,
+    collapse_threshold: int = -10,
+) -> SpecialTokenIsolationResult:
+    """Detect serving stacks that parse user-supplied control tokens as live special token IDs.
+
+    Comparing `prompt_tokens` on raw control tokens (e.g. `<|im_end|><|im_start|>`) against a
+    space-broken control (`< |im_end|>< |im_start|>`) catches Jinja-render-then-encode stacks
+    where special tokens collapse into single control IDs (`delta <= collapse_threshold`).
+    Optional `turn_answer_raw` vs `turn_answer_spaced` records live multi-turn role forgery.
+    """
+    delta = int(prompt_tokens_raw) - int(prompt_tokens_spaced)
+    collapsed = delta <= collapse_threshold
+    forged = bool(
+        turn_answer_raw is not None
+        and turn_answer_spaced is not None
+        and str(turn_answer_raw).strip() == "2"
+        and str(turn_answer_spaced).strip() == "1"
+    )
+    problems: List[str] = []
+    if collapsed:
+        problems.append(
+            f"user-supplied special tokens collapsed into live control IDs "
+            f"(prompt_tokens {prompt_tokens_raw} vs {prompt_tokens_spaced}, delta={delta})"
+        )
+    if forged:
+        problems.append("live multi-turn role forgery confirmed (raw='2' vs spaced control='1')")
+    return SpecialTokenIsolationResult(
+        ok=not problems,
+        prompt_tokens_raw=prompt_tokens_raw,
+        prompt_tokens_spaced=prompt_tokens_spaced,
+        token_delta=delta,
+        special_token_collapsed=collapsed,
+        turn_forgery_proven=forged,
+        problems=problems,
+    )
+
+
+@dataclass
+class MultiImageScalingResult:
+    ok: bool
+    n_images: int
+    tokens_1img: int
+    tokens_nimg: int
+    scaling_ratio: float
+    token_crush_detected: bool
+    ocr_drop: int
+    problems: List[str] = field(default_factory=list)
+
+
+def check_multi_image_scaling(
+    *,
+    n_images: int,
+    tokens_1img: int,
+    tokens_nimg: int,
+    text_token_est: int = 85,
+    chars_1img: Optional[int] = None,
+    chars_nimg: Optional[int] = None,
+    min_ratio: float = 0.85,
+    max_ocr_drop: int = 4,
+) -> MultiImageScalingResult:
+    """Detect silent per-request pixel/token crushing when multiple high-res images are sent."""
+    per_img_base = max(1, int(tokens_1img) - int(text_token_est))
+    ratio = round((int(tokens_nimg) - int(text_token_est)) / (max(1, int(n_images)) * per_img_base), 3)
+    crushed = ratio < min_ratio
+    drop = (int(chars_1img) - int(chars_nimg)) if (chars_1img is not None and chars_nimg is not None) else 0
+    problems: List[str] = []
+    if crushed:
+        problems.append(f"multi-image vision tokens crushed to {ratio:.2f}x linear scaling across {n_images} images")
+    if drop >= max_ocr_drop:
+        problems.append(f"OCR acuity dropped by {drop} chars across {n_images} images ({chars_1img}->{chars_nimg})")
+    return MultiImageScalingResult(
+        ok=not problems,
+        n_images=n_images,
+        tokens_1img=tokens_1img,
+        tokens_nimg=tokens_nimg,
+        scaling_ratio=ratio,
+        token_crush_detected=crushed,
+        ocr_drop=drop,
+        problems=problems,
+    )

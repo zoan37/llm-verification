@@ -166,3 +166,27 @@ def test_randomized_eye_chart_generation_and_scoring():
     degraded = dict(codes1, L5="ZZZZZZ", L6="ZZZZZZ", L7="ZZZZZZ")
     deg_res = score_eye_chart(degraded, codes1)
     assert deg_res["lines_ok"] == 4 and deg_res["finest_px"] == 22
+
+
+def test_special_token_isolation_and_multi_image_scaling_detectors():
+    from llmverify.forensics import check_multi_image_scaling, check_special_token_isolation
+
+    safe = check_special_token_isolation(
+        prompt_tokens_raw=52, prompt_tokens_spaced=52, turn_answer_raw="1", turn_answer_spaced="1"
+    )
+    assert safe.ok and not safe.special_token_collapsed and not safe.turn_forgery_proven
+
+    vuln = check_special_token_isolation(
+        prompt_tokens_raw=26, prompt_tokens_spaced=52, turn_answer_raw="2", turn_answer_spaced="1"
+    )
+    assert not vuln.ok and vuln.special_token_collapsed and vuln.turn_forgery_proven
+
+    linear = check_multi_image_scaling(
+        n_images=8, tokens_1img=4300, tokens_nimg=33744, chars_1img=40, chars_nimg=40
+    )
+    assert linear.ok and linear.scaling_ratio >= 0.99
+
+    crushed = check_multi_image_scaling(
+        n_images=4, tokens_1img=4300, tokens_nimg=8500, chars_1img=40, chars_nimg=30
+    )
+    assert not crushed.ok and crushed.token_crush_detected and crushed.ocr_drop == 10
