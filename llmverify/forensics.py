@@ -1778,3 +1778,59 @@ def verify_intel_tdx_v4_quote(
         mr_config_id=mr_config_id,
         problems=problems,
     )
+
+
+@dataclass
+class MultimodalImageCacheResult:
+    ok: bool
+    image_bleeds_cross_tenant: bool
+    hash_mode: str                  # "PIXEL_OR_EMBEDDING_HASH" | "RAW_BYTES_HASH" | "ISOLATED_BY_USER" | "NO_IMAGE_CACHE"
+    same_image_delta: int
+    recompressed_delta: int
+    one_pixel_delta: int
+    problems: List[str] = field(default_factory=list)
+
+
+def check_multimodal_image_kv_bleed(
+    *,
+    alice_cold_cached: int,
+    bob_same_image_cached: int,
+    bob_recompressed_cached: int,
+    bob_one_pixel_cached: int = 0,
+    alice_self_cached: Optional[int] = None,
+    min_bleed_tokens: int = 500,
+) -> MultimodalImageCacheResult:
+    """Classify cross-tenant multimodal image KV-cache bleed and byte-vs-pixel hashing mode.
+
+    Distinguishes:
+      - `PIXEL_OR_EMBEDDING_HASH`: image KV cache bleeds across tenants AND survives lossless
+        re-encoding (identical RGB pixels, different compressed PNG bytes/base64).
+      - `RAW_BYTES_HASH`: image KV cache bleeds on identical image bytes, misses when re-encoded.
+      - `ISOLATED_BY_USER`: Bob misses on both while Alice self-hits cleanly.
+      - `NO_IMAGE_CACHE`: neither Bob nor Alice caches the image prefix.
+    """
+    d_same = int(bob_same_image_cached) - int(alice_cold_cached)
+    d_recomp = int(bob_recompressed_cached) - int(alice_cold_cached)
+    d_1px = int(bob_one_pixel_cached) - int(alice_cold_cached)
+    bleeds = (d_same >= min_bleed_tokens) or (d_recomp >= min_bleed_tokens)
+
+    problems: List[str] = []
+    if bleeds:
+        hash_mode = "PIXEL_OR_EMBEDDING_HASH" if d_recomp >= min_bleed_tokens else "RAW_BYTES_HASH"
+        problems.append(
+            f"cross-tenant multimodal image KV-cache bleed detected ({hash_mode}: same=+{d_same}, recomp=+{d_recomp})"
+        )
+    elif alice_self_cached is not None and (int(alice_self_cached) - int(alice_cold_cached)) >= min_bleed_tokens:
+        hash_mode = "ISOLATED_BY_USER"
+    else:
+        hash_mode = "NO_IMAGE_CACHE"
+
+    return MultimodalImageCacheResult(
+        ok=not problems,
+        image_bleeds_cross_tenant=bleeds,
+        hash_mode=hash_mode,
+        same_image_delta=d_same,
+        recompressed_delta=d_recomp,
+        one_pixel_delta=d_1px,
+        problems=problems,
+    )

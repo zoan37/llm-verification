@@ -464,3 +464,13 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     struct.pack_into("<Q", q, 48 + 120, 1)
     vq_dbg = verify_intel_tdx_v4_quote(bytes(q), expected_signing_address=addr, expected_nonce_hex=nonce, expected_compose_sha256=compose_h)
     assert not vq_dbg.ok and vq_dbg.debug_enabled
+
+    # 18. Cross-tenant multimodal image KV-cache bleed & pixel-vs-byte hash classifier
+    from llmverify.forensics import check_multimodal_image_kv_bleed
+
+    mm_pix = check_multimodal_image_kv_bleed(alice_cold_cached=0, bob_same_image_cached=1616, bob_recompressed_cached=1616, bob_one_pixel_cached=0)
+    mm_raw = check_multimodal_image_kv_bleed(alice_cold_cached=0, bob_same_image_cached=1536, bob_recompressed_cached=0, bob_one_pixel_cached=0)
+    mm_iso = check_multimodal_image_kv_bleed(alice_cold_cached=0, bob_same_image_cached=0, bob_recompressed_cached=0, alice_self_cached=1616)
+    assert not mm_pix.ok and mm_pix.hash_mode == "PIXEL_OR_EMBEDDING_HASH"
+    assert not mm_raw.ok and mm_raw.hash_mode == "RAW_BYTES_HASH"
+    assert mm_iso.ok and mm_iso.hash_mode == "ISOLATED_BY_USER"
