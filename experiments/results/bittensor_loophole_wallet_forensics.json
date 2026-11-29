@@ -1,17 +1,76 @@
 {
   "audit_name": "bittensor_loophole_wallet_forensics",
-  "generated_utc": "2026-11-29T23:18:16Z",
-  "elapsed_seconds": 50.94,
+  "generated_utc": "2026-11-29T23:28:10Z",
+  "elapsed_seconds": 57.58,
   "total_cost_usd": 0.0,
-  "finney_head_block": 9615846,
+  "finney_head_block": 9615894,
   "archive_rpc": "https://archive.chain.opentensor.ai:443",
   "summary": {
     "coldkeys_audited": 8,
     "coldkeys_observed_calling_burn_or_recycle_alpha": 0,
     "coldkeys_observed_selling_alpha_for_tao": 2,
     "coldkeys_observed_transferring_stake": 3,
-    "coldkeys_observed_transferring_tao": 2
+    "coldkeys_observed_transferring_tao": 2,
+    "multihop_tao_trails_verified": 2
   },
+  "verified_multihop_tao_trails": [
+    {
+      "label": "SN15 ORO t_burn 18 TAO -> 1-hop -> 72.3k-tx exchange hot wallet (Bitget)",
+      "netuid": 15,
+      "origin_block": 9614165,
+      "hops": [
+        {
+          "block": 9614204,
+          "blocks_after_origin": 39,
+          "signer": "5G4fHuPCpZ9hLh9pfkgCWdYXGX7v4rrR48YNtqcxJ5ba1FQC",
+          "decoded": {
+            "call": "Balances::transfer_keep_alive",
+            "dest_coldkey": "5HbDZ6ULuwZegAMSPaS2kaUfBLMDaht5t48RcDrQATSgGCAR",
+            "dest_identity": "",
+            "dest_is_subnet_owner": false,
+            "tao_amount": 17.9999
+          },
+          "dest_nonce_now": 72260,
+          "dest_free_tao_now": 3432.79
+        }
+      ]
+    },
+    {
+      "label": "SN107 Minos burn_rate 2.57 TAO -> 2-hop peel chain -> 49.2k-TAO hot wallet",
+      "netuid": 107,
+      "origin_block": 9615426,
+      "hops": [
+        {
+          "block": 9615429,
+          "blocks_after_origin": 3,
+          "signer": "5H4Cn3171qn9sqDvLgGzfHkYsW9vPJU8bgLrM6HqoRGrpFra",
+          "decoded": {
+            "call": "Balances::transfer_allow_death",
+            "dest_coldkey": "5HhpfLvgP6q3whRQKvuVJF4vRtxceAt1E5KNgueXPFwbs1w7",
+            "dest_identity": "",
+            "dest_is_subnet_owner": false,
+            "tao_amount": 2.5699
+          },
+          "dest_nonce_now": 0,
+          "dest_free_tao_now": 0.0
+        },
+        {
+          "block": 9615462,
+          "blocks_after_origin": 36,
+          "signer": "5HhpfLvgP6q3whRQKvuVJF4vRtxceAt1E5KNgueXPFwbs1w7",
+          "decoded": {
+            "call": "Balances::transfer_allow_death",
+            "dest_coldkey": "5HDzDKV6Cn4UQhZhp8XsKzfbr67YcZHrdptFPrKWCzMt5VGr",
+            "dest_identity": "",
+            "dest_is_subnet_owner": false,
+            "tao_amount": 2.5698
+          },
+          "dest_nonce_now": 10425,
+          "dest_free_tao_now": 49249.44
+        }
+      ]
+    }
+  ],
   "wallets": [
     {
       "netuid": 51,
@@ -461,9 +520,9 @@
       "coldkey": "5F7BTERcfmawyGTy52hguipcKzuf88i9bycTotNiJNiPYevK",
       "subnet_owner_coldkey": "5DA2vLrSXZxnT9G4Yrywx1Fpi4RXwMH1Ah7r8DTTWS7UZZBM",
       "nonce_total": 744,
-      "txs_in_last_24h": 11,
+      "txs_in_last_24h": 9,
       "free_tao_now": 0.0431,
-      "free_tao_24h_ago": 0.0458,
+      "free_tao_24h_ago": 0.0414,
       "observed_calls_summary": [
         "Balances::transfer_keep_alive",
         "SubtensorModule::remove_stake_full_limit"

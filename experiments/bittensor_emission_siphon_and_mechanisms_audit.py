@@ -47,8 +47,9 @@ from bittensor_network_wide_census import (
     twox128,
 )
 
-# Source-code or on-chain IdentitiesV2 verified non-owner burn/treasury fractions
-# (sub-mechanism adjusted: SN107 Minos is 90% mech0 * 80% burn UID 93 = 72.00%).
+# Source-code or on-chain IdentitiesV2 verified non-owner burn/treasury/allocation fractions
+# (sub-mechanism adjusted: SN107 Minos is 90% mech0 * 80% burn UID 93 = 72.00%;
+# SN104 TAOstatus is 5% mech0 * 100% + 95% mech1 * 99.97% = 99.97% to UID 11).
 # Note: SN8 Vanta (UID 117 = 83.0%) is intentionally EXCLUDED after verifying in
 # `taoshidev/vanta-network` (`debt_based_scoring.py:119`) that `BURN_UID_MAINNET = 229`
 # is SubnetOwnerHotkey (currently 0.00%), so UID 117 is a non-owner miner rather than
@@ -59,6 +60,9 @@ PROVEN_NON_OWNER_BURNS = {
     15: {"burn_frac": 0.9401, "label": "t_burn (weight_distribution.py)"},
     75: {"burn_frac": 0.9993, "label": "IdentitiesV2: 'Hippius Miner Emission'"},
     117: {"burn_frac": 0.9476, "label": "IdentitiesV2: 'EveryFrame Treasury Wallet'"},
+    104: {"burn_frac": 0.9997, "label": "BURN_UID / BURN_PERCENTAGE on both mechs (masxai/constants.py:30-39)"},
+    63: {"burn_frac": 0.9997, "label": "TREASURY_SINK_HOTKEYS exact match UID 28 (treasury_sinks.py:32)"},
+    40: {"burn_frac": 1.0000, "label": "--allocate-to non-owner UID 13 (eval/burn_round.py:24-28)"},
 }
 
 
@@ -198,7 +202,7 @@ def main():
     cf_recomp, theta_cf = simulate(overrides, recompute_theta=True)
 
     proven_breakdown = []
-    for nu in (51, 107, 75, 15, 117):
+    for nu in (51, 107, 75, 15, 117, 104, 63, 40):
         r = next(x for x in rows if x["netuid"] == nu)
         lv = r["live_total_tao_day"]
         cf = cf_recomp[nu]
@@ -264,7 +268,7 @@ def main():
             "replay_max_abs_error_tao_day": round(max_err, 6),
             "subnets_with_emission_enabled_false": disabled_subnets,
         },
-        "five_proven_loophole_subnets_siphon_summary": {
+        "proven_loophole_subnets_siphon_summary": {
             "proven_subnets_count": len(proven_breakdown),
             "note_sn8_vanta_excluded": "SN8 Vanta UID 117 (83.0%) intentionally excluded after verifying BURN_UID_MAINNET = 229 == SubnetOwnerHotkey (0.00%).",
             "live_total_tao_day": round(tot_live_6, 2),
@@ -277,19 +281,19 @@ def main():
             "excess_siphoned_share_of_all_bittensor_tao_pct": round(100.0 * tot_siphon_6 / tot_em, 2),
             "excess_siphoned_tao_day_fixed_theta": round(tot_siphon_fixed_theta, 2),
         },
-        "five_proven_loophole_subnets": proven_breakdown,
+        "proven_loophole_subnets": proven_breakdown,
         "top_15_honest_subnets_drained": losers[:15],
         "multi_mechanism_subnets": multi_mech_report,
     }
 
     OUT_PATH.write_text(json.dumps(report, indent=2) + "\n")
     v = report["live_emission_engine_verification"]
-    sm = report["five_proven_loophole_subnets_siphon_summary"]
+    sm = report["proven_loophole_subnets_siphon_summary"]
     print(f"Saved -> {OUT_PATH} ({report['elapsed_seconds']}s)")
     print(f"Live total protocol TAO: {v['total_protocol_tao_day']:.2f} TAO/d ({v['subnet_tao_in_liquidity_day']:.2f} liq + {v['subnet_excess_tao_chain_buy_day']:.2f} chain-buys = {v['chain_buy_share_pct']}% chain-buys)")
     print(f"Bit-level replay accuracy (h={h_exp}, rank={bar_rank}, theta={theta_live:.8f}): mean_err={v['replay_mean_abs_error_tao_day']:.6f} TAO/d, max_err={v['replay_max_abs_error_tao_day']:.6f} TAO/d")
     print(f"SubnetEmissionEnabled == False ({len(disabled_subnets)}/130): {disabled_subnets}")
-    print(f"5 proven loophole subnets: LIVE {sm['live_total_tao_day']:.2f} TAO/d ({sm['live_share_of_all_bittensor_tao_pct']}% of network) -> FAIR {sm['counterfactual_tao_day_recomputed_theta']:.2f} TAO/d => EXCESS SIPHONED = +{sm['excess_siphoned_tao_day']:.2f} TAO/d ({sm['excess_siphoned_tao_year']:,.0f} TAO/yr = {sm['excess_siphoned_share_of_all_bittensor_tao_pct']}% of ALL Bittensor TAO!)")
+    print(f"{sm['proven_subnets_count']} proven loophole subnets: LIVE {sm['live_total_tao_day']:.2f} TAO/d ({sm['live_share_of_all_bittensor_tao_pct']}% of network) -> FAIR {sm['counterfactual_tao_day_recomputed_theta']:.2f} TAO/d => EXCESS SIPHONED = +{sm['excess_siphoned_tao_day']:.2f} TAO/d ({sm['excess_siphoned_tao_year']:,.0f} TAO/yr = {sm['excess_siphoned_share_of_all_bittensor_tao_pct']}% of ALL Bittensor TAO!)")
     for x in proven_breakdown:
         print(f"  SN{x['netuid']:3d} {x['name']:18s} ({x['verified_burn_pct']:5.2f}%): LIVE {x['live_total_tao_day']:6.2f} ({x['live_chain_buy_tao_day']:6.2f} buy) -> CF {x['counterfactual_tao_day']:6.2f} | EXCESS +{x['excess_siphoned_tao_day']:6.2f} TAO/d")
     print("Top 5 honest subnets drained:")

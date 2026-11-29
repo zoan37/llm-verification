@@ -400,6 +400,43 @@ def main():
             "recent_decoded_extrinsics": decoded_txs,
         })
 
+    # Verify exact multi-hop TAO sweep trails on SN15 ORO (blk 9614204) & SN107 Minos (blks 9615429, 9615462)
+    multihop_trails = []
+    for label, origin_nu, origin_blk, hops in [
+        (
+            "SN15 ORO t_burn 18 TAO -> 1-hop -> 72.3k-tx exchange hot wallet (Bitget)",
+            15,
+            9614165,
+            [(9614204, "5G4fHuPCpZ9hLh9pfkgCWdYXGX7v4rrR48YNtqcxJ5ba1FQC")],
+        ),
+        (
+            "SN107 Minos burn_rate 2.57 TAO -> 2-hop peel chain -> 49.2k-TAO hot wallet",
+            107,
+            9615426,
+            [
+                (9615429, "5H4Cn3171qn9sqDvLgGzfHkYsW9vPJU8bgLrM6HqoRGrpFra"),
+                (9615462, "5HhpfLvgP6q3whRQKvuVJF4vRtxceAt1E5KNgueXPFwbs1w7"),
+            ],
+        ),
+    ]:
+        decoded_hops = []
+        for hblk, hck in hops:
+            exs = decode_block_extrinsics_for_signer(hblk, ss58_decode(hck), None, bh_head)
+            for ex in exs:
+                d_ck = ex["decoded"].get("dest_coldkey")
+                dest_meta = {}
+                if d_ck:
+                    dn, d_free = get_account_info(ss58_decode(d_ck), head_blk)
+                    dest_meta = {"dest_nonce_now": dn, "dest_free_tao_now": round(d_free, 2)}
+                decoded_hops.append({
+                    "block": hblk,
+                    "blocks_after_origin": hblk - origin_blk,
+                    "signer": hck,
+                    "decoded": ex["decoded"],
+                    **dest_meta,
+                })
+        multihop_trails.append({"label": label, "netuid": origin_nu, "origin_block": origin_blk, "hops": decoded_hops})
+
     report = {
         "audit_name": "bittensor_loophole_wallet_forensics",
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -413,7 +450,9 @@ def main():
             "coldkeys_observed_selling_alpha_for_tao": sum(1 for r in results if r["observed_sell_alpha_for_tao"]),
             "coldkeys_observed_transferring_stake": sum(1 for r in results if r["observed_transfer_stake"]),
             "coldkeys_observed_transferring_tao": sum(1 for r in results if r["observed_transfer_tao"]),
+            "multihop_tao_trails_verified": len(multihop_trails),
         },
+        "verified_multihop_tao_trails": multihop_trails,
         "wallets": results,
     }
 
