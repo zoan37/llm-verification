@@ -466,6 +466,7 @@ def render_html(data: dict) -> str:
   <a href="results.html"><span class="long">Results</span><span class="short">Results</span></a>
   <a href="case-studies.html"><span class="long">Case studies</span><span class="short">Cases</span></a>
   <a href="scorecard.html" aria-current="page"><span class="long">Scorecard</span><span class="short">Scorecard</span></a>
+  <a href="crystallography.html"><span class="long">Crystallography</span><span class="short">Bragg</span></a>
   <a href="method.html"><span class="long">Method &amp; limits</span><span class="short">Method</span></a>
   <a href="explorer.html"><span class="long">Explorer</span><span class="short">Explore</span></a>
   <a class="proto" href="protocol.html"><span class="long">Protocol</span><span class="short">Protocol</span></a>

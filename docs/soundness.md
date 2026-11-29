@@ -337,8 +337,13 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    (`21/24` vs `3/24`), Google Vertex DeepSeek (7 distinct tokens), and `12/12` Qwen3.8 GPU hosts apply `temperature`
    **before** `top_p`.
 3. **Equivalence classes.** Speculative decoding with verification, expert offloading, and other lossless
-   tricks produce M's distribution and are (correctly) indistinguishable. Lossy tricks smaller than honest
-   noise are also indistinguishable, and arguably fine. The line between them is a policy choice (the tolerance).
+   tricks produce M's distribution and are (correctly) indistinguishable in token quality (though detectable in
+   streaming telemetry via paired predictable-code vs. high-entropy-prose throughput ratios,
+   `experiments/speculative_pulse_scan.py`, `llmverify.forensics.check_speculative_pulse`: e.g., `2.01×` on OpenAI
+   1P `gpt-4o` & `1.69×` on Azure `gpt-4o` vs. `0.73–0.78×` on `gpt-4o-mini`; `5.00–5.23×` on Qwen3.8
+   `primeintellect/fast` & `nebius/fp4`; `4.81×` on DeepSeek `parasail/fast` with `5.33–9.60` coalesced tok/chunk).
+   Lossy tricks smaller than honest noise are also indistinguishable, and arguably fine. The line between them is a
+   policy choice (the tolerance).
 4. **Long context & KV-cache quantization.** Most measurements use short prompts. On gpt-oss-20b up to 63k tokens, a 4-bit KV cache's
    per-token distance stayed flat while its wrong answers grew, and honest cross-engine noise on dense number tables
    was ~10x that on code; long-context audits need their own calibration, per prompt type. On `Qwen3.5-35B-A3B` (`Q4_K_M`,

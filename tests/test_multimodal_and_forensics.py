@@ -384,3 +384,13 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     z_est = estimate_unshifted_top1_logit(d_mini)
     assert z_est.detected and z_est.dtype == "bf16" and z_est.boundary_crossed == 32.0
     assert 35.7 <= z_est.z0_midpoint <= 36.2
+
+    # 12. Paired code-vs-random SSE Speculative Pulse detector (TCP-buffering immune)
+    from llmverify.forensics import check_speculative_pulse
+
+    sp_gpt4o = check_speculative_pulse(code_tok_per_s=202.9, random_tok_per_s=100.9, code_toks_per_chunk=1.0)
+    sp_mini = check_speculative_pulse(code_tok_per_s=78.6, random_tok_per_s=100.8, code_toks_per_chunk=1.0)
+    sp_mtp = check_speculative_pulse(code_tok_per_s=863.7, random_tok_per_s=216.5, code_toks_per_chunk=5.33)
+    assert sp_gpt4o.speculative_detected and sp_gpt4o.mode == "speculative_mtp"
+    assert not sp_mini.speculative_detected and sp_mini.mode == "steady_autoregressive"
+    assert sp_mtp.speculative_detected and sp_mtp.chunk_coalescing_detected

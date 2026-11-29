@@ -1353,3 +1353,46 @@ def estimate_unshifted_top1_logit(
             )
 
     return UnshiftedLogitEstimate(False, dtype, note=f"no power-of-2 ULP cliff crossed within top-{len(gaps)+1} span")
+
+
+@dataclass
+class SpeculativePulseResult:
+    mode: str                   # "speculative_mtp" | "coalesced_streaming" | "steady_autoregressive"
+    code_tok_per_s: float
+    random_tok_per_s: float
+    speedup_ratio: float
+    code_toks_per_chunk: float
+    speculative_detected: bool
+    chunk_coalescing_detected: bool
+
+
+def check_speculative_pulse(
+    *,
+    code_tok_per_s: float,
+    random_tok_per_s: float,
+    code_toks_per_chunk: float = 1.0,
+    speedup_threshold: float = 1.50,
+    coalesce_threshold: float = 2.0,
+) -> SpeculativePulseResult:
+    """Detect speculative decoding / Multi-Token Prediction (MTP) & SSE chunk coalescing cleanly.
+
+    Uses the paired throughput ratio between predictable boilerplate code (`code_tok_per_s`) and
+    high-entropy random prose (`random_tok_per_s`) to cancel out TCP/proxy packet buffering:
+      - Autoregressive GPUs sit near `0.75x–1.30x` regardless of proxy buffering.
+      - Speculative/MTP stacks jump `1.69x–5.23x` on predictable code (e.g. OpenAI GPT-4o 2.01x
+        vs. GPT-4o-mini 0.78x; Qwen3.8 PrimeIntellect 5.0x / Nebius 5.23x; DeepSeek Parasail 4.81x).
+    """
+    ratio = round(float(code_tok_per_s) / max(1.0, float(random_tok_per_s)), 3)
+    tpc = round(float(code_toks_per_chunk), 2)
+    spec = ratio >= speedup_threshold
+    coal = tpc >= coalesce_threshold
+    mode = "speculative_mtp" if spec else ("coalesced_streaming" if coal else "steady_autoregressive")
+    return SpeculativePulseResult(
+        mode=mode,
+        code_tok_per_s=round(float(code_tok_per_s), 1),
+        random_tok_per_s=round(float(random_tok_per_s), 1),
+        speedup_ratio=ratio,
+        code_toks_per_chunk=tpc,
+        speculative_detected=spec,
+        chunk_coalescing_detected=coal,
+    )
