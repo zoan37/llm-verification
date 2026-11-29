@@ -444,3 +444,23 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     tl_tools = classify_tool_cache_layout(repeat_cached=2800, mut_system_cached=1408, mut_tools_cached=0, key_reorder_cached=0)
     assert tl_sys.layout == "SYSTEM_THEN_TOOLS" and not tl_sys.mcp_tool_edit_busts_system and not tl_sys.key_reorder_busts_cache
     assert tl_tools.layout == "TOOLS_THEN_SYSTEM" and tl_tools.mcp_tool_edit_busts_system and tl_tools.key_reorder_busts_cache
+
+    # 17. Local Intel DCAP TDX v4 binary quote verifier
+    import struct
+    from llmverify.forensics import verify_intel_tdx_v4_quote
+
+    q = bytearray(632)
+    struct.pack_into("<HHI", q, 0, 4, 2, 0x81)  # TDX v4
+    struct.pack_into("<Q", q, 48 + 120, 0)      # DEBUG=0
+    compose_h = "ab" * 32
+    q[48 + 184 : 48 + 184 + 33] = bytes.fromhex("01" + compose_h)
+    addr = "0x" + "12" * 20
+    nonce = "cd" * 32
+    q[48 + 520 : 48 + 520 + 20] = bytes.fromhex("12" * 20)
+    q[48 + 552 : 48 + 584] = bytes.fromhex(nonce)
+    vq_ok = verify_intel_tdx_v4_quote(bytes(q), expected_signing_address=addr, expected_nonce_hex=nonce, expected_compose_sha256=compose_h)
+    assert vq_ok.ok and vq_ok.is_tdx_v4 and not vq_ok.debug_enabled and vq_ok.binds_nonce and vq_ok.binds_compose_hash
+    # Flip DEBUG bit -> caught
+    struct.pack_into("<Q", q, 48 + 120, 1)
+    vq_dbg = verify_intel_tdx_v4_quote(bytes(q), expected_signing_address=addr, expected_nonce_hex=nonce, expected_compose_sha256=compose_h)
+    assert not vq_dbg.ok and vq_dbg.debug_enabled

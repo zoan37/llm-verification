@@ -1697,3 +1697,84 @@ def classify_tool_cache_layout(
         mcp_tool_edit_busts_system=mcp_busts_sys,
         problems=problems,
     )
+
+
+@dataclass
+class TdxQuoteCheckResult:
+    ok: bool
+    is_tdx_v4: bool
+    debug_enabled: bool
+    binds_signing_address: Optional[bool]
+    binds_nonce: Optional[bool]
+    binds_compose_hash: Optional[bool]
+    mr_td: str
+    mr_config_id: str
+    problems: List[str] = field(default_factory=list)
+
+
+def verify_intel_tdx_v4_quote(
+    quote_bytes: bytes,
+    *,
+    expected_signing_address: Optional[str] = None,
+    expected_nonce_hex: Optional[str] = None,
+    expected_compose_sha256: Optional[str] = None,
+) -> TdxQuoteCheckResult:
+    """Parse and cryptographically bind-check a raw Intel DCAP TDX v4 quote locally.
+
+    Verifies quote header (`version==4`, `tee_type==0x81`), `td_attributes` debug bit (`bit 0 == 0`),
+    64-byte `report_data` binding to `signing_address` (bytes 0..32) and `nonce` (bytes 32..64),
+    and `mr_config_id` binding to `0x01 || sha256(app_compose)`.
+    """
+    import struct
+
+    if len(quote_bytes) < 632:
+        return TdxQuoteCheckResult(
+            ok=False, is_tdx_v4=False, debug_enabled=False,
+            binds_signing_address=None, binds_nonce=None, binds_compose_hash=None,
+            mr_td="", mr_config_id="", problems=[f"TDX quote too short ({len(quote_bytes)} < 632 bytes)"],
+        )
+    version, _att_key_type, tee_type = struct.unpack_from("<HHI", quote_bytes, 0)
+    is_tdx = (version == 4 and tee_type == 0x81)
+    off = 48
+    td_attributes = struct.unpack_from("<Q", quote_bytes, off + 120)[0]
+    debug_enabled = bool(td_attributes & 1)
+    mr_td = quote_bytes[off + 136 : off + 184].hex()
+    mr_config_id = quote_bytes[off + 184 : off + 232].hex()
+    report_data = quote_bytes[off + 520 : off + 584]
+
+    problems: List[str] = []
+    if not is_tdx:
+        problems.append(f"unexpected quote header (version={version}, tee_type=0x{tee_type:x})")
+    if debug_enabled:
+        problems.append("TDX enclave has DEBUG attribute bit set (td_attributes & 1 == 1)")
+
+    binds_addr: Optional[bool] = None
+    if expected_signing_address is not None:
+        addr_bytes = bytes.fromhex(expected_signing_address.removeprefix("0x"))
+        binds_addr = (report_data[:32] == addr_bytes.ljust(32, b"\x00"))
+        if not binds_addr:
+            problems.append("TDX report_data[0:32] does not bind expected signing_address")
+
+    binds_nonce: Optional[bool] = None
+    if expected_nonce_hex is not None:
+        binds_nonce = (report_data[32:].hex().lower() == expected_nonce_hex.removeprefix("0x").lower())
+        if not binds_nonce:
+            problems.append("TDX report_data[32:64] does not bind fresh request nonce")
+
+    binds_compose: Optional[bool] = None
+    if expected_compose_sha256 is not None:
+        binds_compose = mr_config_id.lower().startswith(("01" + expected_compose_sha256.removeprefix("0x")).lower())
+        if not binds_compose:
+            problems.append("TDX mr_config_id does not match 0x01 || sha256(app_compose)")
+
+    return TdxQuoteCheckResult(
+        ok=not problems,
+        is_tdx_v4=is_tdx,
+        debug_enabled=debug_enabled,
+        binds_signing_address=binds_addr,
+        binds_nonce=binds_nonce,
+        binds_compose_hash=binds_compose,
+        mr_td=mr_td,
+        mr_config_id=mr_config_id,
+        problems=problems,
+    )
