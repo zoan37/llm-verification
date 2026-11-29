@@ -222,11 +222,58 @@ def main():
         })
     print("  Epoch 23 revenue vs weight:", json.dumps(rev_vs_weight[:5], indent=2))
 
-    print("\n=== PART 3: Live Epoch 24 Miners, Catalog, Receipts Key & Buyback ===")
+    print("\n=== PART 3: Live Epoch 24 Miners, Catalog, Receipts Key, OpenAPI & Buyback ===")
     ep24 = parse_live_epoch24_miners()
     models = fetch_json("https://api.engy.ai/v1/models")["data"]
     receipt_key = fetch_json("https://api.engy.ai/v1/receipts/key")
+    openapi = fetch_json("https://api.engy.ai/openapi.json")
+    services = fetch_json("https://engy.ai/services.json")
     buyback = parse_buyback()
+
+    # Cross-epoch unlisted models & cumulative revenue / Epoch 10 loophole
+    all_models_hist = {}
+    ep10_loophole = []
+    tot_work_all = 0.0
+    tot_settled_all = 0.0
+    for idx in range(1, 24):
+        ep_raw = fetch_json(f"https://provider.engy.ai/api/subnet/v1/epoch/{idx}")
+        ms = ((ep_raw.get("result") or {}).get("miners") or [])
+        for m in ms:
+            mod = m.get("model")
+            ent = all_models_hist.setdefault(mod, {"first_epoch": idx, "last_epoch": idx, "requests": 0, "settled_usd": 0.0, "hotkeys": set()})
+            ent["last_epoch"] = max(ent["last_epoch"], idx)
+            ent["requests"] += int(m.get("requests") or 0)
+            ent["settled_usd"] += int(m.get("settled_micro") or 0) / 1e6
+            ent["hotkeys"].add(f"{m['hotkey'][:8]}..{m['hotkey'][-4:]}")
+            tot_work_all += int(m.get("work_micro") or 0) / 1e6
+            tot_settled_all += int(m.get("settled_micro") or 0) / 1e6
+            if int(m.get("cheat_ppm") or 0) >= 50000:
+                ep10_loophole.append({
+                    "epoch": idx,
+                    "hotkey": f"{m['hotkey'][:8]}..{m['hotkey'][-4:]}",
+                    "model": mod,
+                    "verdicts_total": m.get("verdicts_total"),
+                    "verdicts_cheat": m.get("verdicts_cheat"),
+                    "cheat_ppm": m.get("cheat_ppm"),
+                    "gate": m.get("gate"),
+                    "gate_reason": m.get("gate_reason"),
+                })
+    catalog_ids = {m["id"] for m in models}
+    unlisted_models = {
+        mod: {
+            "first_epoch": v["first_epoch"],
+            "last_epoch": v["last_epoch"],
+            "requests": v["requests"],
+            "settled_usd": round(v["settled_usd"], 2),
+            "unique_hotkeys": len(v["hotkeys"]),
+            "hotkeys": sorted(v["hotkeys"]),
+        }
+        for mod, v in sorted(all_models_hist.items())
+        if mod not in catalog_ids
+    }
+    print(f"  OpenAPI v{openapi.get('info',{}).get('version')}: paths={sorted((openapi.get('paths') or {}).keys())}")
+    print(f"  Unlisted models scored on SN53: {list(unlisted_models.keys())} | Cheat >=5% loophole rows: {len(ep10_loophole)}")
+    print(f"  Cumulative E1-23: work=${tot_work_all:,.2f} | settled=${tot_settled_all:,.2f} | buyback={buyback}")
     print(
         f"  Epoch 24: active={ep24['active_serving_miners']}/{ep24['registered_miners_listed']} "
         f"| subnet_req={ep24['total_subnet_miner_requests']:,} / gw={ep24['total_gateway_requests_epoch24']:,} "
@@ -266,6 +313,19 @@ def main():
             for m in models
         ],
         "receipts_public_key": receipt_key,
+        "openapi_surface": {
+            "version": (openapi.get("info") or {}).get("version"),
+            "paths": sorted((openapi.get("paths") or {}).keys()),
+            "has_attestation_endpoint": any("attest" in p.lower() or "quote" in p.lower() or "tee" in p.lower() for p in (openapi.get("paths") or {})),
+        },
+        "services_json": services,
+        "cumulative_e1_to_e23": {
+            "total_work_usd": round(tot_work_all, 2),
+            "total_settled_usd": round(tot_settled_all, 2),
+            "settled_to_work_pct": round(tot_settled_all / tot_work_all * 100, 2) if tot_work_all else 0.0,
+            "unlisted_models_scored": unlisted_models,
+            "cheat_gate_min_verdicts_loophole_rows": ep10_loophole,
+        },
         "buyback_totals": buyback,
     }
     OUT_PATH.write_text(json.dumps(out, indent=2) + "\n")

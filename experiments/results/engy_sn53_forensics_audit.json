@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T21:13:50Z",
+  "generated_utc": "2026-11-29T21:17:43Z",
   "total_cost_usd": 0.0,
   "audited_commits": {
     "hanlinai/engy": "61c198ae1c222bf2e6ce58570f117711dc09c963"
@@ -964,8 +964,8 @@
     "active_serving_miners": 5,
     "zero_request_miners": 201,
     "total_subnet_miner_requests": 5379697,
-    "total_gateway_requests_epoch24": 11907565,
-    "subnet_share_of_gateway_pct": 45.18,
+    "total_gateway_requests_epoch24": 11910533,
+    "subnet_share_of_gateway_pct": 45.17,
     "top1_miner_uid": 128,
     "top1_miner_hotkey": "5CPcWU\u20262gp4R7",
     "top1_share_of_subnet_requests_pct": 95.0,
@@ -3773,6 +3773,127 @@
       "X-Engy-Caller-Sig"
     ],
     "caller_message": "engy-caller-v2|{key}|{time}|{nonce}|{path}|{sha256 hex of the API key}|{sha256 hex of the request body}"
+  },
+  "openapi_surface": {
+    "version": "0.4.53",
+    "paths": [
+      "/gamma/balance",
+      "/v1/chat/completions",
+      "/v1/completions",
+      "/v1/messages",
+      "/v1/models",
+      "/v1/responses",
+      "/v2/query/video_generation",
+      "/v2/video_generation",
+      "/v2/video_generation/{task_id}"
+    ],
+    "has_attestation_endpoint": false
+  },
+  "services_json": {
+    "version": 1,
+    "name": "engy",
+    "description": "OpenAI-compatible LLM API. Pay with gamma: spend it at engy's service hotkey and that hotkey's balance is credited at $1 per gamma plus 5%; then call the API with btauth/1-signed requests.",
+    "publishers": [
+      {
+        "netuid": 53,
+        "hotkey": "5DXSBCCKH5ENuyHFNaAvtaMfbhEEWpjSJB4rzc4mJfsc1uvJ"
+      }
+    ],
+    "services": [
+      {
+        "type": "http",
+        "endpoint": "https://api.engy.ai",
+        "spec": "https://api.engy.ai/openapi.json"
+      }
+    ],
+    "payments": [
+      {
+        "type": "gamma",
+        "signature": "btauth/1",
+        "balance": "https://api.engy.ai/gamma/balance"
+      }
+    ],
+    "pricing": "https://api.engy.ai/v1/models",
+    "docs": "https://engy.ai/docs"
+  },
+  "cumulative_e1_to_e23": {
+    "total_work_usd": 588565.13,
+    "total_settled_usd": 483426.19,
+    "settled_to_work_pct": 82.14,
+    "unlisted_models_scored": {
+      "MiniMax-H3": {
+        "first_epoch": 14,
+        "last_epoch": 23,
+        "requests": 1817,
+        "settled_usd": 323.5,
+        "unique_hotkeys": 1,
+        "hotkeys": [
+          "5GQYXRKo..cvnX"
+        ]
+      },
+      "ornith-1.5-397b": {
+        "first_epoch": 11,
+        "last_epoch": 11,
+        "requests": 3167,
+        "settled_usd": 5.91,
+        "unique_hotkeys": 1,
+        "hotkeys": [
+          "5DHZDwZj..Xh4M"
+        ]
+      },
+      "qwen3.8-27b-bf16": {
+        "first_epoch": 11,
+        "last_epoch": 13,
+        "requests": 3004,
+        "settled_usd": 1.26,
+        "unique_hotkeys": 1,
+        "hotkeys": [
+          "5DHZDwZj..Xh4M"
+        ]
+      },
+      "qwen3.8-27b-vllm": {
+        "first_epoch": 13,
+        "last_epoch": 13,
+        "requests": 34,
+        "settled_usd": 0.02,
+        "unique_hotkeys": 1,
+        "hotkeys": [
+          "5DHZDwZj..Xh4M"
+        ]
+      },
+      "tao-1": {
+        "first_epoch": 20,
+        "last_epoch": 23,
+        "requests": 37,
+        "settled_usd": 0.03,
+        "unique_hotkeys": 1,
+        "hotkeys": [
+          "5CqRrbkC..3U4Y"
+        ]
+      },
+      "tao-1-fast": {
+        "first_epoch": 20,
+        "last_epoch": 23,
+        "requests": 25,
+        "settled_usd": 0.01,
+        "unique_hotkeys": 1,
+        "hotkeys": [
+          "5CqRrbkC..3U4Y"
+        ]
+      }
+    },
+    "cheat_gate_min_verdicts_loophole_rows": [
+      {
+        "epoch": 10,
+        "hotkey": "5DtHJxd5..MNjZ",
+        "model": "qwen3.6-35b-a3b",
+        "verdicts_total": 22,
+        "verdicts_cheat": 4,
+        "cheat_ppm": 181818,
+        "gate": 1,
+        "gate_reason": null
+      }
+    ]
   },
   "buyback_totals": {
     "total_alpha_burned": "59071.40",
