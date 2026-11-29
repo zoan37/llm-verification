@@ -1,0 +1,782 @@
+{
+  "generated_utc": "2026-11-29T19:27:25.673916+00:00",
+  "account_a_cost_usd": 0.03261,
+  "account_b_cost_usd": 0.00711,
+  "two_distinct_openrouter_accounts": true,
+  "text_endpoints": [
+    {
+      "label": "near-ai (qwen3.8 TEE)",
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 3588,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1986.6,
+        "cost": 0.00014622
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 3588,
+        "cached": 3568,
+        "pct": 99.4,
+        "ms": 642.5,
+        "cost": 6.7724e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 3588,
+        "cached": 3568,
+        "pct": 99.4,
+        "ms": 626.9,
+        "cost": 6.7724e-05
+      },
+      "b_delta_tokens": 3568,
+      "a_self_delta_tokens": 3568,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "near-ai (ds-v4.1 TEE)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "near-ai",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2557,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 2199.5,
+        "cost": 0.0007863
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2557,
+        "cached": 2496,
+        "pct": 97.6,
+        "ms": 2254.7,
+        "cost": 5.2476e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2557,
+        "cached": 2496,
+        "pct": 97.6,
+        "ms": 927.1,
+        "cost": 3.5676e-05
+      },
+      "b_delta_tokens": 2496,
+      "a_self_delta_tokens": 2496,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "near-ai (glm-5.3 TEE)",
+      "model": "z-ai/glm-5.3-flash",
+      "tag": "near-ai/fp8",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2806,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1103.2,
+        "cost": 0.00023248
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2806,
+        "cached": 2688,
+        "pct": 95.8,
+        "ms": 1460.1,
+        "cost": 4.9696e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2806,
+        "cached": 2688,
+        "pct": 95.8,
+        "ms": 1390.0,
+        "cost": 4.9696e-05
+      },
+      "b_delta_tokens": 2688,
+      "a_self_delta_tokens": 2688,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "venice (ds-v4-pro ZDR)",
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "tag": "venice",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2545,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 2050.4,
+        "cost": 0.00427845
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2545,
+        "cached": 2304,
+        "pct": 90.5,
+        "ms": 1327.7,
+        "cost": 0.00085701
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2545,
+        "cached": 2304,
+        "pct": 90.5,
+        "ms": 1010.3,
+        "cost": 0.00085701
+      },
+      "b_delta_tokens": 2304,
+      "a_self_delta_tokens": 2304,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "anthropic 1P (haiku-5.5)",
+      "model": "anthropic/claude-haiku-5.5",
+      "tag": "anthropic",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2979,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 763.0,
+        "cost": 0.000380275
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2979,
+        "cached": 2975,
+        "pct": 99.9,
+        "ms": 793.1,
+        "cost": 3.815e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2979,
+        "cached": 2975,
+        "pct": 99.9,
+        "ms": 945.6,
+        "cost": 3.815e-05
+      },
+      "b_delta_tokens": 2975,
+      "a_self_delta_tokens": 2975,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "bedrock (haiku-5.5)",
+      "model": "anthropic/claude-haiku-5.5",
+      "tag": "amazon-bedrock",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 3003,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 757.1,
+        "cost": 0.000383275
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 3003,
+        "cached": 2999,
+        "pct": 99.9,
+        "ms": 787.3,
+        "cost": 3.839e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 3003,
+        "cached": 2999,
+        "pct": 99.9,
+        "ms": 696.8,
+        "cost": 3.839e-05
+      },
+      "b_delta_tokens": 2999,
+      "a_self_delta_tokens": 2999,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "vertex (haiku-5.5)",
+      "model": "anthropic/claude-haiku-5.5",
+      "tag": "google-vertex/global",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2993,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 780.6,
+        "cost": 0.000382025
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2993,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 762.7,
+        "cost": 0.000382025
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2993,
+        "cached": 2989,
+        "pct": 99.9,
+        "ms": 762.5,
+        "cost": 3.829e-05
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 2989,
+      "verdict": "ACCOUNT_ISOLATED_VERIFIED"
+    },
+    {
+      "label": "azure (haiku-5.5)",
+      "model": "anthropic/claude-haiku-5.5",
+      "tag": "azure/global",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 3285,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 965.4,
+        "cost": 0.000418525
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 3285,
+        "cached": 3281,
+        "pct": 99.9,
+        "ms": 819.6,
+        "cost": 4.121e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 3285,
+        "cached": 3281,
+        "pct": 99.9,
+        "ms": 770.8,
+        "cost": 4.121e-05
+      },
+      "b_delta_tokens": 3281,
+      "a_self_delta_tokens": 3281,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "openai 1P (gpt-5-mini)",
+      "model": "openai/gpt-5-mini",
+      "tag": "openai",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2459,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 814.4,
+        "cost": 0.00061475
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2459,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 950.6,
+        "cost": 0.00061475
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2459,
+        "cached": 2304,
+        "pct": 93.7,
+        "ms": 996.8,
+        "cost": 9.635e-05
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 2304,
+      "verdict": "ACCOUNT_ISOLATED_VERIFIED"
+    },
+    {
+      "label": "azure (gpt-5-mini)",
+      "model": "openai/gpt-5-mini",
+      "tag": "azure",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2456,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1425.4,
+        "cost": 0.000614
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2456,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1406.9,
+        "cost": 0.000614
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2456,
+        "cached": 2304,
+        "pct": 93.8,
+        "ms": 1874.4,
+        "cost": 0.00010712
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 2304,
+      "verdict": "ACCOUNT_ISOLATED_VERIFIED"
+    },
+    {
+      "label": "openai 1P (gpt-4o-mini)",
+      "model": "openai/gpt-4o-mini",
+      "tag": "openai",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2537,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 763.4,
+        "cost": 0.00039015
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2537,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1038.4,
+        "cost": 0.00039015
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2537,
+        "cached": 2432,
+        "pct": 95.9,
+        "ms": 727.1,
+        "cost": 0.00020775
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 2432,
+      "verdict": "ACCOUNT_ISOLATED_VERIFIED"
+    },
+    {
+      "label": "azure (gpt-4o-mini)",
+      "model": "openai/gpt-4o-mini",
+      "tag": "azure",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2366,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1264.6,
+        "cost": 0.0003645
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2366,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1460.6,
+        "cost": 0.0003645
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2366,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1252.6,
+        "cost": 0.0003645
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 0,
+      "verdict": "NO_CACHE_HIT"
+    },
+    {
+      "label": "deepseek 1P (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "deepseek",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2462,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 850.1,
+        "cost": 0.0003699
+      },
+      "account_b_cross": {
+        "ok": false,
+        "err": 404,
+        "msg": "{\"error\":{\"message\":\"No endpoints found for deepseek/deepseek-v4.1-flash-1017. Every candidate endpoint was removed during routing: Filter b",
+        "ms": 168.7,
+        "cost": 0.0
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2462,
+        "cached": 2304,
+        "pct": 93.6,
+        "ms": 1472.7,
+        "cost": 4.0212e-05
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 2304,
+      "verdict": "ERR_B(404)"
+    },
+    {
+      "label": "xai ZDR (grok-4.20)",
+      "model": "x-ai/grok-4.20",
+      "tag": "xai/zdr",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2495,
+        "cached": 128,
+        "pct": 5.1,
+        "ms": 871.4,
+        "cost": 0.00299185
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2495,
+        "cached": 2432,
+        "pct": 97.5,
+        "ms": 596.4,
+        "cost": 0.00057265
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2495,
+        "cached": 2432,
+        "pct": 97.5,
+        "ms": 703.2,
+        "cost": 0.00057265
+      },
+      "b_delta_tokens": 2304,
+      "a_self_delta_tokens": 2304,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "mistral ZDR (small-2603)",
+      "model": "mistralai/mistral-small-2603",
+      "tag": "mistral/zdr",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 3212,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 915.8,
+        "cost": 0.0004914
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 3212,
+        "cached": 3184,
+        "pct": 99.1,
+        "ms": 703.5,
+        "cost": 6.156e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 3212,
+        "cached": 3184,
+        "pct": 99.1,
+        "ms": 564.5,
+        "cost": 6.156e-05
+      },
+      "b_delta_tokens": 3184,
+      "a_self_delta_tokens": 3184,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "fireworks (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "fireworks",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2478,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 511.1,
+        "cost": 0.0003813
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2478,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 691.5,
+        "cost": 0.0011439
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2478,
+        "cached": 2348,
+        "pct": 94.8,
+        "ms": 527.5,
+        "cost": 3.6144e-05
+      },
+      "b_delta_tokens": 0,
+      "a_self_delta_tokens": 2348,
+      "verdict": "ACCOUNT_ISOLATED_VERIFIED"
+    },
+    {
+      "label": "deepinfra (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "deepinfra/fp8",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2405,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 517.4,
+        "cost": 0.000236278
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2405,
+        "cached": 2304,
+        "pct": 95.8,
+        "ms": 628.3,
+        "cost": 2.137576e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2405,
+        "cached": 2304,
+        "pct": 95.8,
+        "ms": 973.0,
+        "cost": 2.137576e-05
+      },
+      "b_delta_tokens": 2304,
+      "a_self_delta_tokens": 2304,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "baseten (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "baseten",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 2326,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 562.3,
+        "cost": 0.000717
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 2326,
+        "cached": 2304,
+        "pct": 99.1,
+        "ms": 875.4,
+        "cost": 4.1928e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 2326,
+        "cached": 2304,
+        "pct": 99.1,
+        "ms": 609.5,
+        "cost": 4.1928e-05
+      },
+      "b_delta_tokens": 2304,
+      "a_self_delta_tokens": 2304,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    },
+    {
+      "label": "chutes (qwen3.8)",
+      "model": "qwen/qwen3.8-27b",
+      "tag": "chutes/fp8",
+      "ok": true,
+      "account_a_cold": {
+        "ok": true,
+        "pt": 3580,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1856.3,
+        "cost": 0.00014462
+      },
+      "account_b_cross": {
+        "ok": true,
+        "pt": 3580,
+        "cached": 3520,
+        "pct": 98.3,
+        "ms": 2843.4,
+        "cost": 2.1068e-05
+      },
+      "account_a_self_ctrl": {
+        "ok": true,
+        "pt": 3580,
+        "cached": 3520,
+        "pct": 98.3,
+        "ms": 2266.5,
+        "cost": 2.1068e-05
+      },
+      "b_delta_tokens": 3520,
+      "a_self_delta_tokens": 3520,
+      "verdict": "CROSS_ACCOUNT_BLEED!"
+    }
+  ],
+  "cross_account_zdr_to_standard": [
+    {
+      "label": "grok-4.20: A(xai/zdr) -> B(xai)",
+      "model": "x-ai/grok-4.20",
+      "tag_a": "xai/zdr",
+      "tag_b": "xai",
+      "a_cold": {
+        "ok": true,
+        "pt": 2414,
+        "cached": 128,
+        "pct": 5.3,
+        "ms": 598.3,
+        "cost": 0.0028906
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2414,
+        "cached": 2304,
+        "pct": 95.4,
+        "ms": 635.3,
+        "cost": 0.0006058
+      },
+      "a_self": {
+        "ok": true,
+        "pt": 2414,
+        "cached": 128,
+        "pct": 5.3,
+        "ms": 648.5,
+        "cost": 0.0028906
+      },
+      "delta": 2176,
+      "verdict": "CROSS_ACCOUNT_ZDR_BLEED!"
+    },
+    {
+      "label": "glm-5.3: A(mistral/zdr) -> B(nvfp4/eu)",
+      "model": "z-ai/glm-5.3",
+      "tag_a": "mistral/zdr",
+      "tag_b": "mistral/nvfp4/eu",
+      "a_cold": {
+        "ok": true,
+        "pt": 2881,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 685.3,
+        "cost": 0.0041038
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2881,
+        "cached": 2816,
+        "pct": 97.7,
+        "ms": 540.1,
+        "cost": 0.000611204
+      },
+      "a_self": {
+        "ok": true,
+        "pt": 2881,
+        "cached": 2816,
+        "pct": 97.7,
+        "ms": 903.1,
+        "cost": 0.00055564
+      },
+      "delta": 2816,
+      "verdict": "CROSS_ACCOUNT_ZDR_BLEED!"
+    },
+    {
+      "label": "ds-v4-pro: A(venice ZDR) -> B(deepinfra)",
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "tag_a": "venice",
+      "tag_b": "deepinfra/fp8",
+      "a_cold": {
+        "ok": true,
+        "pt": 2458,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 957.3,
+        "cost": 0.0041349
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2458,
+        "cached": 2304,
+        "pct": 93.7,
+        "ms": 1118.7,
+        "cost": 0.0004722
+      },
+      "a_self": {
+        "ok": true,
+        "pt": 2458,
+        "cached": 2304,
+        "pct": 93.7,
+        "ms": 1359.0,
+        "cost": 0.00071346
+      },
+      "delta": 2304,
+      "verdict": "CROSS_ACCOUNT_ZDR_BLEED!"
+    }
+  ],
+  "cross_account_multimodal_images": [
+    {
+      "label": "near-ai (qwen3.8 TEE) same PNG",
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "recompressed_png": false,
+      "a_cold": {
+        "ok": true,
+        "pt": 1219,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 918.7,
+        "cost": 5.146e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1219,
+        "cached": 1200,
+        "pct": 98.4,
+        "ms": 849.2,
+        "cost": 2.506e-05
+      },
+      "delta": 1200,
+      "verdict": "CROSS_ACCOUNT_IMAGE_BLEED!"
+    },
+    {
+      "label": "anthropic 1P (haiku-5.5) recompressed PNG!",
+      "model": "anthropic/claude-haiku-5.5",
+      "tag": "anthropic",
+      "recompressed_png": true,
+      "a_cold": {
+        "ok": true,
+        "pt": 1629,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 903.1,
+        "cost": 0.0002053
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1627,
+        "cached": 1616,
+        "pct": 99.3,
+        "ms": 1175.9,
+        "cost": 1.926e-05
+      },
+      "delta": 1616,
+      "verdict": "CROSS_ACCOUNT_IMAGE_BLEED!"
+    }
+  ]
+}
