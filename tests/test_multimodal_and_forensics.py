@@ -394,3 +394,11 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     assert sp_gpt4o.speculative_detected and sp_gpt4o.mode == "speculative_mtp"
     assert not sp_mini.speculative_detected and sp_mini.mode == "steady_autoregressive"
     assert sp_mtp.speculative_detected and sp_mtp.chunk_coalescing_detected
+
+    # 13. Cross-alias / cross-tenant KV-cache isolation & bleed detector
+    from llmverify.forensics import check_kv_cache_isolation
+
+    kv_bleed = check_kv_cache_isolation(a_cold_cached=0, b_cross_cached=3584, prompt_tokens=3776, a_self_cached=3584)
+    kv_iso = check_kv_cache_isolation(a_cold_cached=0, b_cross_cached=0, prompt_tokens=3776, a_self_cached=3584)
+    assert kv_bleed.shared_kv_pool_proven and not kv_bleed.isolated and kv_bleed.bleed_tokens == 3584
+    assert kv_iso.isolated and not kv_iso.shared_kv_pool_proven and kv_iso.status == "ISOLATED_KV_POOLS"

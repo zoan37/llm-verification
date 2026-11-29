@@ -1,0 +1,473 @@
+{
+  "timestamp_utc": "2026-11-29T16:06:19.764809+00:00",
+  "total_pairs": 15,
+  "shared_kv_proven": [
+    "gpt4o_openai_alias_to_dated",
+    "gpt4o_azure_alias_to_dated",
+    "gpt4o_mini_openai_alias_to_dated",
+    "ds_together_global_to_us",
+    "ds_baseten_global_to_us",
+    "ds_inferencenet_fp8_to_us",
+    "ds_baseten_to_venice"
+  ],
+  "isolated_kv_proven": [
+    "gpt4o_openai_to_azure_ctrl",
+    "qwen38_prime_fast_to_fp8",
+    "ds_parasail_fast_to_fp8",
+    "ds_deepinfra_to_venice",
+    "gemma4_prime_fast_to_flex",
+    "gemma4_prime_fast_to_bf16"
+  ],
+  "spend_reported_usd": 0.091459,
+  "spend_key_delta_usd": 0.084483,
+  "results": [
+    {
+      "label": "gpt4o_openai_alias_to_dated",
+      "a": "openai/gpt-4o @ openai",
+      "b": "openai/gpt-4o-2024-08-06 @ openai",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 3776,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 613.0,
+        "cost": 0.00945
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3776,
+        "cached": 3584,
+        "cache_pct": 94.9,
+        "ms": 613.0,
+        "cost": 0.00497
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3776,
+        "cached": 3584,
+        "cache_pct": 94.9,
+        "ms": 610.2,
+        "cost": 0.00497
+      }
+    },
+    {
+      "label": "gpt4o_azure_alias_to_dated",
+      "a": "openai/gpt-4o @ azure",
+      "b": "openai/gpt-4o-2024-08-06 @ azure",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 3748,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 1059.5,
+        "cost": 0.00938
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3748,
+        "cached": 3712,
+        "cache_pct": 99.0,
+        "ms": 2104.0,
+        "cost": 0.00474
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3748,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 1125.2,
+        "cost": 0.00938
+      }
+    },
+    {
+      "label": "gpt4o_openai_to_azure_ctrl",
+      "a": "openai/gpt-4o @ openai",
+      "b": "openai/gpt-4o @ azure",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 3848,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 485.9,
+        "cost": 0.00963
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3848,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 982.6,
+        "cost": 0.00963
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3848,
+        "cached": 3712,
+        "cache_pct": 96.5,
+        "ms": 457.0,
+        "cost": 0.00499
+      }
+    },
+    {
+      "label": "gpt4o_mini_openai_alias_to_dated",
+      "a": "openai/gpt-4o-mini @ openai",
+      "b": "openai/gpt-4o-mini-2024-07-18 @ openai",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 3886,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 577.5,
+        "cost": 0.0005835
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3886,
+        "cached": 3840,
+        "cache_pct": 98.8,
+        "ms": 588.8,
+        "cost": 0.0002955
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3886,
+        "cached": 3840,
+        "cache_pct": 98.8,
+        "ms": 4582.6,
+        "cost": 0.0002955
+      }
+    },
+    {
+      "label": "qwen38_prime_fast_to_flex",
+      "a": "qwen/qwen3.8-27b @ primeintellect/fast",
+      "b": "qwen/qwen3.8-27b @ primeintellect/flex",
+      "status": "NO_SELF_CACHE_REPORTED",
+      "a1_cold": {
+        "ok": true,
+        "pt": 5128,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 658.0,
+        "cost": 0.002314
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 5128,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 732.0,
+        "cost": 0.000233658
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 5128,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 726.0,
+        "cost": 0.002314
+      }
+    },
+    {
+      "label": "qwen38_prime_fast_to_fp8",
+      "a": "qwen/qwen3.8-27b @ primeintellect/fast",
+      "b": "qwen/qwen3.8-27b @ primeintellect/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 5194,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 748.2,
+        "cost": 0.0023437
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 5194,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 695.6,
+        "cost": 0.00125096
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 5194,
+        "cached": 5184,
+        "cache_pct": 99.8,
+        "ms": 522.6,
+        "cost": 0.0002701
+      }
+    },
+    {
+      "label": "qwen38_deepinfra_to_venice",
+      "a": "qwen/qwen3.8-27b @ deepinfra/fp8",
+      "b": "qwen/qwen3.8-27b @ venice/fp8",
+      "status": "B_ERR(404)",
+      "a1_cold": {
+        "ok": true,
+        "pt": 5116,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 747.3,
+        "cost": 0.00077115
+      },
+      "b_cross": {
+        "ok": false,
+        "status": 404,
+        "ms": 144.3,
+        "cost": 0.0
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 5116,
+        "cached": 4704,
+        "cache_pct": 91.9,
+        "ms": 365.7,
+        "cost": 0.00024195
+      }
+    },
+    {
+      "label": "ds_together_global_to_us",
+      "a": "deepseek/deepseek-v4.1-flash @ together",
+      "b": "deepseek/deepseek-v4.1-flash @ together/us",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 3932,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 262.7,
+        "cost": 0.001182
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3932,
+        "cached": 3840,
+        "cache_pct": 97.7,
+        "ms": 256.7,
+        "cost": 6.63e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3932,
+        "cached": 3840,
+        "cache_pct": 97.7,
+        "ms": 218.5,
+        "cost": 5.304e-05
+      }
+    },
+    {
+      "label": "ds_baseten_global_to_us",
+      "a": "deepseek/deepseek-v4.1-flash @ baseten",
+      "b": "deepseek/deepseek-v4.1-flash @ baseten/us",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 4041,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 392.2,
+        "cost": 0.0012147
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 4041,
+        "cached": 3840,
+        "cache_pct": 95.0,
+        "ms": 389.4,
+        "cost": 8.958e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 4041,
+        "cached": 3840,
+        "cache_pct": 95.0,
+        "ms": 388.0,
+        "cost": 8.958e-05
+      }
+    },
+    {
+      "label": "ds_inferencenet_fp8_to_us",
+      "a": "deepseek/deepseek-v4.1-flash @ inference-net/fp8",
+      "b": "deepseek/deepseek-v4.1-flash @ inference-net/us",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 4175,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 485.9,
+        "cost": 0.000431225
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 4175,
+        "cached": 4096,
+        "cache_pct": 98.1,
+        "ms": 315.2,
+        "cost": 4.2105e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 4175,
+        "cached": 4096,
+        "cache_pct": 98.1,
+        "ms": 343.9,
+        "cost": 4.2105e-05
+      }
+    },
+    {
+      "label": "ds_parasail_fast_to_fp8",
+      "a": "deepseek/deepseek-v4.1-flash @ parasail/fast",
+      "b": "deepseek/deepseek-v4.1-flash @ parasail/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 4283,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 446.5,
+        "cost": 0.00193095
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 4283,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 620.6,
+        "cost": 0.0012873
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 4283,
+        "cached": 4224,
+        "cache_pct": 98.6,
+        "ms": 583.8,
+        "cost": 6.8166e-05
+      }
+    },
+    {
+      "label": "ds_baseten_to_venice",
+      "a": "deepseek/deepseek-v4.1-flash @ baseten",
+      "b": "deepseek/deepseek-v4.1-flash @ venice/fp8",
+      "status": "SHARED_KV_POOL_PROVEN",
+      "a1_cold": {
+        "ok": true,
+        "pt": 3863,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 386.4,
+        "cost": 0.0011613
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3863,
+        "cached": 3840,
+        "cache_pct": 99.4,
+        "ms": 427.8,
+        "cost": 3.81e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3863,
+        "cached": 3840,
+        "cache_pct": 99.4,
+        "ms": 354.9,
+        "cost": 3.618e-05
+      }
+    },
+    {
+      "label": "ds_deepinfra_to_venice",
+      "a": "deepseek/deepseek-v4.1-flash @ deepinfra/fp8",
+      "b": "deepseek/deepseek-v4.1-flash @ venice/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 4043,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 970.3,
+        "cost": 0.00056686
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 4044,
+        "cached": 0,
+        "cache_pct": 0.0,
+        "ms": 637.8,
+        "cost": 0.0012156
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 4043,
+        "cached": 3968,
+        "cache_pct": 98.1,
+        "ms": 1050.2,
+        "cost": 2.80056e-05
+      }
+    },
+    {
+      "label": "gemma4_prime_fast_to_flex",
+      "a": "google/gemma-4-26b-a4b-it @ primeintellect/fast",
+      "b": "google/gemma-4-26b-a4b-it @ primeintellect/flex",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 5064,
+        "cached": 4,
+        "cache_pct": 0.1,
+        "ms": 659.8,
+        "cost": 0.00101384
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 5064,
+        "cached": 4,
+        "cache_pct": 0.1,
+        "ms": 518.6,
+        "cost": 0.000243322
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 5064,
+        "cached": 5063,
+        "cache_pct": 100.0,
+        "ms": 387.9,
+        "cost": 0.00050794
+      }
+    },
+    {
+      "label": "gemma4_prime_fast_to_bf16",
+      "a": "google/gemma-4-26b-a4b-it @ primeintellect/fast",
+      "b": "google/gemma-4-26b-a4b-it @ primeintellect/bf16",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 5233,
+        "cached": 4,
+        "cache_pct": 0.1,
+        "ms": 475.8,
+        "cost": 0.00104764
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 5233,
+        "cached": 4,
+        "cache_pct": 0.1,
+        "ms": 473.8,
+        "cost": 0.00052382
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 5233,
+        "cached": 5232,
+        "cache_pct": 100.0,
+        "ms": 435.0,
+        "cost": 0.00052484
+      }
+    }
+  ]
+}

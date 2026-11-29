@@ -1396,3 +1396,46 @@ def check_speculative_pulse(
         speculative_detected=spec,
         chunk_coalescing_detected=coal,
     )
+
+
+@dataclass
+class KvCacheIsolationResult:
+    isolated: bool
+    shared_kv_pool_proven: bool
+    bleed_tokens: int
+    bleed_pct: float
+    self_cache_active: Optional[bool]
+    status: str                 # "SHARED_KV_POOL_PROVEN" | "ISOLATED_KV_POOLS" | "NO_SELF_CACHE_REPORTED"
+
+
+def check_kv_cache_isolation(
+    *,
+    a_cold_cached: int,
+    b_cross_cached: int,
+    prompt_tokens: int,
+    a_self_cached: Optional[int] = None,
+    min_bleed_tokens: int = 256,
+) -> KvCacheIsolationResult:
+    """Detect shared GPU KV-cache memory pools across aliases, tiers, regions, or tenants.
+
+    When a brand-new unique prefix `P_secret` sent only to Endpoint/Tenant A yields
+    `b_cross_cached >= min_bleed_tokens` on Endpoint/Tenant B (while A's cold call was `< min_bleed_tokens`),
+    A and B are proven to share the same physical KV-cache memory pool.
+    """
+    bleed = bool(int(b_cross_cached) >= min_bleed_tokens and int(a_cold_cached) < min_bleed_tokens)
+    self_act = (int(a_self_cached) >= min_bleed_tokens) if a_self_cached is not None else None
+    pct = round(100.0 * int(b_cross_cached) / max(1, int(prompt_tokens)), 1)
+    if bleed:
+        status = "SHARED_KV_POOL_PROVEN"
+    elif self_act is True:
+        status = "ISOLATED_KV_POOLS"
+    else:
+        status = "NO_SELF_CACHE_REPORTED"
+    return KvCacheIsolationResult(
+        isolated=not bleed,
+        shared_kv_pool_proven=bleed,
+        bleed_tokens=int(b_cross_cached) if bleed else 0,
+        bleed_pct=pct if bleed else 0.0,
+        self_cache_active=self_act,
+        status=status,
+    )

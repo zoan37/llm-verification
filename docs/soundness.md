@@ -375,7 +375,13 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    `agree = 93.75%`, `joint p = 1.0`, while seed grinding (`regret = 0.6816`, `87×` honest, `p = 3.2e-13`) and unseeded
    `T=1.0` sampling (`regret = 0.4713`, `60×` honest, `p = 1.9e-4`) fail decisively inside 96 tokens. Next: AMD ROCm/HIP.
 6. **Privacy.** Audits need the prompt and the reply. Self-audits keep data with the user; third-party referees
-   see it unless they run in a TEE.
+   see it unless they run in a TEE. Cross-tenant / cross-provider KV-cache sharing also introduces a live
+   prompt-existence side-channel (`experiments/cross_alias_cache_tomography.py`, `llmverify.forensics.check_kv_cache_isolation`):
+   a brand-new unique 3,863-token prompt sent only to `deepseek-v4.1-flash @ baseten` (`0` cached) immediately hit
+   `3,840 / 3,863` (99.4%) cached tokens on `venice/fp8` 350 ms later (and `3/3` DeepSeek `global ↔ /us` listings +
+   `3/3` OpenAI/Azure `alias ↔ dated` pairs shared KV pools, whereas `openai ↔ azure`, `parasail/fast ↔ fp8`, and
+   `primeintellect/fast ↔ fp8/flex/bf16` were isolated). Privacy-sensitive deployments must salt or partition KV
+   caches per tenant.
 7. **Tool/agent traces.** Multi-turn and tool-call formats add template surface where honest providers differ.
 
 ## Why not ZK proofs or TEEs
