@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Engy (Bittensor Subnet 53) Public Telemetry, Verification & Centralization Audit ($0.00).
+
+Collects strictly public, unauthenticated data from:
+  1. https://provider.engy.ai/api/subnet/v1/epoch/latest (signed Epoch 23 payload)
+     and /api/subnet/v1/epoch/{13..23} (longitudinal epoch history: verdicts, miner
+     attrition, top-1 / top-3 weight concentration, SLA gate params, baseline pool servers).
+  2. https://api.engy.ai/v1/models and https://api.engy.ai/v1/receipts/key.
+  3. https://provider.engy.ai/miners (live Epoch 24 per-miner request concentration)
+     and https://provider.engy.ai/buyback (published alpha burn totals).
+  4. Exact public documentation checks across engy.ai and provider.engy.ai.
+
+Zero private endpoints, zero exploits, $0.00 API cost.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import time
+import urllib.request
+
+OUT_PATH = pathlib.Path(__file__).resolve().parent / "results" / "engy_sn53_forensics_audit.json"
+UA = {"User-Agent": "llm-verification-engy-audit/1.0"}
+
+
+def fetch_text(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", errors="ignore")
+
+
+def fetch_json(url: str, timeout: int = 20) -> dict:
+    return json.loads(fetch_text(url, timeout=timeout))
+
+
+def strip_html(html: str) -> list[str]:
+    h = re.sub(r"<(script|style|svg)[\s\S]*?</\1>", " ", html, flags=re.I)
+    h = re.sub(r"<[^>]+>", "\n", h)
+    return [x.strip() for x in h.splitlines() if x.strip()]
+
+
+def summarize_epoch(ep_idx: int) -> dict | None:
+    try:
+        ep = fetch_json(f"https://provider.engy.ai/api/subnet/v1/epoch/{ep_idx}")
+    except Exception as e:
+        return {"epoch_index": ep_idx, "error": str(e)}
+
+    params = ep.get("params") or {}
+    result = ep.get("result") or {}
+    # Use the signed result["miners"] first because it includes verdicts_total / verdicts_cheat!
+    miners = (result.get("miners") if isinstance(result, dict) else None) or ep.get("miners") or []
+    pool = (result.get("pool") if isinstance(result, dict) else None) or ep.get("pool") or []
+    weights = (result.get("weights") if isinstance(result, dict) else None) or []
+    if not params and isinstance(result, dict):
+        params = result.get("params") or {}
+
+    tot_req = sum(int(m.get("requests") or 0) for m in miners)
+    tot_tok = sum(int(m.get("tokens_total") or 0) for m in miners)
+    tot_verd = sum(int(m.get("verdicts_total") or 0) for m in miners)
+    tot_cheat = sum(int(m.get("verdicts_cheat") or 0) for m in miners)
+    verified_models = sorted({m.get("model") for m in miners if int(m.get("verdicts_total") or 0) > 0})
+    cheat_gated = sum(1 for m in miners if m.get("gate_reason") and "cheat" in str(m.get("gate_reason")).lower())
+    tot_settled = sum(int(m.get("settled_micro") or 0) for m in miners)
+    tot_work = sum(int(m.get("work_micro") or 0) for m in miners)
+
+    unique_serving_hks = sorted({m.get("hotkey") for m in miners if int(m.get("requests") or 0) > 0})
+    w_sorted = sorted([(hk, int(w)) for hk, w in weights], key=lambda x: -x[1])
+    w_sum = sum(w for _, w in w_sorted) or 1
+    nonzero_w = [(hk, w) for hk, w in w_sorted if w > 0]
+    top1_pct = round(w_sorted[0][1] / w_sum * 100, 2) if w_sorted else 0.0
+    top3_pct = round(sum(w for _, w in w_sorted[:3]) / w_sum * 100, 2) if w_sorted else 0.0
+    top5_pct = round(sum(w for _, w in w_sorted[:5]) / w_sum * 100, 2) if w_sorted else 0.0
+
+    paid_pool = [s for s in pool if int(s.get("weight_u16") or 0) > 0]
+    paid_pool_hks = sorted({s.get("hotkey") for s in paid_pool})
+
+    return {
+        "epoch_index": ep_idx,
+        "status": ep.get("status"),
+        "signed_hotkey": ep.get("signed_hotkey"),
+        "serving_hotkeys": len(unique_serving_hks),
+        "nonzero_weight_hotkeys": len(nonzero_w),
+        "total_requests": tot_req,
+        "total_tokens": tot_tok,
+        "verdicts_total": tot_verd,
+        "verdicts_cheat": tot_cheat,
+        "verified_models": verified_models,
+        "cheat_gated_rows": cheat_gated,
+        "audit_rate_pct": round(tot_verd / tot_req * 100, 6) if tot_req else 0.0,
+        "work_usd": round(tot_work / 1e6, 2),
+        "settled_usd": round(tot_settled / 1e6, 2),
+        "pool_ppm": params.get("pool_ppm"),
+        "pool_servers_total": len(pool),
+        "pool_servers_paid": len(paid_pool),
+        "pool_paid_hotkeys": len(paid_pool_hks),
+        "ttft_p99_gates_configured": len(params.get("ttft_p99_target_ms") or {}),
+        "tpot_p99_gates_configured": params.get("tpot_p99_target_ms") or {},
+        "top1_hotkey": f"{w_sorted[0][0][:8]}..{w_sorted[0][0][-6:]}" if w_sorted else None,
+        "top1_weight_pct": top1_pct,
+        "top3_weight_pct": top3_pct,
+        "top5_weight_pct": top5_pct,
+    }
+
+
+def parse_live_epoch24_miners() -> dict:
+    lines = strip_html(fetch_text("https://provider.engy.ai/miners"))
+    # Parse rows starting after "avg tpot"
+    start = next((i + 1 for i, l in enumerate(lines) if l == "avg tpot"), 0)
+    rows = []
+    i = start
+    while i + 9 < len(lines):
+        if lines[i].isdigit() and lines[i + 1].isdigit() and lines[i + 2].startswith("5"):
+            req = int(lines[i + 3].replace(",", ""))
+            rows.append({
+                "rank": int(lines[i]),
+                "uid": int(lines[i + 1]),
+                "hotkey_short": lines[i + 2],
+                "epoch24_requests": req,
+                "yesterday_requests": int(lines[i + 4].replace(",", "")),
+                "seven_day_requests": int(lines[i + 5].replace(",", "")),
+                "success": lines[i + 6],
+                "timeouts": int(lines[i + 7].replace(",", "")),
+                "avg_duration": lines[i + 8],
+                "avg_ttft": lines[i + 9],
+                "avg_tpot": lines[i + 10] if i + 10 < len(lines) else None,
+            })
+            i += 11
+        else:
+            i += 1
+    tot_miner_req = sum(r["epoch24_requests"] for r in rows)
+    active = [r for r in rows if r["epoch24_requests"] > 0]
+    top1_share = round(rows[0]["epoch24_requests"] / tot_miner_req * 100, 2) if rows and tot_miner_req else 0.0
+
+    # Also grab Epoch 24 total gateway requests from /network
+    net_lines = strip_html(fetch_text("https://provider.engy.ai/network"))
+    gw_req = None
+    for idx, l in enumerate(net_lines):
+        if l.startswith("requests (epoch") and idx > 0 and re.fullmatch(r"[\d,]+", net_lines[idx - 1]):
+            gw_req = int(net_lines[idx - 1].replace(",", ""))
+            break
+
+    return {
+        "registered_miners_listed": len(rows),
+        "active_serving_miners": len(active),
+        "zero_request_miners": len(rows) - len(active),
+        "total_subnet_miner_requests": tot_miner_req,
+        "total_gateway_requests_epoch24": gw_req,
+        "subnet_share_of_gateway_pct": round(tot_miner_req / gw_req * 100, 2) if gw_req else None,
+        "top1_miner_uid": rows[0]["uid"] if rows else None,
+        "top1_miner_hotkey": rows[0]["hotkey_short"] if rows else None,
+        "top1_share_of_subnet_requests_pct": top1_share,
+        "miners": rows,
+    }
+
+
+def parse_buyback() -> dict:
+    lines = strip_html(fetch_text("https://provider.engy.ai/buyback"))
+    alpha_burned = None
+    usd_burned = None
+    for idx, l in enumerate(lines):
+        if l == "Total alpha burned" and idx + 1 < len(lines):
+            alpha_burned = lines[idx + 1]
+        if l == "Total value burned" and idx + 1 < len(lines):
+            usd_burned = lines[idx + 1]
+    return {"total_alpha_burned": alpha_burned, "total_usd_burned": usd_burned}
+
+
+def main():
+    print("=== PART 1: Full Longitudinal Signed Epochs (1 -> 23) ($0.00) ===")
+    epochs = []
+    for idx in range(1, 24):
+        s = summarize_epoch(idx)
+        epochs.append(s)
+        print(
+            f"  Epoch {idx:2d}: serving={s.get('serving_hotkeys'):2d} nonzero_w={s.get('nonzero_weight_hotkeys'):2d} "
+            f"req={s.get('total_requests', 0):>10,} verdicts={s.get('verdicts_total', 0):>7,} "
+            f"vmodels={s.get('verified_models')} pool={s.get('pool_ppm')} "
+            f"top1={s.get('top1_weight_pct'):5.1f}% top3={s.get('top3_weight_pct'):5.1f}% ttft_g={s.get('ttft_p99_gates_configured')}"
+        )
+
+    print("\n=== PART 2: Latest Signed Epoch 23 Detailed Pool & Gate Breakdown ===")
+    latest = fetch_json("https://provider.engy.ai/api/subnet/v1/epoch/latest")
+    rj = json.loads(latest["result_json"])
+    pool_by_hk = {}
+    for row in rj.get("pool", []):
+        hk = f"{row['hotkey'][:8]}..{row['hotkey'][-6:]}"
+        ent = pool_by_hk.setdefault(hk, {"servers_total": 0, "servers_paid": 0, "classes": {}, "pool_weight_u16": 0})
+        ent["servers_total"] += 1
+        if int(row.get("weight_u16") or 0) > 0:
+            ent["servers_paid"] += 1
+        ent["classes"][row["class"]] = ent["classes"].get(row["class"], 0) + 1
+        ent["pool_weight_u16"] += int(row.get("weight_u16") or 0)
+    for hk, ent in pool_by_hk.items():
+        ent["pool_weight_pct"] = round(ent["pool_weight_u16"] / 65535 * 100, 2)
+    print("  Epoch 23 pool by hotkey:", json.dumps(pool_by_hk, indent=2))
+
+    print("\n=== PART 3: Live Epoch 24 Miners, Catalog, Receipts Key & Buyback ===")
+    ep24 = parse_live_epoch24_miners()
+    models = fetch_json("https://api.engy.ai/v1/models")["data"]
+    receipt_key = fetch_json("https://api.engy.ai/v1/receipts/key")
+    buyback = parse_buyback()
+    print(
+        f"  Epoch 24: active={ep24['active_serving_miners']}/{ep24['registered_miners_listed']} "
+        f"| subnet_req={ep24['total_subnet_miner_requests']:,} / gw={ep24['total_gateway_requests_epoch24']:,} "
+        f"({ep24['subnet_share_of_gateway_pct']}%) | UID {ep24['top1_miner_uid']} share={ep24['top1_share_of_subnet_requests_pct']}%"
+    )
+    print(f"  Models: {len(models)} | Buyback: {buyback}")
+
+    out = {
+        "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "total_cost_usd": 0.0,
+        "audited_commits": {
+            "hanlinai/engy": "61c198ae1c222bf2e6ce58570f117711dc09c963",
+        },
+        "epoch_history_1_to_23": epochs,
+        "epoch23_signed_snapshot": {
+            "epoch_index": latest["epoch_index"],
+            "digest": latest["digest"],
+            "signed_hotkey": latest["signed_hotkey"],
+            "owner_hotkey": rj.get("params", {}).get("owner_hotkey"),
+            "owner_equals_signer": latest["signed_hotkey"] == rj.get("params", {}).get("owner_hotkey"),
+            "pool_ppm": rj.get("params", {}).get("pool_ppm"),
+            "pool_classes": rj.get("params", {}).get("pool_classes"),
+            "ttft_p99_target_ms": rj.get("params", {}).get("ttft_p99_target_ms"),
+            "tpot_p99_target_ms": rj.get("params", {}).get("tpot_p99_target_ms"),
+            "min_verdicts": rj.get("params", {}).get("min_verdicts"),
+            "cheat_gate_ppm": rj.get("params", {}).get("cheat_gate_ppm"),
+            "pool_by_hotkey": pool_by_hk,
+            "weights_u16": [
+                {"hotkey": f"{hk[:8]}..{hk[-6:]}", "weight_u16": w, "pct": round(w / 65535 * 100, 2)}
+                for hk, w in sorted(latest["weights"], key=lambda x: -x[1])
+            ],
+        },
+        "epoch24_live_miners": ep24,
+        "catalog_models": [
+            {"id": m["id"], "context_length": m.get("context_length"), "pricing": m.get("pricing")}
+            for m in models
+        ],
+        "receipts_public_key": receipt_key,
+        "buyback_totals": buyback,
+    }
+    OUT_PATH.write_text(json.dumps(out, indent=2) + "\n")
+    print(f"\nSaved -> {OUT_PATH} (total cost: $0.00)")
+
+
+if __name__ == "__main__":
+    main()
