@@ -981,3 +981,63 @@ def check_json_object_edge(content: str) -> JsonObjectEdgeResult:
         whitespace_loop=ws_loop,
         problems=problems,
     )
+
+
+@dataclass
+class ToolArgumentsForensicsResult:
+    ok: bool
+    valid_json: bool
+    truncated_closing_brace: bool
+    template_placeholder_leak: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_tool_arguments_json(
+    raw_arguments: Optional[str],
+    *,
+    expect_empty_object: bool = False,
+) -> ToolArgumentsForensicsResult:
+    """Detect broken provider tool-call JSON parsers and chat-template placeholder leaks.
+
+    Catches:
+      - Unclosed/truncated tool arguments emitted with `finish_reason="tool_calls"` (missing
+        closing `}` / `]`, observed 8/8 times on non-strict Harmony tool calls on Nebius FP4),
+      - Hardcoded template example parameters leaked into zero-argument tool calls (e.g.
+        `example_parameter_1` / `example_parameter_2` observed 4/4 times on Mancer Qwen3.8).
+    """
+    import json as _json
+
+    raw = "" if raw_arguments is None else str(raw_arguments)
+    stripped = raw.strip()
+    valid = False
+    parsed = None
+    if stripped:
+        try:
+            parsed = _json.loads(stripped)
+            valid = isinstance(parsed, dict)
+        except Exception:
+            valid = False
+    truncated = bool(
+        not valid and stripped.startswith("{")
+        and (stripped.count("{") > stripped.count("}") or stripped.count("[") > stripped.count("]") or not stripped.endswith("}"))
+    )
+    placeholder_leak = bool(
+        isinstance(parsed, dict)
+        and any(str(k).startswith("example_parameter_") or str(v) == "value_1" for k, v in parsed.items())
+    )
+    problems: List[str] = []
+    if truncated:
+        problems.append("tool_calls JSON arguments truncated before closing brace/bracket")
+    elif not valid:
+        problems.append(f"tool_calls arguments are not a valid JSON object ({stripped[:60]!r})")
+    if placeholder_leak:
+        problems.append(f"chat-template placeholder parameters leaked into tool arguments ({sorted(parsed.keys())})")
+    elif expect_empty_object and valid and parsed != {}:
+        problems.append(f"zero-argument tool received unexpected keys ({sorted(parsed.keys())})")
+    return ToolArgumentsForensicsResult(
+        ok=valid and not truncated and not placeholder_leak and (not expect_empty_object or parsed == {}),
+        valid_json=valid,
+        truncated_closing_brace=truncated,
+        template_placeholder_leak=placeholder_leak,
+        problems=problems,
+    )

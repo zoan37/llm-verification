@@ -327,3 +327,16 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     assert not harm.ok and harm.harmony_fsm_collision
     wsl = check_json_object_edge("   \r\n\n\n  \r\n\n\n  \r\n\n\n")
     assert not wsl.ok and wsl.whitespace_loop
+
+    # 8. Tool-call JSON truncation & chat-template placeholder leaks
+    from llmverify.forensics import check_tool_arguments_json
+
+    assert check_tool_arguments_json('{"product": 391, "note": "verified"}').ok
+    assert check_tool_arguments_json("{}", expect_empty_object=True).ok
+    trunc = check_tool_arguments_json('{\n  "product": 391,\n  "note": "verified"\n')
+    assert not trunc.ok and trunc.truncated_closing_brace
+    leak = check_tool_arguments_json(
+        '{"example_parameter_1": "value_1", "example_parameter_2": "multiline"}',
+        expect_empty_object=True,
+    )
+    assert not leak.ok and leak.template_placeholder_leak
