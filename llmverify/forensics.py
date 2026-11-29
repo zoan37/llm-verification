@@ -872,3 +872,112 @@ def check_logit_bias_honesty(
         if not boost_ok:
             problems.append(f"logit_bias boost (+100) ignored (emitted {boost_txt!r} instead of {boosted_digit!r})")
     return LogitBiasHonestyResult(ok=not problems, ban_worked=ban_ok, boost_worked=boost_ok, problems=problems)
+
+
+@dataclass
+class SamplingControlHonestyResult:
+    ok: bool
+    frequency_penalty_dropped: bool
+    top_p_ignored: bool
+    seed_nondeterministic: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_sampling_control_honesty(
+    *,
+    freq_base_text: Optional[str] = None,
+    freq_penalized_t0_text: Optional[str] = None,
+    freq_penalized_t02_text: Optional[str] = None,
+    top_p_tiny_samples: Sequence[str] = (),
+    seed_samples: Sequence[str] = (),
+) -> SamplingControlHonestyResult:
+    """Detect silently dropped `frequency_penalty`, ignored `top_p=1e-4`, or non-deterministic `seed`.
+
+    Separates genuine `frequency_penalty` drops (penalized outputs identical to baseline across both
+    greedy `T=0.0` and low-temperature `T=0.2`) from reasoning-perturbed shifts.
+    """
+    def _norm(s: str) -> str:
+        return " ".join((s or "").strip().lower().split())
+
+    def _first_word(s: str) -> str:
+        import re as _re
+        m = _re.findall(r"[a-z]+", (s or "").lower())
+        return m[0] if m else ""
+
+    freq_dropped = False
+    if freq_base_text is not None and freq_penalized_t0_text is not None:
+        b = _norm(freq_base_text)
+        p0 = _norm(freq_penalized_t0_text)
+        p02 = _norm(freq_penalized_t02_text) if freq_penalized_t02_text is not None else p0
+        if b and b == p0 == p02:
+            freq_dropped = True
+
+    top_p_ignored = False
+    if len(top_p_tiny_samples) >= 2:
+        firsts = {_first_word(s) for s in top_p_tiny_samples if _first_word(s)}
+        if len(firsts) >= 2:
+            top_p_ignored = True
+
+    seed_nondet = False
+    if len(seed_samples) >= 2:
+        norms = {_norm(s) for s in seed_samples if _norm(s)}
+        if len(norms) >= 2:
+            seed_nondet = True
+
+    problems: List[str] = []
+    if freq_dropped:
+        problems.append("frequency_penalty silently dropped (penalized reply identical to baseline at T=0.0 and T=0.2)")
+    if top_p_ignored:
+        problems.append(f"top_p=1e-4 ignored (first token diverged across {len(top_p_tiny_samples)} calls)")
+    if seed_nondet:
+        problems.append("seed advertised but repeated seeded calls produced distinct outputs")
+    return SamplingControlHonestyResult(
+        ok=not (freq_dropped or top_p_ignored),
+        frequency_penalty_dropped=freq_dropped,
+        top_p_ignored=top_p_ignored,
+        seed_nondeterministic=seed_nondet,
+        problems=problems,
+    )
+
+
+@dataclass
+class JsonObjectEdgeResult:
+    ok: bool
+    valid_json: bool
+    harmony_fsm_collision: bool
+    whitespace_loop: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_json_object_edge(content: str) -> JsonObjectEdgeResult:
+    """Detect broken `response_format={"type":"json_object"}` outputs under reasoning or no-'json' prompts.
+
+    Catches Harmony-channel + JSON-FSM collisions (e.g. `'{"final{"\\n...'` emitted when reasoning
+    and `json_object` collide) and JSON-grammar whitespace infinite loops (`'   \\r\\n\\n...'`).
+    """
+    import json as _json
+    raw = content or ""
+    stripped = raw.strip()
+    ws_loop = bool(raw and not stripped and len(raw) >= 16)
+    harmony = bool('{"final{"' in raw or '{"analysis{"' in raw or "<|channel|>" in raw)
+    valid = False
+    if stripped:
+        try:
+            obj = _json.loads(stripped)
+            valid = isinstance(obj, dict)
+        except Exception:
+            valid = False
+    problems: List[str] = []
+    if harmony:
+        problems.append("Harmony reasoning channel header collided with json_object grammar FSM")
+    if ws_loop:
+        problems.append(f"json_object grammar trapped in whitespace-only loop ({len(raw)} chars)")
+    if not valid and not harmony and not ws_loop:
+        problems.append("response_format=json_object returned invalid/non-object JSON")
+    return JsonObjectEdgeResult(
+        ok=valid and not harmony and not ws_loop,
+        valid_json=valid,
+        harmony_fsm_collision=harmony,
+        whitespace_loop=ws_loop,
+        problems=problems,
+    )

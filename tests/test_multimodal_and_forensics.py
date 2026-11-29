@@ -300,3 +300,30 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     assert check_logit_bias_honesty(base_txt="7", ban_txt="0", boost_txt="9999").ok
     lb_ign = check_logit_bias_honesty(base_txt="7", ban_txt="7", boost_txt="7")
     assert not lb_ign.ok and not lb_ign.ban_worked and not lb_ign.boost_worked
+
+    # 7. Sampling-control honesty & json_object + reasoning Harmony collision
+    from llmverify.forensics import check_json_object_edge, check_sampling_control_honesty
+
+    sc_ok = check_sampling_control_honesty(
+        freq_base_text="apple " * 16,
+        freq_penalized_t0_text="apple apple apple orange pear",
+        freq_penalized_t02_text="apple apple apple banana",
+        top_p_tiny_samples=["Mountain", "Mountain", "Mountain"],
+        seed_samples=["a, b, c", "a, b, c"],
+    )
+    assert sc_ok.ok and not sc_ok.frequency_penalty_dropped and not sc_ok.top_p_ignored and not sc_ok.seed_nondeterministic
+
+    sc_bad = check_sampling_control_honesty(
+        freq_base_text="apple " * 16,
+        freq_penalized_t0_text="apple " * 16,
+        freq_penalized_t02_text="apple " * 16,
+        top_p_tiny_samples=["Serendipity", "Lantern", "Lighthouse"],
+        seed_samples=["a, b", "c, d"],
+    )
+    assert not sc_bad.ok and sc_bad.frequency_penalty_dropped and sc_bad.top_p_ignored and sc_bad.seed_nondeterministic
+
+    assert check_json_object_edge('{"greeting": "hi", "color": "blue"}').ok
+    harm = check_json_object_edge('{"final{"\n\n \t: "greeting",\n \t"color": "blue"\n}')
+    assert not harm.ok and harm.harmony_fsm_collision
+    wsl = check_json_object_edge("   \r\n\n\n  \r\n\n\n  \r\n\n\n")
+    assert not wsl.ok and wsl.whitespace_loop

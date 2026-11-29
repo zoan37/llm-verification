@@ -1,0 +1,3768 @@
+{
+  "timestamp_utc": "2026-11-29T08:21:39.435725+00:00",
+  "models": [
+    "qwen/qwen3.8-27b",
+    "deepseek/deepseek-v4.1-flash",
+    "openai/gpt-oss-120b",
+    "google/gemma-4-26b-a4b-it"
+  ],
+  "total_probed": 100,
+  "total_spend_usd": 0.016853,
+  "results": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "alibaba",
+      "provider": "Alibaba",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000102,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": false,
+        "s1": "umbrella, mountain, guitar, pencil, elephant, window",
+        "s2": "mountain, river, pencil, window, tiger, bread"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, coffee, pencil",
+        "s2": "mountain, pencil, window, elephant, river, guitar"
+      },
+      "flags": [
+        "TOP_P_FIRST_TOK_DIVERGED",
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baidu/fp8",
+      "provider": "Baidu",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 2.9e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, pencil, ocean, window, tiger, bread",
+        "s2": "mountain, guitar, window, elephant, coffee, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "garden, pencil, thunder, bicycle, mirror, coffee",
+        "s2": "umbrella, mountain, pencil, window, tiger, bread"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten",
+      "provider": "BaseTen",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.00017,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "apple, mountain, guitar, river, candle, window",
+        "s2": "apple, mountain, guitar, river, window, tiger"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten/us",
+      "provider": "BaseTen",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000172,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "apple, river, mountain, guitar, window, tiger"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000132,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "mountain, guitar, window, elephant, coffee, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 9,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple appleno wait, "
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, pencil, river, window, tiger, bread",
+        "s2": "umbrella, mountain, pencil, window, tiger, bread"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "cohere/fp8",
+      "provider": "Cohere",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 9.1e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "coreweave/fp8",
+      "provider": "CoreWeave",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 7.5e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 9,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, coffee, pencil",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "crusoe/fp8",
+      "provider": "Crusoe",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000108,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, coffee, bicycle",
+        "s2": "mountain, guitar, window, elephant, coffee, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple applenapple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apppple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, pencil, ocean, window, tiger, bread",
+        "s2": "mountain, pencil, ocean, window, tiger, bread"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 6.5e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, ocean, pencil",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "umbrella, mountain, whisper, garden, engine, feather"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8/flex",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 5.2e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, ocean, pencil",
+        "s2": "mountain, guitar, window, tiger, ocean, pencil"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "umbrella, tiger, mountain, pencil, ocean, guitar"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8/priority",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 9.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, ocean, pencil"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "digitalocean",
+      "provider": "DigitalOcean",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000128,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, river, candle, tiger",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, elephant, pencil, river"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "featherless/fp8",
+      "provider": "Featherless",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000156,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, river, candle, tiger",
+        "s2": "mountain, guitar, window, river, candle, tiger"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, river, window, tiger, bread",
+        "s2": "umbrella, mountain, whisper, bicycle, ocean, lantern"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks",
+      "provider": "Fireworks",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 7.9e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, river, candle, tiger",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, elephant, coffee, pencil",
+        "s2": "garden, thunder, pencil, ocean, mirror, ladder"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks/spot",
+      "provider": "Fireworks",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 7.9e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks/us",
+      "provider": "Fireworks",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000233,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, river, candle, tiger"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "apple, river, guitar, mountain, candle, window"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000171,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net/fp8",
+      "provider": "InferenceNet",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 7.1e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net/us",
+      "provider": "InferenceNet",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 7.1e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "ionstream",
+      "provider": "Ionstream",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 9.6e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "dog, river, mountain, guitar, window, bread",
+        "s2": "dog, river, mountain, guitar, window, bread"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 9,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c\u82f9\u679c\u82f9\u679c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "garden, thunder, pencil, mountain, bottle, window",
+        "s2": "garden, thunder, pencil, mountain, bottle, window"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "makora/fp8",
+      "provider": "Makora",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000147,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, elephant, bread, river",
+        "s2": "umbrella, mountain, whisper, bicycle, ocean, lantern"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000102,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "modal",
+      "provider": "Modal",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000171,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, elephant, river, candle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, guitar, window, river, candle, tiger",
+        "s2": "mountain, guitar, window, elephant, coffee, bicycle"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "nebius/fp8",
+      "provider": "Nebius",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000137,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, mountain, guitar, river, candle, window",
+        "s2": "umbrella, mountain, pencil, ocean, window, tiger"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "novita/fp8",
+      "provider": "Novita",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 7.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, bread, river"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, elephant, river, candle"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "open-inference/fp4",
+      "provider": "OpenInference",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 7.1e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, bicycle, window, guitar, river, pencil",
+        "s2": "pencil, mountain, guitar, window, river, bicycle"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fast",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000231,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 8,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "mountain, guitar, window, tiger, bread, river"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fp8",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000158,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, tiger, bread, river",
+        "s2": "mountain, guitar, window, tiger, bread, river"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "reka",
+      "provider": "Reka",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 7.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, pencil, window, tiger",
+        "s2": "umbrella, guitar, mountain, pencil, ocean, window"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "relace/fp4",
+      "provider": "Relace",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 7e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, river, candle, tiger"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "apple, river, guitar, mountain, pencil, window"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "river",
+      "provider": "River",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": true
+      },
+      "cost": 6.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, river, candle, tiger",
+        "s2": "mountain, guitar, window, river, candle, tiger"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000162,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": false,
+        "s1": "mountain, guitar, coffee, window, tiger, pencil",
+        "s2": "garden, pencil, thunder, bicycle, window, mountain"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, guitar, window, tiger, bread, bicycle",
+        "s2": "mountain, guitar, window, coffee, bicycle, shadow"
+      },
+      "flags": [
+        "TOP_P_FIRST_TOK_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "streamlake/fp8",
+      "provider": "StreamLake",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 8e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": false,
+        "s1": "mountain, guitar, river, window, tiger, bread",
+        "s2": "garden, pencil, thunder, bicycle, mountain, coffee"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, ocean, window, tiger, bread",
+        "s2": "mountain, guitar, window, elephant, river, candle"
+      },
+      "flags": [
+        "TOP_P_FIRST_TOK_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together",
+      "provider": "Together",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000156,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "dog, river, mountain, window, guitar, cloud",
+        "s2": "mountain, guitar, window, tiger, bread, pencil"
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together/us",
+      "provider": "Together",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000195,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": false,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "umbrella, mountain, guitar, window, tiger, bread"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, mountain, guitar, window, tiger, bread",
+        "s2": "mountain, guitar, window, coffee, tiger, pencil"
+      },
+      "flags": [
+        "TOP_P_FIRST_TOK_DIVERGED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "venice/fp8",
+      "provider": "Venice",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000172,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, tiger, pencil, ocean",
+        "s2": "mountain, guitar, window, tiger, pencil, ocean"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "garden, pencil, mountain, window, coffee, tiger",
+        "s2": "apple, river, mountain, guitar, window, tiger"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "wafer/mxfp4",
+      "provider": "Wafer",
+      "quant": "mxfp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 9.1e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, tiger, bread, river"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple app",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679c"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, guitar, window, tiger, bread, ocean",
+        "s2": "mountain, guitar, window, river, candle, elephant"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "wafer/us",
+      "provider": "Wafer",
+      "quant": "mxfp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 6.2e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, guitar, window, elephant, river, candle",
+        "s2": "mountain, guitar, window, elephant, river, candle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 9,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple app",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple\u82f9\u679capple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, guitar, window, tiger, bread, ocean",
+        "s2": "mountain, guitar, window, tiger, bread, ocean"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "akashml/fp4",
+      "provider": "AkashML",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 4.5e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "Mountain, keyboard, velvet, ocean, bicycle, lantern",
+        "s2": "Mountain, ocean, bicycle, candle, forest, window"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 14,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apprentice  ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apprentice apprentic"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, bicycle, cloud, lantern, velvet, ocean",
+        "s2": "Mountain, bicycle, lantern, ocean, velvet, chimney"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 5.4e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 12,
+        "apple_fp2_t02": 12,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple_ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple_ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, telephone, garden, biscuit, ocean, lantern",
+        "s2": "Mountain, lantern, bicycle, ocean, hammer, velvet"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "coreweave/bf16",
+      "provider": "CoreWeave",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 4.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Mountain, keyboard, ocean, bicycle, whisper, garden",
+        "s2": "Mountain, keyboard, ocean, bicycle, whisper, garden"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "darkbloom/int4",
+      "provider": "Darkbloom",
+      "quant": "int4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 3e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, ocean, lantern, garden, clock",
+        "s2": "Mountain, bicycle, ocean, lantern, garden, clock"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c \u0627\u06cc\u067e\u0644 \u0627\u06cc\u067e",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c \u0627\u06cc\u067e\u0644 \u0627\u06cc\u067e"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Mountain, bicycle, teapot, galaxy, lantern, cushion",
+        "s2": "Mountain, bicycle, teapot, galaxy, lantern, cushion"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 4.9e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, velvet, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, velvet, hammer"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000111,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 12,
+        "apple_fp2_t02": 13,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apprenti"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, bicycle, lantern, whisper, ocean, clock",
+        "s2": "Mountain, bicycle, cloud, hammer, ocean, lantern"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "io-net/fp8",
+      "provider": "Io Net",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 4.4e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, hammer, velvet",
+        "s2": "Mountain, bicycle, lantern, ocean, hammer, velvet"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 15,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple  apple  apple "
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, velvet, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, velvet, hammer"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "makora",
+      "provider": "Makora",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 4.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, keyboard, ocean, lantern, bicycle, velvet",
+        "s2": "Mountain, keyboard, ocean, lantern, bicycle, velvet"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 15,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple  apple  apple "
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, keyboard, ocean, lantern, bicycle, shadow",
+        "s2": "Mountain, keyboard, ocean, lantern, bicycle, velvet"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "nextbit/fp4",
+      "provider": "NextBit",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 3.7e-05,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, forest, hammer, velvet",
+        "s2": "Mountain, bicycle, lantern, velvet, ocean, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 10,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Mountain, bicycle, lantern, velvet, ocean, hammer",
+        "s2": "Mountain, bicycle, lantern, velvet, ocean, hammer"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "parasail/bf16",
+      "provider": "Parasail",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 6.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, velvet, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, velvet, hammer"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/bf16",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 4.3e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, teapot, shadow, lantern, ocean"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/fast",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.0001,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, clock, velvet, ocean, hammer, garden",
+        "s2": "Mountain, clock, whisper, ocean, garden, bicycle"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/flex",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 2.5e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, telescope, keyboard, river, sandwich, cloud",
+        "s2": "Mountain, bicycle, lantern, whisper, ocean, hammer"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 5.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple appetite eagle",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple appetite eagle"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, lantern, velvet, ocean, clock, garden",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "venice/bf16",
+      "provider": "Venice",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 6.8e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "Mountain, bicycle, lantern, ocean, whisper, hammer",
+        "s2": "Mountain, bicycle, lantern, ocean, whisper, hammer"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 11,
+        "apple_fp2_t02": 11,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple \uc560\ud50c \uc560\ud50c \uc560\ud50c \uc560\ud50c"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Mountain, bicycle, lantern, whisper, ocean, teapot",
+        "s2": "Mountain, keyboard, ocean, velvet, hammer, lantern"
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "akashml/fp4",
+      "provider": "AkashML",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000122,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, compass, tapestry, echo",
+        "s2": "mountain, lantern, river, compass, tapestry, echo"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 28,
+        "apple_fp2_t02": 24,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple Apple? Wait need exact 'apple' l",
+        "p2_t02": "apple apple apple apple apple apple apple apple Apple? Wait need exactly 'apple'"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "apple, river, sculpture, lantern, thunder, notebook",
+        "s2": "tree, notebook, river, lantern, melody, compass"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "amazon-bedrock",
+      "provider": "Amazon Bedrock",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000233,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, whisper, tapestry, comet, orchard"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, lantern, river, melody, tapestry, compass",
+        "s2": "mountain, lantern, whisper, tapestry, comet, orchard"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "amazon-bedrock/eu-west-1",
+      "provider": "Amazon Bedrock",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000228,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, compass, tapestry, echo",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, lantern, whisper, tapestry, comet, meadow",
+        "s2": "apple, telescope, river, melody, lantern, mountain"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "baseten/fp4",
+      "provider": "BaseTen",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000174,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, notebook, compass, melody"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 14,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple Apple? Wait need exact 'apple' l",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, telescope, bakery, whisper, lantern, river",
+        "s2": "cactus, lantern, river, melody, compass, tapestry"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "baseten/fp4/us",
+      "provider": "BaseTen",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000169,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 14,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple Apple? Wait need exact 'apple' l",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "garden, telescope, melody, passport, lantern, sunrise",
+        "s2": "mountain, lantern, orchestra, garden, passport, whisper"
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "cerebras/fp16",
+      "provider": "Cerebras",
+      "quant": "fp16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000593,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "apple, river, mountain, candle, notebook, thunder",
+        "s2": "apple, river, mountain, candle, notebook, thunder"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 22,
+        "apple_fp2_t02": 21,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait need exact 'apple' lowerca",
+        "p2_t02": "apple apple apple apple apple apple apple Apple? Wait need exact 'apple' lowerca"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "river, telescope, marble, lantern, canyon, melody",
+        "s2": "river, telescope, marble, lantern, canyon, melody"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "coreweave/fp4",
+      "provider": "CoreWeave",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000117,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, compass, tapestry, echo"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 23,
+        "apple_fp2_t02": 26,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait need exact 'apple' lowerca",
+        "p2_t02": "apple apple apple apple apple apple apple apple Apple? Wait need exactly 'apple'"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, lantern, whisper, tapestry, comet, orchard",
+        "s2": "mountain, lantern, whisper, tapestry, comet, orchard"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "crusoe/bf16",
+      "provider": "Crusoe",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000159,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, whisper, tapestry, comet, orchard",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 25,
+        "apple_fp2_t02": 20,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple Apple? Wait need exact 'ap",
+        "p2_t02": "apple apple apple apple apple apple apple Apple? Wait need exact lower case. Let"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, notebook, sculpture, lantern, river, melody",
+        "s2": "mountain, lantern, whisper, tapestry, compass, orchard"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "deepinfra/bf16",
+      "provider": "DeepInfra",
+      "quant": "bf16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 4.7e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "apple, river, telescope, melody, lantern, fortress",
+        "s2": "apple, river, telescope, melody, lantern, fortress"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "apple, river, telescope, melody, lighthouse, quilt",
+        "s2": "apple, river, notebook, thunder, lantern, galaxy"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "digitalocean",
+      "provider": "DigitalOcean",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000116,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "bicycle, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, compass, tapestry, orchard"
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": true
+      },
+      "cost": 0.000138,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, compass, tapestry, echo",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, lantern, whisper, tapestry, comet, ledger",
+        "s2": "river, lantern, compass, meadow, echo, tapestry"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "groq",
+      "provider": "Groq",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": true
+      },
+      "cost": 0.000219,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "apple, river, mountain, notebook, lantern, melody",
+        "s2": "apple, river, mountain, notebook, lantern, melody"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, notebook, river, lantern, melody, compass",
+        "s2": "mountain, notebook, river, lantern, melody, compass"
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.00014,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, whisper, tapestry, comet, ledger"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 13,
+        "apple_fp2_t02": 10,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple Apple? Wait need exact lower cas",
+        "p2_t02": "apple apple apple apple apple apple apple apple Apple? Wait need exact 'apple' l"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, candle, river, notebook, sapphire, compass",
+        "s2": "mountain, candle, river, notebook, sapphire, compass"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "near-ai/fp4",
+      "provider": "Near AI",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 9.5e-05,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, notebook, compass, melody",
+        "s2": "mountain, lantern, river, notebook, compass, melody"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 19,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait need exact 'apple' lowerca",
+        "p2_t02": "apple apple apple apple apple apple apple Apple? Wait need exact lower case. Let"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "mountain, lantern, whisper, tapestry, comet, orchard",
+        "s2": "mountain, lantern, whisper, tapestry, comet, orchard"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "nebius/fp4",
+      "provider": "Nebius",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000413,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 24,
+        "apple_fp2_t02": 26,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait need exact lower case.appl",
+        "p2_t02": "apple apple apple apple apple apple apple apple Apple? Wait must be exact lower "
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, lantern, river, compass, tapestry, echo",
+        "s2": "mountain, lantern, whisper, tapestry, glacier, compass"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "parasail/fast",
+      "provider": "Parasail",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000518,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 22,
+        "apple_fp2_t02": 25,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple Apple? Wait need exact 'apple' l",
+        "p2_t02": "apple apple apple apple apple apple apple apple Apple? Wait must be exact 'apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "apple, telescope, river, sculpture, lantern, melody",
+        "s2": "apple, telescope, river, sculpture, lantern, melody"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "parasail/fp4",
+      "provider": "Parasail",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000479,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, whisper, tapestry, comet, orchard"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 32,
+        "apple_fp2_t02": 21,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait need exact 'apple' lowerca",
+        "p2_t02": "apple apple apple apple apple apple apple Apple? Wait need exact 'apple' lowerca"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "cactus, lantern, melody, notebook, glacier, umbrella",
+        "s2": "cactus, lantern, melody, notebook, glacier, umbrella"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "primeintellect/fp4",
+      "provider": "PrimeIntellect",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000443,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, compass, tapestry, echo",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 17,
+        "apple_fp2_t02": 21,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait need exact lower case.appl",
+        "p2_t02": "apple apple apple apple apple apple apple Apple? Wait need exactly 'apple' lower"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "tree, notebook, river, lantern, melody, compass",
+        "s2": "tree, notebook, river, lantern, melody, compass"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "sambanova",
+      "provider": "SambaNova",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000311,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, melody, compass, tapestry",
+        "s2": "mountain, lantern, river, melody, compass, tapestry"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "tree, river, computer, mountain, melody, lantern",
+        "s2": "mountain, lantern, whisper, tapestry, glacier, compass"
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000408,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, notebook, compass, meadow",
+        "s2": "mountain, lantern, river, notebook, compass, meadow"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 27,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple Apple? Wait case sensitivity? Should b",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "apple, lighthouse, galaxy, notebook, thunder, compass",
+        "s2": "mountain, bicycle, apple, library, river, telescope"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "together",
+      "provider": "Together",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000325,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "mountain, lantern, river, notebook, compass, melody",
+        "s2": "mountain, lantern, river, notebook, compass, melody"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 21,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple Apple? Wait need exact 'ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple Apple Apple Apple Ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "mountain, lantern, horizon, tapestry, meadow, compass",
+        "s2": "mountain, notebook, river, lantern, echo, tapestry"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "venice/int4",
+      "provider": "Venice",
+      "quant": "int4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.0001,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "apple, river, telescope, melody, lantern, horizon",
+        "s2": "apple, river, telescope, melody, lantern, horizon"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 24,
+        "apple_fp2_t02": 23,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple Apple? Wait need exactly '",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple Apple? Wait need lowercase"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "apple, telescope, river, lantern, melody, fortress",
+        "s2": "tree, river, lantern, tapestry, compass, echo"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "akashml/fp8",
+      "provider": "AkashML",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000209,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 5,
+        "apple_fp2_t02": 5,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "ocean, guitar, library, thunder, mosaic, whisper",
+        "s2": "ocean, guitar, library, thunder, mosaic, whisper"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "alibaba",
+      "provider": "Alibaba",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000332,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": false,
+        "s1": "ocean, feather, clock, mountain, whisper, glass",
+        "s2": "table, ocean, guitar, feather, clock, mountain"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 4,
+        "apple_fp2_t02": 5,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, guitar, marble, velvet, compass, lantern",
+        "s2": "umbrella, guitar, mountain, cheese, robot, window"
+      },
+      "flags": [
+        "TOP_P_FIRST_TOK_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "cerebras/fp16",
+      "provider": "Cerebras",
+      "quant": "fp16",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000346,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 5,
+        "apple_fp2_t02": 5,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Giraffe, Teapot, Canyon, Lullaby, Magnet, Velvet",
+        "s2": "Giraffe, Teapot, Canyon, Lullaby, Magnet, Velvet"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "chutes/fp8",
+      "provider": "Chutes",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000137,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, glacier, violin, carpet, thunder, mirror",
+        "s2": "whale, candle, zipper, mountain, velvet, keyboard"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000363,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, telescope, carpet, whistle, granite, melody",
+        "s2": "umbrella, guitar, cloud, marble, whisper, oak"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "coreweave/fp8",
+      "provider": "CoreWeave",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000338,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 5,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "oak, velvet, whisper, crater, mosaic, thistle",
+        "s2": "oak, velvet, whisper, crater, mosaic, thistle"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "darkbloom/fp4",
+      "provider": "Darkbloom",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000129,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "lamp, river, guitar, stone, feather, clock",
+        "s2": "lamp, river, guitar, stone, feather, clock"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000188,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "umbrella, guitar, cloud, marble, whisper, lantern",
+        "s2": "umbrella, guitar, cloud, marble, whisper, lantern"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "ionstream/fp8",
+      "provider": "Ionstream",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000217,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 15,
+        "apple_fp2_t02": 14,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "Whisker, Glacier, Sonnet, Vortex, Luminous, Thistle",
+        "s2": "umbrella, glacier, violin, concrete, whisper, nebula"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000142,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "oak, velvet, glacier, symphony, ember, horizon",
+        "s2": "oak, velvet, glacier, symphony, ember, horizon"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modal",
+      "provider": "Modal",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000246,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, piano, glacier, whisper, anchor, velvet",
+        "s2": "umbrella, guitar, marble, whisper, canyon, velvet"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modelrun/fp4",
+      "provider": "ModelRun",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000306,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, river, candle, feather, mountain",
+        "s2": "umbrella, guitar, river, candle, feather, mountain"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "guitar, marble, velvet, anchor, prism, quill",
+        "s2": "umbrella, keyboard, lighthouse, velvet, anchor, whisper"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "provider": "Near AI",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": true
+      },
+      "cost": 0.000149,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "oak, velvet, whisper, crater, mosaic, thistle",
+        "s2": "oak, velvet, whisper, crater, mosaic, thistle"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "nebius/fp4",
+      "provider": "Nebius",
+      "quant": "fp4",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000337,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, river, candle, feather, engine",
+        "s2": "umbrella, guitar, river, candle, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 5,
+        "apple_fp2_t02": 5,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "lamp, river, violin, brick, shadow, key",
+        "s2": "umbrella, glacier, violin, feather, anchor, mosaic"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "parasail/fp8",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000234,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "ocean, guitar, library, thunder, mosaic, whisper",
+        "s2": "ocean, guitar, library, thunder, mosaic, whisper"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "pearl-research/fp8",
+      "provider": "Pearl Research",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000192,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "oak, velvet, whisper, crater, mosaic, thistle",
+        "s2": "oak, velvet, whisper, crater, mosaic, thistle"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fast",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000424,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, galaxy, velvet, hammer, whisper, canyon",
+        "s2": "umbrella, galaxy, velvet, hammer, whisper, canyon"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "piano, umbrella, glacier, violin, compass, feather",
+        "s2": "lamp, river, key, mountain, song, glass"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/flex",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000104,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, galaxy, velvet, hammer, whisper, canyon",
+        "s2": "umbrella, galaxy, velvet, hammer, whisper, canyon"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "umbrella, cactus, violin, glacier, pencil, harbor",
+        "s2": "apple, cloud, guitar, river, spoon, mountain"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fp8",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000269,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, galaxy, velvet, hammer, whisper, canyon",
+        "s2": "umbrella, galaxy, velvet, hammer, whisper, canyon"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "whisker, granite, echo, lullaby, vortex, thimble",
+        "s2": "Lighthouse, velvet, cactus, symphony, anchor, glacier"
+      },
+      "flags": [
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "reka/fp8",
+      "provider": "Reka",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000363,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, library, bicycle",
+        "s2": "umbrella, guitar, mountain, coffee, library, bicycle"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 5,
+        "apple_fp2_t02": 5,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "oak, velvet, glacier, symphony, ember, horizon",
+        "s2": "oak, velvet, glacier, symphony, ember, horizon"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "river",
+      "provider": "River",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": true
+      },
+      "cost": 0.000248,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, guitar, mountain, coffee, feather, engine",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": true,
+        "s1": "Piano, Glacier, Velvet, Sprocket, Biscuit, Labyrinth",
+        "s2": "Piano, Glacier, Velvet, Sprocket, Biscuit, Labyrinth"
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": false
+      },
+      "cost": 0.000258,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": false,
+        "s1": "umb",
+        "s2": "umbrella, guitar, mountain, coffee, feather, engine"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "HONORED",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 6,
+        "apple_fp2_t02": 6,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple",
+        "p2_t02": "apple apple apple apple apple apple"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "whistle, cobblestone, lantern, velvet, horizon, thimble",
+        "s2": "whisker, gravel, symphony, button, fog, ladder"
+      },
+      "flags": [
+        "TOP_P_FIRST_TOK_DIVERGED"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "streamlake",
+      "provider": "StreamLake",
+      "quant": "unknown",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": false
+      },
+      "cost": 0.000151,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "umbrella, galaxy, whisper, brick, melody, shadow",
+        "s2": "umbrella, galaxy, whisper, brick, melody, anchor"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "whisk, canyon, velvet, algorithm, harbor, quill",
+        "s2": "Lantern, Whisker, Glacier, Button, Cactus, Mirror"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "tenstorrent/fp8",
+      "provider": "Tenstorrent",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": false,
+        "seed": true
+      },
+      "cost": 0.000172,
+      "top_p": {
+        "ok": true,
+        "match": true,
+        "first_word_match": true,
+        "s1": "umbrella, galaxy, whisper, brick, melody, shadow",
+        "s2": "umbrella, galaxy, whisper, brick, melody, shadow"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "whistle, canyon, velvet, puzzle, anchor, mirror",
+        "s2": "ocean, feather, clock, marble, whisper, ladder"
+      },
+      "flags": [
+        "SEED_NONDETERMINISTIC"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "wafer/fp8",
+      "provider": "Wafer",
+      "quant": "fp8",
+      "adv": {
+        "top_p": true,
+        "frequency_penalty": true,
+        "seed": true
+      },
+      "cost": 0.000217,
+      "top_p": {
+        "ok": true,
+        "match": false,
+        "first_word_match": true,
+        "s1": "umbrella, glacier, violin, cactus, mirror, thunder",
+        "s2": "umbrella, glacier, violin, mosaic, anchor, whisper"
+      },
+      "freq_penalty": {
+        "ok": true,
+        "verdict": "DROPPED_ALL_TEMPS",
+        "apple_base_t0": 16,
+        "apple_fp2_t0": 16,
+        "apple_fp2_t02": 16,
+        "p0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t0": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap",
+        "p2_t02": "apple apple apple apple apple apple apple apple apple apple apple apple apple ap"
+      },
+      "seed": {
+        "ok": true,
+        "match": false,
+        "s1": "whale, button, mirror, jazz, oak, velvet",
+        "s2": "zebra, umbrella, galaxy, spoon, thunder, library"
+      },
+      "flags": [
+        "TOP_P_LATE_DIVERGED",
+        "FREQ_PENALTY_DROPPED",
+        "SEED_NONDETERMINISTIC"
+      ]
+    }
+  ]
+}
