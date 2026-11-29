@@ -132,6 +132,16 @@ def build_html(data: dict) -> str:
       <code>T = 0.73</code> before <code>log_softmax</code>, the amber <code>T = 0.73</code> diffraction peak shifts
       left to <code>f = 0.73 × f<sub>base</sub></code> (<code>5.84</code> or <code>11.68</code>), revealing the exact
       temperature from one single response.</p>
+    <p style="margin:10px 0 0"><b>Bonus — Breaking Softmax Shift-Invariance (recovering raw <code>z<sub>0</sub></code>):</b>
+      In exact real math, <code>log_softmax(z + c) = log_softmax(z)</code> hides the absolute logit scale
+      <code>z<sub>0</sub></code>. In IEEE-754 BF16/FP16, however, the ULP step <b>halves at every power-of-2
+      boundary</b> (<code>z = 32, 16, 8</code>). Walking down top-20 gaps locates the exact cliff where denominators
+      double—recovering raw <code>z<sub>0</sub> ≈ 35.94 [35.75, 36.125]</code> on closed-source
+      <code>openai/gpt-4o-mini</code> (BF16 <code>1/4 → 1/8</code> across <code>z=32</code>),
+      <code>z<sub>0</sub> ≈ 37.24 [36.97, 37.52]</code> on OpenAI 1P <code>gpt-4o</code> (FP16 <code>1/32 → 1/64</code>
+      across <code>z=32</code>), and matching <code>z<sub>0</sub> ≈ 21.0–21.2</code> independently on both NVIDIA BF16
+      and Cerebras FP16 for Qwen3.8. Try it on any endpoint with
+      <code>python tools/logit_xray.py --model openai/gpt-4o --provider openai</code>.</p>
   </div>
 
   <div class="presets" id="preset-bar">

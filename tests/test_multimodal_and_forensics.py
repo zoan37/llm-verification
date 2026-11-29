@@ -376,3 +376,11 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     assert b_bf16.lattice_class == "BF16_1/8" and b_bf16.dyadic_coherence["8"] > 0.99
     assert b_fp16.lattice_class == "FP16_1/64" and b_fp16.dyadic_coherence["64"] > 0.99 and b_fp16.dyadic_coherence["16"] < 0.5
     assert b_ts.temp_scaled_single_call and abs(b_ts.recovered_temperature - 0.73) <= 0.002 and b_ts.recovery_coherence > 0.99
+
+    # 11. Softmax Shift-Invariance Breaker (`estimate_unshifted_top1_logit`)
+    from llmverify.forensics import estimate_unshifted_top1_logit
+
+    d_mini = _norm({f"t{i}": 35.94 - g for i, g in enumerate([0.0, 0.5, 1.25, 2.25, 2.5, 3.5, 3.75, 4.125, 5.125, 7.625])})
+    z_est = estimate_unshifted_top1_logit(d_mini)
+    assert z_est.detected and z_est.dtype == "bf16" and z_est.boundary_crossed == 32.0
+    assert 35.7 <= z_est.z0_midpoint <= 36.2

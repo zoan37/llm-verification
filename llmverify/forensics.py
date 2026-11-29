@@ -1266,3 +1266,90 @@ def bragg_logit_spectrometry(
         recovery_coherence=rec_c,
         temp_scaled_single_call=scaled,
     )
+
+
+@dataclass
+class UnshiftedLogitEstimate:
+    detected: bool
+    dtype: str                  # "bf16" | "fp16" | "unknown"
+    boundary_crossed: Optional[float] = None   # e.g. 16.0 or 32.0
+    gap_before_cliff: Optional[float] = None
+    gap_at_cliff: Optional[float] = None
+    z0_low: Optional[float] = None
+    z0_high: Optional[float] = None
+    z0_midpoint: Optional[float] = None
+    note: str = ""
+
+
+def estimate_unshifted_top1_logit(
+    step_dist: Dict[str, float],
+    *,
+    dtype: str = "auto",
+    tol: float = 0.004,
+) -> UnshiftedLogitEstimate:
+    """Break softmax shift-invariance in IEEE-754 floating point to recover the raw top-1 logit `z_0`.
+
+    In exact real arithmetic, `log_softmax(z + c) == log_softmax(z)` hides `z_0`. In IEEE-754 BF16
+    or FP16, the ULP step halves at every power-of-2 boundary (e.g. `z = 32.0` or `z = 16.0`):
+      - BF16 (7-bit mantissa): ULP is `1/4` in `[32,64)`, `1/8` in `[16,32)`, `1/16` in `[8,16)`
+      - FP16 (10-bit mantissa): ULP is `1/32` in `[32,64)`, `1/64` in `[16,32)`, `1/128` in `[8,16)`
+
+    Walking down sorted top-20 gaps `g_i = lp_0 - lp_i`, the transition where gaps suddenly require
+    a 2x finer dyadic denominator pinpoints the boundary `B` crossed by `z_i = z_0 - g_i`, giving:
+        `z_0 in [B + gap_before_cliff, B + gap_at_cliff]`.
+    """
+    import math
+
+    vals = sorted((float(v) for v in step_dist.values() if v is not None and math.isfinite(float(v))), reverse=True)
+    if len(vals) < 6:
+        return UnshiftedLogitEstimate(False, "unknown", note="need >= 6 top_logprobs")
+    gaps = [vals[0] - v for v in vals[1:20] if 0.02 < (vals[0] - v) < 40.0]
+    if len(gaps) < 5:
+        return UnshiftedLogitEstimate(False, "unknown", note="insufficient non-trivial gaps")
+
+    def _min_den(g: float) -> int:
+        for k in (1, 2, 4, 8, 16, 32, 64, 128, 256):
+            if abs(g * k - round(g * k)) < tol:
+                return k
+        return 0
+
+    dens = [_min_den(g) for g in gaps]
+    if any(d == 0 for d in dens):
+        return UnshiftedLogitEstimate(False, "unknown", note="continuous/FP32 gaps (no coarse dyadic lattice)")
+
+    max_den = max(dens)
+    if dtype == "auto":
+        dtype = "fp16" if max_den >= 32 else "bf16"
+
+    # Candidate (coarse_den, fine_den, boundary_B) triples for each IEEE-754 mantissa width
+    if dtype == "bf16":
+        transitions = [(4, 8, 32.0), (8, 16, 16.0), (16, 32, 8.0)]
+    elif dtype == "fp16":
+        transitions = [(32, 64, 32.0), (64, 128, 16.0), (128, 256, 8.0)]
+    else:
+        return UnshiftedLogitEstimate(False, dtype, note="unsupported dtype")
+
+    # Find the cleanest sharp transition: at least 2 gaps <= coarse_den before the first gap == fine_den,
+    # and no finer denominator before the cliff.
+    for coarse_d, fine_d, boundary in transitions:
+        first_fine = next((i for i, d in enumerate(dens) if d == fine_d), None)
+        if first_fine is None or first_fine < 2:
+            continue
+        if all(d <= coarse_d for d in dens[:first_fine]) and any(d == coarse_d for d in dens[:first_fine]):
+            g_lo = round(gaps[first_fine - 1], 4)
+            g_hi = round(gaps[first_fine], 4)
+            z_lo = round(boundary + g_lo, 4)
+            z_hi = round(boundary + g_hi, 4)
+            return UnshiftedLogitEstimate(
+                detected=True,
+                dtype=dtype,
+                boundary_crossed=boundary,
+                gap_before_cliff=g_lo,
+                gap_at_cliff=g_hi,
+                z0_low=z_lo,
+                z0_high=z_hi,
+                z0_midpoint=round(0.5 * (z_lo + z_hi), 4),
+                note=f"{dtype.upper()} ULP halved 1/{coarse_d}->1/{fine_d} across z={boundary:g}",
+            )
+
+    return UnshiftedLogitEstimate(False, dtype, note=f"no power-of-2 ULP cliff crossed within top-{len(gaps)+1} span")
