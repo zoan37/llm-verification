@@ -317,7 +317,13 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    Azure (`BF16 1/8–1/16`, `C(8)=0.9474, C(16)=1.000`) — a dated-alias matrix (`experiments/gpt4o_openai_vs_azure_xray.py`,
    `$0.002`) confirmed both route to `gpt-4o-2024-08-06` (`wgap=0.0000` within Azure, `0.0023` within OpenAI 1P) yet
    diverge by `wgap=0.289` nats across clouds (`125×` within-cloud noise, `8.8×` larger than `gpt-4o-mini`'s `0.033`
-   where both clouds run BF16 `1/8`) — showed `llama-3.3-70b @ coreweave/fp16` actually runs BF16
+   where both clouds run BF16 `1/8`); a 48-token shared-prefix paired logit-gap regression
+   (`experiments/logit_oscilloscope.py`, `$0.002`) further proved BF16-vs-FP16 alone cannot explain it, since GPU FP8
+   (`qwen3.8 @ akashml/fp8`) vs. Wafer-Scale FP16 (`cerebras/fp16`) matched across all `48/48` tokens (`848` paired
+   gaps, `α=1.0037, R²=0.9960, RMSE=0.290`) and `gpt-4o-mini` OpenAI vs. Azure matched at `48/48` (`R²=0.9957,
+   RMSE=0.335`), whereas `gpt-4o` OpenAI 1P vs. Azure diverged at token 11 with `R²=0.9436, RMSE=1.635→1.415`
+   (larger than FP4 quantization on Qwen3.8: `darkbloom/fp4 RMSE=0.613`, `nebius/fp4 RMSE=0.911`, `wafer/fp8
+   α=1.0645, RMSE=0.967→0.415`) — showed `llama-3.3-70b @ coreweave/fp16` actually runs BF16
    (`C(8)=1.00`), and **blindly recovered `T = 0.7300 (C = 1.000)` from a single `T = 0.73` response** on `7/7`
    BF16 temperature-scaled endpoints with zero false positives. Furthermore, detecting the IEEE-754 power-of-2 ULP
    halving cliff across sorted top-20 gaps (`llmverify.forensics.estimate_unshifted_top1_logit`, standalone CLI
