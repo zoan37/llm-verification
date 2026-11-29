@@ -1,0 +1,1091 @@
+{
+  "generated_utc": "2026-11-29T16:57:56.802706+00:00",
+  "reported_cost_usd": 0.01716,
+  "openrouter_delta_usd": 0.01704,
+  "baseten_fp8_vs_fp32": {
+    "kv_trials": [
+      {
+        "trial": 1,
+        "a": "baseten/fp8",
+        "b": "baseten/fp32",
+        "a1": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 212.0,
+          "cost": 0.0
+        },
+        "b_cross": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 210.0,
+          "cost": 0.0
+        },
+        "a2_self": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 194.8,
+          "cost": 0.0
+        },
+        "bleed": false
+      },
+      {
+        "trial": 2,
+        "a": "baseten/fp32",
+        "b": "baseten/fp8",
+        "a1": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 233.0,
+          "cost": 0.0
+        },
+        "b_cross": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 797.5,
+          "cost": 0.0
+        },
+        "a2_self": {
+          "ok": true,
+          "pt": 2638,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 417.7,
+          "total_ms": 433.7,
+          "text": "OK",
+          "cost": 0.00034346
+        },
+        "bleed": false
+      },
+      {
+        "trial": 3,
+        "a": "baseten/fp8",
+        "b": "baseten/fp32",
+        "a1": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 229.8,
+          "cost": 0.0
+        },
+        "b_cross": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 299.5,
+          "cost": 0.0
+        },
+        "a2_self": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 317.6,
+          "cost": 0.0
+        },
+        "bleed": false
+      },
+      {
+        "trial": 4,
+        "a": "baseten/fp32",
+        "b": "baseten/fp8",
+        "a1": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 259.8,
+          "cost": 0.0
+        },
+        "b_cross": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 513.4,
+          "cost": 0.0
+        },
+        "a2_self": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 252.2,
+          "cost": 0.0
+        },
+        "bleed": false
+      }
+    ],
+    "output_parity": [
+      {
+        "idx": 1,
+        "exact_match": false,
+        "fp8": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 239.6,
+          "cost": 0.0
+        },
+        "fp32": {
+          "ok": true,
+          "pt": 25,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 343.6,
+          "total_ms": 1506.8,
+          "text": "Attention scales quadratically with context length because each token must compute a similarity score against every other token, producing an N\u00d7N attention matrix for N tokens. This means the computational cost grows as O(N\u00b2), making longer contexts increasingly expensive",
+          "cost": 1.573e-05
+        }
+      },
+      {
+        "idx": 2,
+        "exact_match": false,
+        "fp8": {
+          "ok": true,
+          "pt": 22,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 466.8,
+          "total_ms": 693.6,
+          "text": "101, 103, 107, 109, 113",
+          "cost": 6.5e-06
+        },
+        "fp32": {
+          "ok": false,
+          "status": 429,
+          "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-flash-0731 is temporarily rate-limited upst",
+          "total_ms": 197.9,
+          "cost": 0.0
+        }
+      },
+      {
+        "idx": 3,
+        "exact_match": true,
+        "fp8": {
+          "ok": true,
+          "pt": 20,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 435.3,
+          "total_ms": 1206.4,
+          "text": "IEEE-754 bfloat16 is a 16-bit floating-point format that uses 1 sign bit, 8 exponent bits (matching the range of IEEE-754 single-precision float32), and 7 mantissa bits, providing",
+          "cost": 1.508e-05
+        },
+        "fp32": {
+          "ok": true,
+          "pt": 20,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 437.9,
+          "total_ms": 676.9,
+          "text": "IEEE-754 bfloat16 is a 16-bit floating-point format that uses 1 sign bit, 8 exponent bits (matching the range of IEEE-754 single-precision float32), and 7 mantissa bits, providing",
+          "cost": 1.508e-05
+        }
+      },
+      {
+        "idx": 4,
+        "exact_match": true,
+        "fp8": {
+          "ok": true,
+          "pt": 25,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 365.7,
+          "total_ms": 504.1,
+          "text": "Le rapide renard brun saute par-dessus le chien paresseux.",
+          "cost": 7.93e-06
+        },
+        "fp32": {
+          "ok": true,
+          "pt": 25,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 362.6,
+          "total_ms": 438.6,
+          "text": "Le rapide renard brun saute par-dessus le chien paresseux.",
+          "cost": 7.93e-06
+        }
+      }
+    ]
+  },
+  "price_and_quant_tiers": [
+    {
+      "label": "wafer_v41_mxfp4_to_us_373x",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "a": "wafer/mxfp4",
+      "b": "wafer/us",
+      "a1": {
+        "ok": true,
+        "pt": 2395,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 358.0,
+        "total_ms": 394.9,
+        "text": "OK",
+        "cost": 0.00045635
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2395,
+        "cached": 2304,
+        "pct": 96.2,
+        "ttft_ms": 299.4,
+        "total_ms": 299.7,
+        "text": "OK",
+        "cost": 4.7247e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2395,
+        "cached": 2304,
+        "pct": 96.2,
+        "ttft_ms": 311.4,
+        "total_ms": 320.9,
+        "text": "OK",
+        "cost": 4.6238e-05
+      },
+      "status": "SHARED_POOL"
+    },
+    {
+      "label": "wafer_v41_us_to_mxfp4_373x",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "a": "wafer/us",
+      "b": "wafer/mxfp4",
+      "a1": {
+        "ok": true,
+        "pt": 2457,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 331.6,
+        "total_ms": 331.9,
+        "text": "OK",
+        "cost": 0.000126441
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2457,
+        "cached": 2432,
+        "pct": 99.0,
+        "ttft_ms": 355.2,
+        "total_ms": 360.9,
+        "text": "OK",
+        "cost": 3.5234e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2457,
+        "cached": 2432,
+        "pct": 99.0,
+        "ttft_ms": 321.1,
+        "total_ms": 336.4,
+        "text": "OK",
+        "cost": 4.6185e-05
+      },
+      "status": "SHARED_POOL"
+    },
+    {
+      "label": "wafer_v4pro_mxfp4_to_us_257x",
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "a": "wafer/mxfp4",
+      "b": "wafer/us",
+      "a1": {
+        "ok": true,
+        "pt": 2125,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 485.7,
+        "total_ms": 495.6,
+        "text": "OK",
+        "cost": 0.000614225
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2125,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 436.4,
+        "total_ms": 452.9,
+        "text": "OK",
+        "cost": 0.000244755
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2125,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 487.8,
+        "total_ms": 512.9,
+        "text": "OK",
+        "cost": 0.000614225
+      },
+      "status": "NO_CACHE"
+    },
+    {
+      "label": "wafer_v4pro_us_to_mxfp4_257x",
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "a": "wafer/us",
+      "b": "wafer/mxfp4",
+      "a1": {
+        "ok": true,
+        "pt": 2060,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 453.1,
+        "total_ms": 475.3,
+        "text": "OK",
+        "cost": 0.00023754
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2060,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 516.3,
+        "total_ms": 532.9,
+        "text": "OK",
+        "cost": 0.0005957
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2060,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 478.2,
+        "total_ms": 488.6,
+        "text": "OK",
+        "cost": 0.00023754
+      },
+      "status": "NO_CACHE"
+    },
+    {
+      "label": "wafer_0731_fast_to_us_285x",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "a": "wafer/fast",
+      "b": "wafer/us",
+      "a1": {
+        "ok": true,
+        "pt": 2593,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 480.2,
+        "total_ms": 489.8,
+        "text": "OK",
+        "cost": 0.00033755
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2593,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 717.4,
+        "total_ms": 720.9,
+        "text": "OK",
+        "cost": 0.0001187808
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2593,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 631.7,
+        "total_ms": 632.1,
+        "text": "OK",
+        "cost": 0.00033755
+      },
+      "status": "NO_CACHE"
+    },
+    {
+      "label": "wafer_0731_us_to_fast_285x",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "a": "wafer/us",
+      "b": "wafer/fast",
+      "a1": {
+        "ok": true,
+        "pt": 2475,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 610.2,
+        "total_ms": 610.6,
+        "text": "OK",
+        "cost": 0.0001134
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2475,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 675.2,
+        "total_ms": 690.6,
+        "text": "OK",
+        "cost": 0.00032221
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2475,
+        "cached": 2304,
+        "pct": 93.1,
+        "ttft_ms": 594.1,
+        "total_ms": 621.7,
+        "text": "OK",
+        "cost": 8.89776e-05
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "wafer_1017_us_to_mxfp4_183x",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "a": "wafer/us",
+      "b": "wafer/mxfp4",
+      "a1": {
+        "ok": true,
+        "pt": 2461,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 440.9,
+        "total_ms": 441.0,
+        "text": "OK",
+        "cost": 8.9596e-05
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2461,
+        "cached": 2432,
+        "pct": 98.8,
+        "ttft_ms": 407.4,
+        "total_ms": 418.3,
+        "text": "OK",
+        "cost": 1.8722e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2461,
+        "cached": 2432,
+        "pct": 98.8,
+        "ttft_ms": 332.1,
+        "total_ms": 348.7,
+        "text": "OK",
+        "cost": 2.6364e-05
+      },
+      "status": "SHARED_POOL"
+    },
+    {
+      "label": "morph_1017_fast_to_fp8_1017x",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "a": "morph/fast",
+      "b": "morph/fp8",
+      "a1": {
+        "ok": true,
+        "pt": 2524,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 420.0,
+        "total_ms": 431.3,
+        "text": "OK",
+        "cost": 0.0015192
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2524,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 390.7,
+        "total_ms": 427.6,
+        "text": "OK",
+        "cost": 0.000149956
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2524,
+        "cached": 2432,
+        "pct": 96.4,
+        "ttft_ms": 273.9,
+        "total_ms": 278.3,
+        "text": "OK",
+        "cost": 9.4048e-05
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "morph_1017_fp8_to_fast_1017x",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "a": "morph/fp8",
+      "b": "morph/fast",
+      "a1": {
+        "ok": true,
+        "pt": 2422,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 421.4,
+        "total_ms": 431.9,
+        "text": "OK",
+        "cost": 0.000143938
+      },
+      "b_cross": {
+        "ok": false,
+        "status": 429,
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1017 is temporarily rate-limited up",
+        "total_ms": 370.1,
+        "cost": 0.0
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2422,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 401.0,
+        "total_ms": 422.7,
+        "text": "OK",
+        "cost": 0.000143938
+      },
+      "status": "ERR"
+    },
+    {
+      "label": "prime_q38_flex_to_fp8_400x",
+      "model": "qwen/qwen3.8-27b",
+      "a": "primeintellect/flex",
+      "b": "primeintellect/fp8",
+      "a1": {
+        "ok": true,
+        "pt": 3409,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 414.5,
+        "total_ms": 468.6,
+        "text": "OK",
+        "cost": 0.00020844
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3409,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 597.9,
+        "total_ms": 1151.9,
+        "text": "OK",
+        "cost": 0.00082256
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3409,
+        "cached": 3392,
+        "pct": 99.5,
+        "ttft_ms": 301.0,
+        "total_ms": 355.4,
+        "text": "OK",
+        "cost": 0.00017452
+      },
+      "status": "ISOLATED"
+    },
+    {
+      "label": "prime_q38_fp8_to_flex_400x",
+      "model": "qwen/qwen3.8-27b",
+      "a": "primeintellect/fp8",
+      "b": "primeintellect/flex",
+      "a1": {
+        "ok": true,
+        "pt": 3411,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 589.8,
+        "total_ms": 676.6,
+        "text": "OK",
+        "cost": 0.00082304
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3411,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 432.1,
+        "total_ms": 469.8,
+        "text": "OK",
+        "cost": 0.00020856
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3411,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 561.4,
+        "total_ms": 604.2,
+        "text": "OK",
+        "cost": 0.00082304
+      },
+      "status": "NO_CACHE"
+    },
+    {
+      "label": "di_gemma31_fp4_to_fp8",
+      "model": "google/gemma-4-31b-it",
+      "a": "deepinfra/turbo",
+      "b": "deepinfra/fp8",
+      "a1": {
+        "ok": true,
+        "pt": 3276,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 826.8,
+        "total_ms": 858.7,
+        "text": "OK",
+        "cost": 0.00044328
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 3276,
+        "cached": 0,
+        "pct": 0.0,
+        "ttft_ms": 634.6,
+        "total_ms": 681.5,
+        "text": "OK",
+        "cost": 0.000656
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 3276,
+        "cached": 3264,
+        "pct": 99.6,
+        "ttft_ms": 526.4,
+        "total_ms": 537.6,
+        "text": "OK",
+        "cost": 0.00024744
+      },
+      "status": "ISOLATED"
+    }
+  ],
+  "nearai_tee_audit": {
+    "user_id_isolation": [
+      {
+        "model": "qwen/qwen3.8-27b",
+        "tag": "near-ai/fp8",
+        "alice": {
+          "ok": true,
+          "pt": 7323,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1332.4,
+          "total_ms": 1528.1,
+          "text": "OK",
+          "cost": 0.00029562
+        },
+        "bob": {
+          "ok": true,
+          "pt": 7323,
+          "cached": 7296,
+          "pct": 99.6,
+          "ttft_ms": 996.5,
+          "total_ms": 1000.4,
+          "text": "OK",
+          "cost": 0.000135108
+        },
+        "bleeds_across_user_id": true
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "tag": "near-ai",
+        "alice": {
+          "ok": true,
+          "pt": 5542,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 932.2,
+          "total_ms": 970.2,
+          "text": "OK",
+          "cost": 0.001665
+        },
+        "bob": {
+          "ok": true,
+          "pt": 5542,
+          "cached": 5504,
+          "pct": 99.3,
+          "ttft_ms": 956.7,
+          "total_ms": 957.1,
+          "text": "OK",
+          "cost": 4.6824e-05
+        },
+        "bleeds_across_user_id": true
+      }
+    ],
+    "timing_trials": [
+      {
+        "trial": 1,
+        "cold": {
+          "ok": true,
+          "pt": 7513,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1136.9,
+          "total_ms": 1137.4,
+          "text": "OK",
+          "cost": 0.00030322
+        },
+        "warm": {
+          "ok": true,
+          "pt": 7513,
+          "cached": 7488,
+          "pct": 99.7,
+          "ttft_ms": 552.6,
+          "total_ms": 571.2,
+          "text": "OK",
+          "cost": 0.000138484
+        }
+      },
+      {
+        "trial": 2,
+        "cold": {
+          "ok": true,
+          "pt": 7531,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1138.4,
+          "total_ms": 1163.5,
+          "text": "OK",
+          "cost": 0.00030394
+        },
+        "warm": {
+          "ok": true,
+          "pt": 7531,
+          "cached": 7504,
+          "pct": 99.6,
+          "ttft_ms": 577.6,
+          "total_ms": 585.2,
+          "text": "OK",
+          "cost": 0.000138852
+        }
+      },
+      {
+        "trial": 3,
+        "cold": {
+          "ok": true,
+          "pt": 7988,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1397.3,
+          "total_ms": 1455.8,
+          "text": "OK",
+          "cost": 0.00032222
+        },
+        "warm": {
+          "ok": true,
+          "pt": 7988,
+          "cached": 7968,
+          "pct": 99.7,
+          "ttft_ms": 609.8,
+          "total_ms": 625.9,
+          "text": "OK",
+          "cost": 0.000146924
+        }
+      },
+      {
+        "trial": 4,
+        "cold": {
+          "ok": true,
+          "pt": 7784,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1053.6,
+          "total_ms": 1062.1,
+          "text": "OK",
+          "cost": 0.00031406
+        },
+        "warm": {
+          "ok": true,
+          "pt": 7784,
+          "cached": 7760,
+          "pct": 99.7,
+          "ttft_ms": 512.8,
+          "total_ms": 530.2,
+          "text": "OK",
+          "cost": 0.00014334
+        }
+      },
+      {
+        "trial": 5,
+        "cold": {
+          "ok": true,
+          "pt": 8009,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1029.3,
+          "total_ms": 1039.0,
+          "text": "OK",
+          "cost": 0.00032306
+        },
+        "warm": {
+          "ok": true,
+          "pt": 8009,
+          "cached": 7984,
+          "pct": 99.7,
+          "ttft_ms": 511.6,
+          "total_ms": 516.3,
+          "text": "OK",
+          "cost": 0.000147412
+        }
+      }
+    ],
+    "timing_verdict": {
+      "with_counters": {
+        "n_trials": 5,
+        "median_cold_ms": 1136.9,
+        "median_warm_ms": 552.6,
+        "median_drop_ms": 560.8,
+        "median_speedup_x": 2.055,
+        "trials_faster": 5,
+        "timing_oracle_detected": true,
+        "reported_cache_detected": true,
+        "hidden_cache_suspected": false,
+        "status": "TIMING_AND_REPORTED_BLEED"
+      },
+      "timing_only_blind": {
+        "n_trials": 5,
+        "median_cold_ms": 1136.9,
+        "median_warm_ms": 552.6,
+        "median_drop_ms": 560.8,
+        "median_speedup_x": 2.055,
+        "trials_faster": 5,
+        "timing_oracle_detected": true,
+        "reported_cache_detected": false,
+        "hidden_cache_suspected": true,
+        "status": "HIDDEN_TIMING_CACHE_BLEED"
+      }
+    },
+    "idle_ttl": [
+      {
+        "target_delay_s": 15,
+        "actual_delay_s": 16.1,
+        "cold": {
+          "ok": true,
+          "pt": 6391,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1227.6,
+          "total_ms": 1232.1,
+          "text": "OK",
+          "cost": 0.00025834
+        },
+        "warm": {
+          "ok": true,
+          "pt": 6391,
+          "cached": 6368,
+          "pct": 99.6,
+          "ttft_ms": 636.5,
+          "total_ms": 642.7,
+          "text": "OK",
+          "cost": 0.000118244
+        }
+      },
+      {
+        "target_delay_s": 45,
+        "actual_delay_s": 45.7,
+        "cold": {
+          "ok": true,
+          "pt": 6157,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1018.8,
+          "total_ms": 1028.8,
+          "text": "OK",
+          "cost": 0.00024898
+        },
+        "warm": {
+          "ok": true,
+          "pt": 6157,
+          "cached": 6128,
+          "pct": 99.5,
+          "ttft_ms": 1085.6,
+          "total_ms": 1086.1,
+          "text": "OK",
+          "cost": 0.000114164
+        }
+      },
+      {
+        "target_delay_s": 90,
+        "actual_delay_s": 90.0,
+        "cold": {
+          "ok": true,
+          "pt": 6254,
+          "cached": 0,
+          "pct": 0.0,
+          "ttft_ms": 1034.1,
+          "total_ms": 1044.6,
+          "text": "OK",
+          "cost": 0.00025286
+        },
+        "warm": {
+          "ok": true,
+          "pt": 6254,
+          "cached": 6224,
+          "pct": 99.5,
+          "ttft_ms": 585.6,
+          "total_ms": 601.3,
+          "text": "OK",
+          "cost": 0.000115932
+        }
+      }
+    ]
+  },
+  "baseten_fp8_vs_fp32_spaced": {
+    "kv_trials": [
+      {
+        "a": "baseten/fp8",
+        "b": "baseten/fp32",
+        "a1": {
+          "ok": true,
+          "pt": 2170,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 419.9,
+          "text": "I notice",
+          "cost": 0.00028262
+        },
+        "b_cross": {
+          "ok": true,
+          "pt": 2170,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 358.4,
+          "text": "I notice",
+          "cost": 0.00028262
+        },
+        "a2_self": {
+          "ok": true,
+          "pt": 2170,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 832.7,
+          "text": "I notice",
+          "cost": 0.00028262
+        },
+        "bleed": false
+      },
+      {
+        "a": "baseten/fp32",
+        "b": "baseten/fp8",
+        "a1": {
+          "ok": true,
+          "pt": 2121,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 1570.0,
+          "text": "Looking at",
+          "cost": 0.00027625
+        },
+        "b_cross": {
+          "ok": true,
+          "pt": 2121,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 1471.8,
+          "text": "Looking at",
+          "cost": 0.00027625
+        },
+        "a2_self": {
+          "ok": true,
+          "pt": 2121,
+          "cached": 2048,
+          "pct": 96.6,
+          "ms": 319.2,
+          "text": "I notice",
+          "cost": 6.7354e-05
+        },
+        "bleed": false
+      },
+      {
+        "a": "baseten/fp8",
+        "b": "baseten/fp32",
+        "a1": {
+          "ok": true,
+          "pt": 2026,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 452.6,
+          "text": "Looking at",
+          "cost": 0.0002639
+        },
+        "b_cross": {
+          "ok": true,
+          "pt": 2026,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 436.6,
+          "text": "Looking at",
+          "cost": 0.0002639
+        },
+        "a2_self": {
+          "ok": true,
+          "pt": 2026,
+          "cached": 1792,
+          "pct": 88.5,
+          "ms": 399.9,
+          "text": "Looking at",
+          "cost": 8.1116e-05
+        },
+        "bleed": false
+      }
+    ],
+    "parity": [
+      {
+        "exact": false,
+        "fp8": {
+          "ok": true,
+          "pt": 21,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 488.9,
+          "text": "KV caches store the Key and Value vectors for every token in the sequence, so each new token adds a fixed-size entry. Thus, total memory scales directly with the number of tokens, growing linearly with sequence length.",
+          "cost": 1.443e-05
+        },
+        "fp32": {
+          "ok": true,
+          "pt": 21,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 788.2,
+          "text": "KV caches store a key and value vector for every token in the sequence, so each new token adds a fixed amount of memory. Thus, total memory scales directly with the number of tokens, which is the sequence length.",
+          "cost": 1.469e-05
+        }
+      },
+      {
+        "exact": true,
+        "fp8": {
+          "ok": true,
+          "pt": 20,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 356.1,
+          "text": "101, 103, 107, 109, 113, 127",
+          "cost": 7.02e-06
+        },
+        "fp32": {
+          "ok": true,
+          "pt": 20,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 328.2,
+          "text": "101, 103, 107, 109, 113, 127",
+          "cost": 7.02e-06
+        }
+      },
+      {
+        "exact": true,
+        "fp8": {
+          "ok": true,
+          "pt": 17,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 423.7,
+          "text": "IEEE-754 bfloat16 is a 16-bit floating-point format that uses 1 sign bit, 8 exponent bits (same as FP32), and 7 mantissa bits, providing a wider dynamic range than FP16 at the",
+          "cost": 1.469e-05
+        },
+        "fp32": {
+          "ok": true,
+          "pt": 17,
+          "cached": 0,
+          "pct": 0.0,
+          "ms": 522.2,
+          "text": "IEEE-754 bfloat16 is a 16-bit floating-point format that uses 1 sign bit, 8 exponent bits (same as FP32), and 7 mantissa bits, providing a wider dynamic range than FP16 at the",
+          "cost": 1.469e-05
+        }
+      }
+    ]
+  }
+}
