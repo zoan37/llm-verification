@@ -286,3 +286,17 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
         content="", reasoning="thinking...", max_tokens=260, completion_tokens=130, reasoning_tokens=70
     )
     assert not r_half.ok and r_half.silent_half_cap and r_half.phantom_non_reasoning_tokens == 60
+
+    # 6. Multi-byte UTF-8 logprob bytes & logit_bias honesty
+    from llmverify.forensics import check_logit_bias_honesty, check_utf8_logprob_bytes
+
+    ok_u8 = check_utf8_logprob_bytes("🚀🔥", [list("🚀".encode("utf-8")), list("🔥".encode("utf-8"))])
+    assert ok_u8.ok and ok_u8.utf8_valid
+    bad_bpe = check_utf8_logprob_bytes("🚀🔥", [list("ðŁļĢ".encode("utf-8")), list("ðŁĶ¥".encode("utf-8"))])
+    assert not bad_bpe.ok and bad_bpe.contains_gpt2_bpe_glyphs
+    bad_fffd = check_utf8_logprob_bytes("🚀🔥", [list("\ufffd".encode("utf-8")), list("🔥".encode("utf-8"))])
+    assert not bad_fffd.ok and bad_fffd.contains_fffd_bytes
+
+    assert check_logit_bias_honesty(base_txt="7", ban_txt="0", boost_txt="9999").ok
+    lb_ign = check_logit_bias_honesty(base_txt="7", ban_txt="7", boost_txt="7")
+    assert not lb_ign.ok and not lb_ign.ban_worked and not lb_ign.boost_worked

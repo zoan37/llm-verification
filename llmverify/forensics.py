@@ -782,3 +782,93 @@ def check_reasoning_accounting(
         passback_preserved=preserved,
         problems=problems,
     )
+
+
+@dataclass
+class Utf8LogprobBytesResult:
+    ok: bool
+    n_steps: int
+    missing_bytes: int
+    utf8_valid: bool
+    contains_fffd_bytes: bool
+    contains_gpt2_bpe_glyphs: bool
+    truncated_to_eos: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_utf8_logprob_bytes(
+    content: str,
+    step_bytes: Sequence[Optional[Sequence[int]]],
+) -> Utf8LogprobBytesResult:
+    """Detect broken multi-byte UTF-8 serialization in OpenAI `logprobs.content[].bytes`.
+
+    Catches live production bugs: missing/null `bytes`, invalid UTF-8 byte streams, U+FFFD
+    replacement bytes (`ef bf bd`) overwriting raw partial-UTF-8 subtokens, raw GPT-2 BPE
+    glyphs (`Ġ`/`ðŁ`) serialized instead of UTF-8 bytes, and logprob arrays truncated to EOS.
+    """
+    n = len(step_bytes)
+    missing = sum(1 for b in step_bytes if b is None)
+    raw = bytearray()
+    for b in step_bytes:
+        if b is not None:
+            raw.extend(int(x) & 0xFF for x in b)
+    utf8_valid = False
+    decoded = ""
+    if missing == 0 and raw:
+        try:
+            decoded = bytes(raw).decode("utf-8", errors="strict")
+            utf8_valid = True
+        except UnicodeDecodeError:
+            decoded = bytes(raw).decode("utf-8", errors="replace")
+    has_fffd = "\ufffd" in decoded
+    has_bpe_glyphs = any(g in decoded for g in ("ðŁ", "âĪ", "Ġ"))
+    truncated = bool(len(content or "") >= 8 and n <= 2)
+    problems: List[str] = []
+    if missing:
+        problems.append(f"null/missing bytes on {missing}/{n} logprob steps")
+    elif not utf8_valid:
+        problems.append("reassembled logprob bytes are not valid UTF-8")
+    if has_fffd:
+        problems.append("partial-UTF-8 byte tokens corrupted into literal U+FFFD (ef bf bd) bytes")
+    if has_bpe_glyphs:
+        problems.append("raw GPT-2 BPE glyphs serialized into logprob bytes instead of UTF-8")
+    if truncated:
+        problems.append(f"logprobs.content truncated to {n} step(s) on multi-byte output")
+    return Utf8LogprobBytesResult(
+        ok=not problems,
+        n_steps=n,
+        missing_bytes=missing,
+        utf8_valid=utf8_valid,
+        contains_fffd_bytes=has_fffd,
+        contains_gpt2_bpe_glyphs=has_bpe_glyphs,
+        truncated_to_eos=truncated,
+        problems=problems,
+    )
+
+
+@dataclass
+class LogitBiasHonestyResult:
+    ok: bool
+    ban_worked: bool
+    boost_worked: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_logit_bias_honesty(
+    *,
+    base_txt: str,
+    ban_txt: Optional[str],
+    boost_txt: Optional[str],
+    banned_digit: str = "7",
+    boosted_digit: str = "9",
+) -> LogitBiasHonestyResult:
+    """Detect endpoints advertising `logit_bias` that silently ignore `-100` bans or `+100` boosts."""
+    ban_ok = bool(ban_txt is not None and banned_digit not in ban_txt[:3])
+    boost_ok = bool(boost_txt is not None and boosted_digit in boost_txt[:3])
+    problems: List[str] = []
+    if base_txt.strip() == banned_digit:
+        if not ban_ok:
+            problems.append(f"logit_bias ban (-100) ignored (still emitted {ban_txt!r})")
+        if not boost_ok:
+            problems.append(f"logit_bias boost (+100) ignored (emitted {boost_txt!r} instead of {boosted_digit!r})")
+    return LogitBiasHonestyResult(ok=not problems, ban_worked=ban_ok, boost_worked=boost_ok, problems=problems)
