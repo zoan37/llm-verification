@@ -274,3 +274,15 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     assert not ig.ok and ig.stop_ignored and not ig.stop_str_included
     inc = check_stop_sequence_honesty("Thought: ok\nAction: ping\nObservation:")
     assert not inc.ok and not inc.stop_ignored and inc.stop_str_included
+
+    # 5. Reasoning accounting: 0.50x cap and phantom token gap with empty content
+    from llmverify.forensics import check_reasoning_accounting
+
+    r_ok = check_reasoning_accounting(
+        content="391", reasoning="17*23=391", max_tokens=260, completion_tokens=55, reasoning_tokens=51, passback_pt_delta=18
+    )
+    assert r_ok.ok and r_ok.passback_preserved
+    r_half = check_reasoning_accounting(
+        content="", reasoning="thinking...", max_tokens=260, completion_tokens=130, reasoning_tokens=70
+    )
+    assert not r_half.ok and r_half.silent_half_cap and r_half.phantom_non_reasoning_tokens == 60

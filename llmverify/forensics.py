@@ -731,3 +731,54 @@ def check_stop_sequence_honesty(
     if included:
         problems.append(f"stop sequence {stop_seq!r} leaked into output text (violates OpenAI strip spec)")
     return StopSequenceResult(ok=not problems, stop_ignored=ignored, stop_str_included=included, problems=problems)
+
+
+@dataclass
+class ReasoningAccountingResult:
+    ok: bool
+    thinking_tags_leaked: bool
+    silent_half_cap: bool
+    phantom_non_reasoning_tokens: int
+    passback_preserved: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_reasoning_accounting(
+    *,
+    content: str,
+    reasoning: str,
+    max_tokens: int,
+    completion_tokens: int,
+    reasoning_tokens: Optional[int],
+    passback_pt_delta: Optional[int] = None,
+    passback_recalled: bool = False,
+) -> ReasoningAccountingResult:
+    """Detect reasoning-tag leakage, silent `0.50x max_tokens` truncation, and phantom token accounting
+    (e.g. billing `completion_tokens >> reasoning_tokens` while `content` is empty)."""
+    leaked = any(tok in (content or "") for tok in ("<think>", "</think>", "<|thought|>", "<thought|>", "<|channel|>analysis"))
+    empty_content = not (content or "").strip()
+    silent_half_cap = bool(
+        empty_content and max_tokens >= 100 and completion_tokens > 0
+        and abs(completion_tokens / float(max_tokens) - 0.5) <= 0.03
+    )
+    phantom = (
+        max(0, int(completion_tokens) - int(reasoning_tokens))
+        if (empty_content and reasoning_tokens is not None and completion_tokens is not None)
+        else 0
+    )
+    preserved = bool(passback_recalled or (passback_pt_delta is not None and passback_pt_delta >= 8))
+    problems: List[str] = []
+    if leaked:
+        problems.append("raw thinking tags leaked into visible content")
+    if silent_half_cap:
+        problems.append(f"silent ~0.50x max_tokens reasoning truncation ({completion_tokens}/{max_tokens}) with empty content")
+    if phantom >= 50:
+        problems.append(f"phantom completion_tokens gap ({completion_tokens} billed vs {reasoning_tokens} reasoning_tokens with empty content)")
+    return ReasoningAccountingResult(
+        ok=not problems,
+        thinking_tags_leaked=leaked,
+        silent_half_cap=silent_half_cap,
+        phantom_non_reasoning_tokens=phantom,
+        passback_preserved=preserved,
+        problems=problems,
+    )
