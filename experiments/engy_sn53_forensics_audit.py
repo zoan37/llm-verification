@@ -154,6 +154,57 @@ def parse_live_epoch24_miners() -> dict:
     }
 
 
+def inspect_ghcr_oci(repo: str, tag: str) -> dict:
+    try:
+        tok = fetch_json(f"https://ghcr.io/token?scope=repository:{repo}:pull")["token"]
+        hdrs = {
+            **UA,
+            "Authorization": f"Bearer {tok}",
+            "Accept": (
+                "application/vnd.oci.image.index.v1+json, "
+                "application/vnd.docker.distribution.manifest.list.v2+json, "
+                "application/vnd.oci.image.manifest.v1+json, "
+                "application/vnd.docker.distribution.manifest.v2+json"
+            ),
+        }
+        req = urllib.request.Request(f"https://ghcr.io/v2/{repo}/manifests/{tag}", headers=hdrs)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            m = json.loads(r.read().decode("utf-8"))
+        if "manifests" in m:
+            dig = next(
+                (x["digest"] for x in m["manifests"] if (x.get("platform") or {}).get("architecture") == "amd64"),
+                m["manifests"][0]["digest"],
+            )
+            req2 = urllib.request.Request(f"https://ghcr.io/v2/{repo}/manifests/{dig}", headers=hdrs)
+            with urllib.request.urlopen(req2, timeout=20) as r:
+                m = json.loads(r.read().decode("utf-8"))
+        cfg_dig = m["config"]["digest"]
+        layers = m.get("layers") or []
+        req3 = urllib.request.Request(
+            f"https://ghcr.io/v2/{repo}/blobs/{cfg_dig}",
+            headers={**UA, "Authorization": f"Bearer {tok}"},
+        )
+        with urllib.request.urlopen(req3, timeout=20) as r:
+            cfg = json.loads(r.read().decode("utf-8"))
+        c = cfg.get("config") or {}
+        hist = [h.get("created_by", "").strip() for h in (cfg.get("history") or []) if h.get("created_by")]
+        ssh_layers = [h for h in hist if "sshd" in h.lower() or ".pub" in h.lower() or "openssh" in h.lower()]
+        return {
+            "image": f"ghcr.io/{repo}:{tag}",
+            "config_digest": cfg_dig,
+            "created": cfg.get("created"),
+            "layers": len(layers),
+            "size_gb": round(sum(int(l.get("size") or 0) for l in layers) / 1e9, 2),
+            "user": c.get("User") or "root (default/unset)",
+            "exposed_ports": sorted((c.get("ExposedPorts") or {}).keys()),
+            "entrypoint": c.get("Entrypoint"),
+            "labels": c.get("Labels") or {},
+            "ssh_and_key_build_layers": ssh_layers,
+        }
+    except Exception as e:
+        return {"image": f"ghcr.io/{repo}:{tag}", "error": str(e)}
+
+
 def parse_buyback() -> dict:
     lines = strip_html(fetch_text("https://provider.engy.ai/buyback"))
     alpha_burned = None
@@ -229,6 +280,10 @@ def main():
     openapi = fetch_json("https://api.engy.ai/openapi.json")
     services = fetch_json("https://engy.ai/services.json")
     buyback = parse_buyback()
+    ghcr_images = {
+        "validator_latest": inspect_ghcr_oci("hanlinai/engy", "latest"),
+        "worker_golden_serve_prod": inspect_ghcr_oci("hanlinai/engy-golden-serve", "prod"),
+    }
 
     # Cross-epoch unlisted models & cumulative revenue / Epoch 10 loophole
     all_models_hist = {}
@@ -326,6 +381,7 @@ def main():
             "unlisted_models_scored": unlisted_models,
             "cheat_gate_min_verdicts_loophole_rows": ep10_loophole,
         },
+        "ghcr_oci_manifests": ghcr_images,
         "buyback_totals": buyback,
     }
     OUT_PATH.write_text(json.dumps(out, indent=2) + "\n")

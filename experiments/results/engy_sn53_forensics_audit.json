@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T21:17:43Z",
+  "generated_utc": "2026-11-29T21:21:48Z",
   "total_cost_usd": 0.0,
   "audited_commits": {
     "hanlinai/engy": "61c198ae1c222bf2e6ce58570f117711dc09c963"
@@ -964,8 +964,8 @@
     "active_serving_miners": 5,
     "zero_request_miners": 201,
     "total_subnet_miner_requests": 5379697,
-    "total_gateway_requests_epoch24": 11910533,
-    "subnet_share_of_gateway_pct": 45.17,
+    "total_gateway_requests_epoch24": 11914468,
+    "subnet_share_of_gateway_pct": 45.15,
     "top1_miner_uid": 128,
     "top1_miner_hotkey": "5CPcWU\u20262gp4R7",
     "top1_share_of_subnet_requests_pct": 95.0,
@@ -3894,6 +3894,59 @@
         "gate_reason": null
       }
     ]
+  },
+  "ghcr_oci_manifests": {
+    "validator_latest": {
+      "image": "ghcr.io/hanlinai/engy:latest",
+      "config_digest": "sha256:4e623200d737a823442374149ffcb5a649effed8ef3e12da8b942d79b0243740",
+      "created": "2026-08-22T04:01:13.935402535Z",
+      "layers": 12,
+      "size_gb": 0.24,
+      "user": "root (default/unset)",
+      "exposed_ports": [],
+      "entrypoint": [
+        "/entrypoint.sh"
+      ],
+      "labels": {
+        "org.opencontainers.image.created": "2026-08-22T04:00:48.978Z",
+        "org.opencontainers.image.description": "Verified inference for frontier open models. Bittensor subnet 53.",
+        "org.opencontainers.image.licenses": "",
+        "org.opencontainers.image.revision": "29447da154dcebb0c3ee5f2cbdd882982348f122",
+        "org.opencontainers.image.source": "https://github.com/hanlinai/engy",
+        "org.opencontainers.image.title": "engy",
+        "org.opencontainers.image.url": "https://github.com/hanlinai/engy",
+        "org.opencontainers.image.version": "v0.4.5"
+      },
+      "ssh_and_key_build_layers": []
+    },
+    "worker_golden_serve_prod": {
+      "image": "ghcr.io/hanlinai/engy-golden-serve:prod",
+      "config_digest": "sha256:356442a8d90bb83e15b8a437d655047cc4b7e88a658b183515220bd3e5515df4",
+      "created": "2026-11-10T00:29:44.211963821Z",
+      "layers": 30,
+      "size_gb": 4.08,
+      "user": "root (default/unset)",
+      "exposed_ports": [
+        "22/tcp",
+        "8000/tcp",
+        "9100/tcp",
+        "9400/tcp"
+      ],
+      "entrypoint": [
+        "/usr/local/bin/serve-entrypoint.sh"
+      ],
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.opencontainers.image.revision": "b0fcb94464fa324289a6695a22c4c53bb818528b",
+        "org.opencontainers.image.source": "https://github.com/hanlinai/engy-enclave",
+        "org.opencontainers.image.version": "0.9.0-rc.6"
+      },
+      "ssh_and_key_build_layers": [
+        "RUN /bin/sh -c apt-get update && apt-get install -y --no-install-recommends     python3 python3-dev python3-venv build-essential ninja-build git patch     openssh-server ca-certificates tini curl util-linux procps iproute2     && rm -rf /var/lib/apt/lists/* # buildkit",
+        "COPY --chmod=644 image/engy_tee_cvm.pub image/engy_monitor_tunnel.pub /etc/engy/ # buildkit",
+        "COPY --chmod=644 image/sshd-10-engy.conf /etc/ssh/sshd_config.d/10-engy.conf # buildkit"
+      ]
+    }
   },
   "buyback_totals": {
     "total_alpha_burned": "59071.40",
