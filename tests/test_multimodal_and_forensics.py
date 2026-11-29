@@ -340,3 +340,24 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
         expect_empty_object=True,
     )
     assert not leak.ok and leak.template_placeholder_leak
+
+    # 9. Logit-ULP lattice hardware spectrometer & referee-free Byzantine peer consensus
+    import math
+    from llmverify.forensics import check_peer_consensus, classify_logit_ulp_lattice
+
+    def _norm(d):
+        m = max(d.values())
+        z = m + math.log(sum(math.exp(v - m) for v in d.values()))
+        return {k: round(v - z, 6) for k, v in d.items()}
+
+    bf16 = [_norm({"Cl": 17.5, "Sp": 16.625, "Di": 11.25, "He": 10.75, "C": 9.5})] * 2
+    fp16 = [_norm({"Cl": 17.5, "Sp": 16.625 + 3 / 128, "Di": 11.25 + 7 / 128, "He": 10.75 + 5 / 128, "C": 9.5 + 11 / 128})] * 2
+    fp32 = [_norm({"Cl": 17.5, "Sp": 16.4137, "Di": 11.1842, "He": 10.6911, "C": 9.4173})] * 2
+    assert classify_logit_ulp_lattice(bf16).dtype_guess == "bf16"
+    assert classify_logit_ulp_lattice(fp16).dtype_guess == "fp16"
+    assert classify_logit_ulp_lattice(fp32).dtype_guess == "fp32_or_scaled"
+
+    bad = [_norm({"Cl": 15.75, "Sp": 17.5, "Di": 12.25, "He": 11.25, "C": 10.0})] * 2
+    rep = check_peer_consensus({"h0": bf16, "h1": bf16, "h2": bf16, "bad0": bad, "bad1": bad})
+    assert rep.byzantine_tolerance == 2
+    assert set(rep.flagged) == {"bad0", "bad1"}

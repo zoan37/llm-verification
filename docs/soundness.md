@@ -295,6 +295,22 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    `cloudflare` stood out at `1.551` (`2.85×`). Consensus tomography cannot defend against a coordinated cartel or
    quantify absolute drift from unreleased reference weights, so an honest-weight referee remains necessary for
    high-stakes verdicts, but peer consensus provides a `$0.002` screening layer for models too large to self-host.
+   A follow-up 3-track study (`experiments/logprob_snr_and_kv_tomography.py`, `logprob_snr_and_kv_tomography.json`,
+   43 endpoints, `$0.026`) established three additional operational laws for referee-free & cooperative verification:
+   (a) **High-entropy Razor's-Edge SNR amplification**: saturated low-entropy prompts collapsed `11/12` Gemma-4 endpoints
+   (including `akashml/fp4` and `nextbit/fp4`) to `0.0000` L1, whereas 3 maximum-entropy tie prompts (`coin`, `letter`,
+   `suit`) stratified `akashml/fp4` (`6.58×`), `darkbloom/int4` (`5.06×`), unlabelled `makora` (`4.24×`), and
+   `nextbit/fp4` (`2.95×`) cleanly above all BF16/FP8 peers (`<=1.64×`, zero false positives) using a full-panel
+   coordinate-wise median (`floor((k-1)/2)` Byzantine tolerance); (b) **Self-jitter vs. `wgap`**: across 4 concurrent
+   repeats, `14/17` dense `qwen3.8` hosts were 100% bit-exact vs. `3/14` on `deepseek-v4.1-flash` and `3/12` on
+   `gemma-4` (`0/43` flipped top-1), and probability-weighted `wgap` reduced dynamic-batch self-jitter by **6×–21×**
+   compared to unweighted `top5_l1`; (c) **Referee-free 12k KV-shift & Logit-ULP Lattice spectrometry**: on a 12,237-token
+   telemetry prompt (`100%` needle accuracy everywhere), `qwen3.8 @ nebius/fp4` spiked `31.5×` (`wgap=0.0623, L1=1.48`)
+   and `wafer/fp8` spiked `4.8×` (`wgap=0.0107, L1=0.64`), while pairwise top-K differences `lp[0]-lp[i]` (cancelling
+   `log Z`) directly exposed each host's IEEE-754 `lm_head` lattice — separating GPU BF16 (`1/16`–`1/8` ULP, 100% on
+   16/17 Qwen3.8 and 12/14 DeepSeek hosts), Wafer-Scale FP16 (`cerebras/fp16`: `0.20` on `1/16`, `1.00` on `1/128`),
+   and FP32 softcap/heads (`google-vertex/global` TPU, `cloudflare`, `darkbloom/int4`, `ionstream`, `streamlake/fp8`;
+   `llmverify.forensics.classify_logit_ulp_lattice`).
 3. **Equivalence classes.** Speculative decoding with verification, expert offloading, and other lossless
    tricks produce M's distribution and are (correctly) indistinguishable. Lossy tricks smaller than honest
    noise are also indistinguishable, and arguably fine. The line between them is a policy choice (the tolerance).

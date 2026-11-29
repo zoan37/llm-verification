@@ -1041,3 +1041,134 @@ def check_tool_arguments_json(
         template_placeholder_leak=placeholder_leak,
         problems=problems,
     )
+
+
+@dataclass
+class UlpLatticeResult:
+    dtype_guess: str            # "bf16" | "fp16" | "fp32_or_scaled" | "insufficient_data"
+    n_gaps: int
+    frac_1_16: float
+    frac_1_64: float
+    frac_1_128: float
+
+
+def classify_logit_ulp_lattice(
+    step_dists: Sequence[Dict[str, float]],
+    *,
+    top_k_gaps: int = 5,
+    tol: float = 0.015,
+) -> UlpLatticeResult:
+    """Fingerprint an endpoint's `lm_head` floating-point type from pairwise top-K logprob gaps.
+
+    Because `log_softmax(z)_0 - log_softmax(z)_i = z_0 - z_i` cancels the log-partition constant,
+    subtracting runner-up logprobs from top-1 directly exposes the IEEE-754 mantissa grid of the
+    output head (BF16 1/16–1/8 grid vs. FP16 1/128 grid vs. continuous FP32 or temperature-scaled).
+    """
+    gaps: List[float] = []
+    for d in step_dists:
+        vals = sorted((float(v) for v in d.values() if v is not None), reverse=True)
+        if len(vals) < 2:
+            continue
+        top0 = vals[0]
+        for v in vals[1 : 1 + top_k_gaps]:
+            g = top0 - v
+            if 0.05 < g < 40.0:
+                gaps.append(g)
+    if len(gaps) < 4:
+        return UlpLatticeResult("insufficient_data", len(gaps), 0.0, 0.0, 0.0)
+    f16 = sum(1 for g in gaps if abs(g * 16 - round(g * 16)) < tol) / len(gaps)
+    f64 = sum(1 for g in gaps if abs(g * 64 - round(g * 64)) < tol) / len(gaps)
+    f128 = sum(1 for g in gaps if abs(g * 128 - round(g * 128)) < tol) / len(gaps)
+    if f16 >= 0.65 and f64 >= 0.85:
+        guess = "bf16"
+    elif f128 >= 0.80 and f16 < 0.60:
+        guess = "fp16"
+    else:
+        guess = "fp32_or_scaled"
+    return UlpLatticeResult(guess, len(gaps), round(f16, 4), round(f64, 4), round(f128, 4))
+
+
+@dataclass
+class PeerConsensusResult:
+    n_peers: int
+    byzantine_tolerance: int
+    fleet_median_wgap: float
+    flagged: List[str]
+    scores: Dict[str, Dict[str, Any]]
+
+
+def check_peer_consensus(
+    peer_steps: Dict[str, Sequence[Dict[str, float]]],
+    *,
+    floor: float = -8.0,
+    jitter_floor: float = 0.03,
+    outlier_ratio: float = 2.0,
+    min_wgap: float = 0.16,
+) -> PeerConsensusResult:
+    """Referee-free peer-consensus scoring via full-panel coordinate-wise median (`floor((k-1)/2)` Byzantine resilience).
+
+    Scores each endpoint's symmetric probability-weighted `wgap` against the coordinate-wise median
+    top-K logprob distribution across all `k >= 3` peers serving the same model.
+    """
+    import math
+    import statistics as _st
+
+    pids = sorted(peer_steps.keys())
+    k = len(pids)
+    if k < 3:
+        raise ValueError(f"Peer consensus requires >= 3 peers, got {k}")
+    n_steps = min(len(peer_steps[p]) for p in pids)
+    if n_steps == 0:
+        raise ValueError("Peers must provide at least 1 step")
+
+    def _med_dist(dists: Sequence[Dict[str, float]]) -> Dict[str, float]:
+        keys = set().union(*dists)
+        med: Dict[str, float] = {}
+        for key in keys:
+            m = _st.median(max(float(d.get(key, floor)), floor) for d in dists)
+            if m > floor + 1e-6:
+                med[key] = float(m)
+        s = sum(math.exp(min(v, 0.0)) for v in med.values())
+        if s > 1.0:
+            sh = math.log(s)
+            med = {key: v - sh for key, v in med.items()}
+        return med
+
+    def _wgap(da: Dict[str, float], db: Dict[str, float]) -> float:
+        pa = {t: math.exp(min(v, 0.0)) for t, v in da.items()}
+        pb = {t: math.exp(min(v, 0.0)) for t, v in db.items()}
+        sa, sb = sum(pa.values()), sum(pb.values())
+        if sa > 1.0:
+            pa = {t: v / sa for t, v in pa.items()}
+        if sb > 1.0:
+            pb = {t: v / sb for t, v in pb.items()}
+        ks = set(da) | set(db)
+        ab = sum(pa.get(t, 0.0) * abs(max(da.get(t, floor), floor) - max(db.get(t, floor), floor)) for t in ks)
+        ba = sum(pb.get(t, 0.0) * abs(max(da.get(t, floor), floor) - max(db.get(t, floor), floor)) for t in ks)
+        return 0.5 * (ab + ba)
+
+    refs = [_med_dist([peer_steps[p][i] for p in pids]) for i in range(n_steps)]
+    wgaps = {p: _st.mean(_wgap(peer_steps[p][i], refs[i]) for i in range(n_steps)) for p in pids}
+    med_w = _st.median(wgaps.values())
+    denom = max(med_w, jitter_floor)
+    flagged: List[str] = []
+    scores: Dict[str, Dict[str, Any]] = {}
+    for p in pids:
+        ratio = wgaps[p] / denom
+        ulp = classify_logit_ulp_lattice(peer_steps[p][:n_steps])
+        is_bad = ratio >= outlier_ratio and wgaps[p] >= min_wgap
+        if is_bad:
+            flagged.append(p)
+        scores[p] = {
+            "wgap": round(wgaps[p], 6),
+            "ratio_vs_fleet": round(ratio, 3),
+            "flagged": is_bad,
+            "ulp_dtype": ulp.dtype_guess,
+        }
+    return PeerConsensusResult(
+        n_peers=k,
+        byzantine_tolerance=(k - 1) // 2,
+        fleet_median_wgap=round(med_w, 6),
+        flagged=flagged,
+        scores=scores,
+    )
