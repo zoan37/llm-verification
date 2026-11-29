@@ -1,0 +1,1249 @@
+{
+  "audit_name": "chutes_sn64_round2_economics_and_audit",
+  "timestamp_utc": "2026-11-29T21:41:50.428084+00:00",
+  "chutes_api_commit_audited": "3b5609f4",
+  "code_references": {
+    "pure_idle_compute_units_scoring": "metasync/shared.py:50-100 (scores = {hk: data['instance_compute_units']})",
+    "startup_0_3x_and_no_invocation_term": "metasync/constants.py:99-180 (INSTANCES_QUERY)",
+    "error_penalty_todo": "metasync/set_weights_on_metagraph.py:131-132 (# TODO: Punish errors more than just ignoring them)",
+    "multipliers": "api/constants.py:167,208-213 (DEFAULT_CACHE_DISCOUNT=0.9, TEE_BONUS=2.25, TEE_PRIVATE_INSTANCE_BONUS=1.3, PRIVATE_INSTANCE_BONUS=2, INTEGRATED_SUBNET_BONUS=3)",
+    "qwen38_hardcoded_65_pin": "chute_autoscaler.py:235,1825,1834,1963,2479,2960-2966 (LIMIT_OVERRIDES['9ecb73cc-909b-5334-9cd8-74985945cff5'] = 65)",
+    "privacy_and_terms_disclosures": [
+      "https://chutes.ai/privacy (Chutes Global Corp., Delaware: prefix hashes for routing/caching; 3P Model Providers with up to 48h/safety retention)",
+      "https://chutes.ai/terms ('A model name that includes TEE is a convenience and does not replace the catalog field.')"
+    ]
+  },
+  "chutes_fleet_and_audit": {
+    "fleet_utilization_snapshot": {
+      "total_chutes_in_catalog": 1412,
+      "chutes_with_active_instances": 76,
+      "total_active_instances": 236,
+      "total_instances_including_warming": 239,
+      "instance_weighted_avg_utilization_pct": 5.45,
+      "median_active_chute_utilization_pct": 0.0,
+      "instances_below_10pct_util": 203,
+      "instances_below_10pct_util_pct": 86.02,
+      "instances_below_5pct_util": 153,
+      "instances_below_5pct_util_pct": 64.83,
+      "zero_request_1h_active_chutes": 33,
+      "zero_request_1h_active_instances": 40,
+      "total_requests_1h": 36596,
+      "implied_requests_per_second": 10.17,
+      "implied_requests_per_day": 878304,
+      "total_rate_limited_1h": 842
+    },
+    "public_audit_catalog": {
+      "total_entries": 504,
+      "validator_entries": 24,
+      "miner_entries": 480,
+      "latest_validator_blob": {
+        "path": "audit/validator/5DU1dvXbvjVRs5omKrbZzLNB6ZL9uNnzQrS1H8MFcSdFS7ww/9615166.json",
+        "hotkey": "5DU1dvXbvjVRs5omKrbZzLNB6ZL9uNnzQrS1H8MFcSdFS7ww",
+        "block": 9615166,
+        "start_time": "2026-11-29T20:00:00",
+        "end_time": "2026-11-29T21:00:00",
+        "instance_audit_rows": 268,
+        "active_instances": 238,
+        "compute_history_rows": 821,
+        "unique_active_miners": 17,
+        "billed_to_private_instances": 45,
+        "total_compute_multiplier": 409.3243,
+        "total_fleet_hourly_rate_usd": 2079.0,
+        "total_fleet_daily_rate_usd": 49896.0,
+        "total_fleet_annualized_usd": 18212040.0
+      }
+    },
+    "sn64_emission_share_by_utilization_bucket": {
+      "zero_invocations_1h": {
+        "instances": 40,
+        "instance_share_pct": 16.81,
+        "compute_multiplier": 18.8789,
+        "sn64_emission_share_pct": 4.61,
+        "hourly_rate_usd": 90.0
+      },
+      "gt0_to_5pct": {
+        "instances": 113,
+        "instance_share_pct": 47.48,
+        "compute_multiplier": 138.9055,
+        "sn64_emission_share_pct": 33.94,
+        "hourly_rate_usd": 781.75
+      },
+      "5pct_to_10pct": {
+        "instances": 52,
+        "instance_share_pct": 21.85,
+        "compute_multiplier": 26.9425,
+        "sn64_emission_share_pct": 6.58,
+        "hourly_rate_usd": 154.75
+      },
+      "10pct_to_50pct": {
+        "instances": 28,
+        "instance_share_pct": 11.76,
+        "compute_multiplier": 153.4648,
+        "sn64_emission_share_pct": 37.49,
+        "hourly_rate_usd": 742.5
+      },
+      "gte_50pct": {
+        "instances": 5,
+        "instance_share_pct": 2.1,
+        "compute_multiplier": 71.1325,
+        "sn64_emission_share_pct": 17.38,
+        "hourly_rate_usd": 310.0
+      }
+    },
+    "sn64_idle_emission_rollups": {
+      "below_10pct_util_instances": 205,
+      "below_10pct_util_instance_share_pct": 86.13,
+      "below_10pct_util_emission_share_pct": 45.13,
+      "below_5pct_util_instances": 153,
+      "below_5pct_util_instance_share_pct": 64.29,
+      "below_5pct_util_emission_share_pct": 38.55
+    },
+    "top_15_chutes_by_sn64_emission": [
+      {
+        "chute_id": "08901219-159f-55a7-87cf-9d0d02744668",
+        "name": "zai-org/GLM-5.2-TEE",
+        "sn64_emission_share_pct": 17.38,
+        "compute_multiplier_sum": 71.1325,
+        "hourly_rate_usd": 310.0,
+        "daily_rate_usd": 7440.0,
+        "audit_active_instances": 5,
+        "unique_miners": 3,
+        "utilization_current_pct": 66.3,
+        "utilization_1h_pct": 80.7,
+        "requests_1h": 2457,
+        "rate_limited_1h": 788,
+        "rate_limit_ratio_1h_pct": 32.07,
+        "action_taken": "scale_up_candidate",
+        "target_count": 10,
+        "limit_override": null,
+        "failsafe": 5,
+        "top_miners": [
+          {
+            "miner_uid": 82,
+            "hotkey": "5G6wUYjqDJJXUkc5NWT2piydQSBJFuVak9mtCPMUqwByDGzc",
+            "instances": 2,
+            "share_of_chute_pct": 40.0
+          },
+          {
+            "miner_uid": 8,
+            "hotkey": "5CUQK1orC4gBwCwV36AtSvHX4ZDJzqF2ibeWmw69usiG277u",
+            "instances": 2,
+            "share_of_chute_pct": 40.0
+          },
+          {
+            "miner_uid": 207,
+            "hotkey": "5CSa1rZAzh8Nf9nT9wMBghE6DPzTFoEdWZaRXD6mdVBkVJhw",
+            "instances": 1,
+            "share_of_chute_pct": 20.0
+          }
+        ]
+      },
+      {
+        "chute_id": "0bb5d4c2-b5da-587d-b88e-62b4839028ec",
+        "name": "moonshotai/Kimi-K3-TEE",
+        "sn64_emission_share_pct": 17.1,
+        "compute_multiplier_sum": 70.0,
+        "hourly_rate_usd": 350.0,
+        "daily_rate_usd": 8400.0,
+        "audit_active_instances": 5,
+        "unique_miners": 2,
+        "utilization_current_pct": 1.98,
+        "utilization_1h_pct": 3.99,
+        "requests_1h": 587,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "scale_up_candidate",
+        "target_count": 10,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 21,
+            "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a",
+            "instances": 4,
+            "share_of_chute_pct": 80.0
+          },
+          {
+            "miner_uid": 73,
+            "hotkey": "5CcK3MtAA3vX51fK5NY3MafqThMXrbnoX6GCBu1iWGs4imwL",
+            "instances": 1,
+            "share_of_chute_pct": 20.0
+          }
+        ]
+      },
+      {
+        "chute_id": "aac09863-35b4-5d9b-9b67-6e6a9d54273a",
+        "name": "moonshotai/Kimi-K2.6-TEE",
+        "sn64_emission_share_pct": 15.82,
+        "compute_multiplier_sum": 64.7572,
+        "hourly_rate_usd": 320.0,
+        "daily_rate_usd": 7680.0,
+        "audit_active_instances": 8,
+        "unique_miners": 5,
+        "utilization_current_pct": 14.31,
+        "utilization_1h_pct": 14.33,
+        "requests_1h": 2681,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 8,
+        "limit_override": null,
+        "failsafe": 5,
+        "top_miners": [
+          {
+            "miner_uid": 21,
+            "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a",
+            "instances": 3,
+            "share_of_chute_pct": 37.5
+          },
+          {
+            "miner_uid": 145,
+            "hotkey": "5FEqkBXYvYxWA4yvGBMPuAcXA8Egj44KbtQkyzFRRMe3zir5",
+            "instances": 2,
+            "share_of_chute_pct": 25.0
+          },
+          {
+            "miner_uid": 122,
+            "hotkey": "5EZbAeRaexFFPmdFQTS3h7ojuJp6xZNu72Mm5jmALZEaaNpE",
+            "instances": 1,
+            "share_of_chute_pct": 12.5
+          },
+          {
+            "miner_uid": 14,
+            "hotkey": "5CSng9xqwnpdDjMvYM6sSdUkGX599cj5Xo3sqKNpUatgRXkr",
+            "instances": 1,
+            "share_of_chute_pct": 12.5
+          },
+          {
+            "miner_uid": 207,
+            "hotkey": "5CSa1rZAzh8Nf9nT9wMBghE6DPzTFoEdWZaRXD6mdVBkVJhw",
+            "instances": 1,
+            "share_of_chute_pct": 12.5
+          }
+        ]
+      },
+      {
+        "chute_id": "b048fe26-0352-5c46-acf7-335e527e7f3d",
+        "name": "zai-org/GLM-5.1-TEE",
+        "sn64_emission_share_pct": 12.09,
+        "compute_multiplier_sum": 49.5007,
+        "hourly_rate_usd": 240.0,
+        "daily_rate_usd": 5760.0,
+        "audit_active_instances": 6,
+        "unique_miners": 5,
+        "utilization_current_pct": 17.24,
+        "utilization_1h_pct": 17.15,
+        "requests_1h": 3114,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 6,
+        "limit_override": null,
+        "failsafe": 12,
+        "top_miners": [
+          {
+            "miner_uid": 14,
+            "hotkey": "5CSng9xqwnpdDjMvYM6sSdUkGX599cj5Xo3sqKNpUatgRXkr",
+            "instances": 2,
+            "share_of_chute_pct": 33.33
+          },
+          {
+            "miner_uid": 52,
+            "hotkey": "5DSNQRRFBsmpw9Ez36rj3816XdTq9b7rsdq27KhmbKKcUtJj",
+            "instances": 1,
+            "share_of_chute_pct": 16.67
+          },
+          {
+            "miner_uid": 76,
+            "hotkey": "5HMkY5zffj6VQ3G1KddoRXmKmDrKcfAwpSCqPKq8fHipcc4p",
+            "instances": 1,
+            "share_of_chute_pct": 16.67
+          },
+          {
+            "miner_uid": 194,
+            "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+            "instances": 1,
+            "share_of_chute_pct": 16.67
+          },
+          {
+            "miner_uid": 207,
+            "hotkey": "5CSa1rZAzh8Nf9nT9wMBghE6DPzTFoEdWZaRXD6mdVBkVJhw",
+            "instances": 1,
+            "share_of_chute_pct": 16.67
+          }
+        ]
+      },
+      {
+        "chute_id": "398651e1-5f85-5e50-a513-7c5324e8e839",
+        "name": "deepseek-ai/DeepSeek-V3.2-TEE",
+        "sn64_emission_share_pct": 6.7,
+        "compute_multiplier_sum": 27.4236,
+        "hourly_rate_usd": 120.0,
+        "daily_rate_usd": 2880.0,
+        "audit_active_instances": 3,
+        "unique_miners": 3,
+        "utilization_current_pct": 19.25,
+        "utilization_1h_pct": 20.39,
+        "requests_1h": 2711,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 3,
+        "limit_override": 6,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 207,
+            "hotkey": "5CSa1rZAzh8Nf9nT9wMBghE6DPzTFoEdWZaRXD6mdVBkVJhw",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          },
+          {
+            "miner_uid": 254,
+            "hotkey": "5CXtLcdfx14eBZbZvpqXjPPrknw2rgwwGBnHZcZJr34wJdfu",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          },
+          {
+            "miner_uid": 82,
+            "hotkey": "5G6wUYjqDJJXUkc5NWT2piydQSBJFuVak9mtCPMUqwByDGzc",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          }
+        ]
+      },
+      {
+        "chute_id": "9ecb73cc-909b-5334-9cd8-74985945cff5",
+        "name": "Qwen/Qwen3.8-27B-TEE",
+        "sn64_emission_share_pct": 6.34,
+        "compute_multiplier_sum": 25.9437,
+        "hourly_rate_usd": 146.25,
+        "daily_rate_usd": 3510.0,
+        "audit_active_instances": 65,
+        "unique_miners": 4,
+        "utilization_current_pct": 2.22,
+        "utilization_1h_pct": 1.77,
+        "requests_1h": 5409,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 65,
+        "limit_override": 65,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 194,
+            "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+            "instances": 55,
+            "share_of_chute_pct": 84.62
+          },
+          {
+            "miner_uid": 229,
+            "hotkey": "5GdixMQYuZKmt48sCLtnSZKtFGneTri47KtY8ayjMkdhTTES",
+            "instances": 8,
+            "share_of_chute_pct": 12.31
+          },
+          {
+            "miner_uid": 228,
+            "hotkey": "5FAE5ByHSsV6VKFB8yy2YjG4K3rfUEd17XmktFh4DgG8qufX",
+            "instances": 1,
+            "share_of_chute_pct": 1.54
+          },
+          {
+            "miner_uid": 29,
+            "hotkey": "5HGZ5W1CaCn8JWbmdX1JA7TMxV139yVmiDCk2uQGgqmFKdSX",
+            "instances": 1,
+            "share_of_chute_pct": 1.54
+          }
+        ]
+      },
+      {
+        "chute_id": "42ee92ba-a537-5a73-8741-876067750db7",
+        "name": "google/gemma-4-31B-turbo-TEE",
+        "sn64_emission_share_pct": 4.95,
+        "compute_multiplier_sum": 20.2519,
+        "hourly_rate_usd": 114.75,
+        "daily_rate_usd": 2754.0,
+        "audit_active_instances": 51,
+        "unique_miners": 4,
+        "utilization_current_pct": 6.76,
+        "utilization_1h_pct": 6.24,
+        "requests_1h": 6174,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "scale_up_candidate",
+        "target_count": 50,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 194,
+            "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+            "instances": 45,
+            "share_of_chute_pct": 88.24
+          },
+          {
+            "miner_uid": 228,
+            "hotkey": "5FAE5ByHSsV6VKFB8yy2YjG4K3rfUEd17XmktFh4DgG8qufX",
+            "instances": 4,
+            "share_of_chute_pct": 7.84
+          },
+          {
+            "miner_uid": 110,
+            "hotkey": "5Eex5C9wHUGBKfEi6ZzAyXKbXEnqjUydhbF6pLiEahTtV1gC",
+            "instances": 1,
+            "share_of_chute_pct": 1.96
+          },
+          {
+            "miner_uid": 229,
+            "hotkey": "5GdixMQYuZKmt48sCLtnSZKtFGneTri47KtY8ayjMkdhTTES",
+            "instances": 1,
+            "share_of_chute_pct": 1.96
+          }
+        ]
+      },
+      {
+        "chute_id": "a32a5431-77d3-5cf2-96d6-0b30b48f9a40",
+        "name": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+        "sn64_emission_share_pct": 3.7,
+        "compute_multiplier_sum": 15.1253,
+        "hourly_rate_usd": 120.0,
+        "daily_rate_usd": 2880.0,
+        "audit_active_instances": 3,
+        "unique_miners": 3,
+        "utilization_current_pct": 1.44,
+        "utilization_1h_pct": 1.03,
+        "requests_1h": 1305,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 2,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 52,
+            "hotkey": "5DSNQRRFBsmpw9Ez36rj3816XdTq9b7rsdq27KhmbKKcUtJj",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          },
+          {
+            "miner_uid": 21,
+            "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          },
+          {
+            "miner_uid": 125,
+            "hotkey": "5ECA8dQkwJMd4jKTSZHXS19SRZ8N1wQyiXFbr7o2Dy3Rjmzy",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          }
+        ]
+      },
+      {
+        "chute_id": "c8fe05ec-7a34-571d-9808-4cd64fc8316e",
+        "name": "dealignai/GLM-5.3-Flash-UNCENSORED-TEE",
+        "sn64_emission_share_pct": 2.49,
+        "compute_multiplier_sum": 10.1751,
+        "hourly_rate_usd": 80.0,
+        "daily_rate_usd": 1920.0,
+        "audit_active_instances": 2,
+        "unique_miners": 1,
+        "utilization_current_pct": 0.81,
+        "utilization_1h_pct": 1.16,
+        "requests_1h": 192,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 2,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 52,
+            "hotkey": "5DSNQRRFBsmpw9Ez36rj3816XdTq9b7rsdq27KhmbKKcUtJj",
+            "instances": 2,
+            "share_of_chute_pct": 100.0
+          }
+        ]
+      },
+      {
+        "chute_id": "51a4284a-a5a0-5e44-a9cc-6af5a2abfbcf",
+        "name": "Qwen/Qwen3.5-397B-A17B-TEE",
+        "sn64_emission_share_pct": 1.63,
+        "compute_multiplier_sum": 6.6906,
+        "hourly_rate_usd": 40.0,
+        "daily_rate_usd": 960.0,
+        "audit_active_instances": 1,
+        "unique_miners": 1,
+        "utilization_current_pct": 5.55,
+        "utilization_1h_pct": 6.14,
+        "requests_1h": 196,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 1,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 21,
+            "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a",
+            "instances": 1,
+            "share_of_chute_pct": 100.0
+          }
+        ]
+      },
+      {
+        "chute_id": "b4d58772-e72b-55d1-9d73-d30dff6d2ed8",
+        "name": "deepseek-ai/DeepSeek-V4-Flash-0731-TEE",
+        "sn64_emission_share_pct": 1.49,
+        "compute_multiplier_sum": 6.089,
+        "hourly_rate_usd": 40.0,
+        "daily_rate_usd": 960.0,
+        "audit_active_instances": 1,
+        "unique_miners": 1,
+        "utilization_current_pct": 11.8,
+        "utilization_1h_pct": 24.73,
+        "requests_1h": 1291,
+        "rate_limited_1h": 47,
+        "rate_limit_ratio_1h_pct": 3.64,
+        "action_taken": "no_action",
+        "target_count": 1,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 21,
+            "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a",
+            "instances": 1,
+            "share_of_chute_pct": 100.0
+          }
+        ]
+      },
+      {
+        "chute_id": "7aa5e899-c0ba-5482-af48-d3f31d635c9f",
+        "name": "Qwen/Qwen3.6-27B-TEE",
+        "sn64_emission_share_pct": 1.39,
+        "compute_multiplier_sum": 5.6943,
+        "hourly_rate_usd": 22.5,
+        "daily_rate_usd": 540.0,
+        "audit_active_instances": 10,
+        "unique_miners": 4,
+        "utilization_current_pct": 14.65,
+        "utilization_1h_pct": 18.63,
+        "requests_1h": 2637,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "scale_down_candidate_skipped",
+        "target_count": 10,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 194,
+            "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+            "instances": 4,
+            "share_of_chute_pct": 40.0
+          },
+          {
+            "miner_uid": 110,
+            "hotkey": "5Eex5C9wHUGBKfEi6ZzAyXKbXEnqjUydhbF6pLiEahTtV1gC",
+            "instances": 2,
+            "share_of_chute_pct": 20.0
+          },
+          {
+            "miner_uid": 229,
+            "hotkey": "5GdixMQYuZKmt48sCLtnSZKtFGneTri47KtY8ayjMkdhTTES",
+            "instances": 2,
+            "share_of_chute_pct": 20.0
+          },
+          {
+            "miner_uid": 228,
+            "hotkey": "5FAE5ByHSsV6VKFB8yy2YjG4K3rfUEd17XmktFh4DgG8qufX",
+            "instances": 2,
+            "share_of_chute_pct": 20.0
+          }
+        ]
+      },
+      {
+        "chute_id": "d24fc0ce-25e3-5377-8e8a-af99ee9bb70d",
+        "name": "Qwen/Qwen3.5-27B-TEE",
+        "sn64_emission_share_pct": 0.47,
+        "compute_multiplier_sum": 1.9145,
+        "hourly_rate_usd": 9.0,
+        "daily_rate_usd": 216.0,
+        "audit_active_instances": 4,
+        "unique_miners": 3,
+        "utilization_current_pct": 0.96,
+        "utilization_1h_pct": 12.98,
+        "requests_1h": 6753,
+        "rate_limited_1h": 7,
+        "rate_limit_ratio_1h_pct": 0.1,
+        "action_taken": "no_action",
+        "target_count": 4,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 110,
+            "hotkey": "5Eex5C9wHUGBKfEi6ZzAyXKbXEnqjUydhbF6pLiEahTtV1gC",
+            "instances": 2,
+            "share_of_chute_pct": 50.0
+          },
+          {
+            "miner_uid": 194,
+            "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+            "instances": 1,
+            "share_of_chute_pct": 25.0
+          },
+          {
+            "miner_uid": 228,
+            "hotkey": "5FAE5ByHSsV6VKFB8yy2YjG4K3rfUEd17XmktFh4DgG8qufX",
+            "instances": 1,
+            "share_of_chute_pct": 25.0
+          }
+        ]
+      },
+      {
+        "chute_id": "bad4b718-d7ab-516a-a8a9-3f833d8250ff",
+        "name": "vonkaiser/Biomni-R0-32B-Preview-FP8-Dynamic",
+        "sn64_emission_share_pct": 0.25,
+        "compute_multiplier_sum": 1.0286,
+        "hourly_rate_usd": 4.5,
+        "daily_rate_usd": 108.0,
+        "audit_active_instances": 2,
+        "unique_miners": 1,
+        "utilization_current_pct": 0.0,
+        "utilization_1h_pct": 0.0,
+        "requests_1h": 0,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "no_action",
+        "target_count": 2,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 194,
+            "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+            "instances": 2,
+            "share_of_chute_pct": 100.0
+          }
+        ]
+      },
+      {
+        "chute_id": "924d1bc1-1bf4-5681-a7a3-073dfb5c3f00",
+        "name": "OpenUncensored/Inkling-2-Mini-Uncensored-TEE",
+        "sn64_emission_share_pct": 0.19,
+        "compute_multiplier_sum": 0.7717,
+        "hourly_rate_usd": 6.75,
+        "daily_rate_usd": 162.0,
+        "audit_active_instances": 3,
+        "unique_miners": 2,
+        "utilization_current_pct": 0.0,
+        "utilization_1h_pct": 0.02,
+        "requests_1h": 14,
+        "rate_limited_1h": 0,
+        "rate_limit_ratio_1h_pct": 0.0,
+        "action_taken": "scale_up_candidate",
+        "target_count": 4,
+        "limit_override": null,
+        "failsafe": null,
+        "top_miners": [
+          {
+            "miner_uid": 229,
+            "hotkey": "5GdixMQYuZKmt48sCLtnSZKtFGneTri47KtY8ayjMkdhTTES",
+            "instances": 2,
+            "share_of_chute_pct": 66.67
+          },
+          {
+            "miner_uid": 29,
+            "hotkey": "5HGZ5W1CaCn8JWbmdX1JA7TMxV139yVmiDCk2uQGgqmFKdSX",
+            "instances": 1,
+            "share_of_chute_pct": 33.33
+          }
+        ]
+      }
+    ],
+    "all_active_miners_by_sn64_emission": [
+      {
+        "miner_uid": 21,
+        "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a",
+        "sn64_emission_share_pct": 24.01,
+        "compute_multiplier_sum": 98.2774,
+        "hourly_rate_usd": 520.0,
+        "daily_rate_usd": 12480.0,
+        "active_instances": 10,
+        "instance_share_pct": 4.2,
+        "top_chutes": [
+          {
+            "name": "moonshotai/Kimi-K3-TEE",
+            "instances": 4
+          },
+          {
+            "name": "moonshotai/Kimi-K2.6-TEE",
+            "instances": 3
+          },
+          {
+            "name": "deepseek-ai/DeepSeek-V4-Flash-0731-TEE",
+            "instances": 1
+          },
+          {
+            "name": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 194,
+        "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj",
+        "sn64_emission_share_pct": 15.8,
+        "compute_multiplier_sum": 64.6759,
+        "hourly_rate_usd": 334.75,
+        "daily_rate_usd": 8034.0,
+        "active_instances": 132,
+        "instance_share_pct": 55.46,
+        "top_chutes": [
+          {
+            "name": "Qwen/Qwen3.8-27B-TEE",
+            "instances": 55
+          },
+          {
+            "name": "google/gemma-4-31B-turbo-TEE",
+            "instances": 45
+          },
+          {
+            "name": "[private chute]",
+            "instances": 18
+          },
+          {
+            "name": "Qwen/Qwen3.6-27B-TEE",
+            "instances": 4
+          }
+        ]
+      },
+      {
+        "miner_uid": 207,
+        "hotkey": "5CSa1rZAzh8Nf9nT9wMBghE6DPzTFoEdWZaRXD6mdVBkVJhw",
+        "sn64_emission_share_pct": 9.88,
+        "compute_multiplier_sum": 40.4325,
+        "hourly_rate_usd": 182.0,
+        "daily_rate_usd": 4368.0,
+        "active_instances": 4,
+        "instance_share_pct": 1.68,
+        "top_chutes": [
+          {
+            "name": "deepseek-ai/DeepSeek-V3.2-TEE",
+            "instances": 1
+          },
+          {
+            "name": "zai-org/GLM-5.1-TEE",
+            "instances": 1
+          },
+          {
+            "name": "moonshotai/Kimi-K2.6-TEE",
+            "instances": 1
+          },
+          {
+            "name": "zai-org/GLM-5.2-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 82,
+        "hotkey": "5G6wUYjqDJJXUkc5NWT2piydQSBJFuVak9mtCPMUqwByDGzc",
+        "sn64_emission_share_pct": 9.18,
+        "compute_multiplier_sum": 37.5909,
+        "hourly_rate_usd": 164.0,
+        "daily_rate_usd": 3936.0,
+        "active_instances": 3,
+        "instance_share_pct": 1.26,
+        "top_chutes": [
+          {
+            "name": "zai-org/GLM-5.2-TEE",
+            "instances": 2
+          },
+          {
+            "name": "deepseek-ai/DeepSeek-V3.2-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 8,
+        "hotkey": "5CUQK1orC4gBwCwV36AtSvHX4ZDJzqF2ibeWmw69usiG277u",
+        "sn64_emission_share_pct": 6.95,
+        "compute_multiplier_sum": 28.453,
+        "hourly_rate_usd": 124.0,
+        "daily_rate_usd": 2976.0,
+        "active_instances": 2,
+        "instance_share_pct": 0.84,
+        "top_chutes": [
+          {
+            "name": "zai-org/GLM-5.2-TEE",
+            "instances": 2
+          }
+        ]
+      },
+      {
+        "miner_uid": 14,
+        "hotkey": "5CSng9xqwnpdDjMvYM6sSdUkGX599cj5Xo3sqKNpUatgRXkr",
+        "sn64_emission_share_pct": 5.86,
+        "compute_multiplier_sum": 24.0,
+        "hourly_rate_usd": 120.0,
+        "daily_rate_usd": 2880.0,
+        "active_instances": 3,
+        "instance_share_pct": 1.26,
+        "top_chutes": [
+          {
+            "name": "zai-org/GLM-5.1-TEE",
+            "instances": 2
+          },
+          {
+            "name": "moonshotai/Kimi-K2.6-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 52,
+        "hotkey": "5DSNQRRFBsmpw9Ez36rj3816XdTq9b7rsdq27KhmbKKcUtJj",
+        "sn64_emission_share_pct": 5.6,
+        "compute_multiplier_sum": 22.9269,
+        "hourly_rate_usd": 160.0,
+        "daily_rate_usd": 3840.0,
+        "active_instances": 4,
+        "instance_share_pct": 1.68,
+        "top_chutes": [
+          {
+            "name": "dealignai/GLM-5.3-Flash-UNCENSORED-TEE",
+            "instances": 2
+          },
+          {
+            "name": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+            "instances": 1
+          },
+          {
+            "name": "zai-org/GLM-5.1-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 145,
+        "hotkey": "5FEqkBXYvYxWA4yvGBMPuAcXA8Egj44KbtQkyzFRRMe3zir5",
+        "sn64_emission_share_pct": 4.02,
+        "compute_multiplier_sum": 16.4596,
+        "hourly_rate_usd": 80.0,
+        "daily_rate_usd": 1920.0,
+        "active_instances": 2,
+        "instance_share_pct": 0.84,
+        "top_chutes": [
+          {
+            "name": "moonshotai/Kimi-K2.6-TEE",
+            "instances": 2
+          }
+        ]
+      },
+      {
+        "miner_uid": 228,
+        "hotkey": "5FAE5ByHSsV6VKFB8yy2YjG4K3rfUEd17XmktFh4DgG8qufX",
+        "sn64_emission_share_pct": 3.88,
+        "compute_multiplier_sum": 15.8618,
+        "hourly_rate_usd": 65.25,
+        "daily_rate_usd": 1566.0,
+        "active_instances": 29,
+        "instance_share_pct": 12.18,
+        "top_chutes": [
+          {
+            "name": "[private chute]",
+            "instances": 21
+          },
+          {
+            "name": "google/gemma-4-31B-turbo-TEE",
+            "instances": 4
+          },
+          {
+            "name": "Qwen/Qwen3.6-27B-TEE",
+            "instances": 2
+          },
+          {
+            "name": "Qwen/Qwen3.8-27B-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 73,
+        "hotkey": "5CcK3MtAA3vX51fK5NY3MafqThMXrbnoX6GCBu1iWGs4imwL",
+        "sn64_emission_share_pct": 3.42,
+        "compute_multiplier_sum": 14.0,
+        "hourly_rate_usd": 70.0,
+        "daily_rate_usd": 1680.0,
+        "active_instances": 1,
+        "instance_share_pct": 0.42,
+        "top_chutes": [
+          {
+            "name": "moonshotai/Kimi-K3-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 254,
+        "hotkey": "5CXtLcdfx14eBZbZvpqXjPPrknw2rgwwGBnHZcZJr34wJdfu",
+        "sn64_emission_share_pct": 2.23,
+        "compute_multiplier_sum": 9.1429,
+        "hourly_rate_usd": 40.0,
+        "daily_rate_usd": 960.0,
+        "active_instances": 1,
+        "instance_share_pct": 0.42,
+        "top_chutes": [
+          {
+            "name": "deepseek-ai/DeepSeek-V3.2-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 229,
+        "hotkey": "5GdixMQYuZKmt48sCLtnSZKtFGneTri47KtY8ayjMkdhTTES",
+        "sn64_emission_share_pct": 1.96,
+        "compute_multiplier_sum": 8.0293,
+        "hourly_rate_usd": 45.0,
+        "daily_rate_usd": 1080.0,
+        "active_instances": 20,
+        "instance_share_pct": 8.4,
+        "top_chutes": [
+          {
+            "name": "Qwen/Qwen3.8-27B-TEE",
+            "instances": 8
+          },
+          {
+            "name": "[private chute]",
+            "instances": 3
+          },
+          {
+            "name": "Qwen/Qwen3.6-27B-TEE",
+            "instances": 2
+          },
+          {
+            "name": "OpenUncensored/Inkling-2-Mini-Uncensored-TEE",
+            "instances": 2
+          }
+        ]
+      },
+      {
+        "miner_uid": 122,
+        "hotkey": "5EZbAeRaexFFPmdFQTS3h7ojuJp6xZNu72Mm5jmALZEaaNpE",
+        "sn64_emission_share_pct": 1.95,
+        "compute_multiplier_sum": 8.0,
+        "hourly_rate_usd": 40.0,
+        "daily_rate_usd": 960.0,
+        "active_instances": 1,
+        "instance_share_pct": 0.42,
+        "top_chutes": [
+          {
+            "name": "moonshotai/Kimi-K2.6-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 76,
+        "hotkey": "5HMkY5zffj6VQ3G1KddoRXmKmDrKcfAwpSCqPKq8fHipcc4p",
+        "sn64_emission_share_pct": 1.95,
+        "compute_multiplier_sum": 8.0,
+        "hourly_rate_usd": 40.0,
+        "daily_rate_usd": 960.0,
+        "active_instances": 1,
+        "instance_share_pct": 0.42,
+        "top_chutes": [
+          {
+            "name": "zai-org/GLM-5.1-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 125,
+        "hotkey": "5ECA8dQkwJMd4jKTSZHXS19SRZ8N1wQyiXFbr7o2Dy3Rjmzy",
+        "sn64_emission_share_pct": 1.19,
+        "compute_multiplier_sum": 4.8758,
+        "hourly_rate_usd": 40.0,
+        "daily_rate_usd": 960.0,
+        "active_instances": 1,
+        "instance_share_pct": 0.42,
+        "top_chutes": [
+          {
+            "name": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 110,
+        "hotkey": "5Eex5C9wHUGBKfEi6ZzAyXKbXEnqjUydhbF6pLiEahTtV1gC",
+        "sn64_emission_share_pct": 1.06,
+        "compute_multiplier_sum": 4.3422,
+        "hourly_rate_usd": 18.0,
+        "daily_rate_usd": 432.0,
+        "active_instances": 8,
+        "instance_share_pct": 3.36,
+        "top_chutes": [
+          {
+            "name": "[private chute]",
+            "instances": 3
+          },
+          {
+            "name": "Qwen/Qwen3.6-27B-TEE",
+            "instances": 2
+          },
+          {
+            "name": "Qwen/Qwen3.5-27B-TEE",
+            "instances": 2
+          },
+          {
+            "name": "google/gemma-4-31B-turbo-TEE",
+            "instances": 1
+          }
+        ]
+      },
+      {
+        "miner_uid": 29,
+        "hotkey": "5HGZ5W1CaCn8JWbmdX1JA7TMxV139yVmiDCk2uQGgqmFKdSX",
+        "sn64_emission_share_pct": 1.04,
+        "compute_multiplier_sum": 4.2562,
+        "hourly_rate_usd": 36.0,
+        "daily_rate_usd": 864.0,
+        "active_instances": 16,
+        "instance_share_pct": 6.72,
+        "top_chutes": [
+          {
+            "name": "halo-output-guard",
+            "instances": 2
+          },
+          {
+            "name": "halo-guard",
+            "instances": 2
+          },
+          {
+            "name": "Qwen-Image-TEE",
+            "instances": 2
+          },
+          {
+            "name": "hunyuan-image-3-TEE",
+            "instances": 2
+          }
+        ]
+      }
+    ]
+  },
+  "openrouter_chutes_endpoints": {
+    "qwen/qwen3.8-27b": [
+      {
+        "tag": "chutes/fp8",
+        "provider_name": "Chutes",
+        "quantization": "fp8",
+        "context_length": 262144,
+        "prompt_per_m_usd": 0.039,
+        "input_cache_read_per_m_usd": 0.0039,
+        "completion_per_m_usd": 1.25,
+        "effective_in_at_66_1pct_cache_hit_usd": 0.0158,
+        "supports_implicit_caching": true,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "repetition_penalty",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "advertises_seed": true,
+        "uptime_last_30m": 100,
+        "status": 0
+      }
+    ],
+    "moonshotai/kimi-k2.6": [
+      {
+        "tag": "chutes/int4",
+        "provider_name": "Chutes",
+        "quantization": "int4",
+        "context_length": 262144,
+        "prompt_per_m_usd": 0.39,
+        "input_cache_read_per_m_usd": 0.039,
+        "completion_per_m_usd": 1.8,
+        "effective_in_at_66_1pct_cache_hit_usd": 0.15799,
+        "supports_implicit_caching": true,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "repetition_penalty",
+          "tools",
+          "tool_choice",
+          "structured_outputs"
+        ],
+        "advertises_seed": true,
+        "uptime_last_30m": 100,
+        "status": 0
+      }
+    ],
+    "moonshotai/kimi-k3": [
+      {
+        "tag": "chutes/mxfp4",
+        "provider_name": "Chutes",
+        "quantization": "mxfp4",
+        "context_length": 1048576,
+        "prompt_per_m_usd": 1.85,
+        "input_cache_read_per_m_usd": 0.185,
+        "completion_per_m_usd": 9.5,
+        "effective_in_at_66_1pct_cache_hit_usd": 0.74944,
+        "supports_implicit_caching": true,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "repetition_penalty",
+          "response_format",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "advertises_seed": true,
+        "uptime_last_30m": 100,
+        "status": 0
+      }
+    ]
+  },
+  "behavioral_honesty_probes": {
+    "stop_sequence_probe": {
+      "latency_ms": 3109.4,
+      "provider": "Chutes",
+      "finish_reason": "stop",
+      "content": "ALPHA BETA ",
+      "reasoning_present": false,
+      "honored_stop_sequence": true,
+      "usage": {
+        "prompt_tokens": 30,
+        "completion_tokens": 6,
+        "total_tokens": 36,
+        "cost": 8.67e-06,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 8.67e-06,
+          "upstream_inference_prompt_cost": 1.17e-06,
+          "upstream_inference_completions_cost": 7.5e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "cost_usd": 8.67e-06
+    },
+    "strict_tool_schema_probe": {
+      "latency_ms": 1725.1,
+      "provider": "Chutes",
+      "finish_reason": "tool_calls",
+      "tool_calls_count": 1,
+      "parsed_args": {
+        "severity": "HIGH",
+        "code": 404
+      },
+      "valid_strict_schema": true,
+      "reasoning_present": false,
+      "usage": {
+        "prompt_tokens": 321,
+        "completion_tokens": 40,
+        "total_tokens": 361,
+        "cost": 6.2519e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 6.2519e-05,
+          "upstream_inference_prompt_cost": 1.2519e-05,
+          "upstream_inference_completions_cost": 5e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "cost_usd": 6.2519e-05
+    },
+    "reasoning_off_probe": {
+      "latency_ms": 1382.5,
+      "provider": "Chutes",
+      "finish_reason": "stop",
+      "content": "391",
+      "reasoning_field_present": false,
+      "reasoning_tokens": 0,
+      "honored_reasoning_none": true,
+      "usage": {
+        "prompt_tokens": 28,
+        "completion_tokens": 4,
+        "total_tokens": 32,
+        "cost": 6.092e-06,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 6.092e-06,
+          "upstream_inference_prompt_cost": 1.092e-06,
+          "upstream_inference_completions_cost": 5e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "cost_usd": 6.092e-06
+    },
+    "total_probe_cost_usd": 7.7e-05
+  }
+}
