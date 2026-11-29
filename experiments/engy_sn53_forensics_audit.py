@@ -205,6 +205,137 @@ def inspect_ghcr_oci(repo: str, tag: str) -> dict:
         return {"image": f"ghcr.io/{repo}:{tag}", "error": str(e)}
 
 
+def query_finney_onchain() -> dict:
+    """Read-only public Bittensor Finney Substrate JSON-RPC snapshot ($0.00)."""
+    import hashlib
+
+    def rpc(method: str, params: list | None = None) -> dict:
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode()
+        req = urllib.request.Request(
+            "https://entrypoint-finney.opentensor.ai:443",
+            data=body,
+            headers={"Content-Type": "application/json", **UA},
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    P1, P2, P3, P4, P5, M = 11400714785074694791, 14029467366897019727, 1609587929392839161, 9650029242287828579, 2870177450012600261, (1 << 64) - 1
+    def rotl(x, r): return ((x << r) | (x >> (64 - r))) & M
+    def xxh64(buf, seed):
+        ln, p = len(buf), 0
+        if ln >= 32:
+            v1, v2, v3, v4 = (seed + P1 + P2) & M, (seed + P2) & M, seed & M, (seed - P1) & M
+            while p <= ln - 32:
+                vals = [v1, v2, v3, v4]
+                for i in range(4):
+                    k = int.from_bytes(buf[p + i * 8:p + (i + 1) * 8], "little")
+                    vals[i] = (rotl((vals[i] + k * P2) & M, 31) * P1) & M
+                v1, v2, v3, v4 = vals
+                p += 32
+            h = (rotl(v1, 1) + rotl(v2, 7) + rotl(v3, 12) + rotl(v4, 18)) & M
+            for v in (v1, v2, v3, v4):
+                v = (rotl((v * P2) & M, 31) * P1) & M
+                h = (((h ^ v) * P1) + P4) & M
+        else:
+            h = (seed + P5) & M
+        h = (h + ln) & M
+        while p <= ln - 8:
+            k = (rotl((int.from_bytes(buf[p:p + 8], "little") * P2) & M, 31) * P1) & M
+            h = ((rotl(h ^ k, 27) * P1) + P4) & M
+            p += 8
+        if p <= ln - 4:
+            h = ((rotl(h ^ ((int.from_bytes(buf[p:p + 4], "little") * P1) & M), 23) * P2) + P3) & M
+            p += 4
+        while p < ln:
+            h = (rotl(h ^ ((buf[p] * P5) & M), 11) * P1) & M
+            p += 1
+        h ^= h >> 33; h = (h * P2) & M
+        h ^= h >> 29; h = (h * P3) & M
+        h ^= h >> 32
+        return h.to_bytes(8, "little")
+
+    def twox128(d: bytes) -> bytes: return xxh64(d, 0) + xxh64(d, 1)
+    def blake2_128_concat(d: bytes) -> bytes: return hashlib.blake2b(d, digest_size=16).digest() + d
+
+    ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    def ss58_decode(addr: str) -> bytes:
+        n = 0
+        for ch in addr:
+            n = n * 58 + ALPHABET.index(ch)
+        b = n.to_bytes((n.bit_length() + 7) // 8, "big")
+        return (b"\x00" * (len(addr) - len(addr.lstrip("1"))) + b)[1:33]
+
+    def ss58_encode(pk: bytes, prefix: int = 42) -> str:
+        body = bytes([prefix]) + pk
+        chk = hashlib.blake2b(b"SS58PRE" + body, digest_size=64).digest()[:2]
+        raw = body + chk
+        n = int.from_bytes(raw, "big")
+        out = []
+        while n > 0:
+            n, rem = divmod(n, 58)
+            out.append(ALPHABET[rem])
+        return "1" * (len(raw) - len(raw.lstrip(b"\x00"))) + "".join(reversed(out))
+
+    block = int(rpc("chain_getHeader")["result"]["number"], 16)
+    subnets = {}
+    for netuid in (53, 64, 11):
+        nb = netuid.to_bytes(2, "little")
+        vals = {}
+        for item in ("SubnetworkN", "SubnetTAO", "SubnetAlphaIn", "SubnetAlphaOut", "SubnetTaoInEmission", "SubnetAlphaOutEmission"):
+            k = "0x" + (twox128(b"SubtensorModule") + twox128(item.encode()) + nb).hex()
+            res = rpc("state_getStorage", [k]).get("result")
+            if res:
+                vals[item] = int.from_bytes(bytes.fromhex(res[2:]), "little")
+        tao_pool = vals.get("SubnetTAO", 0) / 1e9
+        alpha_in = vals.get("SubnetAlphaIn", 0) / 1e9
+        alpha_out = vals.get("SubnetAlphaOut", 0) / 1e9
+        alpha_px_tao = tao_pool / alpha_in if alpha_in else 0.0
+        alpha_out_day = (vals.get("SubnetAlphaOutEmission", 0) / 1e9) * 7200
+        subnets[f"SN{netuid}"] = {
+            "subnetwork_n": vals.get("SubnetworkN"),
+            "tao_pool": round(tao_pool, 2),
+            "alpha_in": round(alpha_in, 2),
+            "alpha_out": round(alpha_out, 2),
+            "alpha_price_tao": round(alpha_px_tao, 6),
+            "tao_in_per_day": round((vals.get("SubnetTaoInEmission", 0) / 1e9) * 7200, 2),
+            "alpha_out_per_day": round(alpha_out_day, 2),
+            "alpha_out_tao_equiv_per_day": round(alpha_out_day * alpha_px_tao, 2),
+        }
+
+    # Verify coldkey distinctness & on-chain UIDs of top SN53 hotkeys
+    check_hks = {
+        "owner_signer": "5DXSBCCKH5ENuyHFNaAvtaMfbhEEWpjSJB4rzc4mJfsc1uvJ",
+        "top1_pool_uid128": "5CPcWUCjociEDseBa2sVUQHhVQY1x4wAtvvy2tNLks2gp4R7",
+        "top2_pool_uid33": "5Ey6g6Zvt9Gabihg8owY668qREYXHAgwyf2UrbgQf8cqUFgk",
+        "top3_pool_uid13": "5GYLDp1CkbenrMpfctaiGZPqzSJmY1jZph6Q4QSF2R84Sqk7",
+        "e22_61pct_uid86": "5CqRrbkCP9QbfgzDKVinsFQLrFPqDtHAxUSCqLiHxkP23U4Y",
+        "kimi_uid73": "5DaA8CLaVpivGR7VaRxjsPrhTL8TTCkw27wAt4WnJynwmdm7",
+    }
+    pfx_owner = twox128(b"SubtensorModule") + twox128(b"Owner")
+    pfx_uids = twox128(b"SubtensorModule") + twox128(b"Uids")
+    hk_info = {}
+    coldkeys = set()
+    for label, hk in check_hks.items():
+        pk = ss58_decode(hk)
+        r_ck = rpc("state_getStorage", ["0x" + (pfx_owner + blake2_128_concat(pk)).hex()]).get("result")
+        r_uid = rpc("state_getStorage", ["0x" + (pfx_uids + (53).to_bytes(2, "little") + blake2_128_concat(pk)).hex()]).get("result")
+        ck = ss58_encode(bytes.fromhex(r_ck[2:])[:32]) if r_ck else None
+        uid = int.from_bytes(bytes.fromhex(r_uid[2:]), "little") if r_uid else None
+        if ck:
+            coldkeys.add(ck)
+        hk_info[label] = {
+            "hotkey": f"{hk[:8]}..{hk[-6:]}",
+            "sn53_uid": uid,
+            "coldkey": f"{ck[:8]}..{ck[-6:]}" if ck else None,
+        }
+    return {
+        "finney_block": block,
+        "subnets": subnets,
+        "sn53_top_hotkeys": hk_info,
+        "distinct_coldkeys_among_checked": len(coldkeys),
+    }
+
+
 def parse_buyback() -> dict:
     lines = strip_html(fetch_text("https://provider.engy.ai/buyback"))
     alpha_burned = None
@@ -297,6 +428,7 @@ def main():
         "validator_latest": inspect_ghcr_oci("hanlinai/engy", "latest"),
         "worker_golden_serve_prod": inspect_ghcr_oci("hanlinai/engy-golden-serve", "prod"),
     }
+    finney_onchain = query_finney_onchain()
 
     # Cross-epoch unlisted models & cumulative revenue / Epoch 10 loophole
     all_models_hist = {}
@@ -402,6 +534,7 @@ def main():
             "cheat_gate_min_verdicts_loophole_rows": ep10_loophole,
         },
         "ghcr_oci_manifests": ghcr_images,
+        "finney_onchain_snapshot": finney_onchain,
         "buyback_totals": buyback,
     }
     OUT_PATH.write_text(json.dumps(out, indent=2) + "\n")
