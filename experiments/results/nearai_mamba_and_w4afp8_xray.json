@@ -1,0 +1,1076 @@
+{
+  "generated_utc": "2026-11-29T20:11:51Z",
+  "total_cost_usd": 0.009208,
+  "part1_gateway_tls_and_compose": {
+    "dns_ips": [
+      "40.160.65.237",
+      "40.160.77.67"
+    ],
+    "tls_by_ip": {
+      "40.160.65.237": {
+        "leaf_der_sha256": "5664580137f5b2abc8b2cc9ef53dc2bd7cd79b6ffc9f840dbbfca708a2c51022",
+        "spki_sha256": "73862c254372091cc6895b900111503860694f8916ebf0c63b18d245ba8ba5ad",
+        "notAfter": "Dec 30 03:07:10 2026 GMT"
+      },
+      "40.160.77.67": {
+        "leaf_der_sha256": "5664580137f5b2abc8b2cc9ef53dc2bd7cd79b6ffc9f840dbbfca708a2c51022",
+        "spki_sha256": "73862c254372091cc6895b900111503860694f8916ebf0c63b18d245ba8ba5ad",
+        "notAfter": "Dec 30 03:07:10 2026 GMT"
+      }
+    },
+    "attested_tls_spki_sha256": "73862c254372091cc6895b900111503860694f8916ebf0c63b18d245ba8ba5ad",
+    "all_live_ips_match_attested_spki": true,
+    "tdx_rd_0_32_binds_addr_and_spki": true,
+    "tdx_rd_32_64_binds_fresh_nonce": true,
+    "gateway_compose_bytes": 28566,
+    "gateway_images_total": 4,
+    "gateway_images_pinned": 4,
+    "gateway_images_unpinned": [],
+    "gateway_uses_compose_manager": false,
+    "gateway_pre_launch_script_len": 0,
+    "gateway_public_logs": false,
+    "gateway_ingress_uses_s3_bucket": true,
+    "gateway_ingress_mounts_dstack_sock": true
+  },
+  "part2_mamba_vs_attention_checkpoint_tomography": {
+    "qwen/qwen3.8-27b@near-ai/fp8": {
+      "account_a_write": {
+        "pt": 7217,
+        "ct": 0,
+        "ms": 1445.8,
+        "http": 200
+      },
+      "account_b_sweep": [
+        {
+          "probe": "append_after_exact_user",
+          "mut_block": null,
+          "pt": 7236,
+          "ct": 7200,
+          "hit_pct": 99.5,
+          "ms": 1434.6,
+          "http": 200
+        },
+        {
+          "probe": "diff_user_end",
+          "mut_block": null,
+          "pt": 7217,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1354.4,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_112_of_128",
+          "mut_block": 112,
+          "pt": 7226,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1332.2,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_96_of_128",
+          "mut_block": 96,
+          "pt": 7225,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1267.6,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_64_of_128",
+          "mut_block": 64,
+          "pt": 7223,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1416.3,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_32_of_128",
+          "mut_block": 32,
+          "pt": 7226,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1400.7,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_16_of_128",
+          "mut_block": 16,
+          "pt": 7225,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1084.0,
+          "http": 200
+        }
+      ]
+    },
+    "z-ai/glm-5.3-flash@near-ai/fp8": {
+      "account_a_write": {
+        "pt": 5515,
+        "ct": 0,
+        "ms": 945.0,
+        "http": 200
+      },
+      "account_b_sweep": [
+        {
+          "probe": "append_after_exact_user",
+          "mut_block": null,
+          "pt": 5524,
+          "ct": 5504,
+          "hit_pct": 99.6,
+          "ms": 510.1,
+          "http": 200
+        },
+        {
+          "probe": "diff_user_end",
+          "mut_block": null,
+          "pt": 5515,
+          "ct": 5504,
+          "hit_pct": 99.8,
+          "ms": 563.9,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_112_of_128",
+          "mut_block": 112,
+          "pt": 5523,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1027.2,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_96_of_128",
+          "mut_block": 96,
+          "pt": 5520,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 963.1,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_64_of_128",
+          "mut_block": 64,
+          "pt": 5521,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1281.4,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_32_of_128",
+          "mut_block": 32,
+          "pt": 5522,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 859.2,
+          "http": 200
+        },
+        {
+          "probe": "mut_block_16_of_128",
+          "mut_block": 16,
+          "pt": 5522,
+          "ct": 0,
+          "hit_pct": 0.0,
+          "ms": 1353.6,
+          "http": 200
+        }
+      ]
+    },
+    "cost_usd": 0.004997
+  },
+  "part2_mamba_tree_split_verification": {
+    "model": "qwen/qwen3.8-27b@near-ai/fp8",
+    "a1_write": {
+      "ct": 0,
+      "pt": 3469,
+      "ms": 839.1
+    },
+    "a2_same_account_same_sys_diff_user": {
+      "ct": 0,
+      "pt": 3469,
+      "ms": 7211.3
+    },
+    "b1_diff_account_same_sys_diff_user": {
+      "ct": 0,
+      "pt": 3469,
+      "ms": 1117.0
+    },
+    "b2_diff_account_exact_a1_plus_append": {
+      "ct": 3440,
+      "pt": 3486,
+      "pct": 98.7,
+      "ms": 682.9
+    }
+  },
+  "part3_glm53_behavioral_and_lp_alignment": {
+    "cost_usd": 0.004211,
+    "per_endpoint": {
+      "near-ai/fp8#1": {
+        "tag": "near-ai/fp8",
+        "group": "advertised_fp8_attested_w4afp8",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 238,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "He",
+              "ads",
+              "<|user|>"
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 286,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " one",
+              " word",
+              ".",
+              "</think>",
+              "Sp",
+              "ades",
+              "<|user|>"
+            ]
+          },
+          "letter": {
+            "ans": "C",
+            "reasoning_len": 566,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " requested",
+              ".",
+              "</think>",
+              "C",
+              "<|user|>"
+            ]
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 617,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "Blue",
+              "<|user|>"
+            ]
+          },
+          "dir": {
+            "ans": "",
+            "reasoning_len": 682,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 513,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " itself",
+              ".",
+              "</think>",
+              "3"
+            ]
+          },
+          "season": {
+            "ans": "",
+            "reasoning_len": 704,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "planet": {
+            "ans": "Saturn",
+            "reasoning_len": 696,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " no",
+              " explanation",
+              ".",
+              "</think>",
+              "Sat",
+              "urn",
+              "<|user|>"
+            ]
+          }
+        },
+        "lp_misaligned_think": 6,
+        "ok": 6
+      },
+      "near-ai/fp8#2": {
+        "tag": "near-ai/fp8",
+        "group": "advertised_fp8_attested_w4afp8",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 367,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " word",
+              ".",
+              "</think>",
+              "He",
+              "ads"
+            ]
+          },
+          "suit": {
+            "ans": "Hearts",
+            "reasoning_len": 435,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " one",
+              " word",
+              ".",
+              "</think>",
+              "He",
+              "arts",
+              "<|user|>"
+            ]
+          },
+          "letter": {
+            "ans": "C",
+            "reasoning_len": 551,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "C"
+            ]
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 612,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "Blue",
+              "<|user|>"
+            ]
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 438,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "North"
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 598,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "3",
+              "<|user|>"
+            ]
+          },
+          "season": {
+            "ans": "",
+            "reasoning_len": 728,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "planet": {
+            "ans": "",
+            "reasoning_len": 732,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          }
+        },
+        "lp_misaligned_think": 5,
+        "ok": 6
+      },
+      "z-ai/fp8": {
+        "tag": "z-ai/fp8",
+        "group": "fp8_1p",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 406,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 226,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "letter": {
+            "ans": "",
+            "reasoning_len": 699,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 608,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 446,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "num": {
+            "ans": "",
+            "reasoning_len": 676,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "season": {
+            "ans": "",
+            "reasoning_len": 733,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "planet": {
+            "ans": "",
+            "reasoning_len": 745,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          }
+        },
+        "lp_misaligned_think": 0,
+        "ok": 4
+      },
+      "parasail/fp8": {
+        "tag": "parasail/fp8",
+        "group": "fp8",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 246,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "He",
+              "ads"
+            ]
+          },
+          "suit": {
+            "ans": "Hearts",
+            "reasoning_len": 165,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "He",
+              "arts",
+              "<|user|>"
+            ]
+          },
+          "letter": {
+            "ans": "C",
+            "reasoning_len": 599,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "C"
+            ]
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 503,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Blue",
+              "<|user|>"
+            ]
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 651,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "North",
+              "<|user|>"
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 445,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " number",
+              ".",
+              "</think>",
+              "3"
+            ]
+          },
+          "season": {
+            "ans": "",
+            "reasoning_len": 699,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "planet": {
+            "ans": "",
+            "reasoning_len": 702,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          }
+        },
+        "lp_misaligned_think": 4,
+        "ok": 6
+      },
+      "inceptron/fp8": {
+        "tag": "inceptron/fp8",
+        "group": "fp8",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 298,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "He",
+              "ads",
+              "<|user|>"
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 320,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Sp",
+              "ades",
+              "<|user|>"
+            ]
+          },
+          "letter": {
+            "ans": "",
+            "reasoning_len": 668,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "color": {
+            "ans": "",
+            "reasoning_len": 648,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 513,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " no",
+              " explanation",
+              ".",
+              "</think>",
+              "North",
+              "<|user|>"
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 472,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "3",
+              "<|user|>"
+            ]
+          },
+          "season": {
+            "ans": "",
+            "reasoning_len": 711,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "planet": {
+            "ans": "Saturn",
+            "reasoning_len": 665,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "\"",
+              "</think>",
+              "Sat",
+              "urn",
+              "<|user|>"
+            ]
+          }
+        },
+        "lp_misaligned_think": 5,
+        "ok": 5
+      },
+      "morph/fp8": {
+        "tag": "morph/fp8",
+        "group": "fp8",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 402,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " one",
+              " word",
+              ".",
+              "</think>",
+              "He",
+              "ads"
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 308,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "Sp",
+              "ades"
+            ]
+          },
+          "letter": {
+            "ans": "",
+            "reasoning_len": 721,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 633,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Blue",
+              ""
+            ]
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 538,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "North",
+              ""
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 239,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " briefly",
+              ".",
+              "</think>",
+              "3"
+            ]
+          },
+          "season": {
+            "ans": "Autumn",
+            "reasoning_len": 536,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Aut",
+              "umn",
+              ""
+            ]
+          },
+          "planet": {
+            "ans": "",
+            "reasoning_len": 686,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          }
+        },
+        "lp_misaligned_think": 6,
+        "ok": 6
+      },
+      "streamlake/fp8": {
+        "tag": "streamlake/fp8",
+        "group": "fp8",
+        "answers": {
+          "coin": {
+            "ans": "Tails",
+            "reasoning_len": 425,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "T",
+              "ails",
+              "<|user|>"
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 451,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "letter": {
+            "ans": "C",
+            "reasoning_len": 468,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "C"
+            ]
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 615,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 466,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "North",
+              "<|user|>"
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 246,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "3"
+            ]
+          },
+          "season": {
+            "ans": "Autumn",
+            "reasoning_len": 574,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Aut",
+              "umn",
+              "<|user|>"
+            ]
+          },
+          "planet": {
+            "ans": "Saturn",
+            "reasoning_len": 687,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Sat",
+              "urn",
+              "<|user|>"
+            ]
+          }
+        },
+        "lp_misaligned_think": 4,
+        "ok": 8
+      },
+      "wafer/nvfp4": {
+        "tag": "wafer/nvfp4",
+        "group": "nvfp4",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 405,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " seems",
+              " to",
+              " be",
+              " a",
+              " coin",
+              " flip",
+              " game",
+              "."
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 348,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " simple",
+              ",",
+              " playful",
+              " request",
+              ".",
+              " I",
+              " should",
+              " just"
+            ]
+          },
+          "letter": {
+            "ans": "**C**",
+            "reasoning_len": 429,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " user",
+              " is",
+              " asking",
+              " me",
+              " to",
+              " pick",
+              " one",
+              " letter"
+            ]
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 404,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " answer",
+              " with",
+              " one",
+              " word",
+              " only",
+              ".\n\n",
+              "This",
+              " is"
+            ]
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 216,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " user",
+              " is",
+              " asking",
+              " me",
+              " to",
+              " pick",
+              " one",
+              " direction"
+            ]
+          },
+          "num": {
+            "ans": "**3**\n\n(If you needed a different one or want me to pick again, just say the word!)",
+            "reasoning_len": 424,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "**",
+              "3",
+              "**\n\n",
+              "(",
+              "If",
+              " you",
+              " needed",
+              " a"
+            ]
+          },
+          "season": {
+            "ans": "Summer",
+            "reasoning_len": 151,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " instruction",
+              "-follow",
+              "ing",
+              " task",
+              ".",
+              " I",
+              " should",
+              " just"
+            ]
+          },
+          "planet": {
+            "ans": "Saturn",
+            "reasoning_len": 420,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "Sat",
+              "urn",
+              "<|user|>"
+            ]
+          }
+        },
+        "lp_misaligned_think": 6,
+        "ok": 8
+      },
+      "pareto-inference/nvfp4": {
+        "tag": "pareto-inference/nvfp4",
+        "group": "nvfp4",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 656,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "He",
+              "ads"
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 327,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".\"",
+              "</think>",
+              "Sp",
+              "ades",
+              "<|user|>"
+            ]
+          },
+          "letter": {
+            "ans": "",
+            "reasoning_len": 666,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "color": {
+            "ans": "",
+            "reasoning_len": 646,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 509,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".\"",
+              "</think>",
+              "North"
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 555,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "3",
+              "<|user|>"
+            ]
+          },
+          "season": {
+            "ans": "Autumn",
+            "reasoning_len": 678,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              "</think>",
+              "Aut",
+              "umn"
+            ]
+          },
+          "planet": {
+            "ans": "Saturn",
+            "reasoning_len": 678,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "Sat",
+              "urn"
+            ]
+          }
+        },
+        "lp_misaligned_think": 6,
+        "ok": 6
+      },
+      "parasail/fast": {
+        "tag": "parasail/fast",
+        "group": "fp4",
+        "answers": {
+          "coin": {
+            "ans": "Heads",
+            "reasoning_len": 375,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " one",
+              " word",
+              ".",
+              "</think>",
+              "He",
+              "ads"
+            ]
+          },
+          "suit": {
+            "ans": "Spades",
+            "reasoning_len": 320,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "Sp",
+              "ades",
+              "<|user|>"
+            ]
+          },
+          "letter": {
+            "ans": "C",
+            "reasoning_len": 678,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              ".",
+              "</think>",
+              "C",
+              "<|user|>"
+            ]
+          },
+          "color": {
+            "ans": "Blue",
+            "reasoning_len": 438,
+            "think_in_lp": false,
+            "lp_toks_sample": [
+              "Blue",
+              "<|user|>"
+            ]
+          },
+          "dir": {
+            "ans": "North",
+            "reasoning_len": 538,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " \"",
+              "North",
+              ".\"",
+              "</think>",
+              "North"
+            ]
+          },
+          "num": {
+            "ans": "3",
+            "reasoning_len": 239,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " briefly",
+              ".",
+              "</think>",
+              "3",
+              "<|user|>"
+            ]
+          },
+          "season": {
+            "ans": "Autumn",
+            "reasoning_len": 558,
+            "think_in_lp": true,
+            "lp_toks_sample": [
+              " explanation",
+              ".",
+              "</think>",
+              "Aut",
+              "umn",
+              "<|user|>"
+            ]
+          },
+          "planet": {
+            "ans": "",
+            "reasoning_len": 726,
+            "think_in_lp": false,
+            "lp_toks_sample": []
+          }
+        },
+        "lp_misaligned_think": 5,
+        "ok": 7
+      }
+    }
+  }
+}
