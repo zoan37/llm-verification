@@ -1,0 +1,668 @@
+{
+  "generated_utc": "2026-11-29T18:03:52.149576+00:00",
+  "reported_cost_usd": 0.09183,
+  "openrouter_delta_usd": 0.00563,
+  "leaderboard": [
+    {
+      "label": "sail-research (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "sail-research/fp4",
+      "ok": true,
+      "pt": 1822,
+      "self_cached": 1821,
+      "self_pct": 99.9,
+      "step_cached": [
+        1792,
+        1792,
+        1792
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 1,
+      "granularity_label": "1-tok blocks",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1896,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 1347.5,
+      "warm_ms": 894.9
+    },
+    {
+      "label": "fireworks (qwen-2.4t)",
+      "model": "qwen/qwen3.8-2.4t-a95b",
+      "tag": "fireworks",
+      "ok": true,
+      "pt": 2791,
+      "self_cached": 2790,
+      "self_pct": 100.0,
+      "step_cached": [
+        0,
+        0,
+        0
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 2790,
+      "granularity_label": "2790-tok (sub-block / Radix!)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 2511,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 1158.2,
+      "warm_ms": 870.1
+    },
+    {
+      "label": "venice (qwen-2.4t)",
+      "model": "qwen/qwen3.8-2.4t-a95b",
+      "tag": "venice",
+      "ok": true,
+      "pt": 2833,
+      "self_cached": 2832,
+      "self_pct": 100.0,
+      "step_cached": [
+        0,
+        0,
+        0
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 16,
+      "granularity_label": "16-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 2683,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 1300.2,
+      "warm_ms": 917.5
+    },
+    {
+      "label": "fireworks (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "fireworks",
+      "ok": true,
+      "pt": 2078,
+      "self_cached": 1948,
+      "self_pct": 93.7,
+      "step_cached": [
+        1934,
+        0,
+        1936
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 2,
+      "granularity_label": "2-tok blocks",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1770,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 689.0,
+      "warm_ms": 723.5
+    },
+    {
+      "label": "deepseek 1P (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "deepseek",
+      "ok": true,
+      "pt": 1955,
+      "self_cached": 1792,
+      "self_pct": 91.7,
+      "step_cached": [
+        1792,
+        1792,
+        1792
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": false,
+      "optout_bob_cached": 0,
+      "optout_status": "HONORED_OR_NO_CACHE",
+      "cold_ms": 650.7,
+      "warm_ms": 749.9
+    },
+    {
+      "label": "near-ai (qwen3.8 TEE)",
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "ok": true,
+      "pt": 2680,
+      "self_cached": 2656,
+      "self_pct": 99.1,
+      "step_cached": [
+        0,
+        1792,
+        0
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 32,
+      "granularity_label": "32-tok blocks",
+      "optout_bleeds": true,
+      "optout_bob_cached": 2672,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 790.9,
+      "warm_ms": 675.6
+    },
+    {
+      "label": "near-ai (ds-v4.1 TEE)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "near-ai",
+      "ok": true,
+      "pt": 1951,
+      "self_cached": 1920,
+      "self_pct": 98.4,
+      "step_cached": [
+        1920,
+        1920,
+        1920
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1728,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 1229.6,
+      "warm_ms": 1202.6
+    },
+    {
+      "label": "chutes (qwen3.8)",
+      "model": "qwen/qwen3.8-27b",
+      "tag": "chutes/fp8",
+      "ok": true,
+      "pt": 2862,
+      "self_cached": 2816,
+      "self_pct": 98.4,
+      "step_cached": [
+        2816,
+        2816,
+        2816
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 2624,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 1865.0,
+      "warm_ms": 1615.4
+    },
+    {
+      "label": "deepinfra (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8",
+      "ok": true,
+      "pt": 1955,
+      "self_cached": 1920,
+      "self_pct": 98.2,
+      "step_cached": [
+        1920,
+        1920,
+        1920
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1792,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 593.3,
+      "warm_ms": 751.6
+    },
+    {
+      "label": "baseten (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten/us",
+      "ok": true,
+      "pt": 2068,
+      "self_cached": 2048,
+      "self_pct": 99.0,
+      "step_cached": [
+        2048,
+        2048,
+        2048
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1792,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 318.5,
+      "warm_ms": 617.6
+    },
+    {
+      "label": "together (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together",
+      "ok": true,
+      "pt": 2200,
+      "self_cached": 2176,
+      "self_pct": 98.9,
+      "step_cached": [
+        2176,
+        0,
+        2176
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": false,
+      "optout_bob_cached": 0,
+      "optout_status": "HONORED_OR_NO_CACHE",
+      "cold_ms": 278.7,
+      "warm_ms": 273.9
+    },
+    {
+      "label": "parasail (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fp8",
+      "ok": true,
+      "pt": 1954,
+      "self_cached": 1920,
+      "self_pct": 98.3,
+      "step_cached": [
+        1920,
+        1920,
+        1920
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1792,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 457.1,
+      "warm_ms": 413.9
+    },
+    {
+      "label": "primeintellect (qwen3.8)",
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fp8",
+      "ok": true,
+      "pt": 2791,
+      "self_cached": 2752,
+      "self_pct": 98.6,
+      "step_cached": [
+        2752,
+        0,
+        2752
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 64,
+      "granularity_label": "64-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 2624,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 575.9,
+      "warm_ms": 3592.8
+    },
+    {
+      "label": "nebius (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "nebius/fp4",
+      "ok": true,
+      "pt": 2013,
+      "self_cached": 0,
+      "self_pct": 0.0,
+      "step_cached": [
+        0,
+        1920,
+        0
+      ],
+      "step_deltas": [],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": false,
+      "optout_bob_cached": 0,
+      "optout_status": "HONORED_OR_NO_CACHE",
+      "cold_ms": 420.2,
+      "warm_ms": 419.4
+    },
+    {
+      "label": "wafer (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "wafer/us",
+      "ok": true,
+      "pt": 2065,
+      "self_cached": 2048,
+      "self_pct": 99.2,
+      "step_cached": [
+        2048,
+        2048,
+        2048
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1792,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 435.4,
+      "warm_ms": 445.5
+    },
+    {
+      "label": "openai 1P (gpt-4o-mini)",
+      "model": "openai/gpt-4o-mini",
+      "tag": "openai",
+      "ok": true,
+      "pt": 1998,
+      "self_cached": 1920,
+      "self_pct": 96.1,
+      "step_cached": [
+        1920,
+        1920,
+        1920
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": false,
+      "optout_bob_cached": 0,
+      "optout_status": "HONORED_OR_NO_CACHE",
+      "cold_ms": 1538.8,
+      "warm_ms": 780.9
+    },
+    {
+      "label": "azure (gpt-4o-mini)",
+      "model": "openai/gpt-4o-mini",
+      "tag": "azure",
+      "ok": true,
+      "pt": 1988,
+      "self_cached": 0,
+      "self_pct": 0.0,
+      "step_cached": [
+        0,
+        1920,
+        1920
+      ],
+      "step_deltas": [
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1792,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 1342.5,
+      "warm_ms": 1257.5
+    },
+    {
+      "label": "google-vertex (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "google-vertex/global",
+      "ok": true,
+      "pt": 2024,
+      "self_cached": 1792,
+      "self_pct": 88.5,
+      "step_cached": [
+        1792,
+        1792,
+        1792
+      ],
+      "step_deltas": [
+        0,
+        0
+      ],
+      "granularity_tokens": 128,
+      "granularity_label": "128-tok (or multiple)",
+      "optout_bleeds": true,
+      "optout_bob_cached": 1792,
+      "optout_status": "IGNORED_BLEEDS",
+      "cold_ms": 600.3,
+      "warm_ms": 467.5
+    }
+  ],
+  "optout_parameter_breakdown": [
+    {
+      "label": "openai 1P (gpt-4o-mini)",
+      "model": "openai/gpt-4o-mini",
+      "tag": "openai",
+      "modes": {
+        "same_cache_key_control": {
+          "a_cached": 0,
+          "b_cached": 1792,
+          "pt": 1884,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_prompt_cache_key": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 2052,
+          "shared_hit": true,
+          "ok": true
+        },
+        "cache_prompt_false_only": {
+          "a_cached": 0,
+          "b_cached": 1792,
+          "pt": 1925,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_user_only": {
+          "a_cached": 0,
+          "b_cached": 0,
+          "pt": 1861,
+          "shared_hit": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "label": "azure (gpt-4o-mini)",
+      "model": "openai/gpt-4o-mini",
+      "tag": "azure",
+      "modes": {
+        "same_cache_key_control": {
+          "a_cached": 0,
+          "b_cached": 1664,
+          "pt": 1804,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_prompt_cache_key": {
+          "a_cached": 0,
+          "b_cached": 2048,
+          "pt": 2100,
+          "shared_hit": true,
+          "ok": true
+        },
+        "cache_prompt_false_only": {
+          "a_cached": 0,
+          "b_cached": 2048,
+          "pt": 2111,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_user_only": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 2043,
+          "shared_hit": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "label": "deepseek 1P (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "deepseek",
+      "modes": {
+        "same_cache_key_control": {
+          "a_cached": 0,
+          "b_cached": 1792,
+          "pt": 2043,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_prompt_cache_key": {
+          "a_cached": 0,
+          "b_cached": 0,
+          "pt": 1931,
+          "shared_hit": false,
+          "ok": true
+        },
+        "cache_prompt_false_only": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 2103,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_user_only": {
+          "a_cached": 0,
+          "b_cached": 0,
+          "pt": 2002,
+          "shared_hit": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "label": "together (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together",
+      "modes": {
+        "same_cache_key_control": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 1937,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_prompt_cache_key": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 1953,
+          "shared_hit": true,
+          "ok": true
+        },
+        "cache_prompt_false_only": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 2000,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_user_only": {
+          "a_cached": 0,
+          "b_cached": 2048,
+          "pt": 2109,
+          "shared_hit": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "label": "nebius (ds-v4.1)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "nebius/fp4",
+      "modes": {
+        "same_cache_key_control": {
+          "a_cached": 0,
+          "b_cached": 1920,
+          "pt": 1990,
+          "shared_hit": true,
+          "ok": true
+        },
+        "distinct_prompt_cache_key": {
+          "a_cached": 0,
+          "b_cached": 0,
+          "pt": 2023,
+          "shared_hit": false,
+          "ok": true
+        },
+        "cache_prompt_false_only": {
+          "a_cached": 0,
+          "b_cached": 0,
+          "pt": 1944,
+          "shared_hit": false,
+          "ok": true
+        },
+        "distinct_user_only": {
+          "a_cached": 0,
+          "b_cached": 0,
+          "pt": 2109,
+          "shared_hit": false,
+          "ok": true
+        }
+      }
+    }
+  ],
+  "self_controlled_isolation_verification": {
+    "protocol": "2 fresh-nonce trials per mode: Alice cold -> Bob distinct key/user -> Alice immediate self-control",
+    "results": [
+      {
+        "label": "openai 1P (gpt-4o-mini)",
+        "param": "user",
+        "trials_alice_bob_alice": [
+          [
+            0,
+            0,
+            2048
+          ],
+          [
+            0,
+            0,
+            1792
+          ]
+        ],
+        "isolated": true
+      },
+      {
+        "label": "deepseek 1P (ds-v4.1)",
+        "param": "prompt_cache_key",
+        "trials_alice_bob_alice": [
+          [
+            0,
+            0,
+            1792
+          ],
+          [
+            0,
+            0,
+            1792
+          ]
+        ],
+        "isolated": true
+      },
+      {
+        "label": "deepseek 1P (ds-v4.1)",
+        "param": "user",
+        "trials_alice_bob_alice": [
+          [
+            0,
+            0,
+            1792
+          ],
+          [
+            0,
+            0,
+            1664
+          ]
+        ],
+        "isolated": true
+      }
+    ]
+  }
+}
