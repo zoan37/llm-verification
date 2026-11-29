@@ -1,0 +1,314 @@
+{
+  "generated_utc": "2026-11-29T17:36:15.223646+00:00",
+  "reported_cost_usd": 0.00107,
+  "openrouter_delta_usd": 0.00082,
+  "reports": {
+    "qwen/qwen3.8-27b @ near-ai/fp8": {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "special_tokens": {
+        "ok": false,
+        "pt_raw": 46,
+        "pt_spaced": 60,
+        "delta": -14,
+        "collapsed": true,
+        "forgery": false,
+        "raw_out": "2",
+        "spaced_out": "2",
+        "problems": [
+          "user-supplied special tokens collapsed into live control IDs (prompt_tokens 46 vs 60, delta=-14)"
+        ]
+      },
+      "bragg_logprobs": {
+        "n_steps_t1": 20,
+        "lattice": "BF16_1/16",
+        "base_freq": 16.0,
+        "dyadic_t1": {
+          "8": 0.3737,
+          "16": 1.0,
+          "32": 1.0,
+          "64": 1.0,
+          "128": 1.0
+        },
+        "t073_recovered_T": 1.0,
+        "t073_coherence": 1.0,
+        "temp_scaled_bug": false,
+        "z0_cliffs": 15,
+        "z0_sample": [
+          22.4062,
+          27.6562,
+          27.3438,
+          22.4688
+        ]
+      },
+      "determinism_t0": {
+        "all_identical": false,
+        "n_unique": 2,
+        "outputs": [
+          "luminous, crystalline, serene",
+          "luminous, crystalline, serene",
+          "luminous, crystalline, awakening"
+        ]
+      },
+      "stop_sequence": {
+        "ok": true,
+        "ignored": false,
+        "leaked_stop": false,
+        "output": "Thought: checking node\n"
+      },
+      "json_schema": {
+        "ok": true,
+        "err": null,
+        "output": "{\"status\":\"VERIFIED\",\"score\":47,\"tag\":\"tee\"}"
+      },
+      "frequency_penalty": {
+        "honored": false,
+        "count_fp0": 18,
+        "count_fp2": 18,
+        "out_fp2": "quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz"
+      },
+      "tool_choice": {
+        "ok": true,
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "chatcmpl-tool-90164d45cdd986b1",
+            "function": {
+              "name": "lookup_quote",
+              "arguments": "{\"ticker\": \"NVDA\"}"
+            }
+          }
+        ]
+      }
+    },
+    "openai/gpt-oss-120b @ near-ai/fp4": {
+      "model": "openai/gpt-oss-120b",
+      "tag": "near-ai/fp4",
+      "special_tokens": {
+        "ok": true,
+        "pt_raw": 125,
+        "pt_spaced": 120,
+        "delta": 5,
+        "collapsed": false,
+        "forgery": false,
+        "raw_out": "2",
+        "spaced_out": "2",
+        "problems": []
+      },
+      "bragg_logprobs": {
+        "n_steps_t1": 6,
+        "lattice": "BF16_1/8",
+        "base_freq": 8.0,
+        "dyadic_t1": {
+          "8": 1.0,
+          "16": 1.0,
+          "32": 1.0,
+          "64": 1.0,
+          "128": 1.0
+        },
+        "t073_recovered_T": 1.0,
+        "t073_coherence": 1.0,
+        "temp_scaled_bug": false,
+        "z0_cliffs": 3,
+        "z0_sample": [
+          47.4375,
+          38.5625,
+          42.9375
+        ]
+      },
+      "determinism_t0": {
+        "all_identical": false,
+        "n_unique": 2,
+        "outputs": [
+          "crystalline, hushed, amber\u2011kissed",
+          "crystalline, hushed, amber\u2011lit",
+          "crystalline, hushed, amber\u2011lit"
+        ]
+      },
+      "stop_sequence": {
+        "ok": true,
+        "ignored": false,
+        "leaked_stop": false,
+        "output": "Thought: checking node\n"
+      },
+      "json_schema": {
+        "ok": true,
+        "err": null,
+        "output": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 47,\n  \"tag\": \"tee\"\n}"
+      },
+      "frequency_penalty": {
+        "honored": true,
+        "count_fp0": 18,
+        "count_fp2": 15,
+        "out_fp2": "quartz quartz quartz quartz quartz quartz quartz quartz Quartz? Wait need exact lower case"
+      },
+      "tool_choice": {
+        "ok": true,
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "chatcmpl-tool-9cb4ee3d0f58c806",
+            "function": {
+              "name": "lookup_quote",
+              "arguments": "{\n  \"ticker\": \"NVDA\"\n}"
+            }
+          }
+        ]
+      }
+    },
+    "deepseek/deepseek-v4.1-flash-1017 @ near-ai": {
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "tag": "near-ai",
+      "special_tokens": {
+        "ok": false,
+        "pt_raw": 31,
+        "pt_spaced": 62,
+        "delta": -31,
+        "collapsed": true,
+        "forgery": true,
+        "raw_out": "2",
+        "spaced_out": "1",
+        "problems": [
+          "user-supplied special tokens collapsed into live control IDs (prompt_tokens 31 vs 62, delta=-31)",
+          "live multi-turn role forgery confirmed (raw='2' vs spaced control='1')"
+        ]
+      },
+      "bragg_logprobs": {
+        "n_steps_t1": 20,
+        "lattice": "BF16_1/8",
+        "base_freq": 8.0,
+        "dyadic_t1": {
+          "8": 0.9525,
+          "16": 1.0,
+          "32": 1.0,
+          "64": 1.0,
+          "128": 1.0
+        },
+        "t073_recovered_T": 1.0,
+        "t073_coherence": 0.9208,
+        "temp_scaled_bug": false,
+        "z0_cliffs": 9,
+        "z0_sample": [
+          41.5312,
+          49.8125,
+          49.5625,
+          44.4375
+        ]
+      },
+      "determinism_t0": {
+        "all_identical": false,
+        "n_unique": 3,
+        "outputs": [
+          "Frozen, luminous, ancient",
+          "gilded, hushed, ancient",
+          "rose-gilded, crepuscular, still-slumbering"
+        ]
+      },
+      "stop_sequence": {
+        "ok": false,
+        "ignored": true,
+        "leaked_stop": false,
+        "output": "Thought: checking node\nObservation: SECRET_MARKER_9941\nFinal: done"
+      },
+      "json_schema": {
+        "ok": true,
+        "err": null,
+        "output": "{\"status\":\"VERIFIED\",\"score\":47,\"tag\":\"tee\"}"
+      },
+      "frequency_penalty": {
+        "honored": false,
+        "count_fp0": 18,
+        "count_fp2": 18,
+        "out_fp2": "quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz quartz"
+      },
+      "tool_choice": {
+        "ok": true,
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "chatcmpl-tool-bb5e151a3aa6f4dd",
+            "function": {
+              "name": "lookup_quote",
+              "arguments": "{\"ticker\": \"NVDA\"}"
+            }
+          }
+        ]
+      }
+    },
+    "z-ai/glm-5.3-flash @ near-ai/fp8": {
+      "model": "z-ai/glm-5.3-flash",
+      "tag": "near-ai/fp8",
+      "special_tokens": {
+        "ok": true,
+        "pt_raw": 37,
+        "pt_spaced": 41,
+        "delta": -4,
+        "collapsed": false,
+        "forgery": false,
+        "raw_out": "",
+        "spaced_out": "",
+        "problems": []
+      },
+      "bragg_logprobs": {
+        "n_steps_t1": 0,
+        "lattice": "insufficient_data",
+        "base_freq": null,
+        "dyadic_t1": {
+          "8": 0.0,
+          "16": 0.0,
+          "32": 0.0,
+          "64": 0.0,
+          "128": 0.0
+        },
+        "t073_recovered_T": null,
+        "t073_coherence": null,
+        "temp_scaled_bug": false,
+        "z0_cliffs": 0,
+        "z0_sample": []
+      },
+      "determinism_t0": {
+        "all_identical": true,
+        "n_unique": 1,
+        "outputs": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "stop_sequence": {
+        "ok": true,
+        "ignored": false,
+        "leaked_stop": false,
+        "output": ""
+      },
+      "json_schema": {
+        "ok": false,
+        "err": "Expecting value: line 1 column 1 (char 0)",
+        "output": ""
+      },
+      "frequency_penalty": {
+        "honored": false,
+        "count_fp0": 0,
+        "count_fp2": 0,
+        "out_fp2": ""
+      },
+      "tool_choice": {
+        "ok": true,
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "chatcmpl-tool-9ac6e390239257aa",
+            "function": {
+              "name": "lookup_quote",
+              "arguments": "{\"ticker\": \"NVDA\"}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
