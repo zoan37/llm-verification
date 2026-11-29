@@ -1,9 +1,9 @@
 {
   "audit_name": "bittensor_miner_burned_loophole_audit",
-  "generated_utc": "2026-11-29T22:46:27Z",
-  "elapsed_seconds": 4.23,
+  "generated_utc": "2026-11-29T22:53:29Z",
+  "elapsed_seconds": 6.49,
   "total_cost_usd": 0.0,
-  "finney_block": 9615690,
+  "finney_block": 9615725,
   "subtensor_code_reference": {
     "file": "opentensor/subtensor pallets/subtensor/src/coinbase/run_coinbase.rs:749-892",
     "auto_burn_guard": "L830: if owner_hotkeys.contains(&hotkey) -> burn_subnet_alpha/recycle_subnet_alpha + withheld_incentive -> L892: MinerBurned::<T>::insert(netuid, withheld_proportion)",
@@ -15,11 +15,79 @@
     "subnets_with_onchain_miner_burned_ge50pct": 45,
     "subnets_with_onchain_miner_burned_ge90pct": 28,
     "subnets_using_recycle_mode": 8,
-    "emission_weighted_onchain_miner_burned_tao_day": 702.16,
+    "emission_weighted_onchain_miner_burned_tao_day": 702.18,
     "emission_weighted_onchain_miner_burned_pct": 17.56,
-    "non_owner_ge70pct_top1_with_zero_miner_burned_count": 27,
-    "non_owner_ge70pct_top1_zero_mb_miner_tao_day": 854.64
+    "non_owner_ge70pct_top1_with_zero_miner_burned_count": 28,
+    "non_owner_ge70pct_top1_zero_mb_miner_tao_day": 1150.33,
+    "named_onchain_identity_zero_mb_count": 2,
+    "autostake_to_owner_zero_mb_count": 3
   },
+  "named_onchain_identity_zero_miner_burned": [
+    {
+      "netuid": 75,
+      "name": "Hippius",
+      "top1_uid": 238,
+      "top1_incentive_pct": 99.93,
+      "miner_slice_tao_day": 62.17,
+      "onchain_miner_burned_pct": 0.0,
+      "top1_coldkey": "5CLkUqWqDygmZucQCojG5J4Tm9UiHw6VrXUZ7Avj9JUwnbKS",
+      "identity_v2": {
+        "name": "Hippius Miner Emission",
+        "url": "hipstats.com/hippocampus",
+        "description": "Hippius miner emmission flow to hAlpha"
+      },
+      "live_spendable_alpha": 1.0
+    },
+    {
+      "netuid": 117,
+      "name": "everyframe.studio",
+      "top1_uid": 157,
+      "top1_incentive_pct": 94.76,
+      "miner_slice_tao_day": 21.04,
+      "onchain_miner_burned_pct": 0.0,
+      "top1_coldkey": "5CcGQCrAR5ktztYHRcj5izk5jmxSVdxbTdTxAva428iC83Qp",
+      "identity_v2": {
+        "name": "EveryFrame Treasury Wallet",
+        "image": "https://subnet.everyframe.studio/dashboard/treasury-coin.svg"
+      },
+      "live_spendable_alpha": 19248.63
+    }
+  ],
+  "autostake_to_owner_zero_miner_burned": [
+    {
+      "netuid": 120,
+      "name": "Affine",
+      "top1_uid": 141,
+      "top1_incentive_pct": 100.0,
+      "miner_slice_tao_day": 138.63,
+      "onchain_miner_burned_pct": 0.16,
+      "autostake_destination": "5HmYnmUYT6qe3yFMg1Ad8WLLqDvnwtjYakXBpDvoRW1Qqzb8",
+      "matches_subnet_owner_hotkey": true,
+      "matches_subnet_owner_coldkey": true
+    },
+    {
+      "netuid": 68,
+      "name": "NOVA",
+      "top1_uid": 42,
+      "top1_incentive_pct": 100.0,
+      "miner_slice_tao_day": 53.51,
+      "onchain_miner_burned_pct": 0.0,
+      "autostake_destination": "5HmBXdq8NjV6Ns97n9yVSWwiPgYoKVKfiu7jBzWYpCewZ2fY",
+      "matches_subnet_owner_hotkey": false,
+      "matches_subnet_owner_coldkey": true
+    },
+    {
+      "netuid": 66,
+      "name": "conjectures",
+      "top1_uid": 121,
+      "top1_incentive_pct": 80.75,
+      "miner_slice_tao_day": 6.77,
+      "onchain_miner_burned_pct": 0.0,
+      "autostake_destination": "5DRPoRiBSPNvgSvRsehaUhtXqPgXYrds8VS42vdzT5MzcpZV",
+      "matches_subnet_owner_hotkey": true,
+      "matches_subnet_owner_coldkey": true
+    }
+  ],
   "key_subnet_comparison": [
     {
       "netuid": 51,
@@ -32,7 +100,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Recycle",
       "top1_live_spendable_alpha": 12181.23,
-      "top1_live_spendable_tao_equiv": 1430.11
+      "top1_live_spendable_tao_equiv": 1430.11,
+      "top1_coldkey": "5G694c15wAu1LKi9rpSQqJjpBfg4K1oiBxEm5QSVdVZAfp9f",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 8,
@@ -44,8 +117,13 @@
       "owner_coldkey_capture_pct": 0.0,
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 8630.89,
-      "top1_live_spendable_tao_equiv": 330.02
+      "top1_live_spendable_alpha": 8780.13,
+      "top1_live_spendable_tao_equiv": 335.73,
+      "top1_coldkey": "5EBzTWPQxHR1f4fYMTvz1ohtworfFJvYgd5YXZofiQrEmuYn",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 107,
@@ -58,7 +136,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 1.49,
-      "top1_live_spendable_tao_equiv": 0.03
+      "top1_live_spendable_tao_equiv": 0.03,
+      "top1_coldkey": "5F7BTERcfmawyGTy52hguipcKzuf88i9bycTotNiJNiPYevK",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 15,
@@ -70,8 +153,13 @@
       "owner_coldkey_capture_pct": 0.0,
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 554.7,
-      "top1_live_spendable_tao_equiv": 8.39
+      "top1_live_spendable_alpha": 693.38,
+      "top1_live_spendable_tao_equiv": 10.48,
+      "top1_coldkey": "5FpzwPirjoym9vmfxmXW9kXfNsaL9XNqDuYA7Km789JmtRt5",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 75,
@@ -83,8 +171,38 @@
       "owner_coldkey_capture_pct": 0.0,
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 295.04,
-      "top1_live_spendable_tao_equiv": 5.1
+      "top1_live_spendable_alpha": 1.0,
+      "top1_live_spendable_tao_equiv": 0.02,
+      "top1_coldkey": "5CLkUqWqDygmZucQCojG5J4Tm9UiHw6VrXUZ7Avj9JUwnbKS",
+      "top1_identity_v2": {
+        "name": "Hippius Miner Emission",
+        "url": "hipstats.com/hippocampus",
+        "description": "Hippius miner emmission flow to hAlpha"
+      },
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 117,
+      "name": "everyframe.studio",
+      "alpha_out_tao_equiv_per_day": 42.08,
+      "miner_slice_tao_day": 21.04,
+      "top1_uid": 157,
+      "top1_incentive_pct": 94.76,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Recycle",
+      "top1_live_spendable_alpha": 19248.63,
+      "top1_live_spendable_tao_equiv": 112.49,
+      "top1_coldkey": "5CcGQCrAR5ktztYHRcj5izk5jmxSVdxbTdTxAva428iC83Qp",
+      "top1_identity_v2": {
+        "name": "EveryFrame Treasury Wallet",
+        "image": "https://subnet.everyframe.studio/dashboard/treasury-coin.svg"
+      },
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 110,
@@ -97,7 +215,48 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 348472.72,
-      "top1_live_spendable_tao_equiv": 7029.74
+      "top1_live_spendable_tao_equiv": 7029.74,
+      "top1_coldkey": "5HVkV9DVsGut1Tmh3DdPkY1vw7FD5heUBuC24yBoGqPKqRBY",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 120,
+      "name": "Affine",
+      "alpha_out_tao_equiv_per_day": 277.26,
+      "miner_slice_tao_day": 138.63,
+      "top1_uid": 141,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.16,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 0.0,
+      "top1_live_spendable_tao_equiv": 0.0,
+      "top1_coldkey": "5D9zGbfATiS2rRk1Cs1SZRWee7CdKkKK9Lh3veyDPfgoatSX",
+      "top1_identity_v2": {},
+      "autostake_destination": "5HmYnmUYT6qe3yFMg1Ad8WLLqDvnwtjYakXBpDvoRW1Qqzb8",
+      "autostake_to_subnet_owner_hotkey": true,
+      "autostake_to_subnet_owner_coldkey": true
+    },
+    {
+      "netuid": 68,
+      "name": "NOVA",
+      "alpha_out_tao_equiv_per_day": 107.01,
+      "miner_slice_tao_day": 53.51,
+      "top1_uid": 42,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 0.0,
+      "top1_live_spendable_tao_equiv": 0.0,
+      "top1_coldkey": "5HaoapEjjW5j4TsUJmXToWS2Xx75cPqXKU3DAF5nRrdNCTNP",
+      "top1_identity_v2": {},
+      "autostake_destination": "5HmBXdq8NjV6Ns97n9yVSWwiPgYoKVKfiu7jBzWYpCewZ2fY",
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": true
     },
     {
       "netuid": 35,
@@ -148,8 +307,8 @@
       "owner_coldkey_capture_pct": 100.0,
       "onchain_miner_burned_pct": 100.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 483577.42,
-      "top1_live_spendable_tao_equiv": 3172.75
+      "top1_live_spendable_alpha": 483671.34,
+      "top1_live_spendable_tao_equiv": 3173.37
     },
     {
       "netuid": 44,
@@ -180,6 +339,24 @@
   ],
   "non_owner_ge70pct_zero_miner_burned_subnets": [
     {
+      "netuid": 51,
+      "name": "lium.io",
+      "alpha_out_tao_equiv_per_day": 845.3,
+      "miner_slice_tao_day": 422.65,
+      "top1_uid": 47,
+      "top1_incentive_pct": 69.96,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Recycle",
+      "top1_live_spendable_alpha": 12181.23,
+      "top1_live_spendable_tao_equiv": 1430.11,
+      "top1_coldkey": "5G694c15wAu1LKi9rpSQqJjpBfg4K1oiBxEm5QSVdVZAfp9f",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
       "netuid": 120,
       "name": "Affine",
       "alpha_out_tao_equiv_per_day": 277.26,
@@ -190,7 +367,12 @@
       "onchain_miner_burned_pct": 0.16,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 0.0,
-      "top1_live_spendable_tao_equiv": 0.0
+      "top1_live_spendable_tao_equiv": 0.0,
+      "top1_coldkey": "5D9zGbfATiS2rRk1Cs1SZRWee7CdKkKK9Lh3veyDPfgoatSX",
+      "top1_identity_v2": {},
+      "autostake_destination": "5HmYnmUYT6qe3yFMg1Ad8WLLqDvnwtjYakXBpDvoRW1Qqzb8",
+      "autostake_to_subnet_owner_hotkey": true,
+      "autostake_to_subnet_owner_coldkey": true
     },
     {
       "netuid": 8,
@@ -202,8 +384,13 @@
       "owner_coldkey_capture_pct": 0.0,
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 8630.89,
-      "top1_live_spendable_tao_equiv": 330.02
+      "top1_live_spendable_alpha": 8780.13,
+      "top1_live_spendable_tao_equiv": 335.73,
+      "top1_coldkey": "5EBzTWPQxHR1f4fYMTvz1ohtworfFJvYgd5YXZofiQrEmuYn",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 107,
@@ -216,7 +403,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 1.49,
-      "top1_live_spendable_tao_equiv": 0.03
+      "top1_live_spendable_tao_equiv": 0.03,
+      "top1_coldkey": "5F7BTERcfmawyGTy52hguipcKzuf88i9bycTotNiJNiPYevK",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 110,
@@ -229,7 +421,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 348472.72,
-      "top1_live_spendable_tao_equiv": 7029.74
+      "top1_live_spendable_tao_equiv": 7029.74,
+      "top1_coldkey": "5HVkV9DVsGut1Tmh3DdPkY1vw7FD5heUBuC24yBoGqPKqRBY",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 75,
@@ -241,8 +438,17 @@
       "owner_coldkey_capture_pct": 0.0,
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 295.04,
-      "top1_live_spendable_tao_equiv": 5.1
+      "top1_live_spendable_alpha": 1.0,
+      "top1_live_spendable_tao_equiv": 0.02,
+      "top1_coldkey": "5CLkUqWqDygmZucQCojG5J4Tm9UiHw6VrXUZ7Avj9JUwnbKS",
+      "top1_identity_v2": {
+        "name": "Hippius Miner Emission",
+        "url": "hipstats.com/hippocampus",
+        "description": "Hippius miner emmission flow to hAlpha"
+      },
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 15,
@@ -254,8 +460,13 @@
       "owner_coldkey_capture_pct": 0.0,
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
-      "top1_live_spendable_alpha": 554.7,
-      "top1_live_spendable_tao_equiv": 8.39
+      "top1_live_spendable_alpha": 693.38,
+      "top1_live_spendable_tao_equiv": 10.48,
+      "top1_coldkey": "5FpzwPirjoym9vmfxmXW9kXfNsaL9XNqDuYA7Km789JmtRt5",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 68,
@@ -268,7 +479,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 0.0,
-      "top1_live_spendable_tao_equiv": 0.0
+      "top1_live_spendable_tao_equiv": 0.0,
+      "top1_coldkey": "5HaoapEjjW5j4TsUJmXToWS2Xx75cPqXKU3DAF5nRrdNCTNP",
+      "top1_identity_v2": {},
+      "autostake_destination": "5HmBXdq8NjV6Ns97n9yVSWwiPgYoKVKfiu7jBzWYpCewZ2fY",
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": true
     },
     {
       "netuid": 26,
@@ -281,7 +497,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 24206.54,
-      "top1_live_spendable_tao_equiv": 297.5
+      "top1_live_spendable_tao_equiv": 297.5,
+      "top1_coldkey": "5EEggdBGiBu1G1LQWmbD3w4qCFAZY8PzaM2D3WbN9evAaX3v",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 34,
@@ -294,7 +515,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Recycle",
       "top1_live_spendable_alpha": 7805.76,
-      "top1_live_spendable_tao_equiv": 91.12
+      "top1_live_spendable_tao_equiv": 91.12,
+      "top1_coldkey": "5GnYYSwLveT3kGY5QDbxZaQNNk4ngAWBbRpsAyxJjgJmqfQz",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 113,
@@ -307,7 +533,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 5166.03,
-      "top1_live_spendable_tao_equiv": 47.79
+      "top1_live_spendable_tao_equiv": 47.79,
+      "top1_coldkey": "5Cd46TyQVryML9bu97MpbnxYN3UFDhK7bGuavhkkYWP8TLK5",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 112,
@@ -320,7 +551,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 128560.32,
-      "top1_live_spendable_tao_equiv": 1173.11
+      "top1_live_spendable_tao_equiv": 1173.11,
+      "top1_coldkey": "5C7sX7pdVXVMGPu8ratNMTmC5gEsFrGqWJzvCNPQPya7eUAw",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 117,
@@ -333,7 +569,15 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Recycle",
       "top1_live_spendable_alpha": 19248.63,
-      "top1_live_spendable_tao_equiv": 112.49
+      "top1_live_spendable_tao_equiv": 112.49,
+      "top1_coldkey": "5CcGQCrAR5ktztYHRcj5izk5jmxSVdxbTdTxAva428iC83Qp",
+      "top1_identity_v2": {
+        "name": "EveryFrame Treasury Wallet",
+        "image": "https://subnet.everyframe.studio/dashboard/treasury-coin.svg"
+      },
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 17,
@@ -346,7 +590,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 147.6,
-      "top1_live_spendable_tao_equiv": 0.85
+      "top1_live_spendable_tao_equiv": 0.85,
+      "top1_coldkey": "5HgRRa5EXC6HDUnwvJbhjrPwg1tYHLNQp7hmAQ5ApJCsfpqS",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 104,
@@ -359,7 +608,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Recycle",
       "top1_live_spendable_alpha": 25929.36,
-      "top1_live_spendable_tao_equiv": 109.76
+      "top1_live_spendable_tao_equiv": 109.76,
+      "top1_coldkey": "5H12QV5mVkgXyoyP22Fs2BZAJASXiXmQmdeJJTrKVEfaRJSU",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 54,
@@ -372,7 +626,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 905.78,
-      "top1_live_spendable_tao_equiv": 3.65
+      "top1_live_spendable_tao_equiv": 3.65,
+      "top1_coldkey": "5CZckr6KvZgKdG6zNwS7UJo8FHBFNmBgwL8RWcVBA97qsxUy",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 59,
@@ -385,7 +644,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 2394.68,
-      "top1_live_spendable_tao_equiv": 9.42
+      "top1_live_spendable_tao_equiv": 9.42,
+      "top1_coldkey": "5DRVinYjsMNmoEeNhejy1GnkMk8yN8H9hwLDJqKYUzoqv9HL",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 85,
@@ -398,7 +662,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 8459.48,
-      "top1_live_spendable_tao_equiv": 28.32
+      "top1_live_spendable_tao_equiv": 28.32,
+      "top1_coldkey": "5DZV8Zq4Hmke2mec9yE1yGMEFkWnAtStDrCfF9rVTD4wTV7s",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 63,
@@ -411,7 +680,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 442.7,
-      "top1_live_spendable_tao_equiv": 1.48
+      "top1_live_spendable_tao_equiv": 1.48,
+      "top1_coldkey": "5EgP27pkachXDvWpYGfFjatQkWkGXfaoGkP35jdXC4xwPmtZ",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 89,
@@ -424,7 +698,12 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 40761.89,
-      "top1_live_spendable_tao_equiv": 108.88
+      "top1_live_spendable_tao_equiv": 108.88,
+      "top1_coldkey": "5HCC5ENqaQa38uuVWxeqdpMP9dYbgebjVGtJdSShSKv4mGZH",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     },
     {
       "netuid": 29,
@@ -437,7 +716,138 @@
       "onchain_miner_burned_pct": 0.0,
       "recycle_or_burn_mode": "Unset(Burn)",
       "top1_live_spendable_alpha": 53283.9,
-      "top1_live_spendable_tao_equiv": 108.11
+      "top1_live_spendable_tao_equiv": 108.11,
+      "top1_coldkey": "5HEEEExeJZ4Y8T2Go2GTxd6JyERJiu6KMvbDbZEjF99UmsZ3",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 73,
+      "name": "Elenost",
+      "alpha_out_tao_equiv_per_day": 13.8,
+      "miner_slice_tao_day": 6.9,
+      "top1_uid": 138,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 4231.36,
+      "top1_live_spendable_tao_equiv": 8.11,
+      "top1_coldkey": "5CX71eaWrGtWwacJg1iW3Wb5i4wPxxCrLD598FLCDx7TywUg",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 66,
+      "name": "conjectures",
+      "alpha_out_tao_equiv_per_day": 13.54,
+      "miner_slice_tao_day": 6.77,
+      "top1_uid": 121,
+      "top1_incentive_pct": 80.75,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 0.0,
+      "top1_live_spendable_tao_equiv": 0.0,
+      "top1_coldkey": "5HMqFHmvUpzuAjEnse3hzMKS5LsFL428hffCfenF2smuGNhs",
+      "top1_identity_v2": {},
+      "autostake_destination": "5DRPoRiBSPNvgSvRsehaUhtXqPgXYrds8VS42vdzT5MzcpZV",
+      "autostake_to_subnet_owner_hotkey": true,
+      "autostake_to_subnet_owner_coldkey": true
+    },
+    {
+      "netuid": 20,
+      "name": "Witness",
+      "alpha_out_tao_equiv_per_day": 12.39,
+      "miner_slice_tao_day": 6.2,
+      "top1_uid": 94,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 19872.0,
+      "top1_live_spendable_tao_equiv": 34.2,
+      "top1_coldkey": "5EU2F1eeTmq1HNzY9yZbnSo4QHfS7hdyMEDYQ5r59GKxkFpa",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 98,
+      "name": "NeverPlayAlone",
+      "alpha_out_tao_equiv_per_day": 10.58,
+      "miner_slice_tao_day": 5.29,
+      "top1_uid": 85,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 19872.0,
+      "top1_live_spendable_tao_equiv": 29.21,
+      "top1_coldkey": "5HVynZSwMjz2pLBx7cbzMBshLMqSrtSLWBLAxUbT2kJ5E3JA",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 40,
+      "name": "Ralph",
+      "alpha_out_tao_equiv_per_day": 10.51,
+      "miner_slice_tao_day": 5.25,
+      "top1_uid": 13,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 12988.87,
+      "top1_live_spendable_tao_equiv": 18.96,
+      "top1_coldkey": "5GC9V7pLdpnurDCTLXiYwcTQVYrjQaFUUAfLNc3QfmqNa5NU",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 16,
+      "name": "SN16",
+      "alpha_out_tao_equiv_per_day": 7.3,
+      "miner_slice_tao_day": 3.65,
+      "top1_uid": 82,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 9446.45,
+      "top1_live_spendable_tao_equiv": 9.58,
+      "top1_coldkey": "5FudJoVAXrQZWDTNSETpLuvg8bp7PG5G3p5m8YfLyAGeK6tg",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
+    },
+    {
+      "netuid": 86,
+      "name": "OnSale",
+      "alpha_out_tao_equiv_per_day": 5.61,
+      "miner_slice_tao_day": 2.81,
+      "top1_uid": 2,
+      "top1_incentive_pct": 100.0,
+      "owner_coldkey_capture_pct": 0.0,
+      "onchain_miner_burned_pct": 0.0,
+      "recycle_or_burn_mode": "Unset(Burn)",
+      "top1_live_spendable_alpha": 9298.85,
+      "top1_live_spendable_tao_equiv": 7.24,
+      "top1_coldkey": "5HBpGoWpCX8zLuKyX96KXR1BfDttKMF58WTnDoXUCSGE4oPq",
+      "top1_identity_v2": {},
+      "autostake_destination": null,
+      "autostake_to_subnet_owner_hotkey": false,
+      "autostake_to_subnet_owner_coldkey": false
     }
   ]
 }
