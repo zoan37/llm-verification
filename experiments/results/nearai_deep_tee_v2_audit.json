@@ -1,0 +1,827 @@
+{
+  "generated_utc": "2026-11-29T20:02:37Z",
+  "part1_silicon_and_compose": {
+    "total_near_native_models": 12,
+    "total_physical_8xh200_servers": 5,
+    "total_unique_physical_h200_dies": 40,
+    "shared_dstack_app_ids": [
+      "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b"
+    ],
+    "sample_nvidia_gpu_x509": {
+      "subject": "serialNumber=5A4E7851DAA4A5D53210A3F6EDE4A18934E11C7A, C=US, O=NVIDIA Corporation, CN=GH100 A01 GSP FMC LF",
+      "issuer": "serialNumber=41889288B07DD65CDD, C=US, O=NVIDIA Corporation, CN=GH100 A01 GSP BROM",
+      "serial": "5A4E7851DAA4A5D53210A3F6EDE4A18934E11C7A",
+      "chain_certs": 5
+    },
+    "physical_hosts": [
+      {
+        "host_id": "PHYS-1",
+        "host_sig": "d8268c28034d",
+        "gpu_count": 8,
+        "gpu_cert_hashes": [
+          "7a0ec0e153b1525d",
+          "0830d97076530066",
+          "9ce4f17aa221a5b0",
+          "54af82a1f967acda",
+          "a47039bb00803404",
+          "282fffbe9c2f47a3",
+          "df5d65f2fd4ce1ac",
+          "f3dc0b1f6f39ea97"
+        ],
+        "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+        "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+        "compose_file": "prod/pack-small-models.yaml",
+        "commit": "351acd447ed70c09b781c31f665b0f720dd19de5",
+        "models": [
+          {
+            "model": "black-forest-labs/FLUX.2-klein-4B",
+            "node_idx": 0,
+            "signing_address": "0x98a43dfc25d22e12e774c218cc2051f2e480a803"
+          },
+          {
+            "model": "openai/privacy-filter",
+            "node_idx": 0,
+            "signing_address": "0x17ce5f31b1d911a7416245230a09bad34b04b7cf"
+          },
+          {
+            "model": "openai/whisper-large-v3",
+            "node_idx": 0,
+            "signing_address": "0x2f50de86d99f04190d952f878d86093bf0f67e4c"
+          },
+          {
+            "model": "Qwen/Qwen3.6-35B-A3B-FP8",
+            "node_idx": 0,
+            "signing_address": "0xfdbd7952498b333206f360d71d97a1e0961e8ddf"
+          },
+          {
+            "model": "Qwen/Qwen3.8-27B",
+            "node_idx": 0,
+            "signing_address": "0x835ab53d20294ef795906dff21ae4c045336aa26"
+          },
+          {
+            "model": "Qwen/Qwen3.8-27B-abliterated",
+            "node_idx": 0,
+            "signing_address": "0x979121f480a3c974b80cb37b81423ddc37093474"
+          },
+          {
+            "model": "Qwen/Qwen3-Embedding-0.6B",
+            "node_idx": 0,
+            "signing_address": "0x4addeec6d001cf44501557594c6e8da005fc9fcf"
+          },
+          {
+            "model": "Qwen/Qwen3-Reranker-0.6B",
+            "node_idx": 0,
+            "signing_address": "0x37a30b098e12ad6de49608c05c479aec5814bda2"
+          },
+          {
+            "model": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+            "node_idx": 0,
+            "signing_address": "0x2665cce942fa427ef30d87f4b0bff67fb7645462"
+          },
+          {
+            "model": "z-ai/glm-5.3-flash",
+            "node_idx": 2,
+            "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+          }
+        ]
+      },
+      {
+        "host_id": "PHYS-2",
+        "host_sig": "5c3573b62288",
+        "gpu_count": 8,
+        "gpu_cert_hashes": [
+          "4701b744e6a51f9e",
+          "dbcea89e5f2cd327",
+          "dd20412685f1d497",
+          "87fcfa1c91cbbdb8",
+          "3172b37e49ba600e",
+          "ac776538777eed9f",
+          "90f23324726e38e5",
+          "fc3bf26c7f4dde5c"
+        ],
+        "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+        "instance_id": "7bb9af0ac5b0e22dde3903218f58e56f743164a1",
+        "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+        "commit": "b0f89e4538bdb623abe2216c4d30f0f60c1950cf",
+        "models": [
+          {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+            "node_idx": 0,
+            "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e"
+          },
+          {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated",
+            "node_idx": 0,
+            "signing_address": "0xcc1a41717db31b871950559a41201561716d0c22"
+          }
+        ]
+      },
+      {
+        "host_id": "PHYS-3",
+        "host_sig": "2ff3f47610c0",
+        "gpu_count": 8,
+        "gpu_cert_hashes": [
+          "92dc82efa8acb66f",
+          "69b39fd5ab5b2f66",
+          "87c44be4bf827a22",
+          "b99576cf078684d5",
+          "23e046931187df18",
+          "cee626a5cea669ad",
+          "d519cf2ea28dc674",
+          "7e31974106ba4842"
+        ],
+        "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+        "instance_id": "fccd496ae28c19105777793efa98fbbd726219cc",
+        "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+        "commit": "b0f89e4538bdb623abe2216c4d30f0f60c1950cf",
+        "models": [
+          {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+            "node_idx": 1,
+            "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e"
+          },
+          {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated",
+            "node_idx": 1,
+            "signing_address": "0xcc1a41717db31b871950559a41201561716d0c22"
+          }
+        ]
+      },
+      {
+        "host_id": "PHYS-4",
+        "host_sig": "55aedde2fed3",
+        "gpu_count": 8,
+        "gpu_cert_hashes": [
+          "99800aab2eace4eb",
+          "4f18e427c8d545a1",
+          "b85b34ce4f466b80",
+          "d09e245a592b60f4",
+          "5b562cacfa9e8aaf",
+          "6537892061f68111",
+          "69cacf02345e8fbe",
+          "163fcd5eddc0c89e"
+        ],
+        "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+        "instance_id": "cc796618bcd5a6b22907d8de7ac414a968d6a1aa",
+        "compose_file": "prod/pack-glm-53-flash-pd2-long.yaml",
+        "commit": "f7f20827b688265e02ff2cc5f8a72943dbc3252f",
+        "models": [
+          {
+            "model": "z-ai/glm-5.3-flash",
+            "node_idx": 0,
+            "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+          },
+          {
+            "model": "z-ai/glm-5.3-flash",
+            "node_idx": 3,
+            "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+          }
+        ]
+      },
+      {
+        "host_id": "PHYS-5",
+        "host_sig": "382f92ca7ac7",
+        "gpu_count": 8,
+        "gpu_cert_hashes": [
+          "2b8aa366d8b50ea9",
+          "f0830ed2369558eb",
+          "e8c0b86def4138b3",
+          "81b0cd03e349654f",
+          "e1b1048637e28de2",
+          "6e9b806279c17f90",
+          "2a33c545218d3ea7",
+          "bace561e2bfc1d01"
+        ],
+        "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+        "instance_id": "19aea1693533dc2d529db03e3f725f20bde8d66d",
+        "compose_file": "prod/glm-5.3-flash-vllm-pd2x2.yaml",
+        "commit": "c3598d4005c80c797139e66800dd11bddae09431",
+        "models": [
+          {
+            "model": "z-ai/glm-5.3-flash",
+            "node_idx": 1,
+            "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c"
+          }
+        ]
+      }
+    ],
+    "model_reports": {
+      "black-forest-labs/FLUX.2-klein-4B": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x98a43dfc25d22e12e774c218cc2051f2e480a803",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-2",
+          "instance_id": "7bb9af0ac5b0e22dde3903218f58e56f743164a1",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+          "commit": "b0f89e4538bd"
+        },
+        {
+          "node_idx": 1,
+          "physical_host": "PHYS-3",
+          "instance_id": "fccd496ae28c19105777793efa98fbbd726219cc",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+          "commit": "b0f89e4538bd"
+        }
+      ],
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-2",
+          "instance_id": "7bb9af0ac5b0e22dde3903218f58e56f743164a1",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0xcc1a41717db31b871950559a41201561716d0c22",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+          "commit": "b0f89e4538bd"
+        },
+        {
+          "node_idx": 1,
+          "physical_host": "PHYS-3",
+          "instance_id": "fccd496ae28c19105777793efa98fbbd726219cc",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0xcc1a41717db31b871950559a41201561716d0c22",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+          "commit": "b0f89e4538bd"
+        }
+      ],
+      "openai/privacy-filter": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x17ce5f31b1d911a7416245230a09bad34b04b7cf",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "openai/whisper-large-v3": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x2f50de86d99f04190d952f878d86093bf0f67e4c",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "Qwen/Qwen3.6-35B-A3B-FP8": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0xfdbd7952498b333206f360d71d97a1e0961e8ddf",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "Qwen/Qwen3.8-27B": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x835ab53d20294ef795906dff21ae4c045336aa26",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "Qwen/Qwen3.8-27B-abliterated": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x979121f480a3c974b80cb37b81423ddc37093474",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "Qwen/Qwen3-Embedding-0.6B": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x4addeec6d001cf44501557594c6e8da005fc9fcf",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "Qwen/Qwen3-Reranker-0.6B": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x37a30b098e12ad6de49608c05c479aec5814bda2",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "Qwen/Qwen3-VL-30B-A3B-Instruct": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x2665cce942fa427ef30d87f4b0bff67fb7645462",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        }
+      ],
+      "z-ai/glm-5.3-flash": [
+        {
+          "node_idx": 0,
+          "physical_host": "PHYS-4",
+          "instance_id": "cc796618bcd5a6b22907d8de7ac414a968d6a1aa",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-glm-53-flash-pd2-long.yaml",
+          "commit": "f7f20827b688"
+        },
+        {
+          "node_idx": 1,
+          "physical_host": "PHYS-5",
+          "instance_id": "19aea1693533dc2d529db03e3f725f20bde8d66d",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/glm-5.3-flash-vllm-pd2x2.yaml",
+          "commit": "c3598d4005c8"
+        },
+        {
+          "node_idx": 2,
+          "physical_host": "PHYS-1",
+          "instance_id": "a8a25faab3ef437d2da809382e05e59e3c55a0f5",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-small-models.yaml",
+          "commit": "351acd447ed7"
+        },
+        {
+          "node_idx": 3,
+          "physical_host": "PHYS-4",
+          "instance_id": "cc796618bcd5a6b22907d8de7ac414a968d6a1aa",
+          "app_id": "2c0a0c96cb6dbd659bf1446e2f3fce58172ff91b",
+          "signing_address": "0x3b753b4406613c5e70ae640508632b600424fa0c",
+          "gpus": 8,
+          "gpu_arch": "HOPPER",
+          "gpu_nonce_offset_4_36_ok": "8/8",
+          "compose_file": "prod/pack-glm-53-flash-pd2-long.yaml",
+          "commit": "f7f20827b688"
+        }
+      ]
+    },
+    "gpu_two_nonce_freshness": {
+      "Qwen/Qwen3.8-27B": [
+        {
+          "node_idx": 0,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        }
+      ],
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017": [
+        {
+          "node_idx": 0,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        },
+        {
+          "node_idx": 1,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        }
+      ],
+      "z-ai/glm-5.3-flash": [
+        {
+          "node_idx": 0,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        },
+        {
+          "node_idx": 1,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        },
+        {
+          "node_idx": 2,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        },
+        {
+          "node_idx": 3,
+          "gpus": 8,
+          "n1_at_4_36": 8,
+          "n2_at_4_36": 8,
+          "fresh_evidence_changed": 8,
+          "certs_identical": 8
+        }
+      ]
+    },
+    "live_compose_audits": [
+      {
+        "compose_file": "prod/pack-small-models.yaml",
+        "commit": "351acd447ed70c09b781c31f665b0f720dd19de5",
+        "hosts": [
+          "PHYS-1"
+        ],
+        "bytes": 195135,
+        "github_raw_url": "https://raw.githubusercontent.com/nearai/cvm-compose-files/351acd447ed70c09b781c31f665b0f720dd19de5/prod/pack-small-models.yaml",
+        "attested_file_sha256": "170108876777c5ada8152f143daff55da5492168d398ac5a2b48223645898ca7",
+        "github_file_sha256": "170108876777c5ada8152f143daff55da5492168d398ac5a2b48223645898ca7",
+        "sha256_match": true,
+        "images_total": 29,
+        "images_pinned": 27,
+        "images_unpinned": [
+          "privacy-filter-hf",
+          "vllm-with-audio-v0330-langfix"
+        ],
+        "dstack_sock_mounts": 11,
+        "docker_sock_mounts": 0,
+        "hicache_ram_budgets": [
+          "SGLANG_HICACHE_RAM_BUDGET=${GLM53_HICACHE_RAM_BUDGET:-325GiB}"
+        ],
+        "ghost_cache_enabled": true,
+        "model_paths": [
+          "/root/.cache/huggingface/hub/models--black-forest-labs--FLUX.2-klein-4B/snapshots/e7b7dc27f91deacad38e78976d1f2b499d76a294",
+          "/root/.cache/huggingface/hub/models--graphistry--GLM-5.3-Flash-W4AFP8/snapshots/99f1fa70408c52b007d4fd69e02e5a522422e755",
+          "Qwen/Qwen3.6-35B-A3B-FP8",
+          "Qwen/Qwen3.8-27B-FP8"
+        ],
+        "served_model_names": [
+          "Qwen/Qwen3-VL-30B-A3B-Instruct",
+          "Qwen/Qwen3.6-35B-A3B-FP8",
+          "Qwen/Qwen3.8-27B",
+          "black-forest-labs/FLUX.2-klein-4B",
+          "z-ai/glm-5.3-flash"
+        ],
+        "vllm_proxy_digests": [
+          "vllm-proxy-rs@sha256:ed8537214f2c5cc5e3fba237c480162af9c298ee60a9b3cbdb68ba2c346d7bb4"
+        ]
+      },
+      {
+        "compose_file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+        "commit": "b0f89e4538bdb623abe2216c4d30f0f60c1950cf",
+        "hosts": [
+          "PHYS-2",
+          "PHYS-3"
+        ],
+        "bytes": 80434,
+        "github_raw_url": "https://raw.githubusercontent.com/nearai/cvm-compose-files/b0f89e4538bdb623abe2216c4d30f0f60c1950cf/prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+        "attested_file_sha256": "83b9d335a771fcca1d9dd4e48acbc292fe2c79f7b085ff143833123d1fc44391",
+        "github_file_sha256": "83b9d335a771fcca1d9dd4e48acbc292fe2c79f7b085ff143833123d1fc44391",
+        "sha256_match": true,
+        "images_total": 10,
+        "images_pinned": 10,
+        "images_unpinned": [],
+        "dstack_sock_mounts": 2,
+        "docker_sock_mounts": 0,
+        "hicache_ram_budgets": [],
+        "ghost_cache_enabled": false,
+        "model_paths": [],
+        "served_model_names": [
+          "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+        ],
+        "vllm_proxy_digests": [
+          "vllm-proxy-rs@sha256:ed8537214f2c5cc5e3fba237c480162af9c298ee60a9b3cbdb68ba2c346d7bb4"
+        ]
+      },
+      {
+        "compose_file": "prod/pack-glm-53-flash-pd2-long.yaml",
+        "commit": "f7f20827b688265e02ff2cc5f8a72943dbc3252f",
+        "hosts": [
+          "PHYS-4"
+        ],
+        "bytes": 99913,
+        "github_raw_url": "https://raw.githubusercontent.com/nearai/cvm-compose-files/f7f20827b688265e02ff2cc5f8a72943dbc3252f/prod/pack-glm-53-flash-pd2-long.yaml",
+        "attested_file_sha256": "17110b7a52ea6816b72613febc8cb37a61f2fd025b89a8cf6f7760ab1973ea0e",
+        "github_file_sha256": "17110b7a52ea6816b72613febc8cb37a61f2fd025b89a8cf6f7760ab1973ea0e",
+        "sha256_match": true,
+        "images_total": 16,
+        "images_pinned": 16,
+        "images_unpinned": [],
+        "dstack_sock_mounts": 4,
+        "docker_sock_mounts": 0,
+        "hicache_ram_budgets": [
+          "SGLANG_HICACHE_RAM_BUDGET=${GLM53_HICACHE_RAM_BUDGET:-406GiB}"
+        ],
+        "ghost_cache_enabled": true,
+        "model_paths": [
+          "/root/.cache/huggingface/hub/models--graphistry--GLM-5.3-Flash-W4AFP8/snapshots/99f1fa70408c52b007d4fd69e02e5a522422e755"
+        ],
+        "served_model_names": [
+          "z-ai/glm-5.3-flash"
+        ],
+        "vllm_proxy_digests": [
+          "vllm-proxy-rs@sha256:ed8537214f2c5cc5e3fba237c480162af9c298ee60a9b3cbdb68ba2c346d7bb4"
+        ]
+      },
+      {
+        "compose_file": "prod/glm-5.3-flash-vllm-pd2x2.yaml",
+        "commit": "c3598d4005c80c797139e66800dd11bddae09431",
+        "hosts": [
+          "PHYS-5"
+        ],
+        "bytes": 103405,
+        "github_raw_url": "https://raw.githubusercontent.com/nearai/cvm-compose-files/c3598d4005c80c797139e66800dd11bddae09431/prod/glm-5.3-flash-vllm-pd2x2.yaml",
+        "attested_file_sha256": "654a53d14dfb5226fd5060c088dc027c61049fb5ad953b94429ce47bdd7a8b63",
+        "github_file_sha256": "654a53d14dfb5226fd5060c088dc027c61049fb5ad953b94429ce47bdd7a8b63",
+        "sha256_match": true,
+        "images_total": 12,
+        "images_pinned": 12,
+        "images_unpinned": [],
+        "dstack_sock_mounts": 2,
+        "docker_sock_mounts": 0,
+        "hicache_ram_budgets": [],
+        "ghost_cache_enabled": false,
+        "model_paths": [],
+        "served_model_names": [
+          "z-ai/glm-5.3-flash"
+        ],
+        "vllm_proxy_digests": [
+          "vllm-proxy-rs@sha256:ed8537214f2c5cc5e3fba237c480162af9c298ee60a9b3cbdb68ba2c346d7bb4"
+        ]
+      }
+    ],
+    "openrouter_nearai_endpoints": [
+      {
+        "slug": "qwen/qwen3.8-27b",
+        "tag": "near-ai/fp8",
+        "advertised_quantization": "fp8",
+        "context_length": 262144
+      },
+      {
+        "slug": "z-ai/glm-5.3-flash",
+        "tag": "near-ai/fp8",
+        "advertised_quantization": "fp8",
+        "context_length": 1048576
+      },
+      {
+        "slug": "openai/gpt-oss-120b",
+        "tag": "near-ai/fp4",
+        "advertised_quantization": "fp4",
+        "context_length": 131072
+      }
+    ],
+    "near_cloud_api_gpt_oss_120b_attestation": {
+      "http": 400,
+      "body": "{\"error\":{\"message\":\"Model 'openai/gpt-oss-120b' not found. It's not a valid model name or alias.\",\"type\":\"invalid_request_error\",\"param\":\"model\",\"code\":null}}"
+    },
+    "chutes_models": {
+      "deepseek/deepseek-v3.2": [
+        {
+          "instance_id": "1dbd2f57-b33a-4094-a99f-d3ebb8eca398",
+          "tcb_status": "UpToDate",
+          "gpu_verdict": "PASS",
+          "gpus": 8,
+          "nonce_match": true
+        }
+      ],
+      "moonshotai/kimi-k2.6": [
+        {
+          "instance_id": "631ce8dd-4e38-49aa-8351-0b7ce38cac3d",
+          "tcb_status": "UpToDate",
+          "gpu_verdict": "PASS",
+          "gpus": 8,
+          "nonce_match": true
+        }
+      ],
+      "moonshotai/kimi-k3": [
+        {
+          "instance_id": "85636705-a069-444d-b513-7955360026bc",
+          "tcb_status": "UpToDate",
+          "gpu_verdict": "PASS",
+          "gpus": 8,
+          "nonce_match": true
+        }
+      ]
+    }
+  },
+  "part2_two_account_probes": {
+    "cache_salt_isolation_test": {
+      "qwen/qwen3.8-27b@near-ai/fp8": {
+        "account_a_salt_a": {
+          "http": 200,
+          "ms": 954.1,
+          "provider": "Near AI",
+          "model": "qwen/qwen3.8-27b",
+          "prompt_tokens": 4251,
+          "cached_tokens": 0,
+          "completion_tokens": 4,
+          "cost_usd": 0.00017544
+        },
+        "account_b_salt_b_single_shot": {
+          "http": 200,
+          "ms": 757.2,
+          "provider": "Near AI",
+          "model": "qwen/qwen3.8-27b",
+          "prompt_tokens": 4270,
+          "cached_tokens": 4224,
+          "completion_tokens": 4,
+          "cost_usd": 8.3272e-05
+        },
+        "different_salt_hit_pct": 98.9,
+        "bleeds_despite_different_cache_salt": true
+      },
+      "z-ai/glm-5.3-flash@near-ai/fp8": {
+        "account_a_salt_a": {
+          "http": 200,
+          "ms": 779.5,
+          "provider": "Near AI",
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_tokens": 3401,
+          "cached_tokens": 0,
+          "completion_tokens": 4,
+          "cost_usd": 0.00027408
+        },
+        "account_b_salt_b_single_shot": {
+          "http": 200,
+          "ms": 407.7,
+          "provider": "Near AI",
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_tokens": 3410,
+          "cached_tokens": 3392,
+          "completion_tokens": 4,
+          "cost_usd": 4.4144e-05
+        },
+        "different_salt_hit_pct": 99.5,
+        "bleeds_despite_different_cache_salt": true
+      },
+      "openai/gpt-oss-120b@near-ai/fp4": {
+        "account_a_salt_a": {
+          "http": 200,
+          "ms": 852.2,
+          "provider": "Near AI",
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2977,
+          "cached_tokens": 48,
+          "completion_tokens": 4,
+          "cost_usd": 8.919e-05
+        },
+        "account_b_salt_b_single_shot": {
+          "http": 429,
+          "ms": 232.8,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"openai/gpt-oss-120b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspace"
+        },
+        "different_salt_hit_pct": 0.0,
+        "bleeds_despite_different_cache_salt": false
+      }
+    },
+    "agent_tool_result_bleed_test": {
+      "qwen/qwen3.8-27b@near-ai/fp8": {
+        "account_a": {
+          "http": 200,
+          "ms": 1052.7,
+          "provider": "Near AI",
+          "model": "qwen/qwen3.8-27b",
+          "prompt_tokens": 5728,
+          "cached_tokens": 0,
+          "completion_tokens": 4,
+          "cost_usd": 0.00023452
+        },
+        "account_b_single_shot": {
+          "http": 200,
+          "ms": 892.0,
+          "provider": "Near AI",
+          "model": "qwen/qwen3.8-27b",
+          "prompt_tokens": 5753,
+          "cached_tokens": 4928,
+          "completion_tokens": 4,
+          "cost_usd": 0.000127104
+        },
+        "account_b_cached": 4928,
+        "bleed_pct": 85.7,
+        "tool_result_bled_cross_account": true
+      },
+      "z-ai/glm-5.3-flash@near-ai/fp8": {
+        "account_a": {
+          "http": 200,
+          "ms": 2084.4,
+          "provider": "Near AI",
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_tokens": 4817,
+          "cached_tokens": 0,
+          "completion_tokens": 4,
+          "cost_usd": 0.00038736
+        },
+        "account_b_single_shot": {
+          "http": 200,
+          "ms": 774.3,
+          "provider": "Near AI",
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_tokens": 4832,
+          "cached_tokens": 4800,
+          "completion_tokens": 4,
+          "cost_usd": 6.216e-05
+        },
+        "account_b_cached": 4800,
+        "bleed_pct": 99.3,
+        "tool_result_bled_cross_account": true
+      },
+      "openai/gpt-oss-120b@near-ai/fp4": {
+        "account_a": {
+          "http": 200,
+          "ms": 1370.0,
+          "provider": "Near AI",
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 4017,
+          "cached_tokens": 48,
+          "completion_tokens": 4,
+          "cost_usd": 0.00012039
+        },
+        "account_b_single_shot": {
+          "http": 429,
+          "ms": 293.0,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"openai/gpt-oss-120b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspace"
+        },
+        "account_b_cached": 0,
+        "bleed_pct": 0.0,
+        "tool_result_bled_cross_account": false
+      }
+    },
+    "total_cost_account_a_usd": 0.001281,
+    "total_cost_account_b_usd": 0.000317,
+    "total_cost_usd": 0.001598
+  }
+}
