@@ -76,23 +76,52 @@ def main():
             ck_keys[(hk, nu)] = storage_key("ChildKeys", b2, nu.to_bytes(2, "little"))
 
     mp_keys = {s["netuid"]: storage_key("SubnetMovingPrice", s["netuid"].to_bytes(2, "little")) for s in subnets}
-    kv = query_keys_atomic(list(ck_keys.values()) + list(mp_keys.values()), bh, chunk_size=180)
+    ckb_key = storage_key("CKBurn")
+    kv = query_keys_atomic(list(ck_keys.values()) + list(mp_keys.values()) + [ckb_key], bh, chunk_size=180)
+    ckb_raw = kv.get(ckb_key)
+    ck_burn_pct = round(int.from_bytes(bytes.fromhex(ckb_raw[2:])[:8], "little") / ((1 << 64) - 1) * 100.0, 4) if ckb_raw else 0.0
+
+    # Resolve Owner(child_hk) and ChildkeyTake(child_hk, netuid) to separate same-coldkey per-subnet hotkeys
+    # from TRUE external third-party outsourcing (per opentensor/subtensor run_coinbase.rs:1231).
+    all_chks = set()
+    all_pairs = set()
+    for (phk, nu), sk in ck_keys.items():
+        for _, chk in decode_childkeys(kv.get(sk)):
+            all_chks.add(chk)
+            all_pairs.add((chk, nu))
+    own_ks = {hk: storage_key("Owner", blake2_128_concat(ss58_decode(hk))) for hk in all_chks}
+    ct_ks = {(hk, nu): storage_key("ChildkeyTake", blake2_128_concat(ss58_decode(hk)), nu.to_bytes(2, "little")) for hk, nu in all_pairs}
+    mkv = query_keys_atomic(list(own_ks.values()) + list(ct_ks.values()), bh, chunk_size=180)
+    ck_by_hk = {hk: ss58_encode(bytes.fromhex(mkv[own_ks[hk]][2:])[:32]) for hk in all_chks if mkv.get(own_ks[hk])}
+    ct_by_pair = {
+        (hk, nu): round(int.from_bytes(bytes.fromhex(mkv[ct_ks[(hk, nu)]][2:])[:2], "little") / 65535.0 * 100.0, 2)
+        if mkv.get(ct_ks[(hk, nu)]) else 0.0
+        for hk, nu in all_pairs
+    }
 
     root_outsourcing = []
     full_130_outsourcers_tao = 0.0
     full_130_outsourcers_cnt = 0
+    true_ext_ge90_tao = 0.0
+    true_ext_ge90_cnt = 0
     for rv in top10_root:
         hk = rv["hotkey"]
+        pck = rv["coldkey"]
         any_d, ge50, ge90, to_own, to_tb = 0, 0, 0, 0, 0
+        direct_self, same_ck_sub, true_ext_sub, ext_dt_sub = 0, 0, 0, 0
+        max_ext_ct = 0.0
         for s in subnets:
             nu = s["netuid"]
             ch = decode_childkeys(kv.get(ck_keys[(hk, nu)]))
+            tot = sum(p for p, _ in ch)
             if not ch:
+                direct_self += 1
                 continue
             any_d += 1
-            tot = sum(p for p, _ in ch)
             own_p = sum(p for p, chk in ch if chk == s["owner_hotkey"])
             tb_p = sum(p for p, chk in ch if chk == taobot_hk)
+            same_p = sum(p for p, chk in ch if ck_by_hk.get(chk) == pck)
+            ext_p = sum(p for p, chk in ch if ck_by_hk.get(chk) != pck)
             if tot >= 50.0:
                 ge50 += 1
             if tot >= 90.0:
@@ -101,22 +130,42 @@ def main():
                 to_own += 1
             if tb_p >= 50.0:
                 to_tb += 1
+            if tot < 50.0:
+                direct_self += 1
+            elif same_p >= 50.0:
+                same_ck_sub += 1
+            elif ext_p >= 50.0:
+                true_ext_sub += 1
+                cts = [ct_by_pair.get((chk, nu), 0.0) for p, chk in ch if ck_by_hk.get(chk) != pck and p > 0]
+                if cts and max(cts) > 0:
+                    ext_dt_sub += 1
+                    max_ext_ct = max(max_ext_ct, max(cts))
         if ge90 == len(subnets):
             full_130_outsourcers_cnt += 1
             full_130_outsourcers_tao += rv["root_stake_tao"]
+        if true_ext_sub >= 90:
+            true_ext_ge90_cnt += 1
+            true_ext_ge90_tao += rv["root_stake_tao"]
+        ptake = rv["delegate_take_pct"]
+        max_combined_take = round((1.0 - (1.0 - ptake / 100.0) * (1.0 - max_ext_ct / 100.0)) * 100.0, 2)
         root_outsourcing.append({
             "rank": rv["rank"],
             "uid": rv["uid"],
             "delegate_name": rv["delegate_name"],
             "hotkey": hk,
+            "coldkey": pck,
             "root_stake_tao": rv["root_stake_tao"],
             "root_stake_share_pct": rv["root_stake_share_pct"],
-            "delegate_take_pct": rv["delegate_take_pct"],
-            "subnets_delegating_any": any_d,
-            "subnets_delegating_ge50pct": ge50,
+            "delegate_take_pct": ptake,
+            "subnets_direct_self": direct_self,
+            "subnets_same_coldkey_hotkeys": same_ck_sub,
+            "subnets_true_external_outsourced": true_ext_sub,
             "subnets_delegating_ge90pct": ge90,
             "subnets_direct_to_owner_ge50pct": to_own,
             "subnets_direct_to_taobot_ge50pct": to_tb,
+            "external_double_tax_subnets": ext_dt_sub,
+            "max_external_childkey_take_pct": max_ext_ct,
+            "max_combined_effective_take_pct": max_combined_take,
         })
 
     # Phase 2: Verified Hidden Non-Owner Burn/Payout Accounting (Miner 41% slice = alpha_out * 0.50)
@@ -183,10 +232,14 @@ def main():
         "total_cost_usd": 0.0,
         "finney_block": blk,
         "top10_root_childkey_outsourcing": {
+            "ck_burn_pct_on_chain": ck_burn_pct,
+            "same_coldkey_fee_exemption_ref": "opentensor/subtensor pallets/subtensor/src/coinbase/run_coinbase.rs:1231 (if parent_owner != childkey_owner)",
             "top10_root_stake_share_pct": root_d["root_sn0_oligarchy"]["concentration_pct"]["top10"],
-            "validators_outsourcing_all_130_subnets_ge90pct_count": full_130_outsourcers_cnt,
-            "validators_outsourcing_all_130_subnets_tao": round(full_130_outsourcers_tao, 2),
-            "validators_outsourcing_all_130_subnets_pct_of_root": round(100.0 * full_130_outsourcers_tao / max(tot_root, 1.0), 2),
+            "validators_delegating_all_130_subnets_ge90pct_count": full_130_outsourcers_cnt,
+            "validators_delegating_all_130_subnets_tao": round(full_130_outsourcers_tao, 2),
+            "validators_true_external_ge90_subnets_count": true_ext_ge90_cnt,
+            "validators_true_external_ge90_subnets_tao": round(true_ext_ge90_tao, 2),
+            "validators_true_external_ge90_subnets_pct_of_root": round(100.0 * true_ext_ge90_tao / max(tot_root, 1.0), 2),
             "top10_detail": root_outsourcing,
         },
         "verified_miner_slice_burn_accounting": {
@@ -214,10 +267,10 @@ def main():
     vb = report["verified_miner_slice_burn_accounting"]
     md = report["moving_price_divergence"]
     print(f"\nSaved -> {OUT_PATH} ({report['elapsed_seconds']}s)")
-    print(f"Top-10 Root validators outsourcing ALL 130/130 subnets (>=90%): {ro['validators_outsourcing_all_130_subnets_ge90pct_count']}/10 holding {ro['validators_outsourcing_all_130_subnets_tao']:,.0f} TAO ({ro['validators_outsourcing_all_130_subnets_pct_of_root']}% of ALL Root SN0!)")
+    print(f"Top-10 Root validators TRUE-EXTERNAL outsourcing >=90/130 subnets: {ro['validators_true_external_ge90_subnets_count']}/10 holding {ro['validators_true_external_ge90_subnets_tao']:,.0f} TAO ({ro['validators_true_external_ge90_subnets_pct_of_root']}% of ALL Root SN0!) | CKBurn={ro['ck_burn_pct_on_chain']}%")
     for r in root_outsourcing:
         nm = r["delegate_name"] or f"UID{r['uid']}"
-        print(f"  #{r['rank']:2d} {nm:20s} ({r['root_stake_share_pct']:5.2f}%, take={r['delegate_take_pct']:4.1f}%): >=90%={r['subnets_delegating_ge90pct']:3d}/130 | own={r['subnets_direct_to_owner_ge50pct']:2d} | taobot={r['subnets_direct_to_taobot_ge50pct']:2d}")
+        print(f"  #{r['rank']:2d} {nm:20s} ({r['root_stake_share_pct']:5.2f}%, take={r['delegate_take_pct']:4.1f}%): self={r['subnets_direct_self']:2d} | same_ck={r['subnets_same_coldkey_hotkeys']:3d} | TRUE_EXT={r['subnets_true_external_outsourced']:3d}/130 | own={r['subnets_direct_to_owner_ge50pct']:2d} | tb={r['subnets_direct_to_taobot_ge50pct']:2d} | ext_2x={r['external_double_tax_subnets']:2d} (max={r['max_combined_effective_take_pct']:5.2f}%)")
     print(f"Verified Miner Burn/Payout Total: {vb['combined_verified_burn_and_owner_miner_pct']}% ({vb['combined_verified_burn_and_owner_miner_tao_day']:,.1f}/{vb['total_miner_slice_tao_day']:,.1f} TAO/d) = {vb['direct_owner_coldkey_miner_pct']}% direct owner + {vb['four_verified_hidden_burn_subnets_pct']}% across 4 verified non-owner burn subnets!")
     print(f"MovingPrice: {md['trading_below_ema_count']}/{md['subnets_checked']} ({md['trading_below_ema_pct']}%) trading BELOW on-chain EMA!")
 
