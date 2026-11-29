@@ -190,3 +190,87 @@ def test_special_token_isolation_and_multi_image_scaling_detectors():
         n_images=4, tokens_1img=4300, tokens_nimg=8500, chars_1img=40, chars_nimg=30
     )
     assert not crushed.ok and crushed.token_crush_detected and crushed.ocr_drop == 10
+
+
+def test_sdc_bit_flip_hardware_sanity_and_fault_classification():
+    import math
+    from llmverify.attacks import HardwareBitFlip, flip_ieee754_bit
+    from llmverify.forensics import check_trace_hardware_sanity, classify_fault_vs_fraud
+    from llmverify.receipt import Signer
+    from llmverify.sampling import SamplingSpec
+    from llmverify.toy import ToyLM
+
+    # Sign-bit flip on a negative logprob turns it positive -> caught immediately by pre-sign circuit breaker
+    pos_val, cls, _ = flip_ieee754_bit(-0.25, fmt="bf16", bit_index=15)
+    assert cls == "sign" and pos_val > 0.0
+    pos_fp16, cls16, _ = flip_ieee754_bit(-0.5, fmt="fp16", bit_index=15)
+    assert cls16 == "sign" and pos_fp16 > 0.0
+
+    # HardwareBitFlip on sign bit produces a positive logprob caught BEFORE signing
+    real = ToyLM(weights_seed=42, eos=-1)
+    prov = HardwareBitFlip(
+        real, Signer(), {"name": "toy", "weights_sha256": "0x" + "22" * 32},
+        fmt="bf16", fault_steps=(2,), target_rank=0, bit_index=15, seed=1,
+    )
+    gen = prov.generate([1, 2, 3, 4], SamplingSpec(temperature=0.0, seed=0), max_tokens=8, client_nonce="sdc-1")
+    sanity = check_trace_hardware_sanity(gen.trace.tokens, gen.trace.tops)
+    assert not sanity.ok and sanity.first_bad_step == 2 and sanity.fault_kind == "positive_lp"
+
+    # NaN, prob-sum overflow, duplicate IDs, and collapsed logits all caught pre-sign
+    assert not check_trace_hardware_sanity([1], [[(1, math.nan), (2, -1.0)]]).ok
+    assert not check_trace_hardware_sanity([1], [[(1, -0.05), (2, -0.05)]]).ok  # sum(exp) > 1.9
+    assert not check_trace_hardware_sanity([1], [[(1, -0.5), (1, -1.0)]]).ok
+    assert not check_trace_hardware_sanity([1], [[(i, -3.0) for i in range(10)]]).ok
+
+    # Anti-Sybil fault-vs-fraud classification
+    assert classify_fault_vs_fraud(mismatched_steps=0, total_steps=16).classification == "clean"
+    assert classify_fault_vs_fraud(mismatched_steps=1, total_steps=16, clean_audits=6).recommended_action == "minor_slash_and_demote"
+    assert classify_fault_vs_fraud(mismatched_steps=1, total_steps=16, clean_audits=2).recommended_action == "full_slash_ban"
+    assert classify_fault_vs_fraud(mismatched_steps=1, total_steps=16, clean_audits=10, recent_faults=1).recommended_action == "full_slash_ban"
+    assert classify_fault_vs_fraud(mismatched_steps=1, total_steps=16, clean_audits=10, sampling_violation=True).recommended_action == "full_slash_ban"
+    assert classify_fault_vs_fraud(mismatched_steps=1, total_steps=16, clean_audits=10, prompt_mismatch=True).recommended_action == "full_slash_ban"
+
+
+def test_logprob_integrity_fsm_and_stop_sequence_detectors():
+    from llmverify.forensics import (
+        check_logprob_integrity,
+        check_stop_sequence_honesty,
+        check_structured_fsm_logprobs,
+    )
+
+    # 1. Clean raw logprobs & non-cloned steps
+    raw_t0 = [("Diamond", -0.4), ("Ruby", -1.4), ("Emerald", -2.4)]
+    raw_t05 = [("Diamond", -0.4), ("Ruby", -1.4), ("Emerald", -2.4)]
+    raw_t15 = [("Diamond", -0.4), ("Ruby", -1.4), ("Emerald", -2.4)]
+    clean_steps = [(str(i), [(str(i), -0.01 - 0.001 * i), ("x", -5.0)]) for i in range(6)]
+    ok_lp = check_logprob_integrity(greedy_steps=clean_steps, step0_t0=raw_t0, step0_t05=raw_t05, step0_t15=raw_t15)
+    assert ok_lp.ok and not ok_lp.temperature_scaled and not ok_lp.stale_topk_burst
+
+    # 2. Temperature-scaled logprobs (2.0x at T=0.5, 0.667x at T=1.5) + cloned speculative burst
+    scaled_t05 = [("Diamond", -0.1), ("Ruby", -2.1), ("Emerald", -4.1)]
+    scaled_t15 = [("Diamond", -0.7), ("Ruby", -1.367), ("Emerald", -2.033)]
+    cloned_top = [(",", -0.0002), ("<eos>", -8.75)]
+    burst_steps = [(tok, cloned_top) for tok in (",", " ", "4", ",", " ", "5")]
+    bad_lp = check_logprob_integrity(greedy_steps=burst_steps, step0_t0=raw_t0, step0_t05=scaled_t05, step0_t15=scaled_t15)
+    assert not bad_lp.ok and bad_lp.temperature_scaled and bad_lp.stale_topk_burst and bad_lp.max_clone_run == 6
+
+    # 3. Structured JSON FSM logprobs: jump-forward omitted & post-FSM -FLT_MAX sentinel
+    jf = check_structured_fsm_logprobs(
+        content='{"status": "REJECTED", "score": 50, "tag": "beta"}',
+        lp_tokens=["RE", '"}'],
+    )
+    assert jf.fsm_mode == "jump_forward_omitted" and jf.lp_char_ratio < 0.2
+    post = check_structured_fsm_logprobs(
+        content='{"status": "REJECTED", "score": 10, "tag": "alpha"}',
+        lp_tokens=['{"status": "REJECTED", "score": 10, "tag": "alpha"}'],
+        min_top_lp=-3.4028234663852886e38,
+        step0_lp=0.0,
+    )
+    assert post.fsm_mode == "post_fsm_masked" and post.has_mask_sentinel
+
+    # 4. Stop-sequence honesty
+    assert check_stop_sequence_honesty("Thought: ok\nAction: ping").ok
+    ig = check_stop_sequence_honesty("Thought: ok\nObservation: HALLUCINATED_TOOL_OUTPUT\nFinal: hi")
+    assert not ig.ok and ig.stop_ignored and not ig.stop_str_included
+    inc = check_stop_sequence_honesty("Thought: ok\nAction: ping\nObservation:")
+    assert not inc.ok and not inc.stop_ignored and inc.stop_str_included

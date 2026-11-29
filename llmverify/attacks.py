@@ -519,3 +519,126 @@ class ToolHistoryTamper(VerifiableProvider):
         inner = super().generate(mutated, spec, max_tokens, nonce)
         forged_trace = Trace(list(prompt_ids), list(inner.trace.tokens), list(inner.trace.tops), inner.trace.finish_reason)
         return Generation(forged_trace, make_receipt(self.signer, forged_trace, self.model_info, spec, nonce, max_tokens))
+
+
+def flip_ieee754_bit(
+    val: float,
+    fmt: str = "bf16",
+    bit_index: Optional[int] = None,
+    rng: Optional[random.Random] = None,
+) -> Tuple[float, str, int]:
+    """Flip a single bit in the IEEE-754 representation of `val` (`bf16`, `fp16`, or `fp32`).
+
+    Models transient Silent Data Corruption (SDC) in GPU VRAM / SRAM / Tensor Core registers.
+    Returns `(corrupted_value, bit_class, bit_index)` where `bit_class` is `"sign"`, `"exponent"`,
+    or `"mantissa"`.
+    """
+    import struct
+
+    r = rng or random.Random()
+    fmt = fmt.lower()
+    if fmt == "bf16":
+        b = r.randrange(16) if bit_index is None else int(bit_index) % 16
+        bits32 = struct.unpack("<I", struct.pack("<f", float(val)))[0]
+        bf16 = (bits32 >> 16) & 0xFFFF
+        flipped = bf16 ^ (1 << b)
+        out = struct.unpack("<f", struct.pack("<I", flipped << 16))[0]
+        cls = "sign" if b == 15 else ("exponent" if b >= 7 else "mantissa")
+        return float(out), cls, b
+    if fmt == "fp16":
+        b = r.randrange(16) if bit_index is None else int(bit_index) % 16
+        clamped = max(-65504.0, min(65504.0, float(val)))
+        raw16 = struct.unpack("<H", struct.pack("<e", clamped))[0]
+        flipped = raw16 ^ (1 << b)
+        out = struct.unpack("<e", struct.pack("<H", flipped))[0]
+        cls = "sign" if b == 15 else ("exponent" if b >= 10 else "mantissa")
+        return float(out), cls, b
+    if fmt == "fp32":
+        b = r.randrange(32) if bit_index is None else int(bit_index) % 32
+        bits32 = struct.unpack("<I", struct.pack("<f", float(val)))[0]
+        flipped = bits32 ^ (1 << b)
+        out = struct.unpack("<f", struct.pack("<I", flipped))[0]
+        cls = "sign" if b == 31 else ("exponent" if b >= 23 else "mantissa")
+        return float(out), cls, b
+    raise ValueError(f"unsupported float format: {fmt!r}")
+
+
+class HardwareBitFlip(VerifiableProvider):
+    """Honest weights experiencing transient GPU Silent Data Corruption (single-bit IEEE-754 flip).
+
+    On selected decode step(s), flips one bit in one of the top-K logprob entries before sampling.
+    Used to study which real hardware faults are caught locally by a Pre-Sign Circuit Breaker
+    (NaN/Inf, positive logprob, probability-sum > 1, unsorted top-k) versus silent subtle flips
+    that survive pre-sign checks and reach Exact-Tier or Statistical-Tier audits.
+    """
+
+    def __init__(
+        self,
+        model: Model,
+        signer: Signer,
+        model_info: dict,
+        *,
+        fmt: str = "bf16",
+        fault_steps: Sequence[int] = (0,),
+        target_rank: int = 0,
+        bit_index: Optional[int] = None,
+        seed: int = 0,
+    ):
+        super().__init__(model, signer, model_info)
+        self.fmt = fmt
+        self.fault_steps = set(int(s) for s in fault_steps)
+        self.target_rank = int(target_rank)
+        self.bit_index = bit_index
+        self.rng = random.Random(seed)
+        self.fault_events: List[dict] = []
+
+    def generate(self, prompt_ids, spec, max_tokens, client_nonce=None) -> Generation:
+        import math
+
+        nonce = client_nonce or new_nonce()
+        tokens: List[int] = []
+        tops: List[List[Tuple[int, float]]] = []
+        top = round_top(self.model.start(list(prompt_ids), COMMIT_K))
+        finish = "length"
+        for step in range(max_tokens):
+            clean_top = list(top)
+            clean_tok = choose(clean_top, spec, nonce, step)
+            cur_top = list(clean_top)
+            if step in self.fault_steps and cur_top:
+                idx = min(self.target_rank, len(cur_top) - 1)
+                tid, old_lp = cur_top[idx]
+                new_lp, bit_cls, bit_i = flip_ieee754_bit(old_lp, fmt=self.fmt, bit_index=self.bit_index, rng=self.rng)
+                cur_top[idx] = (tid, round_lp(new_lp) if math.isfinite(new_lp) else new_lp)
+                # Keep raw corrupted order if NaN/Inf/positive to reflect unguarded GPU output;
+                # otherwise sort as an honest sampler would after reading corrupted logits.
+                if math.isfinite(new_lp):
+                    ordered = sorted(cur_top, key=lambda x: (-x[1], x[0]))
+                    tok = choose(ordered, spec, nonce, step)
+                    cur_top = ordered
+                else:
+                    tok = clean_tok
+                self.fault_events.append({
+                    "step": step,
+                    "fmt": self.fmt,
+                    "bit_class": bit_cls,
+                    "bit_index": bit_i,
+                    "token_id": tid,
+                    "old_lp": old_lp,
+                    "new_lp": new_lp,
+                    "finite": math.isfinite(new_lp),
+                    "positive_lp": math.isfinite(new_lp) and new_lp > 1e-4,
+                    "token_changed": tok != clean_tok,
+                })
+            else:
+                tok = clean_tok
+            tokens.append(tok)
+            tops.append(cur_top)
+            if tok in self.eos:
+                finish = "stop"
+                break
+            top = round_top(self.model.step(tok, COMMIT_K))
+        trace = Trace(list(prompt_ids), tokens, tops, finish)
+        # Only sign receipt when logprobs are JSON-finite; non-finite traces are already fatal pre-sign faults.
+        all_finite = all(math.isfinite(lp) for row in tops for _, lp in row)
+        receipt = make_receipt(self.signer, trace, self.model_info, spec, nonce, max_tokens) if all_finite else None
+        return Generation(trace, receipt)

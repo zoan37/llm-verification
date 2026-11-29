@@ -430,3 +430,304 @@ def check_multi_image_scaling(
         ocr_drop=drop,
         problems=problems,
     )
+
+
+@dataclass
+class TraceHardwareSanityResult:
+    ok: bool
+    checked_steps: int
+    first_bad_step: Optional[int] = None
+    fault_kind: Optional[str] = None
+    problems: List[str] = field(default_factory=list)
+
+
+def check_trace_hardware_sanity(
+    tokens: Sequence[int],
+    tops: Sequence[Sequence[Tuple[int, float]]],
+    lps: Optional[Sequence[Optional[float]]] = None,
+    *,
+    max_prob_sum: float = 1.05,
+    max_positive_lp: float = 1e-4,
+    min_distinct_top_lps: int = 2,
+) -> TraceHardwareSanityResult:
+    """Fast (<1 ms) Pre-Sign Hardware Circuit Breaker for cooperative inference providers.
+
+    Inspects a freshly generated trace BEFORE signing a receipt/commitment to catch obvious
+    GPU/VRAM hardware faults (NaN/Inf, sign-bit flip -> positive logprob, probability-sum > 1,
+    duplicate or unsorted token rows, or collapsed all-equal logit rows). Aborting before signing
+    prevents an honest host with failing silicon from signing slashable cryptographic evidence.
+    """
+    import math
+
+    if len(tokens) != len(tops):
+        return TraceHardwareSanityResult(
+            ok=False, checked_steps=0, first_bad_step=0, fault_kind="length_mismatch",
+            problems=[f"tokens/tops length mismatch ({len(tokens)} vs {len(tops)})"],
+        )
+    if lps is not None and len(lps) != len(tokens):
+        return TraceHardwareSanityResult(
+            ok=False, checked_steps=0, first_bad_step=0, fault_kind="length_mismatch",
+            problems=[f"tokens/lps length mismatch ({len(tokens)} vs {len(lps)})"],
+        )
+
+    for step, (tok, top) in enumerate(zip(tokens, tops)):
+        if lps is not None and lps[step] is not None:
+            clp = float(lps[step])
+            if not math.isfinite(clp):
+                return TraceHardwareSanityResult(
+                    ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="non_finite_lp",
+                    problems=[f"step {step}: non-finite chosen logprob ({clp})"],
+                )
+            if clp > max_positive_lp:
+                return TraceHardwareSanityResult(
+                    ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="positive_lp",
+                    problems=[f"step {step}: positive chosen logprob ({clp:.4f} > {max_positive_lp})"],
+                )
+        if not top:
+            continue
+        seen: set = set()
+        prev_lp: Optional[float] = None
+        prob_sum = 0.0
+        distinct_lps: set = set()
+        for tid, lp in top:
+            tid_i = int(tid)
+            lp_f = float(lp)
+            if not math.isfinite(lp_f):
+                return TraceHardwareSanityResult(
+                    ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="non_finite_lp",
+                    problems=[f"step {step}: non-finite top-k logprob for token {tid_i} ({lp_f})"],
+                )
+            if lp_f > max_positive_lp:
+                return TraceHardwareSanityResult(
+                    ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="positive_lp",
+                    problems=[f"step {step}: positive logprob {lp_f:.4f} for token {tid_i} (likely sign/exponent bit-flip)"],
+                )
+            if tid_i in seen:
+                return TraceHardwareSanityResult(
+                    ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="duplicate_token_id",
+                    problems=[f"step {step}: duplicate token id {tid_i} in top-k"],
+                )
+            seen.add(tid_i)
+            if prev_lp is not None and lp_f > prev_lp + 1e-4:
+                return TraceHardwareSanityResult(
+                    ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="unsorted_topk",
+                    problems=[f"step {step}: unsorted top-k logprobs ({lp_f:.4f} > {prev_lp:.4f})"],
+                )
+            prev_lp = lp_f
+            prob_sum += math.exp(lp_f)
+            distinct_lps.add(round(lp_f, 4))
+        if prob_sum > max_prob_sum:
+            return TraceHardwareSanityResult(
+                ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="prob_sum_overflow",
+                problems=[f"step {step}: top-k probability sum {prob_sum:.4f} > {max_prob_sum} (corrupted softmax/exponent)"],
+            )
+        if len(top) >= 8 and len(distinct_lps) < min_distinct_top_lps:
+            return TraceHardwareSanityResult(
+                ok=False, checked_steps=step + 1, first_bad_step=step, fault_kind="collapsed_logits",
+                problems=[f"step {step}: degenerate collapsed top-k ({len(distinct_lps)} distinct logprob across {len(top)} entries)"],
+            )
+    return TraceHardwareSanityResult(ok=True, checked_steps=len(tokens))
+
+
+@dataclass
+class FaultClassificationResult:
+    classification: str  # "clean" | "isolated_hw_fault" | "unestablished_or_repeat_fraud" | "deliberate_fraud"
+    recommended_action: str  # "pass" | "minor_slash_and_demote" | "full_slash_ban"
+    reason: str
+
+
+def classify_fault_vs_fraud(
+    *,
+    mismatched_steps: int,
+    total_steps: int,
+    sampling_violation: bool = False,
+    prompt_mismatch: bool = False,
+    clean_audits: int = 0,
+    recent_faults: int = 0,
+    min_clean_audits: int = 5,
+) -> FaultClassificationResult:
+    """Anti-Sybil classifier distinguishing a first-time transient hardware fault from deliberate fraud.
+
+    - `sampling_violation` or `prompt_mismatch` -> always `deliberate_fraud` (cannot arise from logit SDC).
+    - `recent_faults > 0` or `clean_audits < min_clean_audits` -> `unestablished_or_repeat_fraud`
+      (blocks Sybil fresh-node abuse and repeated flaky serving).
+    - Otherwise (established clean host, first fault, valid sampling compliance) -> `isolated_hw_fault`
+      (minor non-nuking slash + immediate Exact-Tier demotion & pause for hardware inspection).
+    """
+    if mismatched_steps <= 0 and not sampling_violation and not prompt_mismatch:
+        return FaultClassificationResult("clean", "pass", "no mismatch detected")
+    if prompt_mismatch:
+        return FaultClassificationResult("deliberate_fraud", "full_slash_ban", "signed prompt tokens do not match request")
+    if sampling_violation:
+        return FaultClassificationResult("deliberate_fraud", "full_slash_ban", "chosen token violated deterministic sampling rule")
+    if recent_faults > 0:
+        return FaultClassificationResult(
+            "unestablished_or_repeat_fraud", "full_slash_ban",
+            f"repeat mismatch ({recent_faults} prior fault(s) in repeat window)",
+        )
+    if clean_audits < min_clean_audits:
+        return FaultClassificationResult(
+            "unestablished_or_repeat_fraud", "full_slash_ban",
+            f"insufficient clean history ({clean_audits} < {min_clean_audits} clean audits; Sybil guard)",
+        )
+    return FaultClassificationResult(
+        "isolated_hw_fault", "minor_slash_and_demote",
+        f"first mismatch on established host ({clean_audits} clean audits; {mismatched_steps}/{max(1, total_steps)} steps)",
+    )
+
+
+@dataclass
+class LogprobIntegrityResult:
+    ok: bool
+    temperature_scaled: bool
+    stale_topk_burst: bool
+    cloned_steps: int
+    max_clone_run: int
+    gap_ratio_t05: Optional[float] = None
+    gap_ratio_t15: Optional[float] = None
+    problems: List[str] = field(default_factory=list)
+
+
+def check_logprob_integrity(
+    *,
+    greedy_steps: Sequence[Tuple[str, Sequence[Tuple[str, float]]]],
+    step0_t0: Optional[Sequence[Tuple[str, float]]] = None,
+    step0_t05: Optional[Sequence[Tuple[str, float]]] = None,
+    step0_t15: Optional[Sequence[Tuple[str, float]]] = None,
+    min_cloned_steps: int = 3,
+) -> LogprobIntegrityResult:
+    """Detect two production logprob-corrupting serving bugs:
+      1. Speculative-decoding stale/cloned `top_logprobs` bursts (same top-k array stamped across consecutive tokens).
+      2. Temperature-scaled logprobs (`processed_logprobs` instead of `raw_logprobs`: ~2.0x gap at T=0.5, ~0.67x at T=1.5).
+    """
+    cloned = 0
+    max_run = 0
+    cur_run = 1
+    prev_sig = None
+    prev_tok = None
+    for tok, tops in greedy_steps:
+        if not tops:
+            prev_sig = None
+            cur_run = 1
+            continue
+        sig = tuple((str(t), round(float(lp), 6)) for t, lp in tops[:5])
+        if prev_sig is not None and sig == prev_sig and str(tok) != str(prev_tok):
+            cloned += 1
+            cur_run += 1
+            max_run = max(max_run, cur_run)
+        else:
+            cur_run = 1
+        prev_sig = sig
+        prev_tok = tok
+
+    def _med_gap_ratio(a: Optional[Sequence[Tuple[str, float]]], b: Optional[Sequence[Tuple[str, float]]]) -> Optional[float]:
+        if not a or not b:
+            return None
+        ma, mb = dict(a), dict(b)
+        common = [t for t in ma if t in mb]
+        if len(common) < 2:
+            return None
+        top_t = common[0]
+        ratios = []
+        for t in common[1:]:
+            ga = ma[top_t] - ma[t]
+            gb = mb[top_t] - mb[t]
+            if ga > 0.25 and gb > 0.05:
+                ratios.append(gb / ga)
+        return round(sorted(ratios)[len(ratios) // 2], 3) if ratios else None
+
+    r05 = _med_gap_ratio(step0_t0, step0_t05)
+    r15 = _med_gap_ratio(step0_t0, step0_t15)
+    temp_scaled = bool(
+        (r05 is not None and r15 is not None and r05 > 1.45 and r15 < 0.80)
+        or (r05 is not None and r05 > 1.65)
+        or (r15 is not None and r15 < 0.75)
+    )
+    stale = cloned >= min_cloned_steps
+    problems: List[str] = []
+    if stale:
+        problems.append(f"stale cloned top_logprobs burst ({cloned} cloned steps, max run={max_run})")
+    if temp_scaled:
+        problems.append(f"temperature-scaled logprobs detected (T=0.5 ratio={r05}, T=1.5 ratio={r15}; expected ~1.0)")
+    return LogprobIntegrityResult(
+        ok=not problems,
+        temperature_scaled=temp_scaled,
+        stale_topk_burst=stale,
+        cloned_steps=cloned,
+        max_clone_run=max_run,
+        gap_ratio_t05=r05,
+        gap_ratio_t15=r15,
+        problems=problems,
+    )
+
+
+@dataclass
+class StructuredFsmLogprobResult:
+    ok: bool
+    fsm_mode: str  # "pre_fsm_unmasked" | "post_fsm_masked" | "jump_forward_omitted" | "no_logprobs"
+    lp_char_ratio: float
+    has_mask_sentinel: bool
+    schema_violations: List[str] = field(default_factory=list)
+    problems: List[str] = field(default_factory=list)
+
+
+def check_structured_fsm_logprobs(
+    *,
+    content: str,
+    lp_tokens: Sequence[str] = (),
+    min_top_lp: float = 0.0,
+    step0_lp: Optional[float] = None,
+    schema_violations: Sequence[str] = (),
+) -> StructuredFsmLogprobResult:
+    """Classify structured-output FSM logprob behavior (pre-FSM vs post-FSM `-FLT_MAX` vs jump-forward omission)."""
+    viols = list(schema_violations)
+    has_sentinel = float(min_top_lp) <= -1000.0
+    if not lp_tokens:
+        mode = "no_logprobs"
+        ratio = 0.0
+    else:
+        ratio = round(len("".join(lp_tokens)) / max(1, len(content)), 3) if content else 1.0
+        if content and len(content) >= 20 and ratio < 0.75:
+            mode = "jump_forward_omitted"
+        elif has_sentinel or (step0_lp is not None and abs(float(step0_lp)) <= 1e-4):
+            mode = "post_fsm_masked"
+        else:
+            mode = "pre_fsm_unmasked"
+    problems = list(viols)
+    if mode == "jump_forward_omitted":
+        problems.append(f"jump-forward FSM omitted logprobs for {(1.0 - ratio) * 100:.0f}% of reply text (ratio={ratio})")
+    if has_sentinel:
+        problems.append(f"post-FSM masked sentinel logprob ({min_top_lp:.3g} <= -1000) risks int32/metric overflow")
+    return StructuredFsmLogprobResult(
+        ok=not viols,
+        fsm_mode=mode,
+        lp_char_ratio=ratio,
+        has_mask_sentinel=has_sentinel,
+        schema_violations=viols,
+        problems=problems,
+    )
+
+
+@dataclass
+class StopSequenceResult:
+    ok: bool
+    stop_ignored: bool
+    stop_str_included: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def check_stop_sequence_honesty(
+    reply_text: str,
+    *,
+    stop_seq: str = "Observation:",
+    forbidden_after: str = "HALLUCINATED_TOOL_OUTPUT",
+) -> StopSequenceResult:
+    """Detect endpoints that ignore `stop` sequences or illegally include the stop string in output."""
+    ignored = forbidden_after in (reply_text or "")
+    included = (not ignored) and (stop_seq in (reply_text or ""))
+    problems: List[str] = []
+    if ignored:
+        problems.append(f"stop sequence {stop_seq!r} ignored (emitted {forbidden_after!r})")
+    if included:
+        problems.append(f"stop sequence {stop_seq!r} leaked into output text (violates OpenAI strip spec)")
+    return StopSequenceResult(ok=not problems, stop_ignored=ignored, stop_str_included=included, problems=problems)

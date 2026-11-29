@@ -1,0 +1,79 @@
+{
+  "formats": {
+    "bf16": {
+      "total_trials": 512,
+      "harmless_exact_match": 0,
+      "caught_pre_sign": 171,
+      "escaped_pre_sign_silent": 341,
+      "pre_sign_catch_rate_of_harmful": 0.334,
+      "escaped_token_changed": 70,
+      "escaped_token_unchanged": 271,
+      "escaped_median_mismatched_steps": 1,
+      "escaped_mean_span_regret": 0.002611,
+      "by_bit_class": {
+        "mantissa": {
+          "total": 224,
+          "harmless": 0,
+          "caught_pre_sign": 7,
+          "escaped": 217,
+          "token_changed": 30
+        },
+        "exponent": {
+          "total": 256,
+          "harmless": 0,
+          "caught_pre_sign": 132,
+          "escaped": 124,
+          "token_changed": 40
+        },
+        "sign": {
+          "total": 32,
+          "harmless": 0,
+          "caught_pre_sign": 32,
+          "escaped": 0,
+          "token_changed": 0
+        }
+      }
+    },
+    "fp16": {
+      "total_trials": 512,
+      "harmless_exact_match": 0,
+      "caught_pre_sign": 123,
+      "escaped_pre_sign_silent": 389,
+      "pre_sign_catch_rate_of_harmful": 0.2402,
+      "escaped_token_changed": 53,
+      "escaped_token_unchanged": 336,
+      "escaped_median_mismatched_steps": 1,
+      "escaped_mean_span_regret": 0.002116,
+      "by_bit_class": {
+        "mantissa": {
+          "total": 320,
+          "harmless": 0,
+          "caught_pre_sign": 7,
+          "escaped": 313,
+          "token_changed": 28
+        },
+        "exponent": {
+          "total": 160,
+          "harmless": 0,
+          "caught_pre_sign": 84,
+          "escaped": 76,
+          "token_changed": 25
+        },
+        "sign": {
+          "total": 32,
+          "harmless": 0,
+          "caught_pre_sign": 32,
+          "escaped": 0,
+          "token_changed": 0
+        }
+      }
+    }
+  },
+  "swap_model_baseline": {
+    "prompts": 16,
+    "span_len": 16,
+    "mean_mismatched_steps": 15.62,
+    "min_mismatched_steps": 10,
+    "mean_span_regret": 0.299245
+  }
+}

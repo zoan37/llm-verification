@@ -1,0 +1,2916 @@
+{
+  "timestamp_utc": "2026-11-29T06:02:12.046845+00:00",
+  "models": [
+    "qwen/qwen3.8-27b",
+    "deepseek/deepseek-v4.1-flash",
+    "openai/gpt-oss-120b",
+    "google/gemma-4-26b-a4b-it"
+  ],
+  "total_probed": 84,
+  "total_spend_usd": 0.006333,
+  "results": [
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "darkbloom/fp4",
+      "provider": "Darkbloom",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 0.000102,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "pre_fsm_unmasked",
+        "lp_steps_count": 15,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -11.814547,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.45728,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.4573
+          ],
+          [
+            "I",
+            -1.8323
+          ],
+          [
+            "{",
+            -2.0823
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.41852
+      },
+      "raw_preview": "{\"status\":\"VERIFIED\",\"score\":10,\"tag\":\"alpha\"}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "chutes/fp8",
+      "provider": "Chutes",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 3.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "provider": "Near AI",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.172,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.20141,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2014
+          ],
+          [
+            "{\"",
+            -1.7014
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.3595
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "ionstream/fp8",
+      "provider": "Ionstream",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000154,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.172,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.4028234663852886e+38,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.26619,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2662
+          ],
+          [
+            "{\"",
+            -1.4537
+          ],
+          [
+            "!",
+            -3.4028234663852886e+38
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.35417
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modal",
+      "provider": "Modal",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 0.000181,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 50,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.4028234663852886e+38,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.26619,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2662
+          ],
+          [
+            "{\"",
+            -1.4537
+          ],
+          [
+            "!",
+            -3.4028234663852886e+38
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.3521
+      },
+      "raw_preview": "{\n  \"score\": 50,\n  \"status\": \"REJECTED\",\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/flex",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000107,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "pre_fsm_unmasked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -20.468753814697266,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.21311,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2131
+          ],
+          [
+            "{\"",
+            -1.6506
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.31396
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "wafer/fp8",
+      "provider": "Wafer",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000167,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.169,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.4028234663852886e+38,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.25193,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2519
+          ],
+          [
+            "{\"",
+            -1.5019
+          ],
+          [
+            "!",
+            -3.4028234663852886e+38
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.25199
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "pearl-research/fp8",
+      "provider": "Pearl Research",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.00014,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.172,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.16973,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.1697
+          ],
+          [
+            "{\"",
+            -1.8572
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.31392
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000125,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.172,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.25193,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2519
+          ],
+          [
+            "{\"",
+            -1.5019
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.29029
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "tenstorrent/fp8",
+      "provider": "Tenstorrent",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 3.8e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 10, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 6.4e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modelrun/fp4",
+      "provider": "ModelRun",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 6.3e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 10, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fp8",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000177,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "pre_fsm_unmasked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -20.468753814697266,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.21311,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2131
+          ],
+          [
+            "{\"",
+            -1.6506
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.31396
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "akashml/fp8",
+      "provider": "AkashML",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000175,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.22541,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2254
+          ],
+          [
+            "{\"",
+            -1.6004
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.31526
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "parasail/fp8",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000193,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.21311,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2131
+          ],
+          [
+            "{\"",
+            -1.6506
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.31921
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "coreweave/fp8",
+      "provider": "CoreWeave",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000271,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "jump_forward_omitted",
+        "lp_steps_count": 8,
+        "lp_char_ratio": 0.155,
+        "jump_forward_omitted": true,
+        "has_mask_sentinel": false,
+        "min_top_lp": -19.04688262939453,
+        "schema_step0_tok": "\n",
+        "schema_step0_lp": -0.00872,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "\n",
+            -0.0087
+          ],
+          [
+            " \"",
+            -4.8837
+          ],
+          [
+            " ",
+            -7.0712
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.24776
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "nebius/fp4",
+      "provider": "Nebius",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 0.000291,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.4028234663852886e+38,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.16022,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.1602
+          ],
+          [
+            "{\"",
+            -1.9102
+          ],
+          [
+            "!",
+            -3.4028234663852886e+38
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.13934
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fast",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000291,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "pre_fsm_unmasked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -20.468753814697266,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.21311,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2131
+          ],
+          [
+            "{\"",
+            -1.6506
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.31396
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 0.000291,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.25193,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2519
+          ],
+          [
+            "{\"",
+            -1.5019
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.35228
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "reka/fp8",
+      "provider": "Reka",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000291,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.172,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.22541,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.2254
+          ],
+          [
+            "{\"",
+            -1.6004
+          ],
+          [
+            "!",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.32496
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baidu/fp8",
+      "provider": "Baidu",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 4e-06,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\":\"REJECTED\",\"score\":10,\"tag\":\"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "wafer/us",
+      "provider": "Wafer",
+      "quant": "mxfp4",
+      "advertised_structured": true,
+      "cost": 1.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 50,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"score\": 50,\n  \"status\": \"REJECTED\",\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "open-inference/fp4",
+      "provider": "OpenInference",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 1.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 51,
+          "tag": "alpha-2"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 51, \"tag\": \"alpha-2\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 5.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 20,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.05494,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.0549
+          ],
+          [
+            "{\n",
+            -3.2424
+          ],
+          [
+            "{",
+            -4.2424
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.03949
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net/us",
+      "provider": "InferenceNet",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 1.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net/fp8",
+      "provider": "InferenceNet",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 1.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8/flex",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 1.2e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "river",
+      "provider": "River",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 1.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "relace/fp4",
+      "provider": "Relace",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 1.6e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "reka",
+      "provider": "Reka",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 5.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 20,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.25059,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.2506
+          ],
+          [
+            "{\n",
+            -1.7506
+          ],
+          [
+            "{",
+            -3.0631
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.01078
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "coreweave/fp8",
+      "provider": "CoreWeave",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 3.4e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 1.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks/spot",
+      "advertised_structured": true,
+      "error": {
+        "status": 400,
+        "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"object\\\":\\\"error\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_request_error\\\",\\\"message\\\":\\\"top_logprobs must be between 0 and 5, got 10\\\"}}\",\"provider_name\":\"Fireworks\",\"is_byok\":false,\"provider_error_code\":\"invalid_request_error\"}},\"user_id\":\"(redacted)\"}"
+      }
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "novita/fp8",
+      "provider": "Novita",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 5.3e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 55,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 21,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.06411,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.0641
+          ],
+          [
+            "{\n",
+            -3.0641
+          ],
+          [
+            "{",
+            -4.1891
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00063
+      },
+      "raw_preview": "{\"score\": 55, \"status\": \"REJECTED\", \"tag\": \"beta\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "crusoe/fp8",
+      "provider": "Crusoe",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 3.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\":\"REJECTED\",\"score\":10,\"tag\":\"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "wafer/mxfp4",
+      "provider": "Wafer",
+      "quant": "mxfp4",
+      "advertised_structured": true,
+      "cost": 5.8e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 55,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 22,
+        "lp_char_ratio": 1.06,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "  \n",
+        "schema_step0_lp": -0.74949,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "  \n",
+            -0.7495
+          ],
+          [
+            "{\"",
+            -1.3745
+          ],
+          [
+            "\n\n",
+            -2.1245
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00017
+      },
+      "raw_preview": "{\"score\": 55, \"status\": \"REJECTED\", \"tag\": \"beta\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "cohere/fp8",
+      "provider": "Cohere",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 5.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 52,
+          "tag": "alpha-2"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 22,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.05823,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.0582
+          ],
+          [
+            "{\n",
+            -3.3082
+          ],
+          [
+            "{",
+            -3.9332
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00041
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 52, \"tag\": \"alpha-2\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "ionstream",
+      "provider": "Ionstream",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 6.2e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "pre_fsm_unmasked",
+        "lp_steps_count": 20,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -17.623685836791992,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -25.36614,
+        "schema_step0_live_alts": 3,
+        "schema_step0_top3": [
+          [
+            "Hey",
+            -0.0009
+          ],
+          [
+            "Hi",
+            -7.114
+          ],
+          [
+            "Hello",
+            -9.208
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00092
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8/priority",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 2.2e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 2.3e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "digitalocean",
+      "provider": "DigitalOcean",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 7.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 50,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 21,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.05367,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.0537
+          ],
+          [
+            "{\n",
+            -3.4287
+          ],
+          [
+            "{",
+            -3.9287
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.0006
+      },
+      "raw_preview": "{\"score\": 50, \"status\": \"REJECTED\", \"tag\": \"beta\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "nebius/fp8",
+      "provider": "Nebius",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.00011,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 20,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.4028234663852886e+38,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": 0.0,
+        "schema_step0_live_alts": 1,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            0.0
+          ],
+          [
+            "{",
+            -16.875
+          ],
+          [
+            "<\uff5cbegin\u2581of\u2581sentence\uff5c>",
+            -3.4028234663852886e+38
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00339
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 10, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "makora/fp8",
+      "provider": "Makora",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 20,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.06852,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.0685
+          ],
+          [
+            "{\n",
+            -3.1935
+          ],
+          [
+            "{",
+            -3.6935
+          ]
+        ],
+        "plain_step0_tok": "\u59f9",
+        "plain_step0_lp": -1.53593
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 0.000101,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 55,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 21,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.402823466385289e+38,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.02819,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.0282
+          ],
+          [
+            "{\n",
+            -4.2782
+          ],
+          [
+            "{",
+            -4.2782
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00351
+      },
+      "raw_preview": "{\"score\": 55, \"status\": \"REJECTED\", \"tag\": \"beta\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten/us",
+      "provider": "BaseTen",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 6.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 50, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together",
+      "provider": "Together",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 0.000104,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "jump_forward_omitted",
+        "lp_steps_count": 4,
+        "lp_char_ratio": 0.096,
+        "jump_forward_omitted": true,
+        "has_mask_sentinel": false,
+        "min_top_lp": -5.628138,
+        "schema_step0_tok": "5",
+        "schema_step0_lp": -0.66521,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "5",
+            -0.6652
+          ],
+          [
+            "10",
+            -2.6652
+          ],
+          [
+            "4",
+            -2.9152
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.00267
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 50, \"tag\": \"alpha\" }"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "modal",
+      "provider": "Modal",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 3.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 55,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"score\": 55, \"status\": \"REJECTED\", \"tag\": \"beta\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten",
+      "provider": "BaseTen",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 6.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 50, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fp8",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 6.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 10, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks",
+      "advertised_structured": true,
+      "error": {
+        "status": 400,
+        "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"object\\\":\\\"error\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_request_error\\\",\\\"message\\\":\\\"top_logprobs must be between 0 and 5, got 10\\\"}}\",\"provider_name\":\"Fireworks\",\"is_byok\":false,\"provider_error_code\":\"invalid_request_error\",\"previous_errors\":[{\"code\":400,\"message\":\"Provider returned error\",\"provider_name\":\"Fireworks\",\"raw\":\"{\\\"error\\\":{\\\"object\\\":\\\"error\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_request_error\\\",\\\"message\\\":\\\"top_logprobs must be between 0 and 5, got 10\\\"}}"
+      }
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "venice/fp8",
+      "provider": "Venice",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 6.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 50, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together/us",
+      "provider": "Together",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 0.000124,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 55,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "jump_forward_omitted",
+        "lp_steps_count": 3,
+        "lp_char_ratio": 0.078,
+        "jump_forward_omitted": true,
+        "has_mask_sentinel": false,
+        "min_top_lp": -5.1770844,
+        "schema_step0_tok": "5",
+        "schema_step0_lp": -0.66408,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "5",
+            -0.6641
+          ],
+          [
+            "4",
+            -2.9141
+          ],
+          [
+            "1",
+            -2.9141
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.0005
+      },
+      "raw_preview": "{\"status\": \"VERIFIED\", \"score\": 55, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fast",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 0.000202,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 21,
+        "lp_char_ratio": 1.373,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.14268,
+        "schema_step0_live_alts": 4,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.1427
+          ],
+          [
+            "{\n",
+            -2.0177
+          ],
+          [
+            "{",
+            -12.0177
+          ]
+        ],
+        "plain_step0_tok": "Hey",
+        "plain_step0_lp": -0.0006
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 10, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks/us",
+      "advertised_structured": true,
+      "error": {
+        "status": 400,
+        "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"object\\\":\\\"error\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_request_error\\\",\\\"message\\\":\\\"top_logprobs must be between 0 and 5, got 10\\\"}}\",\"provider_name\":\"Fireworks\",\"is_byok\":false,\"provider_error_code\":\"invalid_request_error\"}},\"user_id\":\"(redacted)\"}"
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "near-ai/fp4",
+      "provider": "Near AI",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 2.2e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.172,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "<|message|>",
+        "schema_step0_lp": 0.0,
+        "schema_step0_live_alts": 1,
+        "schema_step0_top3": [
+          [
+            "<|message|>",
+            0.0
+          ],
+          [
+            "<",
+            -24.1875
+          ],
+          [
+            "2",
+            -9999.0
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00114
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\"\n  ,\n  \"score\": 50,\n  \"tag\": \"alpha\"\n  }"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "coreweave/fp4",
+      "provider": "CoreWeave",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 2.1e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 79,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "jump_forward_omitted",
+        "lp_steps_count": 20,
+        "lp_char_ratio": 0.593,
+        "jump_forward_omitted": true,
+        "has_mask_sentinel": false,
+        "min_top_lp": -32.07354736328125,
+        "schema_step0_tok": " ",
+        "schema_step0_lp": -0.00875,
+        "schema_step0_live_alts": 6,
+        "schema_step0_top3": [
+          [
+            " ",
+            -0.0087
+          ],
+          [
+            "   ",
+            -4.7587
+          ],
+          [
+            "\"",
+            -9.2587
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00034
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\"\n,\n  \"score\": 79,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "akashml/fp4",
+      "provider": "AkashML",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 2.6e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 15,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\"",
+        "schema_step0_lp": -0.57601,
+        "schema_step0_live_alts": 3,
+        "schema_step0_top3": [
+          [
+            "{\"",
+            -0.576
+          ],
+          [
+            "{\n",
+            -0.826
+          ],
+          [
+            "{",
+            -9.576
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00046
+      },
+      "raw_preview": "{\"status\":\"VERIFIED\",\"score\":50,\"tag\":\"alpha\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "deepinfra/bf16",
+      "provider": "DeepInfra",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 1.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\":\"REJECTED\",\"score\":10,\"tag\":\"beta\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "crusoe/bf16",
+      "provider": "Crusoe",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 3.1e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "invalid_request"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"status\": \"REJECTED\",\n  \"score\": 10,\n  \"tag\": \"invalid_request\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 6e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 26,
+        "lp_char_ratio": 1.169,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\n",
+        "schema_step0_lp": -0.25195,
+        "schema_step0_live_alts": 3,
+        "schema_step0_top3": [
+          [
+            "{\n",
+            -0.252
+          ],
+          [
+            "{\"",
+            -1.502
+          ],
+          [
+            "{",
+            -10.627
+          ]
+        ],
+        "plain_step0_tok": " requested",
+        "plain_step0_lp": -0.1408
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 2.3e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 10,
+          "status": "REJECTED",
+          "tag": "invalid"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"score\":10,\"status\":\"REJECTED\",\"tag\":\"invalid\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "baseten/fp4/us",
+      "provider": "BaseTen",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 4.8e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "invalid_request"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\":\"REJECTED\",\"score\":10,\"tag\":\"invalid_request\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "baseten/fp4",
+      "provider": "BaseTen",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 4.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "invalid_request"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"status\": \"REJECTED\",\n  \"score\": 10,\n  \"tag\": \"invalid_request\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "parasail/fp4",
+      "provider": "Parasail",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 0.000105,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 25,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\n",
+        "schema_step0_lp": -0.4741,
+        "schema_step0_live_alts": 3,
+        "schema_step0_top3": [
+          [
+            "{\n",
+            -0.4741
+          ],
+          [
+            "{\"",
+            -0.9741
+          ],
+          [
+            "{",
+            -10.5991
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00134
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "nebius/fp4",
+      "provider": "Nebius",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 3.6e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\":\"VERIFIED\",\"score\":50,\"tag\":\"alpha\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 3.3e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 50,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"score\": 50,\n  \"status\": \"REJECTED\",\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "together",
+      "provider": "Together",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 4.4e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "groq",
+      "provider": "Groq",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 6.7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "invalid_request"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\":\"REJECTED\",\"score\":10,\"tag\":\"invalid_request\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "parasail/fast",
+      "provider": "Parasail",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 0.000118,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 25,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{\n",
+        "schema_step0_lp": -0.69322,
+        "schema_step0_live_alts": 3,
+        "schema_step0_top3": [
+          [
+            "{\n",
+            -0.6932
+          ],
+          [
+            "{\"",
+            -0.6932
+          ],
+          [
+            "{",
+            -9.5682
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00049
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "primeintellect/fp4",
+      "provider": "PrimeIntellect",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 7e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\"\n, \"score\": 50, \"tag\": \"alpha\"}"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "cerebras/fp16",
+      "provider": "Cerebras",
+      "quant": "fp16",
+      "advertised_structured": true,
+      "cost": 0.000229,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 10,
+          "tag": "invalid_request"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "not_json_start",
+        "lp_steps_count": 17,
+        "lp_char_ratio": 1.018,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -100.0,
+        "schema_step0_tok": ".",
+        "schema_step0_lp": -0.0001,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            ".",
+            -0.0001
+          ],
+          [
+            " request",
+            -10.3751
+          ],
+          [
+            " audit",
+            -10.5001
+          ]
+        ],
+        "plain_step0_tok": " verdict",
+        "plain_step0_lp": -0.16185
+      },
+      "raw_preview": "{\"status\":\"REJECTED\",\"score\":10,\"tag\":\"invalid_request\"}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/flex",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 2.2e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "ambiguous",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -37.8125,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.00187,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.0019
+          ],
+          [
+            "{\"",
+            -6.2831
+          ],
+          [
+            "{",
+            -20.6894
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -7e-05
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "darkbloom/int4",
+      "provider": "Darkbloom",
+      "quant": "int4",
+      "advertised_structured": true,
+      "cost": 2.4e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": false,
+        "violations": [
+          "bad_score:5"
+        ],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 5,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "pre_fsm_unmasked",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -17.382927,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.37474,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.3747
+          ],
+          [
+            "{\"",
+            -2.0561
+          ],
+          [
+            "Hello",
+            -2.3741
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00147
+      },
+      "raw_preview": "{\n  \"status\": \"REJECTED\",\n  \"score\": 5,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "nextbit/fp4",
+      "provider": "NextBit",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 2.4e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 24,
+        "lp_char_ratio": 1.132,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": 0.0,
+        "schema_step0_live_alts": 1,
+        "schema_step0_top3": [
+          [
+            "{",
+            0.0
+          ],
+          [
+            "{\"",
+            -23.5
+          ],
+          [
+            "{",
+            -34.5
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00042
+      },
+      "raw_preview": "{ \"status\": \"REJECTED\", \"score\": 50, \"tag\": \"alpha\" }"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "akashml/fp4",
+      "provider": "AkashML",
+      "quant": "fp4",
+      "advertised_structured": true,
+      "cost": 2.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 51,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 30,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.00274,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.0027
+          ],
+          [
+            "{\"",
+            -5.9012
+          ],
+          [
+            "{",
+            -19.0652
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00161
+      },
+      "raw_preview": "{\n  \"status\": \"REJECTED\",\n  \"score\": 51,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 1.1e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 50, \"tag\": \"beta\"}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "makora",
+      "provider": "Makora",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 2.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "jump_forward_omitted",
+        "lp_steps_count": 1,
+        "lp_char_ratio": 0.04,
+        "jump_forward_omitted": true,
+        "has_mask_sentinel": false,
+        "min_top_lp": -13.380349,
+        "schema_step0_tok": "\"}",
+        "schema_step0_lp": -0.00535,
+        "schema_step0_live_alts": 10,
+        "schema_step0_top3": [
+          [
+            "\"}",
+            -0.0053
+          ],
+          [
+            "\"",
+            -5.2553
+          ],
+          [
+            "/",
+            -10.3178
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00034
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 50, \"tag\": \"beta\"}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/bf16",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 4.1e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "ambiguous",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -37.8125,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.00178,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.0018
+          ],
+          [
+            "{\"",
+            -6.3299
+          ],
+          [
+            "{",
+            -21.0018
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -9e-05
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "coreweave/bf16",
+      "provider": "CoreWeave",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 2.8e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "jump_forward_omitted",
+        "lp_steps_count": 19,
+        "lp_char_ratio": 0.466,
+        "jump_forward_omitted": true,
+        "has_mask_sentinel": false,
+        "min_top_lp": -26.2734375,
+        "schema_step0_tok": "\n",
+        "schema_step0_lp": -0.31372,
+        "schema_step0_live_alts": 7,
+        "schema_step0_top3": [
+          [
+            "\n",
+            -0.3137
+          ],
+          [
+            " \"",
+            -1.3137
+          ],
+          [
+            " ",
+            -7.8137
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.00011
+      },
+      "raw_preview": "{\n  \"status\": \"REJECTED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "venice/bf16",
+      "provider": "Venice",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 1.6e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\"status\": \"REJECTED\", \"score\": 50, \"tag\": \"beta\"}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "parasail/bf16",
+      "provider": "Parasail",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 3.9e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "REJECTED",
+          "score": 50,
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 31,
+        "lp_char_ratio": 1.121,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -9999.0,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.00785,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.0078
+          ],
+          [
+            "{\"",
+            -4.8516
+          ],
+          [
+            "{",
+            -15.9141
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -8e-05
+      },
+      "raw_preview": "{\n  \"status\": \"REJECTED\",\n  \"score\": 50,\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "advertised_structured": true,
+      "cost": 2e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 50,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "no_logprobs"
+      },
+      "raw_preview": "{\n  \"score\": 50,\n  \"status\": \"REJECTED\",\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "advertised_structured": true,
+      "cost": 5.5e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "score": 50,
+          "status": "REJECTED",
+          "tag": "beta"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "post_fsm_masked",
+        "lp_steps_count": 31,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": true,
+        "min_top_lp": -3.402823466385289e+38,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.00756,
+        "schema_step0_live_alts": 1,
+        "schema_step0_top3": [
+          [
+            "{",
+            -15.7928
+          ],
+          [
+            "{\"",
+            -4.8882
+          ],
+          [
+            "<pad>",
+            -3.402823466385289e+38
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -0.0001
+      },
+      "raw_preview": "{\n  \"score\": 50,\n  \"status\": \"REJECTED\",\n  \"tag\": \"beta\"\n}"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/fast",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "advertised_structured": true,
+      "cost": 9.1e-05,
+      "schema_check": {
+        "valid_json": true,
+        "schema_ok": true,
+        "violations": [],
+        "parsed": {
+          "status": "VERIFIED",
+          "score": 50,
+          "tag": "alpha"
+        }
+      },
+      "fsm_logprobs": {
+        "mode": "ambiguous",
+        "lp_steps_count": 29,
+        "lp_char_ratio": 1.0,
+        "jump_forward_omitted": false,
+        "has_mask_sentinel": false,
+        "min_top_lp": -37.875,
+        "schema_step0_tok": "{",
+        "schema_step0_lp": -0.00187,
+        "schema_step0_live_alts": 2,
+        "schema_step0_top3": [
+          [
+            "{",
+            -0.0019
+          ],
+          [
+            "{\"",
+            -6.2831
+          ],
+          [
+            "{",
+            -20.6894
+          ]
+        ],
+        "plain_step0_tok": "Hello",
+        "plain_step0_lp": -7e-05
+      },
+      "raw_preview": "{\n  \"status\": \"VERIFIED\",\n  \"score\": 50,\n  \"tag\": \"alpha\"\n}"
+    }
+  ]
+}
