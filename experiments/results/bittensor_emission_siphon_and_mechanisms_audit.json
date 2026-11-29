@@ -1,24 +1,24 @@
 {
   "audit_name": "bittensor_emission_siphon_and_mechanisms_audit",
-  "generated_utc": "2026-11-29T23:04:11Z",
-  "elapsed_seconds": 7.68,
+  "generated_utc": "2026-11-29T23:17:25Z",
+  "elapsed_seconds": 7.32,
   "total_cost_usd": 0.0,
-  "finney_block": 9615779,
+  "finney_block": 9615845,
   "subtensor_code_references": {
     "emission_shares": "opentensor/subtensor pallets/subtensor/src/coinbase/subnet_emissions.rs:34-76, 354-509",
     "liquidity_and_chain_buys": "opentensor/subtensor pallets/subtensor/src/coinbase/run_coinbase.rs:95-287",
     "hill_gate_default_exponent": "opentensor/subtensor pallets/subtensor/src/lib.rs:2506 (DefaultEmissionGateExponent = 3)"
   },
   "live_emission_engine_verification": {
-    "total_protocol_tao_day": 3599.9998,
-    "subnet_tao_in_liquidity_day": 1210.88,
-    "subnet_excess_tao_chain_buy_day": 2389.12,
-    "chain_buy_share_pct": 66.36,
+    "total_protocol_tao_day": 3599.9997,
+    "subnet_tao_in_liquidity_day": 1210.85,
+    "subnet_excess_tao_chain_buy_day": 2389.15,
+    "chain_buy_share_pct": 66.37,
     "live_emission_gate_bar_theta": 0.0047426,
     "hill_exponent_h": 3.0,
     "emission_bar_rank": 48,
-    "replay_mean_abs_error_tao_day": 0.000101,
-    "replay_max_abs_error_tao_day": 0.001708,
+    "replay_mean_abs_error_tao_day": 9.8e-05,
+    "replay_max_abs_error_tao_day": 0.001739,
     "subnets_with_emission_enabled_false": [
       {
         "netuid": 82,
@@ -32,44 +32,32 @@
       }
     ]
   },
-  "six_proven_loophole_subnets_siphon_summary": {
-    "proven_subnets_count": 6,
-    "live_total_tao_day": 999.48,
-    "live_share_of_all_bittensor_tao_pct": 27.76,
-    "live_automated_chain_buy_tao_day": 754.63,
-    "counterfactual_tao_day_recomputed_theta": 265.83,
-    "counterfactual_recomputed_theta": 0.00544493,
-    "excess_siphoned_tao_day": 733.65,
-    "excess_siphoned_tao_year": 267782.2,
-    "excess_siphoned_share_of_all_bittensor_tao_pct": 20.38,
-    "excess_siphoned_tao_day_fixed_theta": 736.37
+  "five_proven_loophole_subnets_siphon_summary": {
+    "proven_subnets_count": 5,
+    "note_sn8_vanta_excluded": "SN8 Vanta UID 117 (83.0%) intentionally excluded after verifying BURN_UID_MAINNET = 229 == SubnetOwnerHotkey (0.00%).",
+    "live_total_tao_day": 818.18,
+    "live_share_of_all_bittensor_tao_pct": 22.73,
+    "live_automated_chain_buy_tao_day": 609.46,
+    "counterfactual_tao_day_recomputed_theta": 222.08,
+    "counterfactual_recomputed_theta": 0.00522129,
+    "excess_siphoned_tao_day": 596.1,
+    "excess_siphoned_tao_year": 217576.5,
+    "excess_siphoned_share_of_all_bittensor_tao_pct": 16.56,
+    "excess_siphoned_tao_day_fixed_theta": 598.43
   },
-  "six_proven_loophole_subnets": [
+  "five_proven_loophole_subnets": [
     {
       "netuid": 51,
       "name": "lium.io",
       "verified_burn_pct": 69.96,
       "evidence": "Datura payout key (core/config.py:232)",
       "onchain_miner_burned_pct": 0.0,
-      "live_liq_tao_day": 113.0,
-      "live_chain_buy_tao_day": 437.93,
-      "live_total_tao_day": 550.93,
-      "counterfactual_tao_day": 208.8,
-      "excess_siphoned_tao_day": 342.13,
-      "excess_siphoned_tao_year": 124876.2
-    },
-    {
-      "netuid": 8,
-      "name": "Vanta",
-      "verified_burn_pct": 83.0,
-      "evidence": "_normalize_with_burn_address",
-      "onchain_miner_burned_pct": 0.0,
-      "live_liq_tao_day": 36.14,
-      "live_chain_buy_tao_day": 145.16,
-      "live_total_tao_day": 181.3,
-      "counterfactual_tao_day": 31.58,
-      "excess_siphoned_tao_day": 149.73,
-      "excess_siphoned_tao_year": 54650.1
+      "live_liq_tao_day": 113.01,
+      "live_chain_buy_tao_day": 437.97,
+      "live_total_tao_day": 550.98,
+      "counterfactual_tao_day": 197.96,
+      "excess_siphoned_tao_day": 353.01,
+      "excess_siphoned_tao_year": 128850.4
     },
     {
       "netuid": 107,
@@ -80,9 +68,9 @@
       "live_liq_tao_day": 39.54,
       "live_chain_buy_tao_day": 56.3,
       "live_total_tao_day": 95.84,
-      "counterfactual_tao_day": 25.39,
-      "excess_siphoned_tao_day": 70.45,
-      "excess_siphoned_tao_year": 25714.8
+      "counterfactual_tao_day": 24.06,
+      "excess_siphoned_tao_day": 71.77,
+      "excess_siphoned_tao_year": 26197.4
     },
     {
       "netuid": 75,
@@ -91,11 +79,11 @@
       "evidence": "IdentitiesV2: 'Hippius Miner Emission'",
       "onchain_miner_burned_pct": 0.0,
       "live_liq_tao_day": 17.37,
-      "live_chain_buy_tao_day": 63.68,
-      "live_total_tao_day": 81.05,
+      "live_chain_buy_tao_day": 63.66,
+      "live_total_tao_day": 81.03,
       "counterfactual_tao_day": 0.0,
-      "excess_siphoned_tao_day": 81.05,
-      "excess_siphoned_tao_year": 29582.4
+      "excess_siphoned_tao_day": 81.03,
+      "excess_siphoned_tao_year": 29576.2
     },
     {
       "netuid": 15,
@@ -108,7 +96,7 @@
       "live_total_tao_day": 69.8,
       "counterfactual_tao_day": 0.06,
       "excess_siphoned_tao_day": 69.74,
-      "excess_siphoned_tao_year": 25454.2
+      "excess_siphoned_tao_year": 25454.6
     },
     {
       "netuid": 117,
@@ -117,11 +105,11 @@
       "evidence": "IdentitiesV2: 'EveryFrame Treasury Wallet'",
       "onchain_miner_burned_pct": 0.0,
       "live_liq_tao_day": 9.43,
-      "live_chain_buy_tao_day": 11.13,
-      "live_total_tao_day": 20.56,
+      "live_chain_buy_tao_day": 11.1,
+      "live_total_tao_day": 20.53,
       "counterfactual_tao_day": 0.0,
-      "excess_siphoned_tao_day": 20.56,
-      "excess_siphoned_tao_year": 7503.9
+      "excess_siphoned_tao_day": 20.53,
+      "excess_siphoned_tao_year": 7492.5
     }
   ],
   "top_15_honest_subnets_drained": [
@@ -129,136 +117,136 @@
       "netuid": 64,
       "name": "Chutes",
       "live_total_tao_day": 282.15,
-      "fair_counterfactual_tao_day": 356.52,
-      "drained_tao_day": 74.37,
-      "drained_tao_year": 27144.9,
-      "pct_of_fair_lost": 20.86
+      "fair_counterfactual_tao_day": 337.99,
+      "drained_tao_day": 55.84,
+      "drained_tao_year": 20380.5,
+      "pct_of_fair_lost": 16.52
     },
     {
       "netuid": 4,
       "name": "Targon",
       "live_total_tao_day": 247.62,
-      "fair_counterfactual_tao_day": 312.9,
-      "drained_tao_day": 65.28,
-      "drained_tao_year": 23826.5,
-      "pct_of_fair_lost": 20.86
+      "fair_counterfactual_tao_day": 296.63,
+      "drained_tao_day": 49.01,
+      "drained_tao_year": 17889.5,
+      "pct_of_fair_lost": 16.52
+    },
+    {
+      "netuid": 8,
+      "name": "Vanta",
+      "live_total_tao_day": 181.28,
+      "fair_counterfactual_tao_day": 217.2,
+      "drained_tao_day": 35.91,
+      "drained_tao_year": 13108.6,
+      "pct_of_fair_lost": 16.54
     },
     {
       "netuid": 120,
       "name": "Affine",
-      "live_total_tao_day": 180.72,
-      "fair_counterfactual_tao_day": 228.39,
-      "drained_tao_day": 47.68,
-      "drained_tao_year": 17401.5,
-      "pct_of_fair_lost": 20.87
+      "live_total_tao_day": 180.73,
+      "fair_counterfactual_tao_day": 216.53,
+      "drained_tao_day": 35.8,
+      "drained_tao_year": 13068.6,
+      "pct_of_fair_lost": 16.54
     },
     {
       "netuid": 53,
       "name": "engy",
       "live_total_tao_day": 125.3,
-      "fair_counterfactual_tao_day": 158.43,
-      "drained_tao_day": 33.13,
-      "drained_tao_year": 12092.5,
-      "pct_of_fair_lost": 20.91
+      "fair_counterfactual_tao_day": 150.19,
+      "drained_tao_day": 24.89,
+      "drained_tao_year": 9086.6,
+      "pct_of_fair_lost": 16.58
     },
     {
       "netuid": 44,
       "name": "Score",
-      "live_total_tao_day": 125.0,
-      "fair_counterfactual_tao_day": 158.06,
-      "drained_tao_day": 33.05,
-      "drained_tao_year": 12064.4,
-      "pct_of_fair_lost": 20.91
+      "live_total_tao_day": 124.96,
+      "fair_counterfactual_tao_day": 149.79,
+      "drained_tao_day": 24.83,
+      "drained_tao_year": 9062.5,
+      "pct_of_fair_lost": 16.58
     },
     {
       "netuid": 9,
       "name": "iota",
-      "live_total_tao_day": 115.48,
-      "fair_counterfactual_tao_day": 146.04,
-      "drained_tao_day": 30.56,
-      "drained_tao_year": 11155.3,
-      "pct_of_fair_lost": 20.93
+      "live_total_tao_day": 115.47,
+      "fair_counterfactual_tao_day": 138.44,
+      "drained_tao_day": 22.97,
+      "drained_tao_year": 8383.7,
+      "pct_of_fair_lost": 16.59
     },
     {
       "netuid": 28,
       "name": "SayGM",
-      "live_total_tao_day": 103.03,
-      "fair_counterfactual_tao_day": 130.35,
-      "drained_tao_day": 27.32,
-      "drained_tao_year": 9970.6,
-      "pct_of_fair_lost": 20.96
+      "live_total_tao_day": 103.05,
+      "fair_counterfactual_tao_day": 123.59,
+      "drained_tao_day": 20.54,
+      "drained_tao_year": 7498.6,
+      "pct_of_fair_lost": 16.62
     },
     {
       "netuid": 92,
       "name": "REAX",
-      "live_total_tao_day": 90.77,
-      "fair_counterfactual_tao_day": 114.89,
-      "drained_tao_day": 24.13,
-      "drained_tao_year": 8807.2,
-      "pct_of_fair_lost": 21.0
+      "live_total_tao_day": 90.71,
+      "fair_counterfactual_tao_day": 108.86,
+      "drained_tao_day": 18.15,
+      "drained_tao_year": 6623.2,
+      "pct_of_fair_lost": 16.67
     },
     {
       "netuid": 3,
       "name": "Teutonic",
-      "live_total_tao_day": 80.79,
-      "fair_counterfactual_tao_day": 102.34,
-      "drained_tao_day": 21.55,
-      "drained_tao_year": 7866.6,
-      "pct_of_fair_lost": 21.06
+      "live_total_tao_day": 80.78,
+      "fair_counterfactual_tao_day": 97.02,
+      "drained_tao_day": 16.23,
+      "drained_tao_year": 5924.6,
+      "pct_of_fair_lost": 16.73
     },
     {
       "netuid": 114,
       "name": "Bitts",
-      "live_total_tao_day": 73.49,
-      "fair_counterfactual_tao_day": 93.17,
-      "drained_tao_day": 19.68,
-      "drained_tao_year": 7184.1,
-      "pct_of_fair_lost": 21.12
+      "live_total_tao_day": 73.61,
+      "fair_counterfactual_tao_day": 88.47,
+      "drained_tao_day": 14.86,
+      "drained_tao_year": 5423.9,
+      "pct_of_fair_lost": 16.8
     },
     {
       "netuid": 68,
       "name": "NOVA",
       "live_total_tao_day": 68.65,
-      "fair_counterfactual_tao_day": 87.09,
-      "drained_tao_day": 18.44,
-      "drained_tao_year": 6732.3,
-      "pct_of_fair_lost": 21.18
+      "fair_counterfactual_tao_day": 82.56,
+      "drained_tao_day": 13.92,
+      "drained_tao_year": 5079.2,
+      "pct_of_fair_lost": 16.85
     },
     {
       "netuid": 93,
       "name": "Bitcast",
-      "live_total_tao_day": 62.71,
-      "fair_counterfactual_tao_day": 79.65,
-      "drained_tao_day": 16.94,
-      "drained_tao_year": 6182.7,
-      "pct_of_fair_lost": 21.27
+      "live_total_tao_day": 62.7,
+      "fair_counterfactual_tao_day": 75.5,
+      "drained_tao_day": 12.8,
+      "drained_tao_year": 4670.8,
+      "pct_of_fair_lost": 16.95
     },
     {
       "netuid": 80,
       "name": "OpenRoboto",
-      "live_total_tao_day": 62.19,
-      "fair_counterfactual_tao_day": 79.0,
-      "drained_tao_day": 16.81,
-      "drained_tao_year": 6135.2,
-      "pct_of_fair_lost": 21.28
+      "live_total_tao_day": 62.2,
+      "fair_counterfactual_tao_day": 74.9,
+      "drained_tao_day": 12.7,
+      "drained_tao_year": 4636.1,
+      "pct_of_fair_lost": 16.96
     },
     {
       "netuid": 56,
       "name": "Gradients",
       "live_total_tao_day": 61.93,
-      "fair_counterfactual_tao_day": 78.67,
-      "drained_tao_day": 16.74,
-      "drained_tao_year": 6111.0,
-      "pct_of_fair_lost": 21.28
-    },
-    {
-      "netuid": 26,
-      "name": "Pocket",
-      "live_total_tao_day": 55.8,
-      "fair_counterfactual_tao_day": 71.0,
-      "drained_tao_day": 15.2,
-      "drained_tao_year": 5549.8,
-      "pct_of_fair_lost": 21.42
+      "fair_counterfactual_tao_day": 74.58,
+      "drained_tao_day": 12.65,
+      "drained_tao_year": 4617.8,
+      "pct_of_fair_lost": 16.96
     }
   ],
   "multi_mechanism_subnets": [
@@ -266,7 +254,7 @@
       "netuid": 120,
       "name": "Affine",
       "alpha_out_tao_equiv_per_day": 277.26,
-      "live_total_tao_day": 180.72,
+      "live_total_tao_day": 180.73,
       "onchain_miner_burned_pct": 0.16,
       "mechanism_count": 2,
       "mechanism_splits_pct": [
@@ -293,7 +281,7 @@
       "netuid": 44,
       "name": "Score",
       "alpha_out_tao_equiv_per_day": 188.27,
-      "live_total_tao_day": 125.0,
+      "live_total_tao_day": 124.96,
       "onchain_miner_burned_pct": 0.0,
       "mechanism_count": 2,
       "mechanism_splits_pct": [
@@ -358,7 +346,7 @@
       "netuid": 93,
       "name": "Bitcast",
       "alpha_out_tao_equiv_per_day": 100.4,
-      "live_total_tao_day": 62.71,
+      "live_total_tao_day": 62.7,
       "onchain_miner_burned_pct": 2.0,
       "mechanism_count": 2,
       "mechanism_splits_pct": [
