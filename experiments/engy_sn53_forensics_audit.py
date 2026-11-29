@@ -179,7 +179,7 @@ def main():
             f"top1={s.get('top1_weight_pct'):5.1f}% top3={s.get('top3_weight_pct'):5.1f}% ttft_g={s.get('ttft_p99_gates_configured')}"
         )
 
-    print("\n=== PART 2: Latest Signed Epoch 23 Detailed Pool & Gate Breakdown ===")
+    print("\n=== PART 2: Latest Signed Epoch 23 Detailed Pool, Revenue-vs-Weight & Rate Breakdown ===")
     latest = fetch_json("https://provider.engy.ai/api/subnet/v1/epoch/latest")
     rj = json.loads(latest["result_json"])
     pool_by_hk = {}
@@ -193,7 +193,34 @@ def main():
         ent["pool_weight_u16"] += int(row.get("weight_u16") or 0)
     for hk, ent in pool_by_hk.items():
         ent["pool_weight_pct"] = round(ent["pool_weight_u16"] / 65535 * 100, 2)
-    print("  Epoch 23 pool by hotkey:", json.dumps(pool_by_hk, indent=2))
+
+    # Revenue-vs-emission disparity per paid hotkey in Epoch 23
+    ws23 = dict(rj.get("weights") or [])
+    ms23 = rj.get("miners") or []
+    pool23 = rj.get("pool") or []
+    rev_vs_weight = []
+    tot_settled_e23 = sum(int(m.get("settled_micro") or 0) for m in ms23) / 1e6 or 1.0
+    for hk, w in sorted(ws23.items(), key=lambda x: -x[1]):
+        if w <= 0:
+            continue
+        reqs = sum(int(m.get("requests") or 0) for m in ms23 if m.get("hotkey") == hk)
+        sett = sum(int(m.get("settled_micro") or 0) for m in ms23 if m.get("hotkey") == hk) / 1e6
+        pw = sum(int(s.get("weight_u16") or 0) for s in pool23 if s.get("hotkey") == hk)
+        tw = w - pw
+        models_served = sorted({m.get("model") for m in ms23 if m.get("hotkey") == hk and int(m.get("requests") or 0) > 0})
+        pct_total = round(w / 65535 * 100, 2)
+        rev_vs_weight.append({
+            "hotkey": f"{hk[:8]}..{hk[-6:]}",
+            "total_weight_pct": pct_total,
+            "pool_weight_pct": round(pw / 65535 * 100, 2),
+            "traffic_weight_pct": round(tw / 65535 * 100, 2),
+            "requests": reqs,
+            "settled_usd": round(sett, 2),
+            "settled_share_pct": round(sett / tot_settled_e23 * 100, 2),
+            "weight_pct_per_1k_usd": round(pct_total / max(sett / 1000.0, 0.001), 2),
+            "models": models_served,
+        })
+    print("  Epoch 23 revenue vs weight:", json.dumps(rev_vs_weight[:5], indent=2))
 
     print("\n=== PART 3: Live Epoch 24 Miners, Catalog, Receipts Key & Buyback ===")
     ep24 = parse_live_epoch24_miners()
@@ -227,6 +254,7 @@ def main():
             "min_verdicts": rj.get("params", {}).get("min_verdicts"),
             "cheat_gate_ppm": rj.get("params", {}).get("cheat_gate_ppm"),
             "pool_by_hotkey": pool_by_hk,
+            "revenue_vs_weight_disparity": rev_vs_weight,
             "weights_u16": [
                 {"hotkey": f"{hk[:8]}..{hk[-6:]}", "weight_u16": w, "pct": round(w / 65535 * 100, 2)}
                 for hk, w in sorted(latest["weights"], key=lambda x: -x[1])
