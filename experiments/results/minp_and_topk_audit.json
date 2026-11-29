@@ -1,0 +1,2433 @@
+{
+  "timestamp_utc": "2026-11-29T09:44:00.493065+00:00",
+  "models": [
+    "qwen/qwen3.8-27b",
+    "deepseek/deepseek-v4.1-flash",
+    "openai/gpt-oss-120b",
+    "google/gemma-4-26b-a4b-it"
+  ],
+  "total_endpoints": 100,
+  "total_probed": 83,
+  "total_spend_usd": 0.002742,
+  "results": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "alibaba",
+      "provider": "Alibaba",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Dog",
+          "Tree",
+          "Dog"
+        ],
+        "cost": 1.2960000000000001e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baidu/fp8",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten/us",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Dog",
+          "Tree",
+          "Dog"
+        ],
+        "cost": 1.02e-05
+      },
+      "min_p_099": {
+        "ok": false,
+        "status": "HTTP_400",
+        "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"errors\\\":[{\\\"message\\\":\\\"AiError: AiError: {\\\\\\\"error\\\\\\\":{\\\\",
+        "cost": 0.0
+      },
+      "flags": [
+        "MIN_P:HTTP_400"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "cohere/fp8",
+      "provider": "Cohere",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Dog",
+          "Dog",
+          "Dog"
+        ],
+        "cost": 1.332e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "coreweave/fp8",
+      "provider": "CoreWeave",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Tree",
+          "Tree"
+        ],
+        "cost": 9.780000000000001e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "crusoe/fp8",
+      "provider": "Crusoe",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 2.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Dog",
+          "Apple",
+          "Dog"
+        ],
+        "cost": 1.3728e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Dog",
+          "Dog",
+          "Dog"
+        ],
+        "cost": 1.3728e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 9.24e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Table",
+          "Apple",
+          "Tree"
+        ],
+        "cost": 9.24e-06
+      },
+      "flags": [
+        "MIN_P_099_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8/flex",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Apple",
+          "Tree",
+          "Apple"
+        ],
+        "cost": 7.392e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.392e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "deepinfra/fp8/priority",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 2.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Apple",
+          "Table",
+          "Apple"
+        ],
+        "cost": 1.386e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Dog",
+          "Table"
+        ],
+        "cost": 1.386e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "digitalocean",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "featherless/fp8",
+      "provider": "Featherless",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 4.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.16e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Tree",
+          "Apple",
+          "Table"
+        ],
+        "cost": 2.16e-05
+      },
+      "flags": [
+        "MIN_P_099_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks",
+      "provider": "Fireworks",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Dog",
+          "Apple",
+          "Table"
+        ],
+        "cost": 1.08e-05
+      },
+      "min_p_099": null,
+      "flags": [
+        "TOP_K_1_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks/spot",
+      "provider": "Fireworks",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Tree",
+          "Apple",
+          "Dog"
+        ],
+        "cost": 1.08e-05
+      },
+      "min_p_099": null,
+      "flags": [
+        "TOP_K_1_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "fireworks/us",
+      "provider": "Fireworks",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 3.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Tree"
+        ],
+        "cost": 3.24e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 2.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 2.16e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net/fp8",
+      "provider": "InferenceNet",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 8.544e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 8.544e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "inference-net/us",
+      "provider": "InferenceNet",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 8.544e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Apple",
+          "Rock",
+          "Table"
+        ],
+        "cost": 8.544e-06
+      },
+      "flags": [
+        "MIN_P_099_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "ionstream",
+      "provider": "Ionstream",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.4e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.38e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "makora/fp8",
+      "provider": "Makora",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.9e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Dog",
+          "Table"
+        ],
+        "cost": 1.95e-05
+      },
+      "min_p_099": {
+        "ok": false,
+        "status": "HTTP_400",
+        "error": "{\"error\":{\"message\":\"Upstream error from Makora: The min_p and logit_bias sampling parameters are not yet supported with speculative decodin",
+        "cost": 0.0
+      },
+      "flags": [
+        "MIN_P:HTTP_400"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Apple",
+          "Table",
+          "Apple"
+        ],
+        "cost": 7.500000000000001e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Dog",
+          "Table"
+        ],
+        "cost": 7.500000000000001e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "modal",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "nebius/fp8",
+      "provider": "Nebius",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Tree",
+          "Rock",
+          "Cat"
+        ],
+        "cost": 1.728e-05
+      },
+      "min_p_099": null,
+      "flags": [
+        "TOP_K_1_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "novita/fp8",
+      "provider": "Novita",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Dog",
+          "Apple",
+          "Dog"
+        ],
+        "cost": 1.08e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "open-inference/fp4",
+      "provider": "OpenInference",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "IGNORED_3_DISTINCT",
+        "unique": 3,
+        "outputs": [
+          "Apple",
+          "Table",
+          "Dog"
+        ],
+        "cost": 6.480000000000001e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Dog",
+          "Dog",
+          "Dog"
+        ],
+        "cost": 6.480000000000001e-06
+      },
+      "flags": [
+        "TOP_K_1_IGNORED"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fast",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 3.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 3.24e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "parasail/fp8",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 2.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.16e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "reka",
+      "provider": "Reka",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 9.6e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "relace/fp4",
+      "provider": "Relace",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Tree",
+          "Tree",
+          "Tree"
+        ],
+        "cost": 8.76e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Tree",
+          "Tree",
+          "Tree"
+        ],
+        "cost": 8.76e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "river",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.9e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Tree.",
+          "Tree",
+          "Tree"
+        ],
+        "cost": 1.92e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "streamlake/fp8",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together",
+      "provider": "Together",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 4.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.16e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.16e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "together/us",
+      "provider": "Together",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 5.4e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.7e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.7e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "venice/fp8",
+      "provider": "Venice",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 2.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Tree",
+          "Tree",
+          "Tree"
+        ],
+        "cost": 2.25e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "wafer/mxfp4",
+      "provider": "Wafer",
+      "quant": "mxfp4",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 2.6e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Tree",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.302e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Tree",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.302e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "wafer/us",
+      "provider": "Wafer",
+      "quant": "mxfp4",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Table",
+          "Dog",
+          "Table"
+        ],
+        "cost": 5.85e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 5.85e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "akashml/fp4",
+      "provider": "AkashML",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 7e-06,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 6.6899999999999995e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.9e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 9.299999999999999e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 9.299999999999999e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "coreweave/bf16",
+      "provider": "CoreWeave",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 9e-06,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 9.299999999999999e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "darkbloom/int4",
+      "provider": "Darkbloom",
+      "quant": "int4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 5e-06,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 4.890000000000001e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.29e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.29e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.485e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "io-net/fp8",
+      "provider": "Io Net",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 7e-06,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 6.7650000000000005e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "makora",
+      "provider": "Makora",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 8e-06,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 8.43e-06
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "nextbit/fp4",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "parasail/bf16",
+      "provider": "Parasail",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.215e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/bf16",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 8.16e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.16e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/fast",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 2.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.612e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.2120000000000001e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "primeintellect/flex",
+      "provider": "PrimeIntellect",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 7e-06,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 3.58e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 3.0300000000000002e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.002e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "tag": "venice/bf16",
+      "provider": "Venice",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.215e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "akashml/fp4",
+      "provider": "AkashML",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.7021e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "amazon-bedrock",
+      "provider": "Amazon Bedrock",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.995e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "amazon-bedrock/eu-west-1",
+      "provider": "Amazon Bedrock",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 7.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.155e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "baseten/fp4",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "baseten/fp4/us",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "cerebras/fp16",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "coreweave/fp4",
+      "provider": "CoreWeave",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.6e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.595e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "crusoe/bf16",
+      "provider": "Crusoe",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 2.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 2.76e-05
+      },
+      "min_p_099": {
+        "ok": false,
+        "status": "HTTP_400",
+        "error": "{\"error\":{\"message\":\"Upstream error from Crusoe: The min_p and logit_bias sampling parameters are not yet supported with speculative decodin",
+        "cost": 0.0
+      },
+      "flags": [
+        "MIN_P:HTTP_400"
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "deepinfra/bf16",
+      "provider": "DeepInfra",
+      "quant": "bf16",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 3.1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.3427e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Apple",
+          "Pencil",
+          "apple"
+        ],
+        "cost": 1.747e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "digitalocean",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "google-vertex/global",
+      "provider": "Google",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 4.1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 4.0770000000000004e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "groq",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 7.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "Apple",
+          "Table",
+          "Apple"
+        ],
+        "cost": 3.5000000000000004e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 3.7500000000000003e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "near-ai/fp4",
+      "provider": "Near AI",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.212e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "nebius/fp4",
+      "provider": "Nebius",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 5.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 5.6550000000000006e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "parasail/fast",
+      "provider": "Parasail",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 7.4e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.38e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "parasail/fp4",
+      "provider": "Parasail",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 5.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 5.7810000000000004e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "primeintellect/fp4",
+      "provider": "PrimeIntellect",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 0.000239,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 0.00011973000000000001
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 0.00011973000000000002
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "sambanova",
+      "provider": "SambaNova",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 8.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 8.733e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 0.000102,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 0.00010215
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "together",
+      "provider": "Together",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 0.000146,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.305e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 7.305e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "venice/int4",
+      "provider": "Venice",
+      "quant": "int4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.6e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Apple",
+          "Apple",
+          "Apple"
+        ],
+        "cost": 1.611e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "akashml/fp8",
+      "provider": "AkashML",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 2.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 2.8080000000000002e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "alibaba",
+      "provider": "Alibaba",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 6.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 6.2475e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "cerebras/fp16",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "chutes/fp8",
+      "provider": "Chutes",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.0308e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "cloudflare",
+      "provider": "Cloudflare",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 0.000103,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 5.160000000000001e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 5.160000000000001e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "coreweave/fp8",
+      "provider": "CoreWeave",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 4.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 4.68e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "darkbloom/fp4",
+      "provider": "Darkbloom",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.1519999999999998e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "deepinfra/fp8",
+      "provider": "DeepInfra",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 4.4e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 2.205e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 2.205e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "ionstream/fp8",
+      "provider": "Ionstream",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.458e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.5000000000000002e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.5000000000000002e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modal",
+      "provider": "Modal",
+      "quant": "unknown",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.7e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.668e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modelrun/fp4",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "near-ai/fp8",
+      "provider": "Near AI",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.1e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.098e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "nebius/fp4",
+      "provider": "Nebius",
+      "quant": "fp4",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 5e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "NEAR_TIE_2",
+        "unique": 2,
+        "outputs": [
+          "book",
+          "apple",
+          "book"
+        ],
+        "cost": 5.039999999999999e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "parasail/fp8",
+      "provider": "Parasail",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 3.048e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "pearl-research/fp8",
+      "provider": "Pearl Research",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.9e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.92e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fast",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 0.000103,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 5.160000000000001e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 5.160000000000001e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/flex",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 1.6e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 7.764e-06
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 7.764e-06
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fp8",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 5.3e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 2.667e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 2.667e-05
+      },
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "reka/fp8",
+      "provider": "Reka",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 5.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 5.160000000000001e-05
+      },
+      "min_p_099": {
+        "ok": false,
+        "status": "HTTP_400",
+        "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The min_p and logit_bias sampling para",
+        "cost": 0.0
+      },
+      "flags": [
+        "MIN_P:HTTP_400"
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "river",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 3.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 3.825e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "streamlake",
+      "skipped": "not_advertised"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "tenstorrent/fp8",
+      "provider": "Tenstorrent",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": false
+      },
+      "cost": 1.8e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.776e-05
+      },
+      "min_p_099": null,
+      "flags": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "wafer/fp8",
+      "provider": "Wafer",
+      "quant": "fp8",
+      "adv": {
+        "top_k": true,
+        "min_p": true
+      },
+      "cost": 3.2e-05,
+      "top_k_1": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.6080000000000002e-05
+      },
+      "min_p_099": {
+        "ok": true,
+        "status": "COLLAPSED",
+        "unique": 1,
+        "outputs": [
+          "Table",
+          "Table",
+          "Table"
+        ],
+        "cost": 1.6080000000000002e-05
+      },
+      "flags": []
+    }
+  ]
+}
