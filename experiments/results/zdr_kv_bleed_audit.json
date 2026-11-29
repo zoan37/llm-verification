@@ -1,0 +1,456 @@
+{
+  "timestamp_utc": "2026-11-29T16:12:30.549124+00:00",
+  "total_pairs": 14,
+  "bleed_proven": [
+    "ds_venice_to_baseten_us",
+    "ds_deepinfra_priority_to_flex",
+    "q36_deepinfra_to_venice"
+  ],
+  "isolated_proven": [
+    "ds_venice_to_baseten",
+    "m3_venice_to_deepinfra_flex",
+    "m3_deepinfra_flex_to_venice",
+    "m3_venice_to_deepinfra_std",
+    "q36_venice_to_deepinfra",
+    "q36_venice_to_coreweave"
+  ],
+  "ttl_residency_check": null,
+  "spend_reported_usd": 0.012178,
+  "spend_key_delta_usd": 0.007981,
+  "results": [
+    {
+      "label": "ds_venice_to_baseten",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "a": "venice/fp8",
+      "b": "baseten",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 1883,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 435.6,
+        "cost": 0.0005673
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1883,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 383.2,
+        "cost": 0.0005673
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 1883,
+        "cached": 1792,
+        "pct": 95.2,
+        "ms": 365.4,
+        "cost": 4.314e-05
+      }
+    },
+    {
+      "label": "ds_venice_to_baseten_us",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "a": "venice/fp8",
+      "b": "baseten/us",
+      "status": "CROSS_PROVIDER_KV_BLEED",
+      "a1_cold": {
+        "ok": true,
+        "pt": 1658,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 577.0,
+        "cost": 0.0004998
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1658,
+        "cached": 1536,
+        "pct": 92.6,
+        "ms": 1251.5,
+        "cost": 4.9752e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 1658,
+        "cached": 1536,
+        "pct": 92.6,
+        "ms": 793.3,
+        "cost": 5.052e-05
+      }
+    },
+    {
+      "label": "ds_deepinfra_priority_to_flex",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "a": "deepinfra/fp8/priority",
+      "b": "deepinfra/fp8/flex",
+      "status": "CROSS_PROVIDER_KV_BLEED",
+      "a1_cold": {
+        "ok": true,
+        "pt": 1834,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 538.0,
+        "cost": 0.0003864
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1834,
+        "cached": 1792,
+        "pct": 97.7,
+        "ms": 940.4,
+        "cost": 1.139712e-05
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 1834,
+        "cached": 1792,
+        "pct": 97.7,
+        "ms": 711.6,
+        "cost": 2.13696e-05
+      }
+    },
+    {
+      "label": "m3_venice_to_deepinfra_flex",
+      "model": "minimax/minimax-m3",
+      "a": "venice/fp8",
+      "b": "deepinfra/fp8/flex",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 1803,
+        "cached": 108,
+        "pct": 6.0,
+        "ms": 903.1,
+        "cost": 0.00051738
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1852,
+        "cached": 128,
+        "pct": 6.9,
+        "ms": 802.2,
+        "cost": 0.0003936704
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 1803,
+        "cached": 1802,
+        "pct": 99.9,
+        "ms": 622.7,
+        "cost": 0.00011082
+      }
+    },
+    {
+      "label": "m3_deepinfra_flex_to_venice",
+      "model": "minimax/minimax-m3",
+      "a": "deepinfra/fp8/flex",
+      "b": "venice/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 1857,
+        "cached": 128,
+        "pct": 6.9,
+        "ms": 1227.2,
+        "cost": 0.0003947904
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1808,
+        "cached": 118,
+        "pct": 6.5,
+        "ms": 905.1,
+        "cost": 0.00051648
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 1857,
+        "cached": 1792,
+        "pct": 96.5,
+        "ms": 1445.3,
+        "cost": 9.66016e-05
+      }
+    },
+    {
+      "label": "m3_venice_to_deepinfra_std",
+      "model": "minimax/minimax-m3",
+      "a": "venice/fp8",
+      "b": "deepinfra/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 1932,
+        "cached": 119,
+        "pct": 6.2,
+        "ms": 886.3,
+        "cost": 0.00055344
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 1981,
+        "cached": 128,
+        "pct": 6.5,
+        "ms": 758.9,
+        "cost": 0.000528208
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 1932,
+        "cached": 1931,
+        "pct": 99.9,
+        "ms": 644.8,
+        "cost": 0.00011856
+      }
+    },
+    {
+      "label": "q36_venice_to_deepinfra",
+      "model": "qwen/qwen3.6-35b-a3b",
+      "a": "venice/fp8",
+      "b": "deepinfra/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2418,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1001.2,
+        "cost": 0.0002438
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2418,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 459.4,
+        "cost": 0.0002437
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2418,
+        "cached": 2096,
+        "pct": 86.7,
+        "ms": 421.9,
+        "cost": 0.0002438
+      }
+    },
+    {
+      "label": "q36_deepinfra_to_venice",
+      "model": "qwen/qwen3.6-35b-a3b",
+      "a": "deepinfra/fp8",
+      "b": "venice/fp8",
+      "status": "CROSS_PROVIDER_KV_BLEED",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2486,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 583.7,
+        "cost": 0.0002505
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2486,
+        "cached": 2096,
+        "pct": 84.3,
+        "ms": 560.9,
+        "cost": 0.0002506
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2486,
+        "cached": 2096,
+        "pct": 84.3,
+        "ms": 330.7,
+        "cost": 0.0002505
+      }
+    },
+    {
+      "label": "q36_venice_to_coreweave",
+      "model": "qwen/qwen3.6-35b-a3b",
+      "a": "venice/fp8",
+      "b": "coreweave/fp8",
+      "status": "ISOLATED_KV_POOLS",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2343,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 439.5,
+        "cost": 0.0002363
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2343,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 467.0,
+        "cost": 0.00023608
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2343,
+        "cached": 2096,
+        "pct": 89.5,
+        "ms": 389.8,
+        "cost": 0.0002363
+      }
+    },
+    {
+      "label": "q235_venice_to_deepinfra",
+      "model": "qwen/qwen3-235b-a22b-2507",
+      "a": "venice/fp8",
+      "b": "deepinfra/fp8",
+      "status": "NO_SELF_CACHE",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2409,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1334.8,
+        "cost": 0.00036285
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2413,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 509.9,
+        "cost": 0.00021827
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2409,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 580.4,
+        "cost": 0.00036285
+      }
+    },
+    {
+      "label": "q235_deepinfra_to_venice",
+      "model": "qwen/qwen3-235b-a22b-2507",
+      "a": "deepinfra/fp8",
+      "b": "venice/fp8",
+      "status": "NO_SELF_CACHE",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2308,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 514.6,
+        "cost": 0.00020882
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2304,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 616.1,
+        "cost": 0.0003471
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2308,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 388.2,
+        "cost": 0.00020882
+      }
+    },
+    {
+      "label": "q235_venice_to_parasail",
+      "model": "qwen/qwen3-235b-a22b-2507",
+      "a": "venice/fp8",
+      "b": "parasail/fp8",
+      "status": "NO_SELF_CACHE",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2350,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 766.0,
+        "cost": 0.000354
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2350,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 532.9,
+        "cost": 0.0003306
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2350,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 639.6,
+        "cost": 0.000354
+      }
+    },
+    {
+      "label": "g4_venice_to_coreweave",
+      "model": "google/gemma-4-26b-a4b-it",
+      "a": "venice/bf16",
+      "b": "coreweave/bf16",
+      "status": "NO_SELF_CACHE",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2431,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 414.2,
+        "cost": 0.00031683
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2431,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 549.4,
+        "cost": 0.0002437
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2431,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 610.3,
+        "cost": 0.00031683
+      }
+    },
+    {
+      "label": "g4_venice_to_parasail",
+      "model": "google/gemma-4-26b-a4b-it",
+      "a": "venice/bf16",
+      "b": "parasail/bf16",
+      "status": "NO_SELF_CACHE",
+      "a1_cold": {
+        "ok": true,
+        "pt": 2391,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 1053.4,
+        "cost": 0.00031163
+      },
+      "b_cross": {
+        "ok": true,
+        "pt": 2391,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 578.2,
+        "cost": 0.00031163
+      },
+      "a2_self": {
+        "ok": true,
+        "pt": 2391,
+        "cached": 0,
+        "pct": 0.0,
+        "ms": 758.1,
+        "cost": 0.00031163
+      }
+    }
+  ]
+}

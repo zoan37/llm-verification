@@ -378,10 +378,14 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    see it unless they run in a TEE. Cross-tenant / cross-provider KV-cache sharing also introduces a live
    prompt-existence side-channel (`experiments/cross_alias_cache_tomography.py`, `llmverify.forensics.check_kv_cache_isolation`):
    a brand-new unique 3,863-token prompt sent only to `deepseek-v4.1-flash @ baseten` (`0` cached) immediately hit
-   `3,840 / 3,863` (99.4%) cached tokens on `venice/fp8` 350 ms later (and `3/3` DeepSeek `global ↔ /us` listings +
-   `3/3` OpenAI/Azure `alias ↔ dated` pairs shared KV pools, whereas `openai ↔ azure`, `parasail/fast ↔ fp8`, and
-   `primeintellect/fast ↔ fp8/flex/bf16` were isolated). Privacy-sensitive deployments must salt or partition KV
-   caches per tenant.
+   `3,840 / 3,863` (99.4%) cached tokens on `venice/fp8` 350 ms later, and in a bidirectional ZDR follow-up
+   (`experiments/zdr_kv_bleed_audit.py`, `$0.008`), a fresh secret 1,658-token prompt sent *only* to `venice/fp8`
+   immediately hit `1,536 / 1,658` (92.6%) cached tokens on `baseten/us`, while on `qwen/qwen3.6-35b-a3b`,
+   `deepinfra/fp8` bled `2,096 / 2,486` (84.3%) into `venice/fp8` and `deepinfra/fp8/priority` bled `1,792 / 1,834`
+   (97.7%) into `deepinfra/fp8/flex` (plus `3/3` DeepSeek `global ↔ /us` listings and `3/3` OpenAI/Azure
+   `alias ↔ dated` pairs shared KV pools, whereas `openai ↔ azure`, `parasail/fast ↔ fp8`, and
+   `primeintellect/fast ↔ fp8/flex/bf16` were isolated). Privacy-sensitive deployments must disable cross-tenant
+   prefix caching (`cache_prompt=false`) or salt KV caches per tenant.
 7. **Tool/agent traces.** Multi-turn and tool-call formats add template surface where honest providers differ.
 
 ## Why not ZK proofs or TEEs
