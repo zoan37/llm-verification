@@ -273,8 +273,21 @@ def main():
         })
     print("  Epoch 23 revenue vs weight:", json.dumps(rev_vs_weight[:5], indent=2))
 
-    print("\n=== PART 3: Live Epoch 24 Miners, Catalog, Receipts Key, OpenAPI & Buyback ===")
+    print("\n=== PART 3: Live Epoch 24 Miners, /epoch/current, Catalog, Receipts Key, OpenAPI & Buyback ===")
     ep24 = parse_live_epoch24_miners()
+    ep24_current = fetch_json("https://provider.engy.ai/api/subnet/v1/epoch/current")
+    ep24_cur_miners = ep24_current.get("miners") or []
+    ep24_cur_pool = ep24_current.get("pool") or []
+    ep24_pool_by_hk = {}
+    for s in ep24_cur_pool:
+        hk = f"{s.get('hotkey','')[:8]}..{s.get('hotkey','')[-6:]}"
+        ent = ep24_pool_by_hk.setdefault(hk, {"servers_total": 0, "servers_paid": 0, "classes": {}})
+        ent["servers_total"] += 1
+        if int(s.get("paid_slots") or s.get("weight_u16") or 0) > 0:
+            ent["servers_paid"] += 1
+        c = s.get("class")
+        ent["classes"][c] = ent["classes"].get(c, 0) + 1
+    ep24_unreg_5cq_reqs = sum(int(m.get("requests") or 0) for m in ep24_cur_miners if str(m.get("hotkey","")).startswith("5CqRrbkC"))
     models = fetch_json("https://api.engy.ai/v1/models")["data"]
     receipt_key = fetch_json("https://api.engy.ai/v1/receipts/key")
     openapi = fetch_json("https://api.engy.ai/openapi.json")
@@ -363,6 +376,13 @@ def main():
             ],
         },
         "epoch24_live_miners": ep24,
+        "epoch24_in_flight_current": {
+            "epoch_index": ep24_current.get("epoch_index"),
+            "miners_rows": len(ep24_cur_miners),
+            "pool_rows": len(ep24_cur_pool),
+            "unregistered_5CqRrbkC_requests": ep24_unreg_5cq_reqs,
+            "pool_by_hotkey": ep24_pool_by_hk,
+        },
         "catalog_models": [
             {"id": m["id"], "context_length": m.get("context_length"), "pricing": m.get("pricing")}
             for m in models
