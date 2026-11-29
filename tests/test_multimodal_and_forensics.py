@@ -436,3 +436,11 @@ def test_logprob_integrity_fsm_and_stop_sequence_detectors():
     sp_temp = classify_sampler_pipeline(base_lp, ["Blue"] * 9 + ["Green"] * 7 + ["Red"] * 5 + ["Amber"] * 3, top_p=0.50, temperature=2.0)
     assert sp_topp.verdict == "TOPP_BEFORE_TEMP" and sp_topp.pval_vs_temp_first < 0.001
     assert sp_temp.verdict == "TEMP_BEFORE_TOPP" and sp_temp.n_distinct == 4
+
+    # 16. Agent / MCP tool-cache prompt-layout classifier
+    from llmverify.forensics import classify_tool_cache_layout
+
+    tl_sys = classify_tool_cache_layout(repeat_cached=2800, mut_system_cached=0, mut_tools_cached=1408, key_reorder_cached=2800)
+    tl_tools = classify_tool_cache_layout(repeat_cached=2800, mut_system_cached=1408, mut_tools_cached=0, key_reorder_cached=0)
+    assert tl_sys.layout == "SYSTEM_THEN_TOOLS" and not tl_sys.mcp_tool_edit_busts_system and not tl_sys.key_reorder_busts_cache
+    assert tl_tools.layout == "TOOLS_THEN_SYSTEM" and tl_tools.mcp_tool_edit_busts_system and tl_tools.key_reorder_busts_cache

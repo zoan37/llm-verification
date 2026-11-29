@@ -1617,3 +1617,83 @@ def classify_sampler_pipeline(
         n_distinct=n_distinct,
         pval_vs_temp_first=round(pval, 6),
     )
+
+
+@dataclass
+class ToolCacheLayoutResult:
+    layout: str                     # "SYSTEM_THEN_TOOLS" | "TOOLS_THEN_SYSTEM" | "COUPLED_BOTH_BUST" | "INDEPENDENT_SLOTS" | "NO_CACHE"
+    repeat_cached: int
+    mut_system_cached: int
+    mut_tools_cached: int
+    key_reorder_cached: Optional[int]
+    key_reorder_busts_cache: bool
+    mcp_tool_edit_busts_system: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def classify_tool_cache_layout(
+    *,
+    repeat_cached: int,
+    mut_system_cached: int,
+    mut_tools_cached: int,
+    key_reorder_cached: Optional[int] = None,
+    min_cache_tokens: int = 800,
+) -> ToolCacheLayoutResult:
+    """Deduce an endpoint's hidden `[system, tools]` prompt serialization order from KV-cache deltas.
+
+    Given an approximately balanced `system` (~50%) + `tools` (~50%) prompt:
+      - `SYSTEM_THEN_TOOLS`: mutating `tools` preserves `system` (`mut_tools_cached >= 0.25 * repeat_cached`),
+        while mutating `system` busts both (`mut_system_cached < 0.25 * repeat_cached`). Dynamic MCP tool
+        updates keep the system prompt cached.
+      - `TOOLS_THEN_SYSTEM`: mutating `system` preserves `tools`, while mutating `tools` busts both
+        (dynamic MCP tool updates silently destroy the entire system-prompt KV cache!).
+      - `COUPLED_BOTH_BUST`: mutating either busts both.
+    Also detects whether semantically equivalent JSON key reordering inside `tools` busts the cache.
+    """
+    problems: List[str] = []
+    if repeat_cached < min_cache_tokens:
+        return ToolCacheLayoutResult(
+            layout="NO_CACHE",
+            repeat_cached=repeat_cached,
+            mut_system_cached=mut_system_cached,
+            mut_tools_cached=mut_tools_cached,
+            key_reorder_cached=key_reorder_cached,
+            key_reorder_busts_cache=False,
+            mcp_tool_edit_busts_system=False,
+            problems=[],
+        )
+
+    thresh = repeat_cached * 0.25
+    sys_kept = mut_tools_cached >= thresh
+    tools_kept = mut_system_cached >= thresh
+    if sys_kept and not tools_kept:
+        layout = "SYSTEM_THEN_TOOLS"
+    elif tools_kept and not sys_kept:
+        layout = "TOOLS_THEN_SYSTEM"
+    elif not sys_kept and not tools_kept:
+        layout = "COUPLED_BOTH_BUST"
+    else:
+        layout = "INDEPENDENT_SLOTS"
+
+    mcp_busts_sys = layout in ("TOOLS_THEN_SYSTEM", "COUPLED_BOTH_BUST")
+    if layout == "TOOLS_THEN_SYSTEM":
+        problems.append("tools serialized before system prompt; editing 1 MCP tool busts entire system KV cache")
+    elif layout == "COUPLED_BOTH_BUST":
+        problems.append("system and tools KV prefixes are coupled; editing either busts both")
+
+    reorder_busts = bool(key_reorder_cached is not None and key_reorder_cached < repeat_cached * 0.85)
+    if reorder_busts:
+        problems.append(
+            f"JSON key reordering inside tool schema busted KV cache ({repeat_cached} -> {key_reorder_cached} tok)"
+        )
+
+    return ToolCacheLayoutResult(
+        layout=layout,
+        repeat_cached=repeat_cached,
+        mut_system_cached=mut_system_cached,
+        mut_tools_cached=mut_tools_cached,
+        key_reorder_cached=key_reorder_cached,
+        key_reorder_busts_cache=reorder_busts,
+        mcp_tool_edit_busts_system=mcp_busts_sys,
+        problems=problems,
+    )
