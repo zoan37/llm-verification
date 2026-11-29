@@ -1,0 +1,96 @@
+{
+  "generated_utc": "2026-11-29T19:43:16.273462+00:00",
+  "clusters": [
+    {
+      "cluster": "gpu13 (9 small/mid models)",
+      "model": "Qwen/Qwen3.8-27B",
+      "nodes": 1,
+      "file": "prod/pack-small-models.yaml",
+      "commit": "351acd447ed70c09b781c31f665b0f720dd19de5",
+      "expected_file_sha256": "170108876777c5ada8152f143daff55da5492168d398ac5a2b48223645898ca7",
+      "github_http_status": 200,
+      "sha256_verified": true,
+      "yaml_bytes": 195135,
+      "images_total": 29,
+      "images_pinned": 27,
+      "images_unpinned": [
+        "privacy-filter-hf",
+        "vllm-with-audio-v0330-langfix"
+      ],
+      "dstack_sock_mounts": 11,
+      "docker_sock_mounts": 0,
+      "hf_hub_offline_count": 12,
+      "engine_flags": [
+        "--data-parallel-size 2",
+        "--enable-prefix-caching",
+        "--kv-cache-dtype auto",
+        "--kv-cache-dtype bfloat16",
+        "--kv-cache-dtype fp8_e4m3",
+        "--log-requests-level 0",
+        "--tensor-parallel-size 1"
+      ],
+      "affinity_envs": [
+        "VLLM_BACKEND_AFFINITY_MAX_IMBALANCE=64"
+      ]
+    },
+    {
+      "cluster": "gpu04 (DeepSeek-V4.1 2x8xH200)",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "nodes": 2,
+      "file": "prod/deepseek-v4.1-flash-1017-vllm-dep4x2.yaml",
+      "commit": "b0f89e4538bdb623abe2216c4d30f0f60c1950cf",
+      "expected_file_sha256": "83b9d335a771fcca1d9dd4e48acbc292fe2c79f7b085ff143833123d1fc44391",
+      "github_http_status": 200,
+      "sha256_verified": true,
+      "yaml_bytes": 80434,
+      "images_total": 10,
+      "images_pinned": 10,
+      "images_unpinned": [],
+      "dstack_sock_mounts": 2,
+      "docker_sock_mounts": 0,
+      "hf_hub_offline_count": 8,
+      "engine_flags": [
+        "--data-parallel-size 4",
+        "--tensor-parallel-size 1"
+      ],
+      "affinity_envs": [
+        "VLLM_BACKEND_AFFINITY_MAX_IMBALANCE=64"
+      ]
+    },
+    {
+      "cluster": "gpu23 (GLM-5.3-Flash 4x8xH200)",
+      "model": "z-ai/glm-5.3-flash",
+      "nodes": 4,
+      "file": "prod/pack-glm-53-flash-pd2-long.yaml",
+      "commit": "f7f20827b688265e02ff2cc5f8a72943dbc3252f",
+      "expected_file_sha256": "17110b7a52ea6816b72613febc8cb37a61f2fd025b89a8cf6f7760ab1973ea0e",
+      "github_http_status": 200,
+      "sha256_verified": true,
+      "yaml_bytes": 99913,
+      "images_total": 16,
+      "images_pinned": 16,
+      "images_unpinned": [],
+      "dstack_sock_mounts": 4,
+      "docker_sock_mounts": 0,
+      "hf_hub_offline_count": 9,
+      "engine_flags": [
+        "--data-parallel-size 2",
+        "--enable-prefix-caching",
+        "--kv-cache-dtype auto",
+        "--kv-cache-dtype bfloat16",
+        "--kv-cache-dtype fp8_e4m3",
+        "--log-requests-level 0",
+        "--tensor-parallel-size 1"
+      ],
+      "affinity_envs": [
+        "VLLM_BACKEND_AFFINITY_MAX_IMBALANCE=64"
+      ]
+    }
+  ],
+  "historical_logserver_check": {
+    "file": "experiments/GLM-5.3-Flash-gpu23-tiering-pd-test.yaml",
+    "commit": "9bdfb1caba98efaf8650bcd02c72789e5b2000d8",
+    "http": 200,
+    "snippet": "  logserver:\n    image: ghcr.io/astral-sh/uv:python3.11-bookworm-slim@sha256:4f5d923c9dcea037f57bda425dd209f3ec643da2f0b74227f68d09dab0b3bb36\n    container_name: glm53flash-logserver\n    profiles: [\"ops\"]\n    restart: unless-stopped\n    ports:\n      - \"8006:8000\"\n    volumes:\n      - engine_logs:/logs:ro\n    entrypoint: [\"sh\", \"-c\"]\n    command:\n      - exec python3 -m http.server 8000 --directory /logs\n    logging: *logging-conf\n\n  # CUDA launch / copy latency microbenchmark on GPU 0 (the CVM's"
+  }
+}
