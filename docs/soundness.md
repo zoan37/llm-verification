@@ -314,7 +314,10 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    (`experiments/logit_crystallography.py`, `logit_crystallography.json`, 49 responding closed+open endpoints, `$0.025`,
    `llmverify.forensics.bragg_logit_spectrometry`) further revealed an exact `2^3 = 8×` mantissa-bit split on
    closed-source `openai/gpt-4o` between OpenAI 1P (`FP16 1/64–1/128`, `C(64)=0.9474, C(128)=1.000, C(16)=+0.01`) and
-   Azure (`BF16 1/8–1/16`, `C(8)=0.9474, C(16)=1.000`), showed `llama-3.3-70b @ coreweave/fp16` actually runs BF16
+   Azure (`BF16 1/8–1/16`, `C(8)=0.9474, C(16)=1.000`) — a dated-alias matrix (`experiments/gpt4o_openai_vs_azure_xray.py`,
+   `$0.002`) confirmed both route to `gpt-4o-2024-08-06` (`wgap=0.0000` within Azure, `0.0023` within OpenAI 1P) yet
+   diverge by `wgap=0.289` nats across clouds (`125×` within-cloud noise, `8.8×` larger than `gpt-4o-mini`'s `0.033`
+   where both clouds run BF16 `1/8`) — showed `llama-3.3-70b @ coreweave/fp16` actually runs BF16
    (`C(8)=1.00`), and **blindly recovered `T = 0.7300 (C = 1.000)` from a single `T = 0.73` response** on `7/7`
    BF16 temperature-scaled endpoints with zero false positives. Furthermore, detecting the IEEE-754 power-of-2 ULP
    halving cliff across sorted top-20 gaps (`llmverify.forensics.estimate_unshifted_top1_logit`, standalone CLI
