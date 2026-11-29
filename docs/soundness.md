@@ -330,7 +330,12 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    `tools/logit_xray.py`) breaks `log_softmax` shift-invariance and recovers hidden unshifted top-1 logits `z_0`
    directly (e.g. closed-source `openai/gpt-4o-mini` `z_0 ∈ [35.75, 36.125]` across `z=32`, OpenAI 1P `gpt-4o`
    `z_0 ∈ [36.97, 37.52]` via FP16 `1/32→1/64`, and independent agreement `z_0 ≈ 21.0–21.2` across NVIDIA BF16 and
-   Cerebras FP16 on Qwen3.8).
+   Cerebras FP16 on Qwen3.8). A matching sampler order-of-operations fingerprint (`experiments/sampler_pipeline_fingerprint.py`,
+   `$0.008`, `n=24` confirmation at `T=2.0, top_p = p_1 - 0.04`) also revealed a third independent split between OpenAI
+   1P and Azure: OpenAI 1P (`gpt-4o` `24/24`, `gpt-4o-mini` `24/24`, joint `p < 1e-7`) and Cerebras ASIC
+   (`qwen3.8 @ cerebras/fp16` `24/24`, `p = 0.0026`) apply `top_p` **before** `temperature`, whereas Azure `gpt-4o`
+   (`21/24` vs `3/24`), Google Vertex DeepSeek (7 distinct tokens), and `12/12` Qwen3.8 GPU hosts apply `temperature`
+   **before** `top_p`.
 3. **Equivalence classes.** Speculative decoding with verification, expert offloading, and other lossless
    tricks produce M's distribution and are (correctly) indistinguishable. Lossy tricks smaller than honest
    noise are also indistinguishable, and arguably fine. The line between them is a policy choice (the tolerance).
