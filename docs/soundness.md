@@ -281,8 +281,20 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    directions: audit real traffic shared by consenting users; audit through an aggregator (as here, where requests
    reach providers from OpenRouter's servers).
 2. **Referee trust.** The referee must run M's true weights at reference precision. For very large models that
-   is expensive; a consensus of providers (each used as a referee for the others via teacher-forced completion
-   requests) is a cheaper but weaker alternative, honest-majority dependent.
+   is expensive; a consensus of providers (each compared against peers via step-0 top-K logprobs or teacher-forced
+   completion requests) is a cheaper but weaker alternative, honest-majority dependent. In a live referee-free
+   demonstration (`experiments/logprob_consensus_tomography.py`, `experiments/results/logprob_consensus_tomography.json`,
+   43 `top_logprobs=20` endpoints across 3 models × 8 step-0 prompts, `$0.0020` total spend), pairwise symmetric top-5
+   logprob L1 distances cleanly separated quantization tiers with zero local weights: on `google/gemma-4-26b-a4b-it`
+   (`n=12`, fleet median `0.238` nats), `darkbloom/int4` (`1.548`, `6.51×`) > `akashml/fp4` (`1.221`, `5.13×`) >
+   `nextbit/fp4` (`0.786`, `3.30×`) > `io-net/fp8` (`0.417`, `1.75×`) > `bf16` cluster (`0.20–0.27`, placing
+   unlabelled `cloudflare` at `0.204` and `google-vertex/global` at `0.202` inside BF16); on `qwen/qwen3.8-27b`
+   (`n=17`, median `0.177`), `primeintellect/{fast,flex,fp8}` matched bit-for-bit (`L1 = 0.00000`) while
+   `wafer/fp8` (labelled `fp8`, identical `prompt_tokens=24`) sat at `0.611` (`3.46×`) right beside `darkbloom/fp4`
+   (`0.612`) and `nebius/fp4` (`0.646`); and on `deepseek/deepseek-v4.1-flash` (`n=14`, median `0.544`), unlabelled
+   `cloudflare` stood out at `1.551` (`2.85×`). Consensus tomography cannot defend against a coordinated cartel or
+   quantify absolute drift from unreleased reference weights, so an honest-weight referee remains necessary for
+   high-stakes verdicts, but peer consensus provides a `$0.002` screening layer for models too large to self-host.
 3. **Equivalence classes.** Speculative decoding with verification, expert offloading, and other lossless
    tricks produce M's distribution and are (correctly) indistinguishable. Lossy tricks smaller than honest
    noise are also indistinguishable, and arguably fine. The line between them is a policy choice (the tolerance).
