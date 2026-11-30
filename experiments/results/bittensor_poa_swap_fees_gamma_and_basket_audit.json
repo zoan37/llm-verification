@@ -1,0 +1,470 @@
+{
+  "audit_name": "bittensor_poa_swap_fees_gamma_and_basket_audit",
+  "generated_utc": "2026-11-30T04:10:52Z",
+  "elapsed_seconds": 20.75,
+  "total_cost_usd": 0.0,
+  "archive_head_block": 9617313,
+  "archive_7d_ago_block": 9566913,
+  "live_block": 9617313,
+  "tao_usd_oracle_price": 185.8948,
+  "code_citations": {
+    "swap_100pct_to_block_author": "opentensor/subtensor pallets/swap/src/pallet/swap_step.rs:141-142 ('// 100% of swap fees to to block builder; fee_to_block_author = self.fee;')",
+    "tx_base_fee_burned": "opentensor/subtensor pallets/transaction-fee/src/lib.rs:130-136 (base Substrate tx fees burned via TotalIssuance::mutate)",
+    "gamma_usd_unit": "opentensor/subtensor pallets/subtensor/src/lib.rs:768 ('The TAO/USD price, in gamma units per TAO' -> 1e9 gamma = $1.00 USD)",
+    "gamma_emission_whitelist_sudo": "opentensor/subtensor pallets/subtensor/src/lib.rs:4307 (SubnetGammaEmissionWhitelisted gated via AdminUtils::sudo_set_subnet_gamma_emission_whitelisted)"
+  },
+  "poa_aura_swap_fee_extraction": {
+    "aura_authorities_count": 20,
+    "authorities_with_nonce_zero": 20,
+    "total_accumulated_tao": 6842.5,
+    "total_accumulated_usd": 1271986.0,
+    "min_authority_tao": 335.28,
+    "max_authority_tao": 349.25,
+    "inflow_last_7d_tao": 441.37,
+    "inflow_per_day_tao": 63.05,
+    "annualized_runrate_tao": 23014.0,
+    "annualized_runrate_usd": 4278196.0,
+    "authorities": [
+      {
+        "index": 0,
+        "account": "5H1W9iDbiEzvbP97VHWFerjsQUpKx1dARLXczdBpqQKc2ZAa",
+        "nonce": 0,
+        "free_tao_now": 346.2314,
+        "free_tao_7d_ago": 323.0005,
+        "inflow_7d_tao": 23.2309
+      },
+      {
+        "index": 1,
+        "account": "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3",
+        "nonce": 0,
+        "free_tao_now": 349.2514,
+        "free_tao_7d_ago": 325.1082,
+        "inflow_7d_tao": 24.1432
+      },
+      {
+        "index": 2,
+        "account": "5GHtTroZhAxDFaEKR8HAdQRfvzdwqSr3YkbPvAi3hLktSxsN",
+        "nonce": 0,
+        "free_tao_now": 342.8034,
+        "free_tao_7d_ago": 320.726,
+        "inflow_7d_tao": 22.0774
+      },
+      {
+        "index": 3,
+        "account": "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj",
+        "nonce": 0,
+        "free_tao_now": 347.2545,
+        "free_tao_7d_ago": 325.6886,
+        "inflow_7d_tao": 21.566
+      },
+      {
+        "index": 4,
+        "account": "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS",
+        "nonce": 0,
+        "free_tao_now": 347.588,
+        "free_tao_7d_ago": 326.2164,
+        "inflow_7d_tao": 21.3716
+      },
+      {
+        "index": 5,
+        "account": "5HTbKV9xvk5H1DgHpnHKCmzqvckNGgTnGa4MUaG2b2vw28VS",
+        "nonce": 0,
+        "free_tao_now": 335.8792,
+        "free_tao_7d_ago": 314.3345,
+        "inflow_7d_tao": 21.5447
+      },
+      {
+        "index": 6,
+        "account": "5FWLR3LePPvKp4dWQ94g41FFPbqj7LJQ5aSogVLDcAxqms6m",
+        "nonce": 0,
+        "free_tao_now": 338.6975,
+        "free_tao_7d_ago": 314.7549,
+        "inflow_7d_tao": 23.9426
+      },
+      {
+        "index": 7,
+        "account": "5EDGNWS7F4xn7ivsb1eHvKFNtgkkNvyDWuZCJkGPwHWsGk9P",
+        "nonce": 0,
+        "free_tao_now": 339.3661,
+        "free_tao_7d_ago": 319.7924,
+        "inflow_7d_tao": 19.5737
+      },
+      {
+        "index": 8,
+        "account": "5ERsyFZxk6BeztByYJ6yufe4fF8PosGvRMNpNouCsAgJ9xcT",
+        "nonce": 0,
+        "free_tao_now": 346.8981,
+        "free_tao_7d_ago": 325.1258,
+        "inflow_7d_tao": 21.7723
+      },
+      {
+        "index": 9,
+        "account": "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6",
+        "nonce": 0,
+        "free_tao_now": 348.6323,
+        "free_tao_7d_ago": 329.0196,
+        "inflow_7d_tao": 19.6127
+      },
+      {
+        "index": 10,
+        "account": "5DcSo5rTHSB7N6YawzPafWRbsFBFL8JEoLRk3DhcS9un5Dbn",
+        "nonce": 0,
+        "free_tao_now": 338.0512,
+        "free_tao_7d_ago": 318.4969,
+        "inflow_7d_tao": 19.5544
+      },
+      {
+        "index": 11,
+        "account": "5FFVBixHWLUBha3ryDTKybWe35i9dLSrnTcmZ6PbWzNxc78D",
+        "nonce": 0,
+        "free_tao_now": 335.6428,
+        "free_tao_7d_ago": 314.8803,
+        "inflow_7d_tao": 20.7625
+      },
+      {
+        "index": 12,
+        "account": "5Hajnr2huwPfurD4nhJw2Baug4BfK3Z6NWr83SJH7nvMSz34",
+        "nonce": 0,
+        "free_tao_now": 336.3137,
+        "free_tao_7d_ago": 315.3781,
+        "inflow_7d_tao": 20.9356
+      },
+      {
+        "index": 13,
+        "account": "5FsGx1q3Z4BZW64MfG1MWbuXP8MBgFcgck7wuTp6yqxTyv9D",
+        "nonce": 0,
+        "free_tao_now": 339.3672,
+        "free_tao_7d_ago": 315.5171,
+        "inflow_7d_tao": 23.85
+      },
+      {
+        "index": 14,
+        "account": "5CDjMevVJ9qndrCKqagcUnsAoi5mNsFEZHDkvNWDaqiLSAAq",
+        "nonce": 0,
+        "free_tao_now": 341.8078,
+        "free_tao_7d_ago": 318.5163,
+        "inflow_7d_tao": 23.2915
+      },
+      {
+        "index": 15,
+        "account": "5EPBWhqtjX55npspRCPD3R9sNkm3agWJdaTjBjH6a27RwGnH",
+        "nonce": 0,
+        "free_tao_now": 342.8769,
+        "free_tao_7d_ago": 317.5457,
+        "inflow_7d_tao": 25.3311
+      },
+      {
+        "index": 16,
+        "account": "5Dvuo8ooQvgswyExvhJvutiwHTqrGRANVeJ6Kse7BW7xk8TJ",
+        "nonce": 0,
+        "free_tao_now": 341.5275,
+        "free_tao_7d_ago": 319.8058,
+        "inflow_7d_tao": 21.7217
+      },
+      {
+        "index": 17,
+        "account": "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM",
+        "nonce": 0,
+        "free_tao_now": 346.8305,
+        "free_tao_7d_ago": 324.7489,
+        "inflow_7d_tao": 22.0816
+      },
+      {
+        "index": 18,
+        "account": "5DZpHNGg8CxswBhQHyx1cSRQMwpAjzyDcz4omk6ZYCURyde8",
+        "nonce": 0,
+        "free_tao_now": 342.2007,
+        "free_tao_7d_ago": 319.6392,
+        "inflow_7d_tao": 22.5615
+      },
+      {
+        "index": 19,
+        "account": "5DWi2VuzGz1QrtDcvveur8yDxfvtHFarAmjzqZUrnj1WMwM5",
+        "nonce": 0,
+        "free_tao_now": 335.2813,
+        "free_tao_7d_ago": 312.8407,
+        "inflow_7d_tao": 22.4406
+      }
+    ]
+  },
+  "gamma_onchain_revenue_audit": {
+    "subnets_gamma_enabled_count": 19,
+    "subnets_gamma_emission_whitelisted_count": 8,
+    "whitelisted_subnets": [
+      {
+        "netuid": 19,
+        "name": "blockmachine"
+      },
+      {
+        "netuid": 24,
+        "name": "ms.computer"
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM"
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io"
+      },
+      {
+        "netuid": 53,
+        "name": "engy"
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius"
+      },
+      {
+        "netuid": 94,
+        "name": "Cathedral"
+      },
+      {
+        "netuid": 117,
+        "name": "everyframe.studio"
+      }
+    ],
+    "total_all_time_gamma_spent_usd": 74501.89,
+    "total_active_unspent_deposits_usd": 40905.5,
+    "unique_depositor_coldkeys": 61,
+    "unique_spender_hotkeys": 127,
+    "sn51_share_of_all_gamma_spent_pct": 80.07,
+    "by_subnet_spent_usd": [
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "spent_usd": 59655.64,
+        "spent_rows": 13,
+        "active_deposits_usd": 22587.77
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "spent_usd": 6397.0,
+        "spent_rows": 9,
+        "active_deposits_usd": 277.15
+      },
+      {
+        "netuid": 80,
+        "name": "OpenRoboto",
+        "spent_usd": 4450.0,
+        "spent_rows": 53,
+        "active_deposits_usd": 11305.98
+      },
+      {
+        "netuid": 117,
+        "name": "everyframe.studio",
+        "spent_usd": 2515.75,
+        "spent_rows": 13,
+        "active_deposits_usd": 3592.47
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "spent_usd": 929.04,
+        "spent_rows": 15,
+        "active_deposits_usd": 468.2
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius",
+        "spent_usd": 460.83,
+        "spent_rows": 8,
+        "active_deposits_usd": 878.81
+      },
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "spent_usd": 42.4,
+        "spent_rows": 4,
+        "active_deposits_usd": 0.75
+      },
+      {
+        "netuid": 58,
+        "name": "Attune",
+        "spent_usd": 25.0,
+        "spent_rows": 1,
+        "active_deposits_usd": 1784.94
+      },
+      {
+        "netuid": 94,
+        "name": "Cathedral",
+        "spent_usd": 17.05,
+        "spent_rows": 11,
+        "active_deposits_usd": 3.27
+      },
+      {
+        "netuid": 19,
+        "name": "blockmachine",
+        "spent_usd": 4.62,
+        "spent_rows": 4,
+        "active_deposits_usd": 0.68
+      },
+      {
+        "netuid": 24,
+        "name": "ms.computer",
+        "spent_usd": 2.1,
+        "spent_rows": 4,
+        "active_deposits_usd": 0.76
+      },
+      {
+        "netuid": 76,
+        "name": "Ormas",
+        "spent_usd": 1.25,
+        "spent_rows": 2,
+        "active_deposits_usd": 1.89
+      },
+      {
+        "netuid": 91,
+        "name": "cascade",
+        "spent_usd": 1.22,
+        "spent_rows": 2,
+        "active_deposits_usd": 2.66
+      }
+    ],
+    "cross_subnet_gamma_emission_routes": [
+      {
+        "source_netuid": 3,
+        "source_name": "Teutonic",
+        "source_tao_day": 16.44,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 10.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 76,
+        "source_name": "Ormas",
+        "source_tao_day": 0.0,
+        "targets": [
+          {
+            "target_netuid": 28,
+            "target_name": "SayGM",
+            "share_pct": 3.0
+          },
+          {
+            "target_netuid": 53,
+            "target_name": "engy",
+            "share_pct": 5.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 91,
+        "source_name": "cascade",
+        "source_tao_day": 0.0,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 3.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 93,
+        "source_name": "Bitcast",
+        "source_tao_day": 15.13,
+        "targets": [
+          {
+            "target_netuid": 28,
+            "target_name": "SayGM",
+            "share_pct": 0.15
+          },
+          {
+            "target_netuid": 53,
+            "target_name": "engy",
+            "share_pct": 0.15
+          },
+          {
+            "target_netuid": 117,
+            "target_name": "everyframe.studio",
+            "share_pct": 0.15
+          }
+        ]
+      },
+      {
+        "source_netuid": 97,
+        "source_name": "Ingot",
+        "source_tao_day": 13.58,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 10.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 120,
+        "source_name": "Affine",
+        "source_tao_day": 47.68,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 10.0
+          }
+        ]
+      }
+    ]
+  },
+  "basket_and_protocol_controls": {
+    "basket_depositor_accounts": 65,
+    "basket_deposited_tao": 97077.83,
+    "basket_redeemed_tao": 43863.56,
+    "basket_net_tao": 53214.27,
+    "basket_net_usd": 9892258.0,
+    "basket_top3_net_share_pct": 47.45,
+    "basket_top10_net_share_pct": 82.52,
+    "max_allowed_validators_eq_1_count": 7,
+    "max_allowed_validators_eq_1_tao_day": 137.24,
+    "max_allowed_validators_eq_1_subnets": [
+      {
+        "netuid": 116,
+        "name": "Carbon",
+        "tao_in_emission_day": 51.49
+      },
+      {
+        "netuid": 120,
+        "name": "Affine",
+        "tao_in_emission_day": 47.68
+      },
+      {
+        "netuid": 58,
+        "name": "Attune",
+        "tao_in_emission_day": 25.46
+      },
+      {
+        "netuid": 24,
+        "name": "ms.computer",
+        "tao_in_emission_day": 11.14
+      },
+      {
+        "netuid": 42,
+        "name": "CADmind",
+        "tao_in_emission_day": 1.46
+      },
+      {
+        "netuid": 37,
+        "name": "Aurelius",
+        "tao_in_emission_day": 0.01
+      },
+      {
+        "netuid": 57,
+        "name": "Roa",
+        "tao_in_emission_day": 0.0
+      }
+    ],
+    "honest_checks": {
+      "unique_subnet_owner_coldkeys_of_130": 130,
+      "network_registration_allowed_true_of_130": 130,
+      "median_burn_registration_tao": 0.025,
+      "max_burn_registration_tao": 2.4513,
+      "balances_vs_subtensor_total_issuance_exact_match": true
+    }
+  }
+}
