@@ -1,0 +1,205 @@
+{
+  "audit_name": "bittensor_subtensor_rust_mechanics_and_locks_audit",
+  "generated_utc": "2026-11-30T05:38:14Z",
+  "elapsed_seconds": 9.27,
+  "total_cost_usd": 0.0,
+  "finney_live_block": 9617751,
+  "code_citations": {
+    "swap_fee_to_poa_author_retail": "pallets/swap/src/pallet/swap_step.rs:141-142 (fee_to_block_author = self.fee)",
+    "swap_fee_to_poa_author_basket": "pallets/subtensor/src/staking/basket_trade.rs:676,701 (settle_alpha_fee_to_author / settle_tao_fee_to_author)",
+    "swap_fee_to_poa_author_gamma": "pallets/subtensor/src/subnets/gamma.rs:161 (settle_tao_fee_to_author)",
+    "unmeasured_zero_ref_time_policy": "pallets/subtensor/src/staking/mod.rs:30-37 (fee_preserving_additional_work zeroes ref_time)",
+    "oracle_asymmetry_and_halt": "pallets/subtensor/src/subnets/tao_usd_price.rs:1-55 & lib.rs:317-320 (TAO_USD_PRICE_MAX_AGE=300, MAX_STEP=0.0066%/blk)",
+    "hostile_takeover_18pct_rule": "pallets/subtensor/src/staking/lock.rs:1094-1160 (change_subnet_owner_if_needed: >=1yr old & >18% conviction)"
+  },
+  "tao_usd_oracle_live_state": {
+    "accepted_usd": 184.1054,
+    "feed_usd": 184.1783,
+    "fed_at_block": 9617742,
+    "blocks_since_feed": 9,
+    "max_age_blocks_before_gamma_halt": 300,
+    "max_upward_step_per_block_pct": 0.0066,
+    "upward_recovery_cap_per_hour_pct": 1.98,
+    "downward_drop_blocks": 1
+  },
+  "conviction_lock_and_takeover_surface": {
+    "total_subnets": 130,
+    "subnets_ge_1yr_takeover_age_eligible": 89,
+    "subnets_with_owner_cut_auto_lock_enabled": 11,
+    "subnets_ge_1yr_with_auto_lock_enabled": 5,
+    "subnets_ge_1yr_with_auto_lock_disabled": 84,
+    "total_hotkey_lock_entries_network_wide": 149,
+    "subnets_with_any_conviction_lock": 110,
+    "subnets_ge_1yr_with_zero_conviction_lock": 0,
+    "network_locked_alpha_tao_equivalent": 326118.9,
+    "network_circulating_alpha_mcap_tao": 3480707.7,
+    "network_locked_pct_of_circulating_mcap": 9.37,
+    "flagship_subnet_lock_status": [
+      {
+        "netuid": 3,
+        "name": "Teutonic",
+        "age_days": 757.2,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 12.85,
+        "max_single_hotkey_locked_pct_of_out": 12.85,
+        "locked_tao_equivalent": 6675.6
+      },
+      {
+        "netuid": 4,
+        "name": "Targon",
+        "age_days": 1139.8,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 4.34,
+        "max_single_hotkey_locked_pct_of_out": 4.34,
+        "locked_tao_equivalent": 9608.0
+      },
+      {
+        "netuid": 8,
+        "name": "Vanta",
+        "age_days": 1130.6,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 23.94,
+        "max_single_hotkey_locked_pct_of_out": 23.94,
+        "locked_tao_equivalent": 38212.5
+      },
+      {
+        "netuid": 9,
+        "name": "iota",
+        "age_days": 1128.9,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 20.74,
+        "max_single_hotkey_locked_pct_of_out": 20.74,
+        "locked_tao_equivalent": 22691.2
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "age_days": 658.2,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 0.18,
+        "max_single_hotkey_locked_pct_of_out": 0.18,
+        "locked_tao_equivalent": 226.5
+      },
+      {
+        "netuid": 44,
+        "name": "Score",
+        "age_days": 842.7,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 6.94,
+        "max_single_hotkey_locked_pct_of_out": 6.94,
+        "locked_tao_equivalent": 7913.5
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "age_days": 784.9,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 2,
+        "total_locked_alpha_pct_of_out": 12.16,
+        "max_single_hotkey_locked_pct_of_out": 11.81,
+        "locked_tao_equivalent": 70113.7
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "age_days": 751.9,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": true,
+        "locked_hotkeys": 2,
+        "total_locked_alpha_pct_of_out": 3.34,
+        "max_single_hotkey_locked_pct_of_out": 3.08,
+        "locked_tao_equivalent": 4842.1
+      },
+      {
+        "netuid": 56,
+        "name": "Gradients",
+        "age_days": 736.8,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 8.59,
+        "max_single_hotkey_locked_pct_of_out": 8.59,
+        "locked_tao_equivalent": 3582.8
+      },
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "age_days": 706.5,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": true,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 23.83,
+        "max_single_hotkey_locked_pct_of_out": 23.83,
+        "locked_tao_equivalent": 51805.7
+      },
+      {
+        "netuid": 68,
+        "name": "NOVA",
+        "age_days": 645.2,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 10.46,
+        "max_single_hotkey_locked_pct_of_out": 10.46,
+        "locked_tao_equivalent": 5953.2
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius",
+        "age_days": 627.1,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 13.2,
+        "max_single_hotkey_locked_pct_of_out": 13.2,
+        "locked_tao_equivalent": 9573.8
+      },
+      {
+        "netuid": 93,
+        "name": "Bitcast",
+        "age_days": 589.9,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 10.25,
+        "max_single_hotkey_locked_pct_of_out": 10.25,
+        "locked_tao_equivalent": 6017.1
+      },
+      {
+        "netuid": 107,
+        "name": "Minos",
+        "age_days": 300.0,
+        "takeover_age_eligible_ge_1yr": false,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 1,
+        "total_locked_alpha_pct_of_out": 2.2,
+        "max_single_hotkey_locked_pct_of_out": 2.2,
+        "locked_tao_equivalent": 844.2
+      },
+      {
+        "netuid": 120,
+        "name": "Affine",
+        "age_days": 537.3,
+        "takeover_age_eligible_ge_1yr": true,
+        "owner_cut_auto_lock": false,
+        "locked_hotkeys": 3,
+        "total_locked_alpha_pct_of_out": 0.0,
+        "max_single_hotkey_locked_pct_of_out": 0.0,
+        "locked_tao_equivalent": 0.7
+      }
+    ]
+  }
+}
