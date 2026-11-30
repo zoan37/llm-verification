@@ -1,0 +1,232 @@
+{
+  "audit_name": "bittensor_chutes_cluster_locks_and_transfer_freeze_audit",
+  "generated_utc": "2026-11-30T14:32:28Z",
+  "elapsed_seconds": 120.77,
+  "total_cost_usd": 0.0,
+  "archive_head_block": 9620411,
+  "stake_locks_and_zero_unbonding_audit": {
+    "total_stake_tao": 7488502.95,
+    "root_sn0_stake_tao": 5587642.53,
+    "subnet_amm_tao_total": 1900860.42,
+    "root_stake_unlock_interval_blocks": 0,
+    "root_stake_unlock_citation": "opentensor/subtensor pallets/subtensor/src/lib.rs:3485-3493 (0 disables hold, enabling instant 1-block Root unstaking & JIT epoch-boundary dividend sniping)",
+    "conviction_lock_entries_total": 487,
+    "conviction_lock_entries_nonzero": 487,
+    "unique_locking_coldkeys": 372,
+    "root_sn0_locked_tao": 37397.71,
+    "total_conviction_locked_tao_spot_mark": 392892.53,
+    "pct_of_total_stake_conviction_locked": 5.25,
+    "pct_of_total_stake_instantly_unstakable_1blk": 94.75,
+    "top_10_locked_subnets": [
+      {
+        "netuid": 51,
+        "locked_alpha": 595532.95,
+        "locked_tao_spot_mark": 69571.53,
+        "subnet_alpha_out": 4893407.82,
+        "locked_pct_of_alpha_out": 12.17
+      },
+      {
+        "netuid": 64,
+        "locked_alpha": 866656.87,
+        "locked_tao_spot_mark": 51892.98,
+        "subnet_alpha_out": 3633973.86,
+        "locked_pct_of_alpha_out": 23.85
+      },
+      {
+        "netuid": 8,
+        "locked_alpha": 997652.4,
+        "locked_tao_spot_mark": 38044.02,
+        "subnet_alpha_out": 4164724.21,
+        "locked_pct_of_alpha_out": 23.95
+      },
+      {
+        "netuid": 0,
+        "locked_alpha": 37397.71,
+        "locked_tao_spot_mark": 37397.71,
+        "subnet_alpha_out": 5587642.53,
+        "locked_pct_of_alpha_out": 0.67
+      },
+      {
+        "netuid": 9,
+        "locked_alpha": 925246.2,
+        "locked_tao_spot_mark": 22368.54,
+        "subnet_alpha_out": 4447765.11,
+        "locked_pct_of_alpha_out": 20.8
+      },
+      {
+        "netuid": 75,
+        "locked_alpha": 553140.69,
+        "locked_tao_spot_mark": 9571.36,
+        "subnet_alpha_out": 4188961.76,
+        "locked_pct_of_alpha_out": 13.2
+      },
+      {
+        "netuid": 4,
+        "locked_alpha": 183019.06,
+        "locked_tao_spot_mark": 9447.87,
+        "subnet_alpha_out": 4198048.9,
+        "locked_pct_of_alpha_out": 4.36
+      },
+      {
+        "netuid": 24,
+        "locked_alpha": 727025.12,
+        "locked_tao_spot_mark": 8515.07,
+        "subnet_alpha_out": 5192290.6,
+        "locked_pct_of_alpha_out": 14.0
+      },
+      {
+        "netuid": 44,
+        "locked_alpha": 301945.68,
+        "locked_tao_spot_mark": 7993.82,
+        "subnet_alpha_out": 4366442.8,
+        "locked_pct_of_alpha_out": 6.92
+      },
+      {
+        "netuid": 68,
+        "locked_alpha": 520982.95,
+        "locked_tao_spot_mark": 7734.59,
+        "subnet_alpha_out": 3828132.21,
+        "locked_pct_of_alpha_out": 13.61
+      }
+    ],
+    "coldkey_swap_disputes_active": 6
+  },
+  "transfer_freeze_and_hyperparams_audit": {
+    "active_subnets_count": 132,
+    "registration_disabled_subnets": 0,
+    "commit_reveal_disabled_subnets": 87,
+    "commit_reveal_disabled_pct": 65.91,
+    "transfer_toggle_false_subnets": [
+      {
+        "netuid": 12,
+        "amm_tao": 13030.12,
+        "alpha_out": 4184777.4
+      },
+      {
+        "netuid": 29,
+        "amm_tao": 7123.72,
+        "alpha_out": 3021552.92
+      }
+    ],
+    "transfer_toggle_citation": "opentensor/subtensor pallets/admin-utils/src/lib.rs:1765-1778 (sudo_set_toggle_transfer callable by SubnetOwner or Root; sudo_set_total_issuance & sudo_set_subnet_owner_cut verified Deprecated)"
+  },
+  "chutes_sn64_hidden_cluster_and_cashout_audit": {
+    "uid194_and_uid82_shared_dest_wallet": true,
+    "uid194_plus_uid82_combined_sn64_share_pct": 25.35,
+    "shared_consolidation_wallet": "5GRZwqxNbEzPFQAugKyVWRoHkghHxhQipvE1MkS6fQDAvsJj",
+    "traced_top5_miners": [
+      {
+        "label": "UID 21 (#1, 23.27%)",
+        "sender_coldkey": "5DRWsfiAvpyNrxDmZDU5ZiUCcZky3VA4WqqYN7qyAjpPJhma",
+        "tx_block": 9470470,
+        "tao_sent": 168.8,
+        "dest_wallet": "5EtZTsEcXZfzCkuqZcAokTPvQ75DcZ4Cuh1c4mqKX7na8cGY",
+        "dest_nonce_now": 0,
+        "dest_free_tao_now": 0.0,
+        "subsequent_sweep": {
+          "sweep_block": 9470475,
+          "delay_blocks": 5,
+          "swept_to": "5FqqXKb9zonSNKbZhEuHYjCXnmPbX9tdzMCU2gx8gir8Z8a5",
+          "dest_nonce_now": 78238,
+          "dest_free_tao_now": 19829.722
+        }
+      },
+      {
+        "label": "UID 194 (#2, 16.23%)",
+        "sender_coldkey": "5FEjCm9dy1k9DKSq2Ui3jW12cQEYihYYDr4M2y8NT3f13p9S",
+        "tx_block": 9538067,
+        "tao_sent": 430.0,
+        "dest_wallet": "5GRZwqxNbEzPFQAugKyVWRoHkghHxhQipvE1MkS6fQDAvsJj",
+        "dest_nonce_now": 25,
+        "dest_free_tao_now": 0.0,
+        "subsequent_sweep": {
+          "sweep_block": 9544996,
+          "delay_blocks": 6929,
+          "swept_to": "5CNChyk2fnVgVSZDLAVVFb4QBTMGm6WfuQvseBG6hj8xWzKP",
+          "dest_nonce_now": 47699,
+          "dest_free_tao_now": 100.865
+        }
+      },
+      {
+        "label": "UID 207 (#3, 9.34%)",
+        "sender_coldkey": "5FyBy1yBnm1ZLoLGEskzXWLbsCuC9961fkLG1ZTs9DbcnpMB",
+        "tx_block": 9614674,
+        "tao_sent": 90.0,
+        "dest_wallet": "5DiWhBodceVNRRzPDUp28zJAGCY7NpjqC9mjQesc8wxAufrS",
+        "dest_nonce_now": 0,
+        "dest_free_tao_now": 0.0,
+        "subsequent_sweep": {
+          "sweep_block": 9614712,
+          "delay_blocks": 38,
+          "swept_to": "5HDzDKV6Cn4UQhZhp8XsKzfbr67YcZHrdptFPrKWCzMt5VGr",
+          "dest_nonce_now": 10653,
+          "dest_free_tao_now": 49268.208
+        }
+      },
+      {
+        "label": "UID 82 (#4, 9.12%)",
+        "sender_coldkey": "5GVui6ZpofmN8QAfT7oEijHLQoz28ZKWmPDtdEVNEu2k6qNe",
+        "tx_block": 9465557,
+        "tao_sent": 227.0,
+        "dest_wallet": "5GRZwqxNbEzPFQAugKyVWRoHkghHxhQipvE1MkS6fQDAvsJj",
+        "dest_nonce_now": 25,
+        "dest_free_tao_now": 0.0,
+        "subsequent_sweep": {
+          "sweep_block": 9465797,
+          "delay_blocks": 240,
+          "swept_to": "5CNChyk2fnVgVSZDLAVVFb4QBTMGm6WfuQvseBG6hj8xWzKP",
+          "dest_nonce_now": 47699,
+          "dest_free_tao_now": 100.865
+        }
+      },
+      {
+        "label": "UID 8 (#5, 6.90%)",
+        "sender_coldkey": "5CK1u3qe6ZCHgpcCvGYf2H4acrZBAPam7extoxE6ntk7mymi",
+        "tx_block": 9620123,
+        "tao_sent": 39.25,
+        "dest_wallet": "5ChhCh4oczbTw6y7bENAcsy3uCEBwuhHhVCTKQm6zoVzz1jp",
+        "dest_nonce_now": 141,
+        "dest_free_tao_now": 0.001,
+        "subsequent_sweep": {
+          "sweep_block": 9620190,
+          "delay_blocks": 67,
+          "swept_to": "5EiXej3AwjKqb9mjQAf29JG5HJf9Dwtt8CjvDqA8biprWTiN",
+          "dest_nonce_now": 46404,
+          "dest_free_tao_now": 109.831
+        }
+      }
+    ]
+  },
+  "three_cex_hot_wallets_90d_surge": {
+    "combined_free_tao_90d_ago": 18300.76,
+    "combined_free_tao_now": 102446.17,
+    "combined_delta_tao": 84145.41,
+    "combined_multiple_90d": 5.6,
+    "wallets": {
+      "mexc_hot": {
+        "address": "5FqBL928choLPmeFz5UVAvonBD5k7K2mZSXVC9RkFzLxoy2s",
+        "free_tao_90d_ago": 12513.397,
+        "free_tao_now": 78899.34,
+        "nonce_90d_ago": 204340,
+        "nonce_now": 219272,
+        "multiple_90d": 6.31
+      },
+      "bitget_hot": {
+        "address": "5HbDZ6ULuwZegAMSPaS2kaUfBLMDaht5t48RcDrQATSgGCAR",
+        "free_tao_90d_ago": 490.415,
+        "free_tao_now": 3717.106,
+        "nonce_90d_ago": 67634,
+        "nonce_now": 72292,
+        "multiple_90d": 7.58
+      },
+      "cex_5FqqXKb9_sn4_dest": {
+        "address": "5FqqXKb9zonSNKbZhEuHYjCXnmPbX9tdzMCU2gx8gir8Z8a5",
+        "free_tao_90d_ago": 5296.945,
+        "free_tao_now": 19829.722,
+        "nonce_90d_ago": 55272,
+        "nonce_now": 78238,
+        "multiple_90d": 3.74
+      }
+    }
+  }
+}
