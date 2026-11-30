@@ -47,23 +47,58 @@ from bittensor_network_wide_census import (
     twox128,
 )
 
-# Source-code or on-chain IdentitiesV2 verified non-owner burn/treasury/allocation fractions
-# (sub-mechanism adjusted: SN107 Minos is 90% mech0 * 80% burn UID 93 = 72.00%;
-# SN104 TAOstatus is 5% mech0 * 100% + 95% mech1 * 99.97% = 99.97% to UID 11).
-# Note: SN8 Vanta (UID 117 = 83.0%) is intentionally EXCLUDED after verifying in
-# `taoshidev/vanta-network` (`debt_based_scoring.py:119`) that `BURN_UID_MAINNET = 229`
-# is SubnetOwnerHotkey (currently 0.00%), so UID 117 is a non-owner miner rather than
-# Vanta's hardcoded burn slot.
-PROVEN_NON_OWNER_BURNS = {
-    51: {"burn_frac": 0.6996, "label": "Datura payout key (core/config.py:232)"},
-    107: {"burn_frac": 0.7200, "label": "burn_rate 80% on mech0 (90% split -> 72.0% total)"},
-    15: {"burn_frac": 0.9401, "label": "t_burn (weight_distribution.py)"},
-    75: {"burn_frac": 0.9993, "label": "IdentitiesV2: 'Hippius Miner Emission'"},
-    117: {"burn_frac": 0.9476, "label": "IdentitiesV2: 'EveryFrame Treasury Wallet'"},
-    104: {"burn_frac": 0.9997, "label": "BURN_UID / BURN_PERCENTAGE on both mechs (masxai/constants.py:30-39)"},
-    63: {"burn_frac": 0.9997, "label": "TREASURY_SINK_HOTKEYS exact match UID 28 (treasury_sinks.py:32)"},
-    40: {"burn_frac": 1.0000, "label": "--allocate-to non-owner UID 13 (eval/burn_round.py:24-28)"},
+# Regime A: Strictly verified non-owner treasury / owner-allocation / off-owner-recycle
+# wallets (6 subnets, ZERO false positives).
+# Self-corrections verified via Finney Archive lifetime audits + GitHub source code:
+#   - SN15 ORO (UID 73 = 94.01%): EXCLUDED — 100% lifetime audit (nonce 0..26) proved
+#     UID 73 is a 10-hotkey winner-take-all miner farm winning under `t_burn = 0.0`
+#     (`ORO-AI/oro` `weight_distribution.py:48-50`), funded by the same 4,905-tx coldkey
+#     (`5CvWGgcd...`) that funded SN107 Minos's Mech-0 winner (`UID 93`).
+#   - SN107 Minos Mech 0 (UID 93 = 80% of 90% = 72.0%): EXCLUDED — `DEFAULT_BURN_RATE = 0.0`
+#     (`minos-protocol/minos_subnet` `utils/weight_tracking.py:49-55`); only Mech 1 IM2
+#     (10.0% -> UID 21, `utils/im2_weights.py:9-10` `app_miners_treasury_hotkey`) is retained.
+#   - SN8 Vanta (UID 117 = 83.0%): EXCLUDED — `BURN_UID_MAINNET = 229 == SubnetOwnerHotkey`
+#     (currently 0.00%).
+#   - SN51 lium.io (UID 47 = 69.96%): SEPARATED into Regime B sensitivity check — 35/35
+#     (100.00% of alpha) decoded `force_batch transfer_stake` calls go to registered SN51
+#     miner coldkeys, proving UID 47 is a centralized off-Yuma miner clearinghouse (despite
+#     the `NEW_BURNERS` label and 0.00% `MinerBurned`), NOT a burn/treasury sink.
+STRICT_NON_OWNER_TREASURY_AND_RECYCLE = {
+    75: {"burn_frac": 0.9993, "category": "non_owner_treasury_bridge", "label": "IdentitiesV2: 'Hippius Miner Emission' (Contracts::call hAlpha bridge)"},
+    117: {"burn_frac": 0.9476, "category": "owner_funded_treasury", "label": "IdentitiesV2: 'EveryFrame Treasury Wallet' (funded at birth by SubnetOwner + 33% OwnerCut)"},
+    104: {"burn_frac": 0.9997, "category": "off_owner_manual_recycle", "label": "BURN_UID 99.97% (masxai/constants.py:30-39); funded at birth by SubnetOwner; manually calls recycle_alpha(27,000 alpha)"},
+    63: {"burn_frac": 0.9997, "category": "non_owner_treasury_sink", "label": "TREASURY_SINK_HOTKEYS exact match UID 28 (treasury_sinks.py:32)"},
+    40: {"burn_frac": 1.0000, "category": "owner_allocation_wallet", "label": "--allocate-to non-owner UID 13 (eval/burn_round.py:24-28; 20 TAO transfer_keep_alive)"},
+    107: {"burn_frac": 0.1000, "category": "mech1_treasury_wallet", "label": "Minos IM2 (Mech 1, 10.0% split -> UID 21 app_miners_treasury_hotkey, utils/im2_weights.py:9-10)"},
 }
+
+OFF_YUMA_CLEARINGHOUSE = {
+    51: {"burn_frac": 0.6996, "category": "off_yuma_miner_clearinghouse", "label": "NEW_BURNERS / Datura payout key (core/config.py:232); 35/35 (100%) decoded payouts go to registered SN51 miners"},
+}
+
+EXCLUDED_AFTER_DEEP_VERIFICATION = [
+    {
+        "netuid": 15,
+        "name": "ORO",
+        "uid": 73,
+        "incentive_pct": 94.01,
+        "reason": "Complete lifetime audit (nonce 0..26, 10 burned_register hotkeys) + ORO-AI/oro weight_distribution.py:48-50 prove t_burn=0.0 winner-take-all miner farm (not team burn wallet), funded by same 4,905-tx coldkey 5CvWGgcd... as SN107 Mech-0 winner.",
+    },
+    {
+        "netuid": 107,
+        "name": "Minos (Mech 0)",
+        "uid": 93,
+        "incentive_pct": 72.0,
+        "reason": "minos-protocol/minos_subnet utils/weight_tracking.py:49-55 sets DEFAULT_BURN_RATE=0.0, DEFAULT_WINNER_WEIGHT=0.9; UID 93 is funded by same 4,905-tx coldkey 5CvWGgcd... as SN15 ORO UID 73 (only Mech-1 IM2 10.0% treasury UID 21 is retained).",
+    },
+    {
+        "netuid": 8,
+        "name": "Vanta",
+        "uid": 117,
+        "incentive_pct": 83.0,
+        "reason": "taoshidev/vanta-network debt_based_scoring.py:119 confirms BURN_UID_MAINNET=229 == SubnetOwnerHotkey (0.00% live).",
+    },
+]
 
 
 def twox64_concat(data: bytes) -> bytes:
@@ -197,53 +232,74 @@ def main():
     mean_err = sum(errs) / len(errs)
     max_err = max(errs)
 
-    overrides = {nu: info["burn_frac"] for nu, info in PROVEN_NON_OWNER_BURNS.items()}
-    cf_fixed_theta, _ = simulate(overrides, recompute_theta=False)
-    cf_recomp, theta_cf = simulate(overrides, recompute_theta=True)
+    def run_regime(regime_map: dict[int, dict]) -> dict:
+        overrides = {nu: info["burn_frac"] for nu, info in regime_map.items()}
+        cf_fixed_theta, _ = simulate(overrides, recompute_theta=False)
+        cf_recomp, theta_cf = simulate(overrides, recompute_theta=True)
 
-    proven_breakdown = []
-    for nu in (51, 107, 75, 15, 117, 104, 63, 40):
-        r = next(x for x in rows if x["netuid"] == nu)
-        lv = r["live_total_tao_day"]
-        cf = cf_recomp[nu]
-        proven_breakdown.append({
-            "netuid": nu,
-            "name": r["name"],
-            "verified_burn_pct": round(PROVEN_NON_OWNER_BURNS[nu]["burn_frac"] * 100.0, 2),
-            "evidence": PROVEN_NON_OWNER_BURNS[nu]["label"],
-            "onchain_miner_burned_pct": round(r["onchain_miner_burned"] * 100.0, 2),
-            "live_liq_tao_day": round(r["tao_in_liq_day"], 2),
-            "live_chain_buy_tao_day": round(r["excess_tao_buy_day"], 2),
-            "live_total_tao_day": round(lv, 2),
-            "counterfactual_tao_day": round(cf, 2),
-            "excess_siphoned_tao_day": round(lv - cf, 2),
-            "excess_siphoned_tao_year": round((lv - cf) * 365.0, 1),
-        })
-
-    tot_live_6 = sum(x["live_total_tao_day"] for x in proven_breakdown)
-    tot_buy_6 = sum(x["live_chain_buy_tao_day"] for x in proven_breakdown)
-    tot_cf_6 = sum(x["counterfactual_tao_day"] for x in proven_breakdown)
-    tot_siphon_6 = tot_live_6 - tot_cf_6
-    tot_siphon_fixed_theta = sum(replay_live[n] - cf_fixed_theta[n] for n in PROVEN_NON_OWNER_BURNS)
-
-    losers = []
-    for r in rows:
-        nu = r["netuid"]
-        if nu in PROVEN_NON_OWNER_BURNS:
-            continue
-        lv = r["live_total_tao_day"]
-        cf = cf_recomp[nu]
-        if cf - lv > 1.0:
-            losers.append({
+        breakdown = []
+        for nu in sorted(regime_map.keys(), key=lambda x: -next(r["live_total_tao_day"] for r in rows if r["netuid"] == x)):
+            r = next(x for x in rows if x["netuid"] == nu)
+            lv = r["live_total_tao_day"]
+            cf = cf_recomp[nu]
+            breakdown.append({
                 "netuid": nu,
                 "name": r["name"],
+                "category": regime_map[nu]["category"],
+                "verified_burn_pct": round(regime_map[nu]["burn_frac"] * 100.0, 2),
+                "evidence": regime_map[nu]["label"],
+                "onchain_miner_burned_pct": round(r["onchain_miner_burned"] * 100.0, 2),
+                "live_liq_tao_day": round(r["tao_in_liq_day"], 2),
+                "live_chain_buy_tao_day": round(r["excess_tao_buy_day"], 2),
                 "live_total_tao_day": round(lv, 2),
-                "fair_counterfactual_tao_day": round(cf, 2),
-                "drained_tao_day": round(cf - lv, 2),
-                "drained_tao_year": round((cf - lv) * 365.0, 1),
-                "pct_of_fair_lost": round(100.0 * (cf - lv) / max(cf, 1e-9), 2),
+                "counterfactual_tao_day": round(cf, 2),
+                "excess_siphoned_tao_day": round(lv - cf, 2),
+                "excess_siphoned_tao_year": round((lv - cf) * 365.0, 1),
             })
-    losers.sort(key=lambda x: -x["drained_tao_day"])
+
+        tot_live = sum(x["live_total_tao_day"] for x in breakdown)
+        tot_buy_r = sum(x["live_chain_buy_tao_day"] for x in breakdown)
+        tot_cf = sum(x["counterfactual_tao_day"] for x in breakdown)
+        tot_siphon = tot_live - tot_cf
+        tot_siphon_fixed = sum(replay_live[n] - cf_fixed_theta[n] for n in regime_map)
+
+        losers_r = []
+        for r in rows:
+            nu = r["netuid"]
+            if nu in regime_map:
+                continue
+            lv = r["live_total_tao_day"]
+            cf = cf_recomp[nu]
+            if cf - lv > 0.5:
+                losers_r.append({
+                    "netuid": nu,
+                    "name": r["name"],
+                    "live_total_tao_day": round(lv, 2),
+                    "fair_counterfactual_tao_day": round(cf, 2),
+                    "drained_tao_day": round(cf - lv, 2),
+                    "drained_tao_year": round((cf - lv) * 365.0, 1),
+                    "pct_of_fair_lost": round(100.0 * (cf - lv) / max(cf, 1e-9), 2),
+                })
+        losers_r.sort(key=lambda x: -x["drained_tao_day"])
+        return {
+            "summary": {
+                "subnets_count": len(breakdown),
+                "live_total_tao_day": round(tot_live, 2),
+                "live_share_of_all_bittensor_tao_pct": round(100.0 * tot_live / tot_em, 2),
+                "live_automated_chain_buy_tao_day": round(tot_buy_r, 2),
+                "counterfactual_tao_day_recomputed_theta": round(tot_cf, 2),
+                "counterfactual_recomputed_theta": round(theta_cf, 8),
+                "excess_siphoned_tao_day": round(tot_siphon, 2),
+                "excess_siphoned_tao_year": round(tot_siphon * 365.0, 1),
+                "excess_siphoned_share_of_all_bittensor_tao_pct": round(100.0 * tot_siphon / tot_em, 2),
+                "excess_siphoned_tao_day_fixed_theta": round(tot_siphon_fixed, 2),
+            },
+            "subnets": breakdown,
+            "top_15_honest_subnets_drained": losers_r[:15],
+        }
+
+    regime_a = run_regime(STRICT_NON_OWNER_TREASURY_AND_RECYCLE)
+    regime_b = run_regime({**STRICT_NON_OWNER_TREASURY_AND_RECYCLE, **OFF_YUMA_CLEARINGHOUSE})
 
     report = {
         "audit_name": "bittensor_emission_siphon_and_mechanisms_audit",
@@ -268,37 +324,27 @@ def main():
             "replay_max_abs_error_tao_day": round(max_err, 6),
             "subnets_with_emission_enabled_false": disabled_subnets,
         },
-        "proven_loophole_subnets_siphon_summary": {
-            "proven_subnets_count": len(proven_breakdown),
-            "note_sn8_vanta_excluded": "SN8 Vanta UID 117 (83.0%) intentionally excluded after verifying BURN_UID_MAINNET = 229 == SubnetOwnerHotkey (0.00%).",
-            "live_total_tao_day": round(tot_live_6, 2),
-            "live_share_of_all_bittensor_tao_pct": round(100.0 * tot_live_6 / tot_em, 2),
-            "live_automated_chain_buy_tao_day": round(tot_buy_6, 2),
-            "counterfactual_tao_day_recomputed_theta": round(tot_cf_6, 2),
-            "counterfactual_recomputed_theta": round(theta_cf, 8),
-            "excess_siphoned_tao_day": round(tot_siphon_6, 2),
-            "excess_siphoned_tao_year": round(tot_siphon_6 * 365.0, 1),
-            "excess_siphoned_share_of_all_bittensor_tao_pct": round(100.0 * tot_siphon_6 / tot_em, 2),
-            "excess_siphoned_tao_day_fixed_theta": round(tot_siphon_fixed_theta, 2),
-        },
-        "proven_loophole_subnets": proven_breakdown,
-        "top_15_honest_subnets_drained": losers[:15],
+        "regime_a_strict_6_treasury_and_off_owner_recycle": regime_a,
+        "regime_b_sensitivity_including_sn51_off_yuma_clearinghouse": regime_b,
+        "excluded_after_deep_verification": EXCLUDED_AFTER_DEEP_VERIFICATION,
         "multi_mechanism_subnets": multi_mech_report,
     }
 
     OUT_PATH.write_text(json.dumps(report, indent=2) + "\n")
     v = report["live_emission_engine_verification"]
-    sm = report["proven_loophole_subnets_siphon_summary"]
     print(f"Saved -> {OUT_PATH} ({report['elapsed_seconds']}s)")
     print(f"Live total protocol TAO: {v['total_protocol_tao_day']:.2f} TAO/d ({v['subnet_tao_in_liquidity_day']:.2f} liq + {v['subnet_excess_tao_chain_buy_day']:.2f} chain-buys = {v['chain_buy_share_pct']}% chain-buys)")
     print(f"Bit-level replay accuracy (h={h_exp}, rank={bar_rank}, theta={theta_live:.8f}): mean_err={v['replay_mean_abs_error_tao_day']:.6f} TAO/d, max_err={v['replay_max_abs_error_tao_day']:.6f} TAO/d")
     print(f"SubnetEmissionEnabled == False ({len(disabled_subnets)}/130): {disabled_subnets}")
-    print(f"{sm['proven_subnets_count']} proven loophole subnets: LIVE {sm['live_total_tao_day']:.2f} TAO/d ({sm['live_share_of_all_bittensor_tao_pct']}% of network) -> FAIR {sm['counterfactual_tao_day_recomputed_theta']:.2f} TAO/d => EXCESS SIPHONED = +{sm['excess_siphoned_tao_day']:.2f} TAO/d ({sm['excess_siphoned_tao_year']:,.0f} TAO/yr = {sm['excess_siphoned_share_of_all_bittensor_tao_pct']}% of ALL Bittensor TAO!)")
-    for x in proven_breakdown:
-        print(f"  SN{x['netuid']:3d} {x['name']:18s} ({x['verified_burn_pct']:5.2f}%): LIVE {x['live_total_tao_day']:6.2f} ({x['live_chain_buy_tao_day']:6.2f} buy) -> CF {x['counterfactual_tao_day']:6.2f} | EXCESS +{x['excess_siphoned_tao_day']:6.2f} TAO/d")
-    print("Top 5 honest subnets drained:")
-    for x in losers[:5]:
-        print(f"  SN{x['netuid']:3d} {x['name']:18s}: LIVE {x['live_total_tao_day']:6.2f} -> FAIR {x['fair_counterfactual_tao_day']:6.2f} | DRAINED -{x['drained_tao_day']:5.2f} TAO/d (-{x['pct_of_fair_lost']:.1f}%)")
+    for title, reg in [("REGIME A (6 strict non-owner treasury/allocation/off-owner-recycle)", regime_a), ("REGIME B (+SN51 lium.io off-Yuma miner clearinghouse sensitivity)", regime_b)]:
+        sm = reg["summary"]
+        print(f"\n=== {title} ===")
+        print(f"  LIVE {sm['live_total_tao_day']:.2f} TAO/d ({sm['live_share_of_all_bittensor_tao_pct']}% of network) -> FAIR {sm['counterfactual_tao_day_recomputed_theta']:.2f} TAO/d => EXCESS = +{sm['excess_siphoned_tao_day']:.2f} TAO/d ({sm['excess_siphoned_tao_year']:,.0f} TAO/yr = {sm['excess_siphoned_share_of_all_bittensor_tao_pct']}% of ALL Bittensor TAO)")
+        for x in reg["subnets"]:
+            print(f"    SN{x['netuid']:3d} {x['name']:18s} ({x['verified_burn_pct']:5.2f}%, {x['category']}): LIVE {x['live_total_tao_day']:6.2f} -> CF {x['counterfactual_tao_day']:6.2f} | EXCESS +{x['excess_siphoned_tao_day']:6.2f} TAO/d")
+        print("  Top 5 honest subnets drained:")
+        for x in reg["top_15_honest_subnets_drained"][:5]:
+            print(f"    SN{x['netuid']:3d} {x['name']:18s}: LIVE {x['live_total_tao_day']:6.2f} -> FAIR {x['fair_counterfactual_tao_day']:6.2f} | DRAINED -{x['drained_tao_day']:5.2f} TAO/d (-{x['pct_of_fair_lost']:.1f}%)")
 
 
 if __name__ == "__main__":
