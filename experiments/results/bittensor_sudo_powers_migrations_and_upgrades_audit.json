@@ -1,0 +1,170 @@
+{
+  "audit_name": "bittensor_sudo_powers_migrations_and_upgrades_audit",
+  "generated_utc": "2026-11-30T05:30:46Z",
+  "elapsed_seconds": 25.0,
+  "total_cost_usd": 0.0,
+  "finney_live_block": 9617712,
+  "live_spec_version": 497,
+  "code_citations": {
+    "admin_utils": "opentensor/subtensor pallets/admin-utils/src/lib.rs",
+    "owner_cut_auto_lock_reversible": "pallets/admin-utils/src/lib.rs:2605 (ensure_subnet_owner_or_root) -> pallets/subtensor/src/subnets/subnet.rs:753 (OwnerCutAutoLockEnabled::insert)",
+    "subnet_emission_killswitch": "pallets/admin-utils/src/lib.rs:2633 (sudo_set_subnet_emission_enabled, ensure_root)",
+    "evm_precompile_killswitch": "pallets/admin-utils/src/lib.rs:1834 (sudo_toggle_evm_precompile, ensure_root)",
+    "basket_freeze_switches": "pallets/admin-utils/src/lib.rs:2822,2838 (sudo_set_basket_trading_enabled/frozen, ensure_root)",
+    "tao_usd_oracle_setter": "pallets/admin-utils/src/lib.rs:2961 (sudo_set_tao_usd_price_oracle, ensure_root)",
+    "share_pool_hardcoded_rescue": "pallets/subtensor/src/migrations/migrate_reconcile_share_pools.rs:31-35 (5DXdHix...L1S1 on SN73)",
+    "total_stake_repeat_drift": "pallets/subtensor/src/migrations/migrate_resync_total_stake.rs:64-70 (spec 462 & 468)",
+    "staking_hotkeys_loss": "pallets/subtensor/src/migrations/migrate_restore_staking_hotkeys.rs:1 (pre-spec-473 loss)",
+    "root_vault_shortfall_mint": "pallets/subtensor/src/migrations/migrate_fix_root_pot_shortfall.rs:10-19 (spec 459, +172,001.45 TAO)"
+  },
+  "mainnet_migrations_audit": {
+    "total_has_migration_run": 109,
+    "strict_bug_or_accounting_repair_count": 23,
+    "strict_bug_or_accounting_repair_pct": 21.1,
+    "state_cleanup_or_bloat_count": 9,
+    "combined_repair_and_cleanup_count": 32,
+    "combined_repair_and_cleanup_pct": 29.36,
+    "strict_bug_or_accounting_repairs": [
+      "fix_pending_emission",
+      "fix_total_coldkey_stake_v7",
+      "migrate_alpha_v2_and_unstake_dust_v1",
+      "migrate_fix_bad_hk_swap",
+      "migrate_fix_childkeys",
+      "migrate_fix_is_network_member",
+      "migrate_fix_rao_alpha_out_accounting",
+      "migrate_fix_root_claimed_overclaim",
+      "migrate_fix_root_pot_shortfall",
+      "migrate_fix_root_subnet_tao",
+      "migrate_fix_root_tao_and_alpha_in",
+      "migrate_fix_staking_hot_keys",
+      "migrate_fix_subnet_hotkey_lock_swaps",
+      "migrate_fix_total_issuance_after_dust_collection",
+      "migrate_fix_total_issuance_evm_fees",
+      "migrate_rebase_recycled_alpha_asset_counters",
+      "migrate_reconcile_share_pools_v1",
+      "migrate_reconcile_share_pools_v2",
+      "migrate_remove_zero_total_hotkey_alpha",
+      "migrate_restore_staking_hotkeys_v1",
+      "migrate_restore_subnet_locked",
+      "migrate_resync_total_stake",
+      "migrate_resync_total_stake_v2"
+    ],
+    "state_cleanups": [
+      "migrate_cleanup_staking_hotkeys",
+      "migrate_cleanup_staking_hotkeys_v2",
+      "migrate_cleanup_staking_hotkeys_v3",
+      "migrate_cleanup_swap_v3",
+      "migrate_clear_orphan_subnet_identities_v3",
+      "migrate_remove_total_stake_at_dynamic",
+      "migrate_storage_bloat_v2",
+      "migrate_storage_bloat_v3",
+      "pallet_registry_cleanup_migration"
+    ]
+  },
+  "admin_utils_sudo_surface": {
+    "total_sudo_extrinsics": 114,
+    "auth_breakdown": {
+      "ROOT_ONLY": 59,
+      "OWNER_OR_ROOT": 44,
+      "DELEGATED_TO_SUBTENSOR": 11
+    },
+    "active_non_deprecated_root_only_count": 57,
+    "highlighted_unilateral_root_powers": [
+      "sudo_set_subnet_emission_enabled (per-subnet TAO kill-switch)",
+      "sudo_set_subtoken_enabled (per-subnet AMM trading freeze)",
+      "sudo_toggle_evm_precompile (disable any EVM precompile)",
+      "sudo_set_tao_usd_price_oracle (set single-key USD oracle)",
+      "sudo_set_basket_trading_enabled / sudo_set_basket_trading_frozen (freeze $9.9M Basket)",
+      "sudo_set_gamma_enabled / sudo_set_subnet_gamma_emission_whitelisted (hand-pick Gamma subnets)",
+      "sudo_set_net_tao_flow_enabled (switch L1 emission formula)",
+      "sudo_set_rao_recycled (overwrite recycled RAO counter)",
+      "sudo_set_coldkey_swap_announcement_delay (change coldkey-swap delay)"
+    ],
+    "owner_cut_auto_lock_note": "AdminUtils::sudo_set_owner_cut_auto_lock_enabled (lib.rs:2605) uses ensure_subnet_owner_or_root and writes OwnerCutAutoLockEnabled::insert(netuid, value) (subnet.rs:753), allowing any subnet owner to toggle auto-lock OFF again for future blocks (previously locked tranches remain subject to their lock period)."
+  },
+  "live_onchain_switches": {
+    "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+    "sudo_key_nonce_live": 0,
+    "tao_usd_price_oracle_ss58": "5G1tkR8SckuTi6r3EVqAkZQ8X5uhjj9vyVFroLyDdQDrhM24",
+    "net_tao_flow_enabled": false,
+    "gamma_enabled": true,
+    "basket_trading_enabled": true,
+    "basket_trading_frozen": false,
+    "subnets_with_emission_disabled_by_sudo": [
+      82,
+      110
+    ],
+    "subnets_with_subtoken_disabled": [],
+    "subnets_gamma_emission_whitelisted_by_sudo": [
+      19,
+      24,
+      28,
+      51,
+      53,
+      75,
+      94,
+      117
+    ],
+    "evm_precompile_override_entries": 0
+  },
+  "archive_180d_upgrade_and_sudo_timeline": {
+    "checkpoints": [
+      {
+        "days_ago": 180,
+        "block": 8321712,
+        "spec_version": 413,
+        "sudo_key_ss58": "5ExHnok2jC8BiqRtcStAxwfQZXqMGyo5LbXArUpNitPV8xXN",
+        "sudo_nonce": 0
+      },
+      {
+        "days_ago": 150,
+        "block": 8537712,
+        "spec_version": 424,
+        "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+        "sudo_nonce": 0
+      },
+      {
+        "days_ago": 120,
+        "block": 8753712,
+        "spec_version": 440,
+        "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+        "sudo_nonce": 0
+      },
+      {
+        "days_ago": 90,
+        "block": 8969712,
+        "spec_version": 452,
+        "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+        "sudo_nonce": 0
+      },
+      {
+        "days_ago": 60,
+        "block": 9185712,
+        "spec_version": 470,
+        "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+        "sudo_nonce": 0
+      },
+      {
+        "days_ago": 30,
+        "block": 9401712,
+        "spec_version": 486,
+        "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+        "sudo_nonce": 0
+      },
+      {
+        "days_ago": 0,
+        "block": 9617712,
+        "spec_version": 497,
+        "sudo_key_ss58": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+        "sudo_nonce": 0
+      }
+    ],
+    "spec_version_upgrades_180d": 84,
+    "spec_version_upgrades_90d": 45,
+    "spec_version_upgrades_30d": 11,
+    "avg_days_per_upgrade_180d": 2.14,
+    "avg_days_per_upgrade_90d": 2.0,
+    "sudo_key_rotated_within_180d": true,
+    "sudo_multisig_nonce_note": "Sudo::Key is a derived 2-of-3 Multisig address (its own account nonce stays 0; signers execute via Multisig::as_multi)."
+  }
+}

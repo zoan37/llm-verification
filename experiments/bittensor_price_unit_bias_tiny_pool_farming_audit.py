@@ -188,7 +188,7 @@ def main():
     sin = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") / 1e9 for k, v in get_all("SubtensorModule", "SubnetAlphaIn", at) if v}
     stao_em = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") / 1e9 * 7200.0 for k, v in get_all("SubtensorModule", "SubnetTaoInEmission", at) if v}
     mov_p = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: decode_fixed_i96f32(v) for k, v in get_all("SubtensorModule", "SubnetMovingPrice", at) if v}
-    mburn = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") / float(0xFFFFFFFFFFFFFFFF) for k, v in get_all("SubtensorModule", "MinerBurned", at) if v}
+    mburn = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") / float(1 << 32) for k, v in get_all("SubtensorModule", "MinerBurned", at) if v}
     see = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") for k, v in get_all("SubtensorModule", "SubnetEmissionEnabled", at) if v}
     inc_raw = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: bytes.fromhex(v[2:]) for k, v in get_all("SubtensorModule", "Incentive", at) if v}
 
