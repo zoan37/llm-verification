@@ -338,7 +338,14 @@ def main():
     auto_lock = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: (int.from_bytes(bytes.fromhex(v[2:]), "little") != 0) for k, v in get_all("SubtensorModule", "OwnerCutAutoLockEnabled", at) if v}
     sn_owner = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: bytes.fromhex(v[2:]) for k, v in get_all("SubtensorModule", "SubnetOwner", at) if v}
     sn_em_weights = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: decode_owner_cut_from_weights(v) for k, v in get_all("SubtensorModule", "SubnetEmissionWeights", at) if v}
-    gamma_spent = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") / 1e9 for k, v in get_all("SubtensorModule", "GammaSpent", at) if v}
+    gamma_spent = defaultdict(float)
+    for k, v in get_all("SubtensorModule", "GammaSpent", at):
+        if not v:
+            continue
+        kb = bytes.fromhex(k[2:])
+        vb = bytes.fromhex(v[2:])
+        net = struct.unpack_from("<H", kb, 32)[0]
+        gamma_spent[net] += struct.unpack_from("<Q", vb, 0)[0] / 1e9
     mech_cnt = {struct.unpack("<H", bytes.fromhex(k[-4:]))[0]: int.from_bytes(bytes.fromhex(v[2:]), "little") for k, v in get_all("SubtensorModule", "MechanismCountCurrent", at) if v}
 
     # Exact subnet_emissions.rs share replication
