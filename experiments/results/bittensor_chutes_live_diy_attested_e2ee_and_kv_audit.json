@@ -1,0 +1,140 @@
+{
+  "audit_name": "bittensor_chutes_live_diy_attested_e2ee_and_kv_audit",
+  "audit_number": 59,
+  "generated_utc": "2026-11-30T20:34:00Z",
+  "elapsed_seconds": 6.35,
+  "chute_id": "a32a5431-77d3-5cf2-96d6-0b30b48f9a40",
+  "model": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+  "e2e_instances_returned": 1,
+  "attestation_key_binding_results": [
+    {
+      "instance_id": "5666ee9d-3c90-462f-9792-d2b447718dc0",
+      "has_e2e_pubkey_in_instances": true,
+      "e2e_pubkey_bytes": 1184,
+      "quote_version": 4,
+      "tee_type_hex": "0x81",
+      "debug_flag": 0,
+      "gpu_evidence_count": 8,
+      "tdx_report_data_matches_sha256_nonce_plus_e2e_pubkey": true,
+      "rsa_signature_over_attested_body_valid": true,
+      "cert_subject": "CN=attestation-service"
+    }
+  ],
+  "fully_attested_instances_count": 1,
+  "live_mlkem768_roundtrip": {
+    "http_status": 200,
+    "elapsed_seconds": 0.7338,
+    "request_ciphertext_bytes": 2538,
+    "response_raw_bytes": 1470,
+    "response_content_type": "application/octet-stream",
+    "response_e2e_headers": {
+      "x-chutes-quota-total": "0",
+      "x-chutes-quota-used": "0",
+      "x-chutes-quota-remaining": "0",
+      "x-chutes-rl-user": "60"
+    },
+    "wire_response_is_plaintext_json": false,
+    "decrypted_ok": true,
+    "decrypted_model": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+    "decrypted_usage": {
+      "prompt_tokens": 12,
+      "total_tokens": 15,
+      "completion_tokens": 3,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "reasoning_tokens": 0,
+      "completion_tokens_details": null
+    },
+    "decrypted_reply_preview": "VERIFIED"
+  },
+  "inside_enclave_e2ee_kv_cache_probe": {
+    "target_instance_id": "5666ee9d-3c90-462f-9792-d2b447718dc0",
+    "call_1_cold_prefix": {
+      "http_status": 200,
+      "elapsed_seconds": 0.8859,
+      "request_ciphertext_bytes": 5277,
+      "response_raw_bytes": 1467,
+      "response_content_type": "application/octet-stream",
+      "response_e2e_headers": {
+        "x-chutes-quota-total": "0",
+        "x-chutes-quota-used": "0",
+        "x-chutes-quota-remaining": "0",
+        "x-chutes-rl-user": "60"
+      },
+      "wire_response_is_plaintext_json": false,
+      "decrypted_ok": true,
+      "decrypted_model": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+      "decrypted_usage": {
+        "prompt_tokens": 3348,
+        "total_tokens": 3350,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": null
+      },
+      "decrypted_reply_preview": "037"
+    },
+    "call_2_warm_identical_prefix_new_mlkem_key": {
+      "http_status": 200,
+      "elapsed_seconds": 0.7564,
+      "request_ciphertext_bytes": 5272,
+      "response_raw_bytes": 1467,
+      "response_content_type": "application/octet-stream",
+      "response_e2e_headers": {
+        "x-chutes-quota-total": "0",
+        "x-chutes-quota-used": "0",
+        "x-chutes-quota-remaining": "0",
+        "x-chutes-rl-user": "60"
+      },
+      "wire_response_is_plaintext_json": false,
+      "decrypted_ok": true,
+      "decrypted_model": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+      "decrypted_usage": {
+        "prompt_tokens": 3348,
+        "total_tokens": 3350,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": null
+      },
+      "decrypted_reply_preview": "146"
+    },
+    "call_3_salted_128bit_prefix_mitigation": {
+      "http_status": 200,
+      "elapsed_seconds": 0.5835,
+      "request_ciphertext_bytes": 5308,
+      "response_raw_bytes": 1467,
+      "response_content_type": "application/octet-stream",
+      "response_e2e_headers": {
+        "x-chutes-quota-total": "0",
+        "x-chutes-quota-used": "0",
+        "x-chutes-quota-remaining": "0",
+        "x-chutes-rl-user": "60"
+      },
+      "wire_response_is_plaintext_json": false,
+      "decrypted_ok": true,
+      "decrypted_model": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+      "decrypted_usage": {
+        "prompt_tokens": 3369,
+        "total_tokens": 3371,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": null
+      },
+      "decrypted_reply_preview": "057"
+    },
+    "kv_cache_hit_over_e2ee_detected": false,
+    "call_1_cached_tokens": 0,
+    "call_2_cached_tokens": 0,
+    "call_3_cached_tokens": 0,
+    "latency_speedup_cold_vs_warm_x": 1.17
+  }
+}
