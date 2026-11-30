@@ -1,0 +1,331 @@
+{
+  "audit_name": "bittensor_sudo_upgrade_cadence_and_zombie_subnets_audit",
+  "audit_number": 63,
+  "generated_utc": "2026-11-30T21:27:17Z",
+  "elapsed_seconds": 25.14,
+  "total_cost_usd": 0.0,
+  "finney_finalized_block": 9622493,
+  "tao_usd_oracle": 179.3674,
+  "unilateral_sudo_upgrade_cadence": {
+    "spec_version_history": [
+      {
+        "days_ago": 0,
+        "block": 9622493,
+        "spec_version": 497,
+        "transaction_version": 2
+      },
+      {
+        "days_ago": 7,
+        "block": 9572093,
+        "spec_version": 494,
+        "transaction_version": 2
+      },
+      {
+        "days_ago": 14,
+        "block": 9521693,
+        "spec_version": 491,
+        "transaction_version": 1
+      },
+      {
+        "days_ago": 30,
+        "block": 9406493,
+        "spec_version": 486,
+        "transaction_version": 1
+      },
+      {
+        "days_ago": 60,
+        "block": 9190493,
+        "spec_version": 470,
+        "transaction_version": 1
+      },
+      {
+        "days_ago": 90,
+        "block": 8974493,
+        "spec_version": 452,
+        "transaction_version": 1
+      },
+      {
+        "days_ago": 180,
+        "block": 8326493,
+        "spec_version": 413,
+        "transaction_version": 1
+      },
+      {
+        "days_ago": 365,
+        "block": 6994493,
+        "spec_version": 348,
+        "transaction_version": 1
+      }
+    ],
+    "upgrade_deltas": {
+      "last_7d_spec_delta": 3,
+      "last_14d_spec_delta": 6,
+      "last_30d_spec_delta": 11,
+      "last_60d_spec_delta": 27,
+      "last_90d_spec_delta": 45,
+      "last_180d_spec_delta": 84,
+      "last_365d_spec_delta": 149,
+      "avg_days_per_upgrade_last_90d": 2.0,
+      "avg_days_per_upgrade_last_180d": 2.14,
+      "avg_days_per_upgrade_last_365d": 2.45
+    }
+  },
+  "subtensor_repo_bus_factor_and_pr_audit": {
+    "commits_inspected": 100,
+    "date_window": "2026-11-20..2026-11-25",
+    "unique_commit_authors": 5,
+    "top_authors": [
+      [
+        "cursoragent",
+        54
+      ],
+      [
+        "unarbos",
+        18
+      ],
+      [
+        "UnArbosSix",
+        13
+      ],
+      [
+        "UnArbosFour",
+        9
+      ],
+      [
+        "UnArbosFive",
+        6
+      ]
+    ],
+    "top3_authors_share_pct": 85.0,
+    "merge_prs_in_window": 7,
+    "agent_branch_merge_prs_count": 1,
+    "agent_branch_merge_prs_pct": 14.29,
+    "coauthored_ai_commits_count": 9,
+    "agent_branch_merge_prs": [
+      {
+        "pr": 3358,
+        "branch": "RaoFoundation/cursor/null-16-mech-upgrade-e97e",
+        "date": "2026-11-24"
+      }
+    ]
+  },
+  "zombie_subnets_and_dissolution_queue": {
+    "active_subnets": 131,
+    "subnet_limit": 160,
+    "network_immunity_period_blocks": 432000,
+    "network_immunity_period_days": 60.0,
+    "dissolve_cleanup_queue_netuids": [],
+    "subtoken_disabled_netuids": [
+      57,
+      109,
+      131
+    ],
+    "zombies_zero_emission_count": 36,
+    "zombies_lt_1_tao_day_count": 61,
+    "zombies_lt_1_tao_day_pct": 46.56,
+    "zombies_lt_1_tao_day_trapped_pool_tao": 300827.02,
+    "zombies_lt_1_tao_day_trapped_pool_usd": 53958560.43,
+    "zombies_lt_1_tao_day_share_of_all_amm_tao_pct": 15.91,
+    "zombies_lt_1_tao_day_non_immune_count": 49,
+    "zombies_lt_5_tao_day_count": 77,
+    "zombies_lt_5_tao_day_trapped_pool_tao": 407960.06,
+    "zombies_lt_5_tao_day_trapped_pool_usd": 73174735.27,
+    "bottom15_non_immune_dissolution_queue": [
+      {
+        "netuid": 40,
+        "name": "SN40",
+        "total_tao_day": 0.22,
+        "pool_tao": 1102.98,
+        "ema_moving_price_tao": 0.001457,
+        "registered_at_block": 8409860,
+        "age_days": 168.4,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": true,
+        "subnet_locked_tao": 711.73,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 98,
+        "name": "SN98",
+        "total_tao_day": 0.23,
+        "pool_tao": 3783.54,
+        "ema_moving_price_tao": 0.00147,
+        "registered_at_block": 5445992,
+        "age_days": 580.1,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 168.1,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 72,
+        "name": "SN72",
+        "total_tao_day": 0.0,
+        "pool_tao": 5265.77,
+        "ema_moving_price_tao": 0.001553,
+        "registered_at_block": 5064327,
+        "age_days": 633.1,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 191.34,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 123,
+        "name": "SN123",
+        "total_tao_day": 0.02,
+        "pool_tao": 4704.2,
+        "ema_moving_price_tao": 0.001609,
+        "registered_at_block": 5794330,
+        "age_days": 531.7,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 118.03,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 106,
+        "name": "SN106",
+        "total_tao_day": 0.38,
+        "pool_tao": 4994.22,
+        "ema_moving_price_tao": 0.001673,
+        "registered_at_block": 5558480,
+        "age_days": 564.4,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 133.59,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 55,
+        "name": "SN55",
+        "total_tao_day": 0.38,
+        "pool_tao": 5189.99,
+        "ema_moving_price_tao": 0.001674,
+        "registered_at_block": 4703386,
+        "age_days": 683.2,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 0.0,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 27,
+        "name": "SN27",
+        "total_tao_day": 0.0,
+        "pool_tao": 5264.03,
+        "ema_moving_price_tao": 0.001682,
+        "registered_at_block": 1727132,
+        "age_days": 1096.6,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 0.0,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 20,
+        "name": "SN20",
+        "total_tao_day": 0.42,
+        "pool_tao": 5540.89,
+        "ema_moving_price_tao": 0.00172,
+        "registered_at_block": 1970929,
+        "age_days": 1062.7,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 0.0,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 45,
+        "name": "SN45",
+        "total_tao_day": 0.01,
+        "pool_tao": 5267.51,
+        "ema_moving_price_tao": 0.001729,
+        "registered_at_block": 3633154,
+        "age_days": 831.9,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 0.0,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 125,
+        "name": "SN125",
+        "total_tao_day": 0.0,
+        "pool_tao": 4320.67,
+        "ema_moving_price_tao": 0.00173,
+        "registered_at_block": 5834408,
+        "age_days": 526.1,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 43.21,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 119,
+        "name": "SN119",
+        "total_tao_day": 0.0,
+        "pool_tao": 2729.21,
+        "ema_moving_price_tao": 0.001788,
+        "registered_at_block": 5740660,
+        "age_days": 539.1,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 99.38,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 115,
+        "name": "SN115",
+        "total_tao_day": 0.0,
+        "pool_tao": 2976.57,
+        "ema_moving_price_tao": 0.001834,
+        "registered_at_block": 5683635,
+        "age_days": 547.1,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 98.0,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 66,
+        "name": "SN66",
+        "total_tao_day": 0.57,
+        "pool_tao": 5302.13,
+        "ema_moving_price_tao": 0.001868,
+        "registered_at_block": 4958013,
+        "age_days": 647.8,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 65.23,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 6,
+        "name": "SN6",
+        "total_tao_day": 0.6,
+        "pool_tao": 6771.74,
+        "ema_moving_price_tao": 0.001893,
+        "registered_at_block": 3219949,
+        "age_days": 889.2,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 0.0,
+        "subtoken_enabled": true
+      },
+      {
+        "netuid": 73,
+        "name": "SN73",
+        "total_tao_day": 0.63,
+        "pool_tao": 5383.87,
+        "ema_moving_price_tao": 0.001915,
+        "registered_at_block": 5160047,
+        "age_days": 619.8,
+        "is_immune": false,
+        "post_dissolution_upgrade_8334450": false,
+        "subnet_locked_tao": 246.71,
+        "subtoken_enabled": true
+      }
+    ]
+  }
+}
