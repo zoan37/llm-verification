@@ -1,0 +1,96 @@
+{
+  "audit_name": "bittensor_l1_poa_consensus_and_swap_audit",
+  "generated_utc": "2026-11-30T03:32:31Z",
+  "elapsed_seconds": 30.56,
+  "total_cost_usd": 0.0,
+  "finney_live_block": 9617118,
+  "subtensor_code_citations": {
+    "aura_poa_sudo_only": "opentensor/subtensor pallets/admin-utils/src/lib.rs:383-395 (swap_authorities: ensure_root)",
+    "grandpa_poa_sudo_only": "opentensor/subtensor pallets/admin-utils/src/lib.rs:1739-1752 (schedule_grandpa_change: ensure_root)",
+    "tao_usd_oracle_sudo_only": "opentensor/subtensor pallets/admin-utils/src/lib.rs:2961-2971 (sudo_set_tao_usd_price_oracle: ensure_root)",
+    "runtime_consensus": "opentensor/subtensor runtime/src/lib.rs:1211,1727-1728 (Aura + Grandpa PoA, MaxAuthorities=32, no pallet_staking/NPoS)"
+  },
+  "l1_poa_consensus": {
+    "aura_authorities_count": 20,
+    "aura_authorities": [
+      "5H1W9iDbiEzvbP97VHWFerjsQUpKx1dARLXczdBpqQKc2ZAa",
+      "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3",
+      "5GHtTroZhAxDFaEKR8HAdQRfvzdwqSr3YkbPvAi3hLktSxsN",
+      "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj",
+      "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS",
+      "5HTbKV9xvk5H1DgHpnHKCmzqvckNGgTnGa4MUaG2b2vw28VS",
+      "5FWLR3LePPvKp4dWQ94g41FFPbqj7LJQ5aSogVLDcAxqms6m",
+      "5EDGNWS7F4xn7ivsb1eHvKFNtgkkNvyDWuZCJkGPwHWsGk9P",
+      "5ERsyFZxk6BeztByYJ6yufe4fF8PosGvRMNpNouCsAgJ9xcT",
+      "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6",
+      "5DcSo5rTHSB7N6YawzPafWRbsFBFL8JEoLRk3DhcS9un5Dbn",
+      "5FFVBixHWLUBha3ryDTKybWe35i9dLSrnTcmZ6PbWzNxc78D",
+      "5Hajnr2huwPfurD4nhJw2Baug4BfK3Z6NWr83SJH7nvMSz34",
+      "5FsGx1q3Z4BZW64MfG1MWbuXP8MBgFcgck7wuTp6yqxTyv9D",
+      "5CDjMevVJ9qndrCKqagcUnsAoi5mNsFEZHDkvNWDaqiLSAAq",
+      "5EPBWhqtjX55npspRCPD3R9sNkm3agWJdaTjBjH6a27RwGnH",
+      "5Dvuo8ooQvgswyExvhJvutiwHTqrGRANVeJ6Kse7BW7xk8TJ",
+      "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM",
+      "5DZpHNGg8CxswBhQHyx1cSRQMwpAjzyDcz4omk6ZYCURyde8",
+      "5DWi2VuzGz1QrtDcvveur8yDxfvtHFarAmjzqZUrnj1WMwM5"
+    ],
+    "aura_authorities_with_identities_v2": {},
+    "last_40_blocks_distinct_authors": 20,
+    "last_40_blocks_missed_slots": 0,
+    "strict_round_robin_2_each": true
+  },
+  "swap_amm_and_defi_state": {
+    "enabled_user_liquidity_subnets": 0,
+    "external_lp_positions_count": 0,
+    "custom_fee_rate_subnets_count": 1,
+    "basket_shares_entries": 191,
+    "limit_orders_entries": 500,
+    "gamma_enabled": true,
+    "basket_trading_enabled": true,
+    "tao_usd_price_oracle_account": "5G1tkR8SckuTi6r3EVqAkZQ8X5uhjj9vyVFroLyDdQDrhM24",
+    "tao_usd_price_live": {
+      "spot_usd": 185.8843,
+      "ema_usd": 185.8843,
+      "updated_block": 9617117
+    }
+  },
+  "ema_lag_check": {
+    "subnet_moving_alpha": 0.0003,
+    "approx_half_life_blocks": 2311,
+    "approx_half_life_hours": 7.7,
+    "subnets_ema_gt_spot": 79,
+    "subnets_ema_ge_1_5x_spot": 0,
+    "top_5_ema_over_spot": [
+      {
+        "netuid": 99,
+        "name": "Axonry",
+        "ema_over_spot": 1.1251,
+        "live_tao_day": 17.94
+      },
+      {
+        "netuid": 84,
+        "name": "SN84",
+        "ema_over_spot": 1.073,
+        "live_tao_day": 0.0
+      },
+      {
+        "netuid": 46,
+        "name": "Instant",
+        "ema_over_spot": 1.0661,
+        "live_tao_day": 1.25
+      },
+      {
+        "netuid": 70,
+        "name": "Fugal",
+        "ema_over_spot": 1.0653,
+        "live_tao_day": 0.02
+      },
+      {
+        "netuid": 47,
+        "name": "Optia",
+        "ema_over_spot": 1.0582,
+        "live_tao_day": 0.0
+      }
+    ]
+  }
+}
