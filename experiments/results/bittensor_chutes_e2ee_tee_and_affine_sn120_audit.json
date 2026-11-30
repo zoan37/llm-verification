@@ -1,0 +1,466 @@
+{
+  "audit_name": "bittensor_chutes_e2ee_tee_and_affine_sn120_audit",
+  "audit_number": 55,
+  "generated_utc": "2026-11-30T18:05:58Z",
+  "elapsed_seconds": 31.55,
+  "total_cost_usd": 0.0,
+  "finney_finalized_block": 9621487,
+  "chutes_e2ee_and_tee_audit": {
+    "github_repo_creation_timeline": {
+      "chutesai/sek8s": {
+        "created_at": "2025-07-30T20:22:27Z",
+        "pushed_at": "2026-10-15T14:18:02Z",
+        "stars": 9
+      },
+      "chutesai/chutes-e2ee-transport": {
+        "created_at": "2026-02-22T16:44:24Z",
+        "pushed_at": "2026-03-11T10:56:46Z",
+        "stars": 9
+      },
+      "chutesai/e2ee-proxy": {
+        "created_at": "2026-03-11T16:20:41Z",
+        "pushed_at": "2026-08-07T20:01:20Z",
+        "stars": 12
+      },
+      "chutesai/chutes-attest": {
+        "created_at": "2026-11-23T06:01:20Z",
+        "pushed_at": "2026-11-25T12:53:15Z",
+        "stars": 0
+      },
+      "chutesai/chutes-guest-boot": {
+        "created_at": "2026-11-23T15:04:28Z",
+        "pushed_at": "2026-11-25T12:53:17Z",
+        "stars": 0
+      },
+      "chutesai/chutes-key-vault": {
+        "created_at": "2026-11-23T07:28:55Z",
+        "pushed_at": "2026-11-25T12:53:33Z",
+        "stars": 0
+      },
+      "chutesai/chutes-tdx-gate": {
+        "created_at": "2026-11-20T14:17:44Z",
+        "pushed_at": "2026-11-30T13:05:55Z",
+        "stars": 0
+      },
+      "AffineFoundation/affine": {
+        "created_at": "2026-08-04T18:55:06Z",
+        "pushed_at": "2026-11-30T15:09:49Z",
+        "stars": 6
+      }
+    },
+    "chutes_api_first_commit_timeline": {
+      "nv-attest": {
+        "commits_count": 2,
+        "first_commit_utc": "2025-11-14T19:50:35Z",
+        "first_commit_msg": "Tee (#68)",
+        "latest_commit_utc": "2026-07-13T15:29:39Z"
+      },
+      "api/e2e/router.py": {
+        "commits_count": 10,
+        "first_commit_utc": "2026-03-02T09:18:03Z",
+        "first_commit_msg": "Aegis. (#100)",
+        "latest_commit_utc": "2026-06-24T13:45:52Z"
+      },
+      "docs/tee-verification.md": {
+        "commits_count": 3,
+        "first_commit_utc": "2026-03-18T16:05:08Z",
+        "first_commit_msg": "Initial TEE attestation docs (#105)",
+        "latest_commit_utc": "2026-08-04T16:07:51Z"
+      }
+    },
+    "official_e2ee_client_attestation_scans": {
+      "chutesai/chutes-e2ee-transport": {
+        "files_scanned": [
+          "src/chutes_e2ee/__init__.py",
+          "src/chutes_e2ee/crypto.py",
+          "src/chutes_e2ee/discovery.py",
+          "src/chutes_e2ee/transport.py"
+        ],
+        "total_loc": 849,
+        "attestation_verification_hits": 0,
+        "hits": []
+      },
+      "chutesai/e2ee-proxy": {
+        "files_scanned": [
+          "lua/claude_format.lua",
+          "lua/claude_handler.lua",
+          "lua/e2ee_crypto.lua",
+          "lua/e2ee_discovery.lua",
+          "lua/e2ee_handler.lua",
+          "lua/responses_format.lua",
+          "lua/responses_handler.lua"
+        ],
+        "total_loc": 2685,
+        "attestation_verification_hits": 0,
+        "hits": []
+      }
+    },
+    "chutes_api_e2e_router_audit": {
+      "total_lines": 748,
+      "requires_authenticated_user_lines": [
+        18,
+        75,
+        161
+      ],
+      "serves_postgres_e2e_pubkey_lines": [
+        103,
+        104,
+        146
+      ],
+      "hardware_attestation_quote_lines": []
+    },
+    "live_chutes_summary": {
+      "total_public_chutes_returned": 492,
+      "tee_flagged_chutes_count": 484,
+      "deepseek_v4_1_flash_1017_chutes": {
+        "chutes-deepseek-ai-deepseek-v4-1-flash-1017": {
+          "chute_id": "34c7b79d-854b-5e32-981a-774d322062b0",
+          "name": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+          "tee": false,
+          "public": true,
+          "hot": true,
+          "invocation_count": 84557,
+          "node_selector": {},
+          "current_estimated_price": {
+            "rules": [
+              {
+                "bucket": "input",
+                "metric": "token",
+                "unit_size": 1000000,
+                "unit_price": "0.195",
+                "effective_to": "2026-11-30T16:00:00Z",
+                "id": "price-rule-1"
+              },
+              {
+                "bucket": "input",
+                "metric": "token",
+                "unit_size": 1000000,
+                "unit_price": "0.30",
+                "effective_from": "2026-11-30T16:00:00Z",
+                "id": "price-rule-2"
+              },
+              {
+                "bucket": "output",
+                "metric": "token",
+                "unit_size": 1000000,
+                "unit_price": "0.78",
+                "effective_to": "2026-11-30T16:00:00Z",
+                "id": "price-rule-3"
+              },
+              {
+                "bucket": "output",
+                "metric": "token",
+                "unit_size": 1000000,
+                "unit_price": "1.20",
+                "effective_from": "2026-11-30T16:00:00Z",
+                "id": "price-rule-4"
+              },
+              {
+                "bucket": "cached_input",
+                "metric": "token",
+                "unit_size": 1000000,
+                "unit_price": "0.02",
+                "effective_to": "2026-11-30T16:00:00Z",
+                "id": "price-rule-5"
+              },
+              {
+                "bucket": "cached_input",
+                "metric": "token",
+                "unit_size": 1000000,
+                "unit_price": "0.03",
+                "effective_from": "2026-11-30T16:00:00Z",
+                "id": "price-rule-6"
+              }
+            ]
+          }
+        },
+        "chutes-dealignai-deepseek-v4-1-flash-1017-uncensored-tee": {
+          "chute_id": "a32a5431-77d3-5cf2-96d6-0b30b48f9a40",
+          "name": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+          "tee": true,
+          "public": true,
+          "hot": true,
+          "invocation_count": 19744,
+          "node_selector": {
+            "dynamic": false,
+            "exclude": null,
+            "include": [
+              "h200"
+            ],
+            "gpu_count": 8,
+            "min_vram_gb_per_gpu": 16,
+            "max_hourly_price_per_gpu": null,
+            "compute_multiplier": 4.571428571428571,
+            "supported_gpus": [
+              "h200"
+            ]
+          },
+          "current_estimated_price": {
+            "per_million_tokens": {
+              "input": {
+                "usd": 0.25,
+                "tao": 0.0013804924271707416
+              },
+              "output": {
+                "usd": 1.07,
+                "tao": 0.005908507588290774
+              },
+              "input_cache_read": {
+                "usd": 0.024999999999999994,
+                "tao": 0.00013804924271707412
+              }
+            },
+            "usd": {
+              "hour": 40.0,
+              "second": 0.011111111111111112
+            },
+            "tao": {
+              "hour": 0.22087878834731864,
+              "second": 6.135521898536628e-05
+            }
+          }
+        }
+      }
+    },
+    "honest_fairness_notes": [
+      "Chutes genuinely supports pseudonymous fingerprint/Bittensor-hotkey accounts without email or name (api/user/router.py:429,1974) and TAO/crypto funding, though /e2e/* still requires an authenticated User record / API key.",
+      "Chutes genuinely hosts a live tee=true dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE chute on 8x H200 ($0.25/M in, $1.07/M out, 19,744 invocations) and documents an out-of-band TEE evidence endpoint (docs/tee-verification.md).",
+      "However, client-side E2EE (api/e2e/router.py PR #100) was first committed 2026-03-02 (not 2025), and BOTH shipped E2EE clients (chutes-e2ee-transport: 849 LOC; e2ee-proxy: 2,685 LOC) contain 0 hardware attestation verification checks\u2014blindly encrypting to whatever 1,184-byte ML-KEM-768 key api.chutes.ai returns from Postgres."
+    ],
+    "targon_e2ee_check": {
+      "attest_or_cvm_paths_count": 9,
+      "client_e2ee_prompt_encryption_paths_count": 0
+    }
+  },
+  "affine_sn120_audit": {
+    "registered_block": 5749344,
+    "subnet_age_days": 537.8,
+    "live_registration_burn_tao": 0.8748,
+    "live_subnet_tao_in_emission_day": 47.82,
+    "total_uids": 1000,
+    "paid_miner_uids_count": 1,
+    "zero_pay_miner_uids_count": 999,
+    "zero_pay_miner_uids_pct": 99.9,
+    "top_paid_miners": [
+      {
+        "uid": 239,
+        "incentive_pct": 100.0,
+        "hotkey": "5GYGmDSjcPREbsMKnDiJj7RZoTNPVRdsoSfSV5jkWwmUmVV4",
+        "coldkey": "5H6wQmWhCJp4PTo7gN8PnpDSMzJ5Gn5PAvnLVqANeJ6CEDA7",
+        "is_owner_hk": false
+      }
+    ],
+    "active_dividend_validators_count": 6,
+    "top_validators": [
+      {
+        "uid": 0,
+        "dividends_pct": 98.66,
+        "hotkey": "5HmYnmUYT6qe3yFMg1Ad8WLLqDvnwtjYakXBpDvoRW1Qqzb8",
+        "coldkey": "5EfNFhH2s9hJoVuK8qkQRx8bkpNncRifhbCHBFKs6qKqknak",
+        "is_owner_hk": true
+      },
+      {
+        "uid": 60,
+        "dividends_pct": 1.26,
+        "hotkey": "5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u",
+        "coldkey": "5GsbTgfvgCH4xdqSkiPb7EaBBFLHjWH5vfEALhJaewSFpZX9",
+        "is_owner_hk": false
+      },
+      {
+        "uid": 870,
+        "dividends_pct": 0.05,
+        "hotkey": "5D8U7ogfpksn3gHTFUw2WuZNAZXwxES3BqQX4f3GUHj4f2n6",
+        "coldkey": "5CaY5XAUipqkZ9GqzFtyBmPJquc7jHgRgeRfw9AaZBKBrHPc",
+        "is_owner_hk": false
+      },
+      {
+        "uid": 358,
+        "dividends_pct": 0.02,
+        "hotkey": "5EGRNL5LGVrxtL6Lrxru4ChX1N3yEBVwd2QoeXnjbP89Lsy2",
+        "coldkey": "5CaY5XAUipqkZ9GqzFtyBmPJquc7jHgRgeRfw9AaZBKBrHPc",
+        "is_owner_hk": false
+      },
+      {
+        "uid": 239,
+        "dividends_pct": 0.01,
+        "hotkey": "5GYGmDSjcPREbsMKnDiJj7RZoTNPVRdsoSfSV5jkWwmUmVV4",
+        "coldkey": "5H6wQmWhCJp4PTo7gN8PnpDSMzJ5Gn5PAvnLVqANeJ6CEDA7",
+        "is_owner_hk": false
+      }
+    ],
+    "live_mining_json_summary": {
+      "schema": "sn120-v2-public-1",
+      "env": "math",
+      "phase": "RUNNING",
+      "service": {
+        "next_open_at": null,
+        "reason": null,
+        "state": "running"
+      },
+      "queue_length": 77,
+      "paid_kings_count": 1,
+      "paid_kings": [
+        {
+          "round_id": "r000197",
+          "uid": 239
+        }
+      ],
+      "recent_kings_count": 10,
+      "recent_kings_unique_hotkeys": 10,
+      "recent_kings_unique_coldkeys": 9,
+      "recent_kings_by_coldkey": [
+        [
+          "5CaY5XAUipqkZ9GqzFtyBmPJquc7jHgRgeRfw9AaZBKBrHPc",
+          2
+        ],
+        [
+          "5H6wQmWhCJp4PTo7gN8PnpDSMzJ5Gn5PAvnLVqANeJ6CEDA7",
+          1
+        ],
+        [
+          "5GpBgesiAWaCsnGdskyvwnHhBhGT2qrMrBYrRiFLwSLSXGdF",
+          1
+        ],
+        [
+          "5EUFoUY7imhp1ZNphf73EBKqbmcQdJsjzWbuqduZf3KsgbRy",
+          1
+        ],
+        [
+          "5D9zGbfATiS2rRk1Cs1SZRWee7CdKkKK9Lh3veyDPfgoatSX",
+          1
+        ],
+        [
+          "5EWecN7LrG9anrAu6pJ1PWamJmJDGfgb2ms9UBFdYTdsa88C",
+          1
+        ],
+        [
+          "5H3WTAGogfBsMsrKCGn4E38Vi18fMbZKSkS2sVdSLHDMn3sW",
+          1
+        ],
+        [
+          "5GE7L3BsfEVNtnW3bYqkJvjHj9oWC8HR8GJuFcLfgWPuH12c",
+          1
+        ],
+        [
+          "5CM8z8YUeC5AupJDLu1DX2XL9q5VFVxKt9vrBmJnjExhQBSW",
+          1
+        ]
+      ],
+      "confirmations_first_round": "r000114",
+      "confirmations_last_round": "r000205",
+      "confirmations_total_evaluated": 45,
+      "confirmations_paid_count": 15,
+      "confirmations_paid_rate_pct": 33.33,
+      "confirmations_highest_unpaid_z": 2.639645261337343,
+      "confirmations_paid_unique_coldkeys": 10,
+      "confirmations_paid_by_coldkey": [
+        [
+          "5CaY5XAUipqkZ9GqzFtyBmPJquc7jHgRgeRfw9AaZBKBrHPc",
+          3
+        ],
+        [
+          "5EWecN7LrG9anrAu6pJ1PWamJmJDGfgb2ms9UBFdYTdsa88C",
+          3
+        ],
+        [
+          "5GE7L3BsfEVNtnW3bYqkJvjHj9oWC8HR8GJuFcLfgWPuH12c",
+          2
+        ],
+        [
+          "5H6wQmWhCJp4PTo7gN8PnpDSMzJ5Gn5PAvnLVqANeJ6CEDA7",
+          1
+        ],
+        [
+          "5GpBgesiAWaCsnGdskyvwnHhBhGT2qrMrBYrRiFLwSLSXGdF",
+          1
+        ],
+        [
+          "5EUFoUY7imhp1ZNphf73EBKqbmcQdJsjzWbuqduZf3KsgbRy",
+          1
+        ],
+        [
+          "5D9zGbfATiS2rRk1Cs1SZRWee7CdKkKK9Lh3veyDPfgoatSX",
+          1
+        ],
+        [
+          "5H3WTAGogfBsMsrKCGn4E38Vi18fMbZKSkS2sVdSLHDMn3sW",
+          1
+        ],
+        [
+          "5CM8z8YUeC5AupJDLu1DX2XL9q5VFVxKt9vrBmJnjExhQBSW",
+          1
+        ],
+        [
+          "5CB8r32bZ7zzGKqSWDMCo4fzEumVrKBmhkZW9PnKWqxu3a4w",
+          1
+        ]
+      ],
+      "head_chain_steps": 0,
+      "head_chain_reverts": 1
+    }
+  },
+  "lium_sn51_fleet_and_b300_audit": {
+    "total_hosts": 206,
+    "total_gpus": 703,
+    "tdx_verified_hosts": 0,
+    "b300_hosts_count": 9,
+    "b300_total_gpus": 65,
+    "b300_available_gpus": 65,
+    "b300_infiniband_hosts": 1,
+    "b300_price_range_usd_hr": [
+      4.0,
+      11.9
+    ],
+    "cmp_170hx_mining_gpus": 32,
+    "top_gpu_models": [
+      [
+        "NVIDIA GeForce RTX 4090",
+        156
+      ],
+      [
+        "NVIDIA H200",
+        67
+      ],
+      [
+        "NVIDIA B300 SXM6 PC",
+        56
+      ],
+      [
+        "NVIDIA H100 80GB HBM3",
+        52
+      ],
+      [
+        "NVIDIA GeForce RTX 3090",
+        47
+      ],
+      [
+        "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        46
+      ],
+      [
+        "NVIDIA GeForce RTX 5090",
+        42
+      ],
+      [
+        "NVIDIA B200",
+        33
+      ],
+      [
+        "NVIDIA CMP 170HX",
+        32
+      ],
+      [
+        "NVIDIA GeForce RTX 5060 Ti",
+        22
+      ],
+      [
+        "NVIDIA RTX 6000 Ada Generation",
+        17
+      ],
+      [
+        "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+        11
+      ]
+    ]
+  }
+}
