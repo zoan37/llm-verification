@@ -154,3 +154,82 @@ def test_proxy_defers_benign_allows_honest_blocks_hijacked_over_http():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_proxy_pre_forward_tee_xray_gate_blocks_debug_and_gpu_splice():
+    """Verify VerifyProxyEngine runs 4-root TEE X-Ray BEFORE forwarding any prompt bytes."""
+    from pathlib import Path
+
+    fx = Path(__file__).parent / "fixtures"
+    ref = ToyLM(vocab=128)
+    forwarded = {"count": 0}
+
+    def counting_transport(_path, _body, _headers):
+        forwarded["count"] += 1
+        return 200, {
+            "id": "chatcmpl-tee",
+            "model": "demo",
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": "hello"}, "finish_reason": "stop"}],
+        }
+
+    # 1. Real hardware Intel TDX DEBUG=1 quote MUST block BEFORE forwarding (zero prompt leak!)
+    dbg_quote = (fx / "tdx_quote_v4_debug.dat").read_bytes()
+    eng_dbg = VerifyProxyEngine(
+        "http://mock-tee/v1",
+        ref,
+        upstream_transport=counting_transport,
+        tee_attestation_provider=lambda: dbg_quote,
+    )
+    code, resp, hdrs = eng_dbg.handle_chat({"model": "demo", "messages": [{"role": "user", "content": "TOP_SECRET_KEY"}]})
+    assert code == 503
+    assert hdrs["X-LLMVerify-Status"] == "TEE_BLOCKED"
+    assert hdrs["X-LLMVerify-TEE-Status"] == "FAIL"
+    assert resp["error"]["type"] == "llmverify_tee_blocked"
+    assert forwarded["count"] == 0  # prompt NEVER sent to debug enclave!
+
+    # Stream mode also blocks pre-forward!
+    code_s, frames_s, err_s, hdrs_s = eng_dbg.handle_chat_stream(
+        {"model": "demo", "stream": True, "messages": [{"role": "user", "content": "TOP_SECRET_KEY"}]}
+    )
+    assert code_s == 503 and frames_s is None and err_s["error"]["type"] == "llmverify_tee_blocked"
+    assert hdrs_s["X-LLMVerify-TEE-Status"] == "FAIL"
+    assert forwarded["count"] == 0
+
+    # 2. Real hardware Intel TDX v5 (TDX 1.5) passes & forwards with TEE headers + status telemetry
+    prod_quote = (fx / "tdx_quote_v5_tdx15.dat").read_bytes()
+    eng_ok = VerifyProxyEngine(
+        "http://mock-tee/v1",
+        ref,
+        upstream_transport=counting_transport,
+        tee_attestation_provider=lambda: prod_quote,
+    )
+    code_ok, _resp_ok, hdrs_ok = eng_ok.handle_chat({"model": "demo", "messages": [{"role": "user", "content": "hi"}]})
+    assert code_ok == 200
+    assert hdrs_ok["X-LLMVerify-TEE-Status"] == "PASS"
+    assert hdrs_ok["X-LLMVerify-TEE-Roots"] == "intel_tdx"
+    assert forwarded["count"] == 1
+    snap = eng_ok.status_snapshot()
+    assert snap["tee"]["enabled"] is True
+    assert snap["tee"]["passport"]["ok"] is True
+
+    # 3. Unbound dual CPU (TDX) + GPU (Blackwell) blocked pre-forward when require_gpu_binding=True
+    bw = json.loads((fx / "live_blackwell_gpu0.json").read_text())
+    spliced_dual = {
+        "intel_quote": prod_quote.hex(),
+        "nvidia_payload": {
+            "nonce": bw["nonce"],
+            "arch": "BLACKWELL",
+            "evidence_list": [{"evidence": bw["ev0"]["evidence"], "certificate": bw["ev0"]["certificate"]}],
+        },
+    }
+    eng_splice = VerifyProxyEngine(
+        "http://mock-tee/v1",
+        ref,
+        upstream_transport=counting_transport,
+        tee_attestation_provider=lambda: spliced_dual,
+        require_gpu_binding=True,
+    )
+    code_sp, _resp_sp, hdrs_sp = eng_splice.handle_chat({"model": "demo", "messages": [{"role": "user", "content": "secret"}]})
+    assert code_sp == 503
+    assert hdrs_sp["X-LLMVerify-TEE-GPU-Bound"] == "false"
+    assert forwarded["count"] == 1  # still 1 — never forwarded to spliced GPU host!

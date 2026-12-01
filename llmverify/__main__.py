@@ -261,6 +261,7 @@ def cmd_proxy(a):
         max_unverified_value_usd=a.safe_value_usd,
         always_verify_action_patterns=not a.value_only,
     )
+    tee_rims = [Path(p).read_bytes() for p in (getattr(a, "tee_rim", None) or [])]
     eng = VerifyProxyEngine(
         a.upstream,
         ref,
@@ -271,6 +272,11 @@ def cmd_proxy(a):
         always_verify=a.always_verify,
         background_sample_rate=a.bg_rate,
         chat_format=fmt,
+        tee_attestation_url=getattr(a, "tee_attestation_url", None),
+        require_gpu_binding=bool(getattr(a, "require_gpu_binding", False)),
+        tee_expected_report_data=getattr(a, "tee_expected_report_data", None),
+        tee_rim_xmls=tee_rims or None,
+        tee_ttl_s=float(getattr(a, "tee_ttl", 300.0)),
     )
     srv = make_proxy_server(eng, host=a.host, port=a.port)
     print(
@@ -505,6 +511,12 @@ def main():
     px.add_argument("--value-only", action="store_true", help="only escalate by value-at-risk header, not regex action patterns")
     px.add_argument("--always-verify", action="store_true", help="synchronously verify every completion")
     px.add_argument("--bg-rate", type=float, default=0.05, help="background audit probability for deferred turns")
+    px.add_argument("--tee-attestation-url", help="upstream TEE attestation URL to X-Ray offline before forwarding prompts")
+    px.add_argument("--require-gpu-binding", action="store_true",
+                    help="fail closed (HTTP 503) if dual CPU+GPU upstream fails CPU<->GPU nonce binding")
+    px.add_argument("--tee-expected-report-data", help="expected 64-byte hex CPU TEE report_data pin")
+    px.add_argument("--tee-rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
+    px.add_argument("--tee-ttl", type=float, default=300.0, help="seconds to cache a passing TEE X-Ray result")
     px.add_argument("--template-kwargs", default="{}")
     px.set_defaults(fn=cmd_proxy)
     au = sub.add_parser("audit")

@@ -1,12 +1,13 @@
-"""The 24-Vector TEE Verifier Gauntlet (All 4 Silicon Roots).
+"""The 28-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
-Encodes the real-world cryptographic & policy verification failures discovered
-across our 20 commercial + 2 Big Tech confidential-AI audits into a repeatable
-24-vector test suite spanning:
+Encodes the real-world cryptographic, cross-root splice, & silent log-leak verification
+failures discovered across our 20 commercial + 2 Big Tech confidential-AI audits into a
+repeatable 28-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
   4. AMD SEV-SNP (VCEK/ASK/ARK chain, DEBUG, MIGRATE_MA, SMT, VMPL)
+  5. Cross-Root CPU<->GPU Binding (GPU-splice detection) & 4-Engine Privacy Config Gates
 
 Each vector specifies whether a sound, fail-closed verifier MUST accept
 (`expect_ok=True`) or MUST reject (`expect_ok=False`), along with the real-world
@@ -339,5 +340,57 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            lambda: _check_snp_policy(policy=(1 << 16) | (1 << 17)))
     record("SNP-04", "amd_sev_snp", "SEV-SNP non-zero VMPL (VMPL=1) rejected", "LibertAI core", False,
            lambda: _check_snp_policy(policy=(1 << 17), vmpl=1))
+
+    # ── 5. Cross-Root CPU<->GPU Binding & 4-Engine Privacy Gates (4 vectors) ─
+    from llmverify.forensics import check_engine_privacy_config
+    from llmverify.xray import _check_cpu_gpu_binding, xray_attestation
+
+    dual_spliced = {
+        "intel_quote": tdx_v5.hex(),
+        "nvidia_payload": {
+            "nonce": blackwell["nonce"],
+            "arch": "BLACKWELL",
+            "evidence_list": [{"evidence": blackwell["ev0"]["evidence"], "certificate": blackwell["ev0"]["certificate"]}],
+        },
+    }
+    record("XROOT-01", "cross_root", "Unbound CPU (TDX) + GPU (Blackwell SPDM) rejected under require_gpu_binding",
+           "Dual CPU+GPU splice", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(
+               xray_attestation(dual_spliced, require_gpu_binding=True, now_utc=gpu_now)
+           ))
+    sample_gpu_nonce = blackwell["nonce"]
+    bound_cpu_rd = (hashlib.sha256(bytes.fromhex(sample_gpu_nonce)).digest() + b"\x00" * 32).hex()
+    record("XROOT-02", "cross_root", "CPU TEE report_data committing SHA256(gpu_nonce) binds GPU SPDM challenge",
+           "Cross-root binding", True,
+           lambda: (_check_cpu_gpu_binding(bound_cpu_rd, sample_gpu_nonce), "SHA256(gpu_nonce) in report_data"))
+
+    record("PRIV-01", "privacy_policy", "Stock 4-engine silent log-leak / RadixAttention KV bleed configs rejected",
+           "4-Engine Log-Leak Study", False,
+           lambda: (
+               all(
+                   check_engine_privacy_config(eng, argv, env=env, cache_prompt=cp).ok
+                   for eng, argv, env, cp in [
+                       ("llama-server", [], {}, True),
+                       ("vllm", ["--enable-prefix-caching"], {}, False),
+                       ("sglang", ["--log-requests"], {}, False),
+                       ("ollama", [], {"OLLAMA_DEBUG": "1"}, False),
+                   ]
+               ),
+               "leaky defaults caught",
+           ))
+    record("PRIV-02", "privacy_policy", "Hardened zero-log-leak + no-KV-bleed configs accepted across all 4 engines",
+           "4-Engine Log-Leak Study", True,
+           lambda: (
+               all(
+                   check_engine_privacy_config(eng, argv, env=env, cache_prompt=False).ok
+                   for eng, argv, env in [
+                       ("llama-server", ["--log-disable"], {}),
+                       ("vllm", ["--disable-log-requests"], {}),
+                       ("sglang", ["--disable-radix-cache"], {}),
+                       ("ollama", [], {"GIN_MODE": "release", "OLLAMA_DEBUG": "0"}),
+                   ]
+               ),
+               "4/4 hardened engines clean",
+           ))
 
     return rep

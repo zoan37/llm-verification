@@ -12,13 +12,13 @@ from llmverify.xray import xray_attestation
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_24_vector_tee_verifier_gauntlet_passes_100_percent():
+def test_28_vector_tee_verifier_gauntlet_passes_100_percent():
     report = run_gauntlet(FIXTURES)
-    assert report.total_count == 24
+    assert report.total_count == 28
     failures = [r for r in report.results if not r.passed]
     assert report.ok, f"Gauntlet failures: {failures}"
-    assert report.passed_count == 24
-    assert "24/24 vectors passed" in report.summary()
+    assert report.passed_count == 28
+    assert "28/28 vectors passed" in report.summary()
 
 
 def test_xray_auto_detects_all_4_silicon_roots():
@@ -76,7 +76,7 @@ def test_cli_xray_and_gauntlet_json_roundtrip():
     )
     gd = json.loads(res_g.stdout)
     assert gd["ok"] is True
-    assert gd["passed"] == 24 and gd["total"] == 24
+    assert gd["passed"] == 28 and gd["total"] == 28
 
     res_x = subprocess.run(
         [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v5_tdx15.dat"), "--json"],

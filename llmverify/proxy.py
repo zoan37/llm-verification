@@ -30,6 +30,7 @@ from .audit import Ledger
 from .blackbox import ChatFormat
 from .guard import DEFAULT_ACTION_RE, RiskPolicy
 from .metrics import TokenScore
+from .xray import XrayReport, xray_attestation, xray_url
 
 
 def _extract_reply_text_and_tools(resp: Dict[str, Any]) -> Tuple[str, bool]:
@@ -87,6 +88,14 @@ class VerifyProxyEngine:
         chat_format: Optional[ChatFormat] = None,
         tolerances: Optional[Dict[str, float]] = None,
         upstream_transport: Optional[Callable[[str, dict, dict], Tuple[int, dict]]] = None,
+        tee_attestation_url: Optional[str] = None,
+        tee_attestation_provider: Optional[Callable[[], Any]] = None,
+        require_tee: bool = False,
+        require_gpu_binding: bool = False,
+        tee_expected_report_data: Optional[str] = None,
+        tee_expected_nonce: Optional[str] = None,
+        tee_rim_xmls: Optional[Sequence[bytes]] = None,
+        tee_ttl_s: float = 300.0,
     ):
         self.upstream_base = upstream_base.rstrip("/")
         self.referee = referee
@@ -98,6 +107,16 @@ class VerifyProxyEngine:
         self.background_sample_rate = float(background_sample_rate)
         self.chat_format = chat_format
         self.upstream_transport = upstream_transport
+        self.tee_attestation_url = tee_attestation_url
+        self.tee_attestation_provider = tee_attestation_provider
+        self.require_tee = bool(require_tee or tee_attestation_url or tee_attestation_provider)
+        self.require_gpu_binding = bool(require_gpu_binding)
+        self.tee_expected_report_data = tee_expected_report_data
+        self.tee_expected_nonce = tee_expected_nonce
+        self.tee_rim_xmls = list(tee_rim_xmls) if tee_rim_xmls else None
+        self.tee_ttl_s = float(tee_ttl_s)
+        self._tee_last_report: Optional[XrayReport] = None
+        self._tee_checked_at: float = 0.0
         self.ledger = Ledger(
             "proxy-upstream",
             tolerances=tolerances or {"regret": max(0.02, self.max_mean_regret * 0.5)},
@@ -111,10 +130,59 @@ class VerifyProxyEngine:
             "deferred": 0,
             "verified_allowed": 0,
             "verified_blocked": 0,
+            "tee_blocked": 0,
             "background_audited": 0,
             "upstream_errors": 0,
         }
         self.recent_events: List[Dict[str, Any]] = []
+
+    def check_upstream_tee(self, *, force: bool = False) -> Optional[XrayReport]:
+        """Run zero-oracle offline 4-root TEE X-Ray on the upstream provider before forwarding any prompt."""
+        if not self.require_tee:
+            return None
+        now = time.time()
+        with self._lock:
+            cached = self._tee_last_report
+            age = now - self._tee_checked_at
+        if not force and cached is not None and cached.ok and age < self.tee_ttl_s:
+            return cached
+        if self.tee_attestation_provider is not None:
+            try:
+                raw = self.tee_attestation_provider()
+                rep = xray_attestation(
+                    raw,
+                    source="tee_provider",
+                    expected_nonce=self.tee_expected_nonce,
+                    expected_report_data=self.tee_expected_report_data,
+                    rim_xmls=self.tee_rim_xmls,
+                    require_gpu_binding=self.require_gpu_binding,
+                )
+            except Exception as exc:
+                rep = XrayReport(ok=False, source="tee_provider", errors=[f"TEE attestation fetch failed: {exc}"])
+        elif self.tee_attestation_url:
+            rep = xray_url(
+                self.tee_attestation_url,
+                expected_nonce=self.tee_expected_nonce,
+                expected_report_data=self.tee_expected_report_data,
+                rim_xmls=self.tee_rim_xmls,
+                require_gpu_binding=self.require_gpu_binding,
+            )
+        else:
+            rep = XrayReport(ok=False, source="unconfigured", errors=["require_tee=True but no tee_attestation_url configured"])
+        with self._lock:
+            self._tee_last_report = rep
+            self._tee_checked_at = time.time()
+        return rep
+
+    def _tee_headers(self, rep: Optional[XrayReport]) -> Dict[str, str]:
+        if rep is None:
+            return {}
+        out = {"X-LLMVerify-TEE-Status": "PASS" if rep.ok else "FAIL"}
+        if rep.detected_roots:
+            out["X-LLMVerify-TEE-Roots"] = ",".join(rep.detected_roots)
+        if rep.gpu_cpu_bound is not None:
+            out["X-LLMVerify-TEE-GPU-Bound"] = "true" if rep.gpu_cpu_bound else "false"
+        return out
 
     def _record_event(self, ev: Dict[str, Any]) -> None:
         with self._lock:
@@ -306,11 +374,27 @@ class VerifyProxyEngine:
             except (TypeError, ValueError):
                 body.pop("value_at_risk_usd", None)
 
+        tee_rep = self.check_upstream_tee()
+        if tee_rep is not None and not tee_rep.ok:
+            with self._lock:
+                self.stats["tee_blocked"] += 1
+            self._record_event({
+                "ts": round(time.time(), 2), "mode": "tee_gate_stream", "action": "TEE_BLOCKED",
+                "roots": list(tee_rep.detected_roots), "errors": list(tee_rep.errors),
+            })
+            return 503, None, {
+                "error": {
+                    "type": "llmverify_tee_blocked",
+                    "message": "Upstream failed offline hardware TEE X-Ray before forwarding prompt",
+                    "tee": tee_rep.to_dict(),
+                }
+            }, {"X-LLMVerify-Status": "TEE_BLOCKED", **self._tee_headers(tee_rep)}
+
         status, frames, resp = self._forward_upstream_stream("/chat/completions", body, hdrs)
         if status >= 400:
             with self._lock:
                 self.stats["upstream_errors"] += 1
-            return status, None, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR"}
+            return status, None, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR", **self._tee_headers(tee_rep)}
 
         reply_text, has_tools = _extract_reply_text_and_tools(resp)
         messages = body.get("messages") or []
@@ -322,7 +406,7 @@ class VerifyProxyEngine:
                 "ts": round(time.time(), 2), "mode": "deferred_stream", "action": "ALLOWED",
                 "value_at_risk_usd": var_usd, "has_tools": has_tools,
             })
-            return status, frames, None, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0"}
+            return status, frames, None, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0", **self._tee_headers(tee_rep)}
 
         audit = self._score_reply(messages, reply_text)
         with self._lock:
@@ -367,6 +451,7 @@ class VerifyProxyEngine:
             "X-LLMVerify-Regret": f"{audit['mean_regret']:.5f}",
             "X-LLMVerify-Max-Regret": f"{audit['max_regret']:.4f}",
             "X-LLMVerify-Latency-Ms": f"{audit['latency_ms']:.1f}",
+            **self._tee_headers(tee_rep),
         }
 
     def handle_chat(
@@ -391,11 +476,27 @@ class VerifyProxyEngine:
             except (TypeError, ValueError):
                 body.pop("value_at_risk_usd", None)
 
+        tee_rep = self.check_upstream_tee()
+        if tee_rep is not None and not tee_rep.ok:
+            with self._lock:
+                self.stats["tee_blocked"] += 1
+            self._record_event({
+                "ts": round(time.time(), 2), "mode": "tee_gate", "action": "TEE_BLOCKED",
+                "roots": list(tee_rep.detected_roots), "errors": list(tee_rep.errors),
+            })
+            return 503, {
+                "error": {
+                    "type": "llmverify_tee_blocked",
+                    "message": "Upstream failed offline hardware TEE X-Ray before forwarding prompt",
+                    "tee": tee_rep.to_dict(),
+                }
+            }, {"X-LLMVerify-Status": "TEE_BLOCKED", **self._tee_headers(tee_rep)}
+
         status, resp = self._forward_upstream("/chat/completions", body, hdrs)
         if status >= 400:
             with self._lock:
                 self.stats["upstream_errors"] += 1
-            return status, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR"}
+            return status, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR", **self._tee_headers(tee_rep)}
 
         reply_text, has_tools = _extract_reply_text_and_tools(resp)
         messages = body.get("messages") or []
@@ -419,7 +520,7 @@ class VerifyProxyEngine:
                 "ts": round(time.time(), 2), "mode": "deferred", "action": "ALLOWED",
                 "value_at_risk_usd": var_usd, "has_tools": has_tools,
             })
-            return status, resp, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0"}
+            return status, resp, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0", **self._tee_headers(tee_rep)}
 
         audit = self._score_reply(messages, reply_text)
         with self._lock:
@@ -465,16 +566,25 @@ class VerifyProxyEngine:
             "X-LLMVerify-Regret": f"{audit['mean_regret']:.5f}",
             "X-LLMVerify-Max-Regret": f"{audit['max_regret']:.4f}",
             "X-LLMVerify-Latency-Ms": f"{audit['latency_ms']:.1f}",
+            **self._tee_headers(tee_rep),
         }
 
     def status_snapshot(self) -> Dict[str, Any]:
         with self._lock:
             v = self.ledger.verdict()
+            tee_snap = {
+                "enabled": self.require_tee,
+                "require_gpu_binding": self.require_gpu_binding,
+                "attestation_url": self.tee_attestation_url,
+                "checked_at": round(self._tee_checked_at, 2) if self._tee_checked_at else None,
+                "passport": self._tee_last_report.to_dict() if self._tee_last_report else None,
+            }
             return {
                 "upstream": self.upstream_base,
                 "max_mean_regret": self.max_mean_regret,
                 "max_token_regret": self.max_token_regret,
                 "safe_unverified_value_usd": self.risk_policy.max_unverified_value_usd,
+                "tee": tee_snap,
                 "stats": dict(self.stats),
                 "ledger": {
                     "status": v["status"],
