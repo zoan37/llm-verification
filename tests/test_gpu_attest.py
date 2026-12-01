@@ -17,7 +17,15 @@ from cryptography.hazmat.primitives.serialization import Encoding
 from llmverify.gpu_attest import (
     NVIDIA_DEVICE_IDENTITY_ROOT_CA_SHA256,
     OPAQUE_DRIVER_VERSION,
+    OPAQUE_FWID,
+    OPAQUE_GPU_INFO,
+    OPAQUE_NVDEC0_STATUS,
+    OPAQUE_PROJECT,
+    OPAQUE_PROTECTED_PCIE_STATUS,
+    OPAQUE_SYS_ENABLE_STATUS,
     OPAQUE_TAMPER_DETECTION,
+    OPAQUE_VBIOS_VERSION,
+    TCG_DICE_BLACKWELL_OID,
     parse_nvidia_spdm_evidence,
     verify_nvidia_gpu_attestation,
     verify_nvidia_payload,
@@ -30,14 +38,46 @@ def _load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-def _make_synthetic_chain_and_quote(*, tamper_bytes: bytes | None = None, ca_on_leaf: bool = False):
-    """Build a synthetic 3-cert ECDSA-P384 chain and valid SPDM 1.1 quote to test policy/tamper checks."""
+def _der_tlv(tag: int, val: bytes) -> bytes:
+    n = len(val)
+    if n < 0x80:
+        return bytes([tag, n]) + val
+    nb = (n.bit_length() + 7) // 8
+    return bytes([tag, 0x80 | nb]) + n.to_bytes(nb, "big") + val
+
+
+def _make_blackwell_dice_ext(fwid_48b: bytes, *, spoof_vendor_fwid: bytes | None = None) -> bytes:
+    sha384_oid = bytes.fromhex("608648016503040202")
+    fwid_seq = _der_tlv(0x30, _der_tlv(0x06, sha384_oid) + _der_tlv(0x04, fwid_48b))
+    vendor = b"NVIDIA" if spoof_vendor_fwid is None else (bytes.fromhex("06096086480165030402020430") + spoof_vendor_fwid)
+    body = _der_tlv(0x80, vendor) + _der_tlv(0xA6, fwid_seq)
+    return _der_tlv(0x30, body)
+
+
+def _make_synthetic_chain_and_quote(
+    *,
+    leaf_cn: str = "GB110 A01 GSP FMC LF",
+    tamper_bytes: bytes | None = None,
+    ca_on_leaf: bool = False,
+    leaf_key_cert_sign: bool = False,
+    ica_path_len: int | None = None,
+    root_path_len: int | None = None,
+    sign_hash=hashes.SHA384(),
+    extra_critical_oid: str | None = None,
+    pad_duplicate_root: bool = False,
+    spoof_vendor_fwid: bytes | None = None,
+    omit_dice: bool = False,
+    bad_ppcie: int | None = None,
+    zero_sys_enable: bool = False,
+):
+    """Build a synthetic ECDSA-P384 chain and valid SPDM 1.1 quote to exercise all policy & tamper checks."""
     now = datetime.datetime.now(datetime.timezone.utc)
     root_priv = ec.generate_private_key(ec.SECP384R1())
     ica_priv = ec.generate_private_key(ec.SECP384R1())
     leaf_priv = ec.generate_private_key(ec.SECP384R1())
+    fwid = b"\x33" * 48
 
-    def _cert(subj_cn: str, iss_cn: str, pub, sign_priv, *, is_ca: bool, key_cert_sign: bool, dig_sig: bool):
+    def _cert(subj_cn: str, iss_cn: str, pub, sign_priv, *, is_ca: bool, path_len: int | None, key_cert_sign: bool, dig_sig: bool, add_dice: bool = False):
         b = (
             x509.CertificateBuilder()
             .subject_name(x509.Name([x509.NameAttribute(x509.oid.NameOID.COMMON_NAME, subj_cn)]))
@@ -46,7 +86,7 @@ def _make_synthetic_chain_and_quote(*, tamper_bytes: bytes | None = None, ca_on_
             .serial_number(x509.random_serial_number())
             .not_valid_before(now - datetime.timedelta(days=1))
             .not_valid_after(now + datetime.timedelta(days=30))
-            .add_extension(x509.BasicConstraints(ca=is_ca, path_length=None), critical=True)
+            .add_extension(x509.BasicConstraints(ca=is_ca, path_length=path_len), critical=True)
             .add_extension(
                 x509.KeyUsage(
                     digital_signature=dig_sig,
@@ -62,25 +102,49 @@ def _make_synthetic_chain_and_quote(*, tamper_bytes: bytes | None = None, ca_on_
                 critical=True,
             )
         )
-        return b.sign(sign_priv, hashes.SHA384())
+        if add_dice and not omit_dice:
+            b = b.add_extension(
+                x509.UnrecognizedExtension(
+                    TCG_DICE_BLACKWELL_OID,
+                    _make_blackwell_dice_ext(fwid, spoof_vendor_fwid=spoof_vendor_fwid),
+                ),
+                critical=False,
+            )
+        if extra_critical_oid and is_ca and subj_cn == "Fake ICA":
+            b = b.add_extension(x509.UnrecognizedExtension(x509.ObjectIdentifier(extra_critical_oid), b"\x05\x00"), critical=True)
+        return b.sign(sign_priv, sign_hash)
 
-    root_cert = _cert("Fake NVIDIA Root", "Fake NVIDIA Root", root_priv.public_key(), root_priv, is_ca=True, key_cert_sign=True, dig_sig=False)
-    ica_cert = _cert("Fake ICA", "Fake NVIDIA Root", ica_priv.public_key(), root_priv, is_ca=True, key_cert_sign=True, dig_sig=False)
-    leaf_cert = _cert("GB110 Synthetic", "Fake ICA", leaf_priv.public_key(), ica_priv, is_ca=ca_on_leaf, key_cert_sign=False, dig_sig=True)
+    root_cert = _cert("Fake NVIDIA Root", "Fake NVIDIA Root", root_priv.public_key(), root_priv, is_ca=True, path_len=root_path_len, key_cert_sign=True, dig_sig=False)
+    ica_cert = _cert("Fake ICA", "Fake NVIDIA Root", ica_priv.public_key(), root_priv, is_ca=True, path_len=ica_path_len, key_cert_sign=True, dig_sig=False)
+    leaf_cert = _cert(leaf_cn, "Fake ICA", leaf_priv.public_key(), ica_priv, is_ca=ca_on_leaf, path_len=None, key_cert_sign=leaf_key_cert_sign, dig_sig=True, add_dice=True)
 
-    chain_pem = b"".join(c.public_bytes(Encoding.PEM) for c in (leaf_cert, ica_cert, root_cert))
+    chain_list = [leaf_cert, ica_cert, root_cert]
+    if pad_duplicate_root:
+        chain_list.append(root_cert)
+    chain_pem = b"".join(c.public_bytes(Encoding.PEM) for c in chain_list)
     root_sha = root_cert.fingerprint(hashes.SHA256()).hex()
 
     nonce = bytes.fromhex("ab" * 32)
     req = bytes([0x11, 0xE0, 0x01, 0xFF]) + nonce + b"\x00"
-    # 1 DMTF measurement block (48B SHA-384)
     val = b"\x55" * 48
     dmtf = bytes([0x01]) + struct.pack("<H", len(val)) + val
     block = bytes([1, 0x01]) + struct.pack("<H", len(dmtf)) + dmtf
     meas_len = len(block)
-    opaque = struct.pack("<HH", OPAQUE_DRIVER_VERSION, 10) + b"595.91.07\x00"
+    opaque = (
+        struct.pack("<HH", OPAQUE_DRIVER_VERSION, 10) + b"595.91.07\x00"
+        + struct.pack("<HH", OPAQUE_VBIOS_VERSION, 8) + bytes.fromhex("006410970c000000")
+        + struct.pack("<HH", OPAQUE_PROJECT, 5) + b"G540\x00"
+        + struct.pack("<HH", OPAQUE_FWID, 48) + fwid
+        + struct.pack("<HH", OPAQUE_GPU_INFO, 8) + bytes.fromhex("a001000003000000")
+        + struct.pack("<HH", OPAQUE_NVDEC0_STATUS, 1) + b"\xaa"
+    )
     if tamper_bytes is not None:
         opaque += struct.pack("<HH", OPAQUE_TAMPER_DETECTION, len(tamper_bytes)) + tamper_bytes
+    if bad_ppcie is not None:
+        opaque += struct.pack("<HH", OPAQUE_PROTECTED_PCIE_STATUS, 1) + bytes([bad_ppcie])
+    if zero_sys_enable:
+        opaque += struct.pack("<HH", OPAQUE_SYS_ENABLE_STATUS, 2) + b"\x00\x00"
+
     resp_body = (
         bytes([0x11, 0x60, 0x00, 0x00, 1, meas_len & 0xFF, (meas_len >> 8) & 0xFF, (meas_len >> 16) & 0xFF])
         + block
@@ -118,9 +182,10 @@ def test_real_blackwell_gb110_quote_verifies_offline():
     assert res.num_measurements == 64
     assert res.dice_fwid_verified is True
     assert res.sys_enable_status_hex == "0707"
+    assert res.feature_flag_hex == "0100"
 
 
-def test_real_hopper_gh100_quote_verifies_offline():
+def test_real_hopper_gh100_quote_verifies_offline_including_dice_fwid():
     fx = _load_fixture("live_hopper_gpu0.json")
     ok, results, probs = verify_nvidia_payload(
         {"nonce": fx["nonce"], "arch": fx["arch"], "evidence_list": [fx["ev0"]]},
@@ -136,35 +201,49 @@ def test_real_hopper_gh100_quote_verifies_offline():
     assert r.chain_len == 5
     assert r.project == "G520-0280"
     assert r.num_measurements == 64
+    assert r.dice_fwid_verified is True
     assert r.protected_pcie_status == 0xAA
     assert r.nvdec0_status == 0x55
+    assert r.feature_flag_hex == "0200"
+
+
+def test_adversarial_multi_gpu_duplicate_and_arch_spoofing_rejected():
+    fx_hop = _load_fixture("live_hopper_gpu0.json")
+    # C2: Duplicate quote [ev0, ev0] cannot satisfy min_gpus=2
+    ok_dup, _, probs_dup = verify_nvidia_payload(
+        {"nonce": fx_hop["nonce"], "arch": "HOPPER", "evidence_list": [fx_hop["ev0"], fx_hop["ev0"]]},
+        expected_nonce_hex=fx_hop["nonce"],
+        min_gpus=2,
+    )
+    assert not ok_dup and any("duplicate GPU leaf" in p for p in probs_dup)
+
+    # H3: Claiming Hopper quote is BLACKWELL fails cross-check
+    r_arch = verify_nvidia_gpu_attestation(
+        fx_hop["ev0"]["evidence"], fx_hop["ev0"]["certificate"], arch="BLACKWELL", expected_nonce_hex=fx_hop["nonce"]
+    )
+    assert not r_arch.ok and any("disagrees with hardware-attested" in p for p in r_arch.problems)
 
 
 def test_adversarial_tamper_signature_measurement_nonce_and_trailing_bytes():
     fx = _load_fixture("live_blackwell_gpu0.json")
     ev_raw = bytearray(base64.b64decode(fx["ev0"]["evidence"]))
 
-    # 1. Flip 1 bit in hardware ECDSA-P384 signature
     bad_sig = bytearray(ev_raw)
     bad_sig[-1] ^= 0x01
     r1 = verify_nvidia_gpu_attestation(base64.b64encode(bad_sig).decode(), fx["ev0"]["certificate"], expected_nonce_hex=fx["nonce"])
     assert not r1.ok and any("signature invalid" in p for p in r1.problems)
 
-    # 2. Flip 1 bit inside a DMTF measurement block
     bad_meas = bytearray(ev_raw)
     bad_meas[60] ^= 0x80
     r2 = verify_nvidia_gpu_attestation(base64.b64encode(bad_meas).decode(), fx["ev0"]["certificate"], expected_nonce_hex=fx["nonce"])
     assert not r2.ok and any("signature invalid" in p for p in r2.problems)
 
-    # 3. Wrong expected nonce
     r3 = verify_nvidia_gpu_attestation(fx["ev0"]["evidence"], fx["ev0"]["certificate"], expected_nonce_hex="00" * 32)
     assert not r3.ok and any("nonce mismatch" in p for p in r3.problems)
 
-    # 4. Trailing garbage byte appended
     r4 = verify_nvidia_gpu_attestation(base64.b64encode(bytes(ev_raw) + b"\x00").decode(), fx["ev0"]["certificate"], expected_nonce_hex=fx["nonce"])
     assert not r4.ok and any("trailing/truncated" in p for p in r4.problems)
 
-    # 5. Wrong driver / VBIOS / measurement pins
     r5 = verify_nvidia_gpu_attestation(fx["ev0"]["evidence"], fx["ev0"]["certificate"], allowed_driver_versions=["550.00.00"])
     assert not r5.ok and any("driver_version" in p for p in r5.problems)
     r6 = verify_nvidia_gpu_attestation(fx["ev0"]["evidence"], fx["ev0"]["certificate"], allowed_vbios_versions=["00.00.00.00.00"])
@@ -173,27 +252,67 @@ def test_adversarial_tamper_signature_measurement_nonce_and_trailing_bytes():
     assert not r7.ok and any("measurement[0]" in p for p in r7.problems)
 
 
-def test_adversarial_forged_root_ca_tamper_flag_and_leaf_ca_rejected():
-    # 1. Forged self-signed root CA rejected against default pinned NVIDIA Device Identity CA
-    ev_b64, cert_b64, nonce_hex, fake_root = _make_synthetic_chain_and_quote()
-    r_fake = verify_nvidia_gpu_attestation(ev_b64, cert_b64, expected_nonce_hex=nonce_hex)
-    assert not r_fake.ok and any("root CA SHA-256 mismatch" in p for p in r_fake.problems)
-
-    # 2. Same synthetic quote passes ONLY when explicitly pinning the synthetic root
-    r_ok = verify_nvidia_gpu_attestation(ev_b64, cert_b64, expected_nonce_hex=nonce_hex, expected_root_ca_sha256=fake_root)
+def test_adversarial_red_team_x509_dice_and_cc_posture_hardening():
+    # Baseline synthetic passes with pinned synthetic root
+    ev, cert, nonce, root = _make_synthetic_chain_and_quote()
+    assert not verify_nvidia_gpu_attestation(ev, cert, expected_nonce_hex=nonce).ok
+    r_ok = verify_nvidia_gpu_attestation(ev, cert, expected_nonce_hex=nonce, expected_root_ca_sha256=root)
     assert r_ok.ok, r_ok.problems
 
-    # 3. Non-zero TAMPER_DETECTION opaque field is rejected fail-closed
-    ev_t, cert_t, nonce_t, root_t = _make_synthetic_chain_and_quote(tamper_bytes=b"\x01")
-    r_tamper = verify_nvidia_gpu_attestation(ev_t, cert_t, expected_nonce_hex=nonce_t, expected_root_ca_sha256=root_t)
-    assert not r_tamper.ok and any("tamper detection" in p for p in r_tamper.problems)
+    # H1: DICE vendor substring spoofing ignored; real [6] fwids verified strictly
+    ev_sp, cert_sp, nonce_sp, root_sp = _make_synthetic_chain_and_quote(spoof_vendor_fwid=b"\xee" * 48)
+    assert verify_nvidia_gpu_attestation(ev_sp, cert_sp, expected_nonce_hex=nonce_sp, expected_root_ca_sha256=root_sp).ok
 
-    # 4. Leaf cert with BasicConstraints cA=True is rejected
+    # H1: Missing DICE extension fails closed when require_dice_fwid_match=True
+    ev_nd, cert_nd, nonce_nd, root_nd = _make_synthetic_chain_and_quote(omit_dice=True)
+    r_nd = verify_nvidia_gpu_attestation(ev_nd, cert_nd, expected_nonce_hex=nonce_nd, expected_root_ca_sha256=root_nd)
+    assert not r_nd.ok and any("missing required TCG DICE" in p for p in r_nd.problems)
+
+    # H2: pathLenConstraint=0 on root violated by 1 intermediate CA
+    ev_pl, cert_pl, nonce_pl, root_pl = _make_synthetic_chain_and_quote(root_path_len=0)
+    r_pl = verify_nvidia_gpu_attestation(ev_pl, cert_pl, expected_nonce_hex=nonce_pl, expected_root_ca_sha256=root_pl)
+    assert not r_pl.ok and any("pathLenConstraint" in p for p in r_pl.problems)
+
+    # H2: SHA-256 cert signature algorithm rejected (must be ecdsa-with-SHA384)
+    ev_h, cert_h, nonce_h, root_h = _make_synthetic_chain_and_quote(sign_hash=hashes.SHA256())
+    r_h = verify_nvidia_gpu_attestation(ev_h, cert_h, expected_nonce_hex=nonce_h, expected_root_ca_sha256=root_h)
+    assert not r_h.ok and any("ecdsa-with-SHA384" in p for p in r_h.problems)
+
+    # H2: Unrecognized critical extension rejected
+    ev_cr, cert_cr, nonce_cr, root_cr = _make_synthetic_chain_and_quote(extra_critical_oid="1.2.3.4.5.6")
+    r_cr = verify_nvidia_gpu_attestation(ev_cr, cert_cr, expected_nonce_hex=nonce_cr, expected_root_ca_sha256=root_cr)
+    assert not r_cr.ok and any("unrecognized critical extension" in p for p in r_cr.problems)
+
+    # H2: Leaf keyCertSign=True rejected; leaf cA=True rejected
+    ev_ku, cert_ku, nonce_ku, root_ku = _make_synthetic_chain_and_quote(leaf_key_cert_sign=True)
+    assert not verify_nvidia_gpu_attestation(ev_ku, cert_ku, expected_nonce_hex=nonce_ku, expected_root_ca_sha256=root_ku).ok
     ev_ca, cert_ca, nonce_ca, root_ca = _make_synthetic_chain_and_quote(ca_on_leaf=True)
-    r_ca = verify_nvidia_gpu_attestation(ev_ca, cert_ca, expected_nonce_hex=nonce_ca, expected_root_ca_sha256=root_ca)
-    assert not r_ca.ok and any("cA=True" in p for p in r_ca.problems)
+    assert not verify_nvidia_gpu_attestation(ev_ca, cert_ca, expected_nonce_hex=nonce_ca, expected_root_ca_sha256=root_ca).ok
+
+    # H3: Padded duplicate root [Leaf, ICA, Root, Root] rejected; non-GPU CN (NVSwitch) rejected
+    ev_dr, cert_dr, nonce_dr, root_dr = _make_synthetic_chain_and_quote(pad_duplicate_root=True)
+    r_dr = verify_nvidia_gpu_attestation(ev_dr, cert_dr, expected_nonce_hex=nonce_dr, expected_root_ca_sha256=root_dr)
+    assert not r_dr.ok and any(("duplicate certificate" in p or "self-signed" in p) for p in r_dr.problems)
+    ev_sw, cert_sw, nonce_sw, root_sw = _make_synthetic_chain_and_quote(leaf_cn="LS10 NVSwitch FMC")
+    r_sw = verify_nvidia_gpu_attestation(ev_sw, cert_sw, expected_nonce_hex=nonce_sw, expected_root_ca_sha256=root_sw)
+    assert not r_sw.ok and any("not an NVIDIA Hopper/Blackwell GPU" in p for p in r_sw.problems)
+
+    # C1: Tamper detection (both non-zero AND empty 0-byte), disabled PPCIe (0x55), and zero SYS_ENABLE rejected
+    for kw, substr in [
+        ({"tamper_bytes": b"\x01"}, "tamper detection"),
+        ({"tamper_bytes": b""}, "tamper detection"),
+        ({"bad_ppcie": 0x55}, "PROTECTED_PCIE_STATUS"),
+        ({"zero_sys_enable": True}, "SYS_ENABLE_STATUS"),
+    ]:
+        ev_x, cert_x, nonce_x, root_x = _make_synthetic_chain_and_quote(**kw)
+        rx = verify_nvidia_gpu_attestation(ev_x, cert_x, expected_nonce_hex=nonce_x, expected_root_ca_sha256=root_x)
+        assert not rx.ok and any(substr in p for p in rx.problems), rx.problems
 
 
-def test_parse_nvidia_spdm_rejects_truncated():
+def test_parse_nvidia_spdm_rejects_empty_and_truncated():
     with pytest.raises(ValueError):
         parse_nvidia_spdm_evidence(b"\x11\xe0" + b"\x00" * 50)
+    # C1: 0 blocks + 0 opaque bytes rejected
+    empty_ev = bytes([0x11, 0xE0, 0x01, 0xFF]) + (b"\x01" * 32) + b"\x00" + bytes([0x11, 0x60, 0x00, 0x00, 0, 0, 0, 0]) + (b"\x02" * 32) + b"\x00\x00" + (b"\x03" * 96)
+    with pytest.raises(ValueError, match="zero measurement blocks"):
+        parse_nvidia_spdm_evidence(empty_ev)
