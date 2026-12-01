@@ -25,7 +25,6 @@ from __future__ import annotations
 import base64
 import contextlib
 import datetime
-import email.parser
 import hashlib
 import heapq
 import json
@@ -438,7 +437,7 @@ def parse_sev_snp_report(raw: bytes) -> ParsedSnpReport:
     if len(raw) < SNP_REPORT_MIN_LEN:
         raise ValueError(f"SEV-SNP report too short: {len(raw)} < {SNP_REPORT_MIN_LEN}")
     version, guest_svn = struct.unpack_from("<II", raw, 0x00)
-    if version < 2:
+    if version not in (2, 3, 5):
         raise ValueError(f"unsupported SEV-SNP report version: {version}")
     policy = struct.unpack_from("<Q", raw, 0x08)[0]
     vmpl = struct.unpack_from("<I", raw, 0x30)[0]
@@ -678,8 +677,12 @@ def verify_sev_snp_cert_chain_and_signature(
                 for ext in crl.extensions:
                     if isinstance(ext.value, (x509.DeltaCRLIndicator, x509.IssuingDistributionPoint)):
                         return f"unsupported scoped/delta CRL extension: {ext.oid.dotted_string}"
+                    if ext.critical:
+                        return f"unrecognized critical CRL extension: {ext.oid.dotted_string}"
                 if crl.signature_algorithm_oid != SignatureAlgorithmOID.RSASSA_PSS:
                     return f"unexpected CRL signature algorithm OID: {crl.signature_algorithm_oid.dotted_string}"
+                if not isinstance(crl.signature_hash_algorithm, hashes.SHA384):
+                    return f"unexpected CRL signature hash algorithm: {crl.signature_hash_algorithm!r}"
                 if crl.issuer == ark.subject:
                     issuer_cert, scope_label, target_serial = ark, "ARK", ask.serial_number
                 elif crl.issuer == ask.subject:
@@ -785,8 +788,10 @@ def _kds_https_get(url: str, *, timeout: float = 15.0) -> bytes:
     return data
 
 
-def _preflight_snp_report_for_kds(rep: ParsedSnpReport, product: str, min_tcb: Optional[SnpTcbVersion]) -> Optional[str]:
-    """Validate cheap local report invariants BEFORE hitting AMD KDS (prevents 429 rate-limit exhaustion; R5)."""
+def _preflight_snp_report_for_kds(
+    raw_report: bytes, rep: ParsedSnpReport, product: str, min_tcb: Optional[SnpTcbVersion]
+) -> Optional[str]:
+    """Validate cheap local report invariants & ECDSA bounds BEFORE hitting AMD KDS (prevents 429 exhaustion; R5 / R8 M3)."""
     if rep.is_turin != (product == "Turin"):
         return f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}"
     if rep.signature_algo != 1:
@@ -802,6 +807,12 @@ def _preflight_snp_report_for_kds(rep: ParsedSnpReport, product: str, min_tcb: O
             return "SEV-SNP Turin report chip_id is masked or has non-zero trailing bytes"
     elif rep.chip_id == b"\x00" * 64:
         return "SEV-SNP report chip_id is all-zero (masked)"
+    if raw_report[0x2D0:0x2E8] != b"\x00" * 24 or raw_report[0x318:0x330] != b"\x00" * 24:
+        return "SEV-SNP ECDSA signature high-padding bytes are non-zero"
+    sig_r = int.from_bytes(raw_report[0x2A0:0x2D0], "little")
+    sig_s = int.from_bytes(raw_report[0x2E8:0x318], "little")
+    if not (1 <= sig_r < P384_ORDER and 1 <= sig_s < P384_ORDER):
+        return "SEV-SNP ECDSA signature r/s out of P-384 curve order range"
     if min_tcb is not None:
         for tcb_name, tcb_obj in (
             ("reported_tcb", rep.reported_tcb),
@@ -812,6 +823,95 @@ def _preflight_snp_report_for_kds(rep: ParsedSnpReport, product: str, min_tcb: O
             if not tcb_obj.meets_floor(min_tcb):
                 return f"SEV-SNP {tcb_name} ({tcb_obj}) is below required min_tcb ({min_tcb})"
     return None
+
+
+def _verify_kds_chain_and_crl(
+    ask_b: bytes, ark_b: bytes, crl_b: bytes, pinned_ark: str, check_now: datetime.datetime, min_rsa_bits: int
+) -> tuple[Optional[str], Optional[x509.Certificate], Optional[x509.Certificate], Optional[x509.CertificateRevocationList]]:
+    """Verify ARK root pin, ASK->ARK chain, and ARK CRL independently so authentic KDS chain can be cached (R8 M3)."""
+    try:
+        ark = _load_x509_cert(ark_b)
+        ask = _load_x509_cert(ask_b)
+        crl = _load_x509_crl(crl_b)
+        got_fp = ark.fingerprint(hashes.SHA256()).hex()
+        if got_fp != pinned_ark:
+            return f"untrusted ARK root fingerprint: got {got_fp}, expected {pinned_ark}", None, None, None
+        _check_cert_validity(ark, check_now, "ARK")
+        _check_cert_validity(ask, check_now, "ASK")
+        _check_ca_constraints(ark, "ARK", require_crl_sign=True)
+        _check_ca_constraints(ask, "ASK", max_path_length=0)
+        _verify_amd_rsa_pss_sha384(ark, ark, "ARK", min_rsa_bits=min_rsa_bits)
+        _verify_amd_rsa_pss_sha384(ask, ark, "ASK", min_rsa_bits=min_rsa_bits)
+        if crl.next_update_utc is None:
+            return "AMD KDS CRL missing nextUpdate", None, None, None
+        if check_now < crl.last_update_utc or check_now > crl.next_update_utc:
+            return "AMD KDS CRL expired or not yet valid", None, None, None
+        for ext in crl.extensions:
+            if isinstance(ext.value, (x509.DeltaCRLIndicator, x509.IssuingDistributionPoint)):
+                return f"unsupported scoped/delta CRL extension: {ext.oid.dotted_string}", None, None, None
+            if ext.critical:
+                return f"unrecognized critical CRL extension: {ext.oid.dotted_string}", None, None, None
+        if crl.signature_algorithm_oid != SignatureAlgorithmOID.RSASSA_PSS:
+            return f"unexpected CRL signature algorithm OID: {crl.signature_algorithm_oid.dotted_string}", None, None, None
+        if not isinstance(crl.signature_hash_algorithm, hashes.SHA384):
+            return f"unexpected CRL signature hash algorithm: {crl.signature_hash_algorithm!r}", None, None, None
+        if crl.issuer != ark.subject:
+            return "CRL issuer does not match ARK", None, None, None
+        ark_pub = ark.public_key()
+        if not isinstance(ark_pub, rsa.RSAPublicKey) or ark_pub.key_size < min_rsa_bits:
+            return "ARK CRL issuer RSA key invalid", None, None, None
+        ark_pub.verify(
+            crl.signature,
+            crl.tbs_certlist_bytes,
+            asym_padding.PSS(mgf=asym_padding.MGF1(hashes.SHA384()), salt_length=48),
+            hashes.SHA384(),
+        )
+        if crl.get_revoked_certificate_by_serial_number(ask.serial_number) is not None:
+            return "ASK certificate is revoked in ARK CRL", None, None, None
+        return None, ark, ask, crl
+    except Exception as exc:  # noqa: BLE001
+        return str(exc), None, None, None
+
+
+def _verify_kds_vcek(
+    vcek_b: bytes, ask: x509.Certificate, rep: ParsedSnpReport, check_now: datetime.datetime, min_rsa_bits: int
+) -> Optional[str]:
+    """Verify VCEK cert against verified ASK, hwID, and reported_tcb independently of quote signature (R8 M3)."""
+    try:
+        vcek = _load_x509_cert(vcek_b)
+        _check_cert_validity(vcek, check_now, "VCEK")
+        try:
+            if vcek.extensions.get_extension_for_class(x509.BasicConstraints).value.ca:
+                return "VCEK certificate unexpectedly has BasicConstraints.ca=True"
+        except x509.ExtensionNotFound:
+            pass
+        try:
+            vcek_ku = vcek.extensions.get_extension_for_class(x509.KeyUsage).value
+        except x509.ExtensionNotFound:
+            vcek_ku = None
+        if vcek_ku is not None and (not vcek_ku.digital_signature or vcek_ku.key_cert_sign or vcek_ku.crl_sign):
+            return "VCEK KeyUsage must allow digital_signature and forbid key_cert_sign/crl_sign"
+        _verify_amd_rsa_pss_sha384(vcek, ask, "VCEK", min_rsa_bits=min_rsa_bits)
+        if rep.is_turin:
+            if _decode_amd_hwid_ext(vcek, expected_len=8) != rep.chip_id[:8]:
+                return "Turin VCEK 8-byte hwID extension does not match SEV-SNP report chip_id[:8]"
+        else:
+            if _decode_amd_hwid_ext(vcek, expected_len=64) != rep.chip_id:
+                return "VCEK hwID extension does not match SEV-SNP report chip_id"
+        tcb_checks = [
+            ("blSPL", AMD_BL_SPL_OID, rep.reported_tcb.bl_spl),
+            ("teeSPL", AMD_TEE_SPL_OID, rep.reported_tcb.tee_spl),
+            ("snpSPL", AMD_SNP_SPL_OID, rep.reported_tcb.snp_spl),
+            ("ucodeSPL", AMD_UCODE_SPL_OID, rep.reported_tcb.ucode_spl),
+        ]
+        if rep.is_turin:
+            tcb_checks.append(("fmcSPL", AMD_FMC_SPL_OID, rep.reported_tcb.fmc_spl))
+        for label, oid, rep_val in tcb_checks:
+            if _decode_der_uint8_ext(vcek, oid) != rep_val:
+                return f"VCEK {label} does not match SEV-SNP report reported_tcb"
+        return None
+    except Exception as exc:  # noqa: BLE001
+        return str(exc)
 
 
 def amd_kds_vcek_url(rep: ParsedSnpReport, product: str) -> str:
@@ -885,18 +985,20 @@ def make_amd_sev_snp_verifier(
             return f"AMD SEV-SNP verifier cannot verify tee_type={tee_type!r}"
         try:
             rep = parse_sev_snp_report(raw_quote)
-            pre_err = _preflight_snp_report_for_kds(rep, product, min_tcb)
+            pre_err = _preflight_snp_report_for_kds(raw_quote, rep, product, min_tcb)
             if pre_err is not None:
                 return pre_err
-            aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
+            try:
+                aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
+            except ValueError:
+                # R8 M3: malformed untrusted hypervisor auxblob falls back cleanly to AMD KDS
+                aux = {}
 
-            # 1. Check cert_chain + CRL cache under lock; NEVER hold lock across blocking network I/O (R5 H1/H2)
-            #    AND NEVER cache unverified KDS artifacts (R7 M1: prevents 1-hour cache-poisoning DoS)
+            # 1. Verify & cache cert_chain + CRL independently (R7 M1 + R8 M3: no poisoning AND no KDS 429 on bad quotes!)
             now_mono = time.monotonic()
             now_utc = datetime.datetime.now(datetime.timezone.utc)
             ask_b = ark_b = crl_b = None
-            fetched_chain = False
-            crl_next_update: Optional[datetime.datetime] = None
+            ask_cert: Optional[x509.Certificate] = None
             with lock:
                 cached = chain_cache.get(product)
                 if cached is not None and (now_mono - cached[0]) < cache_ttl_s and now_utc < cached[1]:
@@ -904,30 +1006,41 @@ def make_amd_sev_snp_verifier(
             if ask_b is None:
                 ask_b, ark_b = parse_amd_cert_chain(_fetch(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
                 crl_b = _fetch(f"{AMD_KDS_BASE_URL}/{product}/crl")
-                crl_obj = _load_x509_crl(crl_b)
-                if crl_obj.next_update_utc is None:
-                    return "AMD KDS CRL missing nextUpdate"
-                crl_next_update = crl_obj.next_update_utc
-                fetched_chain = True
-
-            # 2. Try auxblob VCEK first when present, with automatic KDS fallback on stale/corrupt aux VCEK (R7 M1)
-            vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
-            used_aux_vcek = "vcek" in aux
-            fetched_vcek = False
-            if used_aux_vcek:
-                vcek_b = aux["vcek"]
+                chain_err, _, ask_cert, crl_obj = _verify_kds_chain_and_crl(
+                    ask_b, ark_b, crl_b, pinned_ark, now_utc, min_rsa_bits
+                )
+                if chain_err is not None or crl_obj is None or crl_obj.next_update_utc is None:
+                    return chain_err or "AMD KDS chain/CRL verification failed"
+                with lock:
+                    chain_cache[product] = (time.monotonic(), crl_obj.next_update_utc, ask_b, ark_b, crl_b)
             else:
-                vcek_b = None
+                ask_cert = _load_x509_cert(ask_b)
+
+            # 2. Verify VCEK independently; only fall back from auxblob to KDS if aux VCEK itself fails (R8 M3)
+            vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
+            vcek_b: Optional[bytes] = None
+            if "vcek" in aux:
+                if _verify_kds_vcek(aux["vcek"], ask_cert, rep, now_utc, min_rsa_bits) is None:
+                    vcek_b = aux["vcek"]
+            if vcek_b is None:
                 now_mono = time.monotonic()
                 with lock:
                     vc = vcek_cache.get(vkey)
                     if vc is not None and (now_mono - vc[0]) < cache_ttl_s:
                         vcek_b = vc[1]
                 if vcek_b is None:
-                    vcek_b = _fetch(amd_kds_vcek_url(rep, product))
-                    fetched_vcek = True
+                    cand_vcek = _fetch(amd_kds_vcek_url(rep, product))
+                    vcek_err = _verify_kds_vcek(cand_vcek, ask_cert, rep, now_utc, min_rsa_bits)
+                    if vcek_err is not None:
+                        return vcek_err
+                    vcek_b = cand_vcek
+                    with lock:
+                        vcek_cache.pop(vkey, None)
+                        if len(vcek_cache) >= max_vcek_entries:
+                            vcek_cache.pop(next(iter(vcek_cache)))
+                        vcek_cache[vkey] = (time.monotonic(), vcek_b)
 
-            err = verify_sev_snp_cert_chain_and_signature(
+            return verify_sev_snp_cert_chain_and_signature(
                 raw_quote,
                 vcek_b,
                 ask_b,
@@ -937,40 +1050,6 @@ def make_amd_sev_snp_verifier(
                 crls=[crl_b],
                 min_rsa_bits=min_rsa_bits,
             )
-            if err is not None and used_aux_vcek:
-                # Fallback once to AMD KDS in case untrusted hypervisor auxblob VCEK is stale or tampered
-                kds_vcek_b = None
-                now_mono = time.monotonic()
-                with lock:
-                    vc = vcek_cache.get(vkey)
-                    if vc is not None and (now_mono - vc[0]) < cache_ttl_s:
-                        kds_vcek_b = vc[1]
-                if kds_vcek_b is None:
-                    kds_vcek_b = _fetch(amd_kds_vcek_url(rep, product))
-                    fetched_vcek = True
-                vcek_b = kds_vcek_b
-                err = verify_sev_snp_cert_chain_and_signature(
-                    raw_quote,
-                    vcek_b,
-                    ask_b,
-                    ark_b,
-                    expected_ark_sha256=pinned_ark,
-                    min_tcb=min_tcb,
-                    crls=[crl_b],
-                    min_rsa_bits=min_rsa_bits,
-                )
-            if err is None:
-                # Populate caches ONLY after full cryptographic verification succeeds (R7 M1)
-                if fetched_chain and crl_next_update is not None:
-                    with lock:
-                        chain_cache[product] = (time.monotonic(), crl_next_update, ask_b, ark_b, crl_b)
-                if fetched_vcek:
-                    with lock:
-                        vcek_cache.pop(vkey, None)
-                        if len(vcek_cache) >= max_vcek_entries:
-                            vcek_cache.pop(next(iter(vcek_cache)))
-                        vcek_cache[vkey] = (time.monotonic(), vcek_b)
-            return err
         except Exception as exc:  # noqa: BLE001
             return str(exc)
 
@@ -1228,17 +1307,53 @@ class _PrefixedReader:
     def __init__(self, prefix: bytes, rfile):
         self._buf = memoryview(prefix)
         self._rfile = rfile
+        self._closed = False
+
+    @property
+    def closed(self) -> bool:
+        return self._closed or getattr(self._rfile, "closed", False)
 
     def read1(self, size: int = -1) -> bytes:
         if len(self._buf) > 0:
             if size < 0 or size >= len(self._buf):
                 out = self._buf.tobytes()
+                self._buf.release()
                 self._buf = memoryview(b"")
                 return out
             out = self._buf[:size].tobytes()
-            self._buf = self._buf[size:]
+            rest = self._buf[size:].tobytes()
+            self._buf.release()
+            self._buf = memoryview(rest)
             return out
         return self._rfile.read1(size)
+
+    def read(self, size: int = -1) -> bytes:
+        if size is None or size < 0:
+            chunks = [self.read1(-1)] if len(self._buf) > 0 else []
+            chunks.append(self._rfile.read())
+            return b"".join(chunks)
+        chunks = []
+        rem = size
+        while rem > 0:
+            part = self.read1(rem)
+            if not part:
+                break
+            chunks.append(part)
+            rem -= len(part)
+        return b"".join(chunks)
+
+    def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            try:
+                self._buf.release()
+            except Exception:  # noqa: BLE001
+                pass
+            self._rfile.close()
+
+
+_RFC9110_HEADER_NAME_RE = re.compile(rb"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+_RFC9110_HEADER_CTL_RE = re.compile(rb"[\x00-\x08\x0a-\x1f\x7f]")
 
 
 class _BoundedTeeHTTPServer(ThreadingHTTPServer):
@@ -1391,6 +1506,7 @@ class TeeEnclaveServer:
 
             def _send_json(self, code: int, obj: dict, *, head_only: bool = False):
                 body = canonical(obj)
+                self._headers_sent = True
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
@@ -1431,14 +1547,14 @@ class TeeEnclaveServer:
                     self.connection.settimeout(REQUEST_READ_DEADLINE_S)
 
             def handle_one_request(self):
-                """Enforce hard wall-clock header deadline & byte/count caps before dispatch (R7 H1)."""
+                """Strict RFC 9112 parser with wall-clock header deadline & byte/count caps (R7 H1 / R8 M2)."""
                 self.close_connection = True
+                self._headers_sent = False
                 self.requestline = ""
                 self.request_version = "HTTP/1.1"
                 deadline = time.monotonic() + HEADER_READ_DEADLINE_S
                 buf = bytearray()
                 header_end = -1
-                sep_len = 4
                 try:
                     while header_end < 0:
                         left_s = deadline - time.monotonic()
@@ -1451,11 +1567,7 @@ class TeeEnclaveServer:
                         buf.extend(chunk)
                         idx = buf.find(b"\r\n\r\n")
                         if idx >= 0:
-                            header_end, sep_len = idx, 4
-                            break
-                        idx = buf.find(b"\n\n")
-                        if idx >= 0:
-                            header_end, sep_len = idx, 2
+                            header_end = idx
                             break
                         if len(buf) > MAX_HTTP_HEADER_BYTES:
                             self._safe_send_json(431, {"error": "request header fields too large"})
@@ -1472,34 +1584,54 @@ class TeeEnclaveServer:
                     self._safe_send_json(431, {"error": "request header fields too large"})
                     return
                 raw_hdr = bytes(buf[:header_end])
-                body_prefix = bytes(buf[header_end + sep_len :])
-                lines = raw_hdr.splitlines()
+                body_prefix = bytes(buf[header_end + 4 :])
+                lines = raw_hdr.split(b"\r\n")
                 if not lines or len(lines) - 1 > MAX_HTTP_HEADERS:
                     self._safe_send_json(400, {"error": "bad request"})
                     return
+                # Reject bare CR or bare LF anywhere inside request line or headers (RFC 9112; R8 M2)
+                if any((b"\r" in ln or b"\n" in ln) for ln in lines):
+                    self._safe_send_json(400, {"error": "bad request"})
+                    return
+                req_parts = lines[0].split(b" ")
+                if len(req_parts) != 3 or any(not p for p in req_parts):
+                    self._safe_send_json(400, {"error": "bad request"})
+                    return
                 try:
-                    req_line = lines[0].decode("iso-8859-1")
+                    command = req_parts[0].decode("ascii")
+                    path = req_parts[1].decode("iso-8859-1")
+                    version = req_parts[2].decode("ascii")
                 except UnicodeDecodeError:
                     self._safe_send_json(400, {"error": "bad request"})
                     return
-                words = req_line.split()
-                if len(words) != 3:
-                    self._safe_send_json(400, {"error": "bad request"})
-                    return
-                command, path, version = words
-                if not version.startswith("HTTP/1."):
+                if version not in ("HTTP/1.0", "HTTP/1.1"):
                     self._safe_send_json(505, {"error": "unsupported http version"})
                     return
-                hdr_bytes = b"\r\n".join(lines[1:]) + b"\r\n"
-                self.requestline = req_line
+                headers = self.MessageClass()
+                for ln in lines[1:]:
+                    # Reject empty lines, obs-fold leading SP/HTAB, missing colon, bad tchar name, or CTLs (R8 M2)
+                    if not ln or ln[0] in (0x20, 0x09) or b":" not in ln:
+                        self._safe_send_json(400, {"error": "bad request"})
+                        return
+                    hname, hval = ln.split(b":", 1)
+                    if not _RFC9110_HEADER_NAME_RE.match(hname) or _RFC9110_HEADER_CTL_RE.search(hval):
+                        self._safe_send_json(400, {"error": "bad request"})
+                        return
+                    headers.add_header(hname.decode("ascii"), hval.strip(b" \t").decode("iso-8859-1"))
+                self.requestline = lines[0].decode("iso-8859-1")
                 self.command = command
                 self.path = path
                 self.request_version = version
-                self.headers = email.parser.BytesParser(_class=self.MessageClass).parsebytes(hdr_bytes)
+                self.headers = headers
                 if body_prefix:
                     self.rfile = _PrefixedReader(body_prefix, self.rfile)
-                mname = "do_" + self.command
-                method = getattr(self, mname, None)
+                dispatch = {
+                    "GET": self.do_GET,
+                    "HEAD": self.do_HEAD,
+                    "POST": self.do_POST,
+                    "OPTIONS": self.do_OPTIONS,
+                }
+                method = dispatch.get(command)
                 if method is None:
                     self._safe_send_json(405, {"error": "method not allowed"})
                     return
@@ -1532,7 +1664,6 @@ class TeeEnclaveServer:
                 if not server_ref._conn_sem.acquire(blocking=False):
                     self._safe_send_json(503, {"error": "busy"})
                     return
-                headers_sent = False
                 try:
                     # Fix H5: reject Transfer-Encoding or duplicate/malformed Content-Length (smuggling defense)
                     if self.headers.get("Transfer-Encoding") is not None:
@@ -1609,9 +1740,11 @@ class TeeEnclaveServer:
                             return
 
                     def _prepare_prompt_and_record_replay() -> Optional[list[int]]:
-                        """Run inside _lock: tokenize (if needed) and record replay token atomically (R7 H5/M3)."""
+                        """Run inside _lock: verify freshness/replay BEFORE tokenize, then record replay (R7 H5/M3 / R8 INFO)."""
                         nonlocal raw_prompt
                         now_locked = int(time.time())
+                        if abs(now_locked - req_ts) > REQUEST_REPLAY_WINDOW_S or server_ref._is_replay_seen(replay_tok):
+                            return None
                         if raw_prompt is None:
                             model_ref = server_ref.provider.model
                             try:
@@ -1633,8 +1766,9 @@ class TeeEnclaveServer:
                         write_stall_s = 0.0
 
                         def _begin_sse_headers() -> None:
-                            nonlocal headers_sent, write_stall_s
+                            nonlocal write_stall_s
                             self.connection.settimeout(STREAM_WRITE_TIMEOUT_S)
+                            self._headers_sent = True
                             wt0 = time.monotonic()
                             self.send_response(200)
                             self.send_header("Content-Type", "text/event-stream")
@@ -1645,19 +1779,23 @@ class TeeEnclaveServer:
                             self._send_cors()
                             self.end_headers()
                             write_stall_s += (time.monotonic() - wt0)
-                            headers_sent = True
 
                         def _write_sse(chunk_obj: dict) -> None:
+                            # R8 H1: enforce wall-clock deadline via _write_all_with_deadline (never blocking sendall!)
                             nonlocal write_stall_s
+                            remaining = STREAM_MAX_WRITE_STALL_S - write_stall_s
+                            if remaining <= 0:
+                                raise TimeoutError("slow SSE reader exceeded cumulative write-stall budget (R8 H1)")
+                            frame = b"data: " + canonical(chunk_obj) + b"\n\n"
                             wt0 = time.monotonic()
-                            self.wfile.write(b"data: " + canonical(chunk_obj) + b"\n\n")
-                            self.wfile.flush()
+                            self._write_all_with_deadline(frame, deadline_s=min(STREAM_WRITE_TIMEOUT_S, remaining))
                             write_stall_s += (time.monotonic() - wt0)
                             if write_stall_s > STREAM_MAX_WRITE_STALL_S:
-                                raise TimeoutError("slow SSE reader exceeded cumulative write-stall budget (R6 C2)")
+                                raise TimeoutError("slow SSE reader exceeded cumulative write-stall budget (R8 H1)")
 
                         seq = 0
                         if hasattr(server_ref.provider, "generate_stream"):
+                            done_chunk: Optional[dict] = None
                             with server_ref._lock:
                                 prompt_ids = _prepare_prompt_and_record_replay()
                                 if prompt_ids is None:
@@ -1674,14 +1812,18 @@ class TeeEnclaveServer:
                                                 {"type": "delta", "step": step_i, "token_id": tok_i, "top": top_i, "text": delta_txt},
                                                 resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
                                             )
+                                            _write_sse(chunk)
+                                            seq += 1
                                         else:
                                             gen = ev[1]
-                                            chunk = seal_stream_chunk(
+                                            done_chunk = seal_stream_chunk(
                                                 {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
                                                 resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
                                             )
-                                        _write_sse(chunk)
-                                        seq += 1
+                                            seq += 1
+                            # R8 H1: write the large final signed-trace done_chunk OUTSIDE global inference _lock!
+                            if done_chunk is not None:
+                                _write_sse(done_chunk)
                         else:
                             # R6 C2: release _lock immediately after generate() before writing to client socket!
                             with server_ref._lock:
@@ -1720,7 +1862,7 @@ class TeeEnclaveServer:
                     sealed = seal_response(reply_plain, resp_key, resp_aad)
                     self._send_json(200, sealed)
                 except Exception:  # noqa: BLE001
-                    if not headers_sent:
+                    if not self._headers_sent:
                         self._safe_send_json(400, {"error": "bad request"})
                 finally:
                     server_ref._conn_sem.release()
@@ -1756,6 +1898,7 @@ class AttestationVerification:
     n_vocab: Optional[int]
     verified_at: float
     problems: list[str]
+    model_name: Optional[str] = None
 
 
 def verify_attestation_document(
@@ -1991,6 +2134,7 @@ def verify_attestation_document(
         n_vocab=n_vocab,
         verified_at=now_mono,
         problems=problems,
+        model_name=pol_model_name if isinstance(pol_model_name, str) and pol_model_name else None,
     )
 
 
@@ -2145,6 +2289,8 @@ class TeeVerifyingClient:
         if type(receipt.created) is not int or abs(int(time.time()) - receipt.created) > MAX_RECEIPT_CLOCK_SKEW_S:
             raise ValueError(f"receipt.created={receipt.created!r} invalid or outside +/-{MAX_RECEIPT_CLOCK_SKEW_S}s skew")
         expected_model = {"sha256": att.model_sha256}
+        if att.model_name:
+            expected_model["name"] = att.model_name
 
         hdr = check_receipt_header(
             receipt,

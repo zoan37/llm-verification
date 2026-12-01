@@ -83,17 +83,19 @@ def _harden_process(*, no_new_privs: bool = False) -> None:
     except (ValueError, OSError):
         pass
     if sys.platform.startswith("linux"):
-        try:
-            libc = ctypes.CDLL(None, use_errno=True)
-            # PR_SET_DUMPABLE = 4 -> 0 prevents ptrace/coredump key leaks even under fs.suid_dumpable=2
-            if libc.prctl(4, 0, 0, 0, 0) != 0:
-                raise OSError(ctypes.get_errno(), "prctl(PR_SET_DUMPABLE, 0) failed")
-            if no_new_privs:
-                # PR_SET_NO_NEW_PRIVS = 38 -> 1 blocks setuid/file-cap re-escalation
-                if libc.prctl(38, 1, 0, 0, 0) != 0:
-                    raise OSError(ctypes.get_errno(), "prctl(PR_SET_NO_NEW_PRIVS, 1) failed")
-        except OSError:
-            raise
+        libc = ctypes.CDLL(None, use_errno=True)
+        # R8 L2: explicit 64-bit variadic ABI types for Linux prctl(int, unsigned long x4)
+        libc.prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
+        libc.prctl.restype = ctypes.c_int
+        # PR_SET_DUMPABLE = 4 -> 0 prevents ptrace/coredump key leaks even under fs.suid_dumpable=2
+        ctypes.set_errno(0)
+        if libc.prctl(4, 0, 0, 0, 0) != 0:
+            raise OSError(ctypes.get_errno(), "prctl(PR_SET_DUMPABLE, 0) failed")
+        if no_new_privs:
+            # PR_SET_NO_NEW_PRIVS = 38 -> 1 blocks setuid/file-cap re-escalation
+            ctypes.set_errno(0)
+            if libc.prctl(38, 1, 0, 0, 0) != 0:
+                raise OSError(ctypes.get_errno(), "prctl(PR_SET_NO_NEW_PRIVS, 1) failed")
 
 
 def _drop_privileges(username: str) -> None:

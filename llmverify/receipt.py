@@ -291,7 +291,7 @@ def _media_problems(receipt: Receipt, expected_media: Optional[Sequence],
         else:
             for idx, g in enumerate(got):
                 vt = g.get("n_vision_tokens")
-                if not isinstance(vt, int) or vt < min_vision_tokens:
+                if type(vt) is not int or vt < min_vision_tokens:
                     p.append(
                         f"media[{idx}].n_vision_tokens={vt!r} below floor {min_vision_tokens} "
                         "(silent image downscaling)"

@@ -192,6 +192,8 @@ class UpstreamLlama:
                     steps = ev.get("completion_probabilities") or []
                     content = ev.get("content", "")
                     ev_tokens = ev.get("tokens")
+                    if ev_tokens and not steps:
+                        raise RuntimeError("upstream streamed tokens without completion_probabilities")
                     if steps and ev_tokens is not None and [int(t) for t in ev_tokens] != [int(s["id"]) for s in steps]:
                         raise RuntimeError("upstream streamed tokens and probabilities disagree")
                     for idx_s, s in enumerate(steps):

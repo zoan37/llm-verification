@@ -1079,5 +1079,88 @@ def test_round7_hardening():
     assert ver("sev-snp", rep_milan, aux_hdr + corrupt_vcek) is None
 
 
+def test_round8_hardening():
+    """Round-8 fixes: M1 _PrefixedReader.close, M2 strict RFC 9112 parser, M3 KDS preflight & cache-on-bad-quote, version allowlist."""
+    import io
+    import socket
+    from llmverify.tee import _PrefixedReader
+
+    # 1. R8 M1: _PrefixedReader supports close(), closed, read(), read1()
+    raw_io = io.BytesIO(b"world")
+    pr = _PrefixedReader(b"hello ", raw_io)
+    assert not pr.closed
+    assert pr.read(6) == b"hello "
+    assert pr.read() == b"world"
+    pr.close()
+    assert pr.closed and raw_io.closed
+
+    # 2. R8 M2: strict RFC 9112 parser rejects space-before-colon, obs-fold, bare LF, bad HTTP version, unknown methods
+    model = ToyLM(weights_seed=4)
+    msha = hashlib.sha256(b"toy-r8").hexdigest()
+    ident = EnclaveIdentity({"name": "r8-model"}, msha, eos_ids=model.eos_ids, n_vocab=model.n_vocab, allow_unattested_dev=True)
+    srv = TeeEnclaveServer(VerifiableProvider(model, ident.signer, ident.model_info), ident).start_background()
+    try:
+        bad_reqs = [
+            (b"GET /v1/tee/attestation HTTP/1.1\r\nHost: x\r\nX-Bad : val\r\n\r\n", b"400"),
+            (b"GET /v1/tee/attestation HTTP/1.1\r\nHost: x\r\nX-Fold: a\r\n b\r\n\r\n", b"400"),
+            (b"GET /v1/tee/attestation HTTP/1.1\r\nHost: x\nX-Bare: y\r\n\r\n", b"400"),
+            (b"GET /v1/tee/attestation HTTP/1.999\r\nHost: x\r\n\r\n", b"505"),
+            (b"DELETE /v1/tee/attestation HTTP/1.1\r\nHost: x\r\n\r\n", b"405"),
+        ]
+        for payload, exp_code in bad_reqs:
+            with socket.create_connection((srv.host, srv.port), timeout=5) as sock:
+                sock.sendall(payload)
+                resp_raw = sock.recv(4096)
+                assert exp_code in resp_raw, f"Expected {exp_code!r} for {payload!r}, got {resp_raw!r}"
+    finally:
+        srv.close()
+
+    # 3. R8 INFO: unknown SEV-SNP version 99 rejected
+    bad_ver_rep = bytearray(1184)
+    struct.pack_into("<I", bad_ver_rep, 0, 99)
+    with pytest.raises(ValueError, match="unsupported SEV-SNP report version"):
+        parse_sev_snp_report(bytes(bad_ver_rep))
+
+    # 4. R8 M3: bad ECDSA padding rejected BEFORE hitting KDS (0 fetches); bad quote sig STILL caches authentic chain+VCEK; broken auxblob falls back!
+    good_tcb = SnpTcbVersion(bl_spl=3, tee_spl=0, snp_spl=14, ucode_spl=115)
+    vcek_key, vcek_der, ask_pem, ark_pem, ark_fp, _, ark_crl = _make_snp_chain(tcb=good_tcb)
+    rd = hashlib.sha512(b"r8-kds").digest()
+    meas = bytes.fromhex("88" * 48)
+    rep_ok = _build_signed_snp_report(rd, meas, vcek_key, reported_tcb=good_tcb)
+
+    # Non-zero ECDSA padding -> rejected locally with 0 KDS fetches
+    rep_bad_pad = bytearray(rep_ok)
+    rep_bad_pad[0x2D0] = 1
+    kds_calls: list[str] = []
+
+    def counting_kds(url: str) -> bytes:
+        kds_calls.append(url)
+        if url.endswith("/cert_chain"):
+            return ask_pem + ark_pem
+        if url.endswith("/crl"):
+            return ark_crl
+        return vcek_der
+
+    ver = make_amd_sev_snp_verifier(
+        product="Milan", min_tcb=good_tcb, expected_ark_sha256=ark_fp,
+        cache_ttl_s=3600.0, min_rsa_bits=2048, fetcher=counting_kds,
+    )
+    assert "high-padding" in (ver("sev-snp", bytes(rep_bad_pad), b"") or "")
+    assert len(kds_calls) == 0
+
+    # Bad quote ECDSA sig (flipped bit in signature R) -> caches verified chain + VCEK so 2nd bad quote does 0 extra KDS fetches!
+    rep_bad_sig = bytearray(rep_ok)
+    rep_bad_sig[0x2A0] ^= 0x01
+    assert ver("sev-snp", bytes(rep_bad_sig), b"") is not None
+    assert len(kds_calls) == 3
+    assert ver("sev-snp", bytes(rep_bad_sig), b"") is not None
+    assert len(kds_calls) == 3
+
+    # Syntactically broken auxblob (missing zero terminator) falls back to cached KDS VCEK and passes!
+    assert ver("sev-snp", rep_ok, b"\xff" * 48) is None
+    assert len(kds_calls) == 3
+
+
+
 
 
