@@ -64,24 +64,24 @@ Then instantiate `EnclaveIdentity(model_info, sha256_file("/run/model-tmpfs/Qwen
 
 ### 4. Client Verification (Zero Trust in the Reverse Proxy / Network)
 ```python
-from llmverify.tee import SnpTcbVersion, TeeVerifyingClient, verify_sev_snp_cert_chain_and_signature
+from llmverify.tee import SnpTcbVersion, TeeVerifyingClient, make_amd_sev_snp_verifier
 from llmverify.sampling import SamplingSpec
 
 client = TeeVerifyingClient(
     "https://your-enclave-or-untrusted-proxy.example",
     expected_model_sha256="<sha256 of Qwen3-4B-Q4_K_M.gguf>",
     expected_snp_measurement_hex="<reproducible OVMF+kernel+initrd measurement>",
-    signature_verifier=lambda _t, q, _a: verify_sev_snp_cert_chain_and_signature(
-        q, vcek_bytes, ask_bytes, ark_bytes,  # accepts both PEM and raw AMD KDS DER bytes
-        expected_ark_sha256="<pinned AMD ARK SHA-256>",
+    signature_verifier=make_amd_sev_snp_verifier(
+        product="Milan",  # or "Genoa" / "Turin" — uses pinned official AMD ARK SHA-256 + live KDS CRL/VCEK cache
         min_tcb=SnpTcbVersion(bl_spl=3, tee_spl=0, snp_spl=14, ucode_spl=115),
-        crls=[amd_crl_bytes],  # accepts PEM or DER CRLs signed by ARK and/or ASK
     ),
 )
 result = client.chat_completion(prompt_ids=[1, 2, 3], spec=SamplingSpec(mode="greedy", seed=42), max_tokens=32)
 assert result["attestation"].hardware_attested and result["attestation"].ok
 assert result["receipt_check"].ok
 ```
+
+A ready-to-run CLI (`python -m llmverify.tee_cli serve|verify`) and GCP SEV-SNP quickstart script (`deploy/gcp-sev-snp-quickstart.sh`) are included for one-command deployment and client verification.
 
 *(Note on browser WebCrypto: Python/CLI clients use ChaCha20-Poly1305 natively; for zero-dependency browser `crypto.subtle`, pair with AES-256-GCM or bundle a constant-time WASM ChaCha20-Poly1305 + RFC 8785 float serializer.)*
 

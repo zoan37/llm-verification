@@ -654,6 +654,135 @@ def verify_sev_snp_cert_chain_and_signature(
         return str(exc)
 
 
+# Official AMD SEV-SNP ARK root certificate SHA-256 fingerprints (verified live against kdsintf.amd.com)
+AMD_KDS_BASE_URL = "https://kdsintf.amd.com/vcek/v1"
+MAX_AMD_KDS_BYTES = 65_536
+AMD_ARK_SHA256: dict[str, str] = {
+    "Milan": "69d063b45344d26a2e94e1f4210de49ef555308287d4c174445c95639a540bcd",
+    "Genoa": "4c6598d19c18719c5dfd4a7d335f674e5bfe1d8f800cea2cf270c10d103db2f1",
+    "Turin": "1f084161a44bb6d93778a904877d4819cafa5d05ef4193b2ded9dd9c73dd3f6a",
+}
+
+
+def _kds_https_get(url: str, *, timeout: float = 15.0) -> bytes:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname != "kdsintf.amd.com":
+        raise ValueError(f"refusing non-AMD KDS URL: {url!r}")
+    req = urllib.request.Request(url, headers={"User-Agent": f"llmverify/{TEE_PROTOCOL_VERSION}"})
+    with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
+        data = resp.read(MAX_AMD_KDS_BYTES + 1)
+    if len(data) > MAX_AMD_KDS_BYTES:
+        raise ValueError(f"AMD KDS response exceeded {MAX_AMD_KDS_BYTES} bytes")
+    return data
+
+
+def amd_kds_vcek_url(rep: ParsedSnpReport, product: str) -> str:
+    """Build exact AMD KDS VCEK URL (64B chip_id for Milan/Genoa; 8B chip_id + fmcSPL for Turin)."""
+    if product not in AMD_ARK_SHA256:
+        raise ValueError(f"unsupported AMD SEV-SNP product: {product!r} (expected one of {sorted(AMD_ARK_SHA256)})")
+    if rep.is_turin != (product == "Turin"):
+        raise ValueError(f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}")
+    t = rep.reported_tcb
+    if rep.is_turin:
+        hwid_hex = rep.chip_id[:8].hex()
+        q = f"fmcSPL={t.fmc_spl:02d}&blSPL={t.bl_spl:02d}&teeSPL={t.tee_spl:02d}&snpSPL={t.snp_spl:02d}&ucodeSPL={t.ucode_spl:02d}"
+    else:
+        hwid_hex = rep.chip_id.hex()
+        q = f"blSPL={t.bl_spl:02d}&teeSPL={t.tee_spl:02d}&snpSPL={t.snp_spl:02d}&ucodeSPL={t.ucode_spl:02d}"
+    return f"{AMD_KDS_BASE_URL}/{product}/{hwid_hex}?{q}"
+
+
+def fetch_amd_kds_bundle(
+    raw_report: bytes,
+    *,
+    product: str,
+    aux_certs: bytes = b"",
+    timeout: float = 15.0,
+    fetcher: Callable[[str], bytes] = _kds_https_get,
+) -> tuple[bytes, bytes, bytes, bytes]:
+    """Fetch `(vcek_bytes, ask_bytes, ark_bytes, crl_bytes)` for a SEV-SNP report (using auxblob VCEK if present)."""
+    if product not in AMD_ARK_SHA256:
+        raise ValueError(f"unsupported AMD SEV-SNP product: {product!r}")
+    rep = parse_sev_snp_report(raw_report)
+    if rep.is_turin != (product == "Turin"):
+        raise ValueError(f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}")
+    aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
+    if "ask" in aux and "ark" in aux:
+        ask_bytes, ark_bytes = aux["ask"], aux["ark"]
+    else:
+        ask_bytes, ark_bytes = parse_amd_cert_chain(fetcher(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
+    crl_bytes = fetcher(f"{AMD_KDS_BASE_URL}/{product}/crl")
+    vcek_bytes = aux["vcek"] if "vcek" in aux else fetcher(amd_kds_vcek_url(rep, product))
+    return vcek_bytes, ask_bytes, ark_bytes, crl_bytes
+
+
+def make_amd_sev_snp_verifier(
+    *,
+    product: str,
+    min_tcb: SnpTcbVersion,
+    expected_ark_sha256: Optional[str] = None,
+    cache_ttl_s: float = 3600.0,
+    timeout: float = 15.0,
+    min_rsa_bits: int = 4096,
+    fetcher: Optional[Callable[[str], bytes]] = None,
+) -> Callable[[str, bytes, bytes], Optional[str]]:
+    """Return a ready-to-use `signature_verifier` callback backed by AMD KDS with pinned ARK & bounded TTL cache."""
+    if product not in AMD_ARK_SHA256:
+        raise ValueError(f"unsupported AMD SEV-SNP product: {product!r}")
+    pinned_ark = (expected_ark_sha256 or AMD_ARK_SHA256[product]).lower()
+    _fetch = fetcher or (lambda u: _kds_https_get(u, timeout=timeout))
+    lock = threading.Lock()
+    chain_cache: dict[str, tuple[float, bytes, bytes, bytes]] = {}
+    vcek_cache: dict[tuple[bytes, SnpTcbVersion], tuple[float, bytes]] = {}
+    max_vcek_entries = 64
+
+    def _verify(tee_type: str, raw_quote: bytes, aux_certs: bytes) -> Optional[str]:
+        if tee_type != "sev-snp":
+            return f"AMD SEV-SNP verifier cannot verify tee_type={tee_type!r}"
+        try:
+            rep = parse_sev_snp_report(raw_quote)
+            if rep.is_turin != (product == "Turin"):
+                return f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}"
+            now_mono = time.monotonic()
+            aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
+            with lock:
+                cached = chain_cache.get(product)
+                if cached is None or (now_mono - cached[0]) >= cache_ttl_s:
+                    ask_b, ark_b = parse_amd_cert_chain(_fetch(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
+                    crl_b = _fetch(f"{AMD_KDS_BASE_URL}/{product}/crl")
+                    chain_cache[product] = (now_mono, ask_b, ark_b, crl_b)
+                else:
+                    _, ask_b, ark_b, crl_b = cached
+
+                if "vcek" in aux:
+                    vcek_b = aux["vcek"]
+                else:
+                    vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
+                    vc = vcek_cache.get(vkey)
+                    if vc is None or (now_mono - vc[0]) >= cache_ttl_s:
+                        vcek_b = _fetch(amd_kds_vcek_url(rep, product))
+                        if len(vcek_cache) >= max_vcek_entries:
+                            vcek_cache.pop(next(iter(vcek_cache)))
+                        vcek_cache[vkey] = (now_mono, vcek_b)
+                    else:
+                        vcek_b = vc[1]
+
+            return verify_sev_snp_cert_chain_and_signature(
+                raw_quote,
+                vcek_b,
+                ask_b,
+                ark_b,
+                expected_ark_sha256=pinned_ark,
+                min_tcb=min_tcb,
+                crls=[crl_b],
+                min_rsa_bits=min_rsa_bits,
+            )
+        except Exception as exc:  # noqa: BLE001
+            return str(exc)
+
+    return _verify
+
+
 @dataclass
 class ParsedTdxQuote:
     version: int

@@ -23,6 +23,7 @@ from cryptography.x509.oid import NameOID
 from llmverify.provider import VerifiableProvider
 from llmverify.sampling import SamplingSpec, choose
 from llmverify.tee import (
+    AMD_ARK_SHA256,
     AMD_BL_SPL_OID,
     AMD_CERT_GUID_ARK_LE,
     AMD_CERT_GUID_ASK_LE,
@@ -38,6 +39,9 @@ from llmverify.tee import (
     SnpTcbVersion,
     TeeEnclaveServer,
     TeeVerifyingClient,
+    amd_kds_vcek_url,
+    fetch_amd_kds_bundle,
+    make_amd_sev_snp_verifier,
     open_request,
     open_response,
     parse_amd_auxblob_certs,
@@ -848,4 +852,54 @@ def test_r4_amd_kds_compat_turin_8b_hwid_heap_replay_eos_pin_and_loopback():
         allow_unverified_quote_signature=True,
     )
     assert not res_rtmr.ok and any("RTMR0 mismatch" in p for p in res_rtmr.problems)
+
+
+def test_amd_kds_url_bundle_and_cached_verifier():
+    """Verify AMD KDS VCEK URL construction (Milan 64B & Turin 8B + fmcSPL), auxblob reuse, and cached verifier."""
+    assert set(AMD_ARK_SHA256) == {"Milan", "Genoa", "Turin"}
+    assert all(len(v) == 64 for v in AMD_ARK_SHA256.values())
+
+    good_tcb = SnpTcbVersion(bl_spl=3, tee_spl=0, snp_spl=14, ucode_spl=115)
+    vcek_key, vcek_der, ask_pem, ark_pem, ark_fp, _, ark_crl = _make_snp_chain(tcb=good_tcb)
+    rd = hashlib.sha512(b"kds-test").digest()
+    meas = bytes.fromhex("55" * 48)
+    rep_milan = _build_signed_snp_report(rd, meas, vcek_key, reported_tcb=good_tcb)
+    parsed_milan = parse_sev_snp_report(rep_milan)
+
+    milan_url = amd_kds_vcek_url(parsed_milan, "Milan")
+    assert f"/Milan/{parsed_milan.chip_id.hex()}?blSPL=03&teeSPL=00&snpSPL=14&ucodeSPL=115" in milan_url
+    with pytest.raises(ValueError, match="does not match product"):
+        amd_kds_vcek_url(parsed_milan, "Turin")
+
+    turin_tcb = SnpTcbVersion(bl_spl=2, tee_spl=1, snp_spl=5, ucode_spl=42, fmc_spl=7)
+    tk, _, _, _, _, _, _ = _make_snp_chain(tcb=turin_tcb, is_turin=True)
+    rep_turin = _build_signed_snp_report(rd, meas, tk, reported_tcb=turin_tcb, is_turin=True)
+    turin_url = amd_kds_vcek_url(parse_sev_snp_report(rep_turin), "Turin")
+    assert f"/Turin/{bytes(range(1, 9)).hex()}?fmcSPL=07&blSPL=02&teeSPL=01&snpSPL=05&ucodeSPL=42" in turin_url
+
+    # Mock AMD KDS fetcher and confirm caching + end-to-end verification via make_amd_sev_snp_verifier
+    calls: list[str] = []
+
+    def fake_fetch(url: str) -> bytes:
+        calls.append(url)
+        if url.endswith("/cert_chain"):
+            return ask_pem + ark_pem
+        if url.endswith("/crl"):
+            return ark_crl
+        return vcek_der
+
+    bundle = fetch_amd_kds_bundle(rep_milan, product="Milan", fetcher=fake_fetch)
+    assert len(bundle) == 4 and len(calls) == 3
+
+    calls.clear()
+    verifier = make_amd_sev_snp_verifier(
+        product="Milan", min_tcb=good_tcb, expected_ark_sha256=ark_fp, min_rsa_bits=2048, fetcher=fake_fetch
+    )
+    assert verifier("sev-snp", rep_milan, b"") is None
+    assert len(calls) == 3
+    # Second call hits TTL cache (0 network fetches!)
+    assert verifier("sev-snp", rep_milan, b"") is None
+    assert len(calls) == 3
+    assert "cannot verify" in (verifier("intel-tdx", rep_milan, b"") or "")
+
 
