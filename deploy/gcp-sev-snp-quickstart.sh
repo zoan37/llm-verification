@@ -34,11 +34,15 @@ sudo install -o root -g root -m 0444 "$MODEL_SRC" "$MODEL_RAM"
 sudo mount -o remount,ro /run/model-tmpfs
 sha256sum "$MODEL_RAM"
 
-# 3. Start patched llama-server unprivileged on loopback with ZERO cross-request KV reuse and slots API enabled
+# 3. Start patched llama-server unprivileged on loopback with ZERO cross-request KV reuse and slots erase enabled.
+#    Note: llama-server requires --slot-save-path to enable POST /slots/0?action=erase; pointing it at a
+#    root-owned 0555 read-only directory enables RAM slot erasure while making disk saves OS-impossible!
+sudo mkdir -p /run/llama-slots-ro && sudo chmod 0555 /run/llama-slots-ro
 sudo -u "$RUN_USER" "$LLAMA_SERVER" \
   -m "$MODEL_RAM" \
   --host 127.0.0.1 --port 8080 \
-  --cache-ram 0 --cache-reuse 0 --no-context-shift --slots \
+  --cache-ram 0 --cache-reuse 0 --no-cache-idle-slots --ctx-checkpoints 0 \
+  --slot-prompt-similarity 0.0 --no-context-shift --slots --slot-save-path /run/llama-slots-ro \
   -c 8192 -np 1 &
 LLAMA_PID=$!
 cleanup() { kill "$LLAMA_PID" 2>/dev/null || true; }

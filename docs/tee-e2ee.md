@@ -54,11 +54,14 @@ ls -la /sys/kernel/config/tsm/report
 Before computing `sha256_file(...)`, place the GGUF weights on an immutable, guest-verified filesystem—either **`dm-verity`** (whose root hash is measured into `MEASUREMENT` / `RTMR1..3`) or copied into **encrypted guest `tmpfs`** and `chmod 0444` prior to hashing—so the host hypervisor cannot swap weight pages on the virtual block device between hashing and `llama-server` `mmap()`.
 
 ```bash
-# Start llama-server strictly on loopback with NO cross-request KV reuse and slots API enabled for per-request erasure
+# Start llama-server strictly on loopback with NO cross-request KV reuse and slots erase enabled
+# (--slot-save-path pointed at a root-owned 0555 dir enables /slots/0?action=erase while preventing disk saves)
+sudo mkdir -p /run/llama-slots-ro && sudo chmod 0555 /run/llama-slots-ro
 ./llama-server \
   -m /run/model-tmpfs/Qwen3-4B-Q4_K_M.gguf \
   --host 127.0.0.1 --port 8080 \
-  --cache-ram 0 --cache-reuse 0 --no-context-shift --slots \
+  --cache-ram 0 --cache-reuse 0 --no-cache-idle-slots --ctx-checkpoints 0 \
+  --slot-prompt-similarity 0.0 --no-context-shift --slots --slot-save-path /run/llama-slots-ro \
   -c 8192 -np 1
 ```
 
