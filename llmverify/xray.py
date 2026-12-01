@@ -1,0 +1,392 @@
+"""Universal 4-Root Offline Confidential AI X-Ray.
+
+Accepts ANY raw hardware attestation blob (hex, base64, raw bytes, or provider
+JSON payload — including dual CPU+GPU `/v1/attestation/report`, Maple Nitro
+`{"attestation_document": ...}`, standalone NVIDIA SPDM JSON, or `llmverify`
+AMD SEV-SNP envelopes) or a live HTTPS attestation URL, auto-detects every
+silicon root present (AMD SEV-SNP, Intel TDX DCAP v4/v5, NVIDIA Hopper/Blackwell
+SPDM + RIMs, AWS Nitro Enclaves CBOR/COSE_Sign1), runs all matching zero-oracle
+offline cryptographic verifiers, and returns a unified X-Ray passport.
+"""
+
+from __future__ import annotations
+
+import base64
+import datetime
+import json
+import struct
+import urllib.request
+from dataclasses import dataclass, field
+from typing import Any, Mapping, Optional, Sequence, Union
+
+from llmverify.gpu_attest import (
+    verify_nvidia_gpu_attestation,
+    verify_nvidia_payload,
+)
+from llmverify.nitro_attest import verify_nitro_attestation
+from llmverify.tdx_attest import TDX_TEE_TYPE, verify_tdx_quote
+from llmverify.tee import (
+    parse_amd_auxblob_certs,
+    parse_sev_snp_report,
+    verify_attestation_document,
+    verify_sev_snp_cert_chain_and_signature,
+)
+
+
+@dataclass
+class SiliconCheck:
+    silicon: str  # "intel_tdx" | "aws_nitro" | "nvidia_gpu" | "amd_sev_snp"
+    ok: bool
+    summary: str
+    measurements: dict[str, str] = field(default_factory=dict)
+    errors: list[str] = field(default_factory=list)
+
+
+@dataclass
+class XrayReport:
+    ok: bool
+    detected_roots: list[str] = field(default_factory=list)
+    checks: list[SiliconCheck] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    source: str = "bytes"
+
+    def format_passport(self) -> str:
+        status = "PASS" if self.ok else "FAIL"
+        lines = [
+            f"=== Confidential AI Hardware X-Ray [{status}] ===",
+            f"Source: {self.source}",
+            f"Detected silicon roots: {', '.join(self.detected_roots) or 'none'}",
+        ]
+        for chk in self.checks:
+            tag = "PASS" if chk.ok else "FAIL"
+            lines.append(f"  [{tag}] {chk.silicon}: {chk.summary}")
+            for k, v in chk.measurements.items():
+                short = v if len(v) <= 40 else (v[:20] + "..." + v[-12:])
+                lines.append(f"         {k}={short}")
+            for err in chk.errors:
+                lines.append(f"         ERR: {err}")
+        for err in self.errors:
+            lines.append(f"  ERR: {err}")
+        return "\n".join(lines)
+
+
+def _try_decode_bytes(raw_input: Union[bytes, bytearray, str]) -> Optional[bytes]:
+    if isinstance(raw_input, (bytes, bytearray)):
+        return bytes(raw_input)
+    s = raw_input.strip()
+    if s.startswith(("0x", "0X")):
+        s = s[2:]
+    if len(s) >= 8 and len(s) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in s):
+        try:
+            return bytes.fromhex(s)
+        except ValueError:
+            pass
+    try:
+        pad = "=" * ((4 - len(s) % 4) % 4)
+        return base64.b64decode(s + pad, validate=True)
+    except Exception:
+        return None
+
+
+def _looks_like_tdx_quote(b: bytes) -> bool:
+    if len(b) < 632:
+        return False
+    ver, att_type, tee_type = struct.unpack_from("<HHI", b, 0)
+    return ver in (4, 5) and att_type == 2 and tee_type == TDX_TEE_TYPE
+
+
+def _looks_like_nitro_cose(b: bytes) -> bool:
+    if len(b) < 128:
+        return False
+    # COSE_Sign1: untagged 4-element array (0x84) or tag 18 (0xd2 0x84)
+    return b[0] == 0x84 or (b[0] == 0xD2 and b[1] == 0x84)
+
+
+def _looks_like_sev_snp_report(b: bytes) -> bool:
+    if len(b) < 1184:
+        return False
+    ver, _guest_svn = struct.unpack_from("<II", b, 0)
+    sig_algo = struct.unpack_from("<I", b, 0x34)[0]
+    return ver in (2, 3, 4, 5) and sig_algo == 1
+
+
+def xray_attestation(
+    raw_input: Union[bytes, bytearray, str, Mapping[str, Any]],
+    *,
+    source: str = "input",
+    expected_nonce: Optional[Union[bytes, str]] = None,
+    expected_report_data: Optional[Union[bytes, str]] = None,
+    expected_pcrs: Optional[Mapping[int, str]] = None,
+    rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
+    allow_debug: bool = False,
+    now_utc: Optional[datetime.datetime] = None,
+) -> XrayReport:
+    """Auto-detect all silicon roots in an attestation payload and verify offline."""
+    rep = XrayReport(ok=False, source=source)
+
+    # 1. Check if JSON dict (either directly or encoded as str/bytes)
+    obj: Optional[Mapping[str, Any]] = None
+    if isinstance(raw_input, Mapping):
+        obj = raw_input
+    elif isinstance(raw_input, (str, bytes, bytearray)):
+        raw_s = raw_input.decode("utf-8", "ignore") if isinstance(raw_input, (bytes, bytearray)) else raw_input
+        if raw_s.lstrip().startswith("{"):
+            try:
+                parsed = json.loads(raw_s)
+                if isinstance(parsed, dict):
+                    obj = parsed
+            except Exception as e:
+                rep.errors.append(f"invalid JSON payload: {e}")
+                return rep
+
+    if obj is not None:
+        # 1a. llmverify AMD SEV-SNP envelope
+        if "quote_b64" in obj and ("aux_certs_b64" in obj or "vcek_pem" in obj):
+            rep.detected_roots.append("amd_sev_snp")
+            try:
+                v = verify_attestation_document(dict(obj))
+                rep.checks.append(
+                    SiliconCheck(
+                        silicon="amd_sev_snp",
+                        ok=v.ok,
+                        summary=(
+                            f"AMD SEV-SNP verified (tee_type={v.tee_type}, hw={v.hardware_attested})"
+                            if v.ok
+                            else "AMD SEV-SNP verification failed"
+                        ),
+                        measurements={
+                            k: val
+                            for k, val in {
+                                "model_sha256": v.model_sha256 or "",
+                                "report_data": v.report_data.hex() if isinstance(v.report_data, bytes) else "",
+                            }.items()
+                            if val
+                        },
+                        errors=list(v.problems),
+                    )
+                )
+            except Exception as e:
+                rep.checks.append(SiliconCheck("amd_sev_snp", False, "SEV-SNP error", errors=[str(e)]))
+
+        # 1b. Intel TDX quote field (e.g. Phala/NEAR/dstack `/v1/attestation/report`)
+        tdx_field = obj.get("intel_quote") or obj.get("tdx_quote")
+        if isinstance(tdx_field, str) and tdx_field.strip():
+            rep.detected_roots.append("intel_tdx")
+            r = verify_tdx_quote(
+                tdx_field,
+                expected_report_data=expected_report_data,
+                allow_debug=allow_debug,
+                now=now_utc,
+            )
+            q = r.quote
+            rep.checks.append(
+                SiliconCheck(
+                    silicon="intel_tdx",
+                    ok=r.ok,
+                    summary=(
+                        f"Intel TDX Quote v{q.version} ({'TDX 1.5' if q.body_type == 3 else 'TDX 1.0'}) "
+                        f"verified offline (FMSPC={r.pck_extensions.fmspc_hex if r.pck_extensions else '?'})"
+                        if r.ok and q
+                        else "Intel TDX DCAP verification failed"
+                    ),
+                    measurements=(
+                        {
+                            "mrtd": q.mrtd_hex,
+                            "rtmr0": q.rtmr0_hex,
+                            "rtmr3": q.rtmr3_hex,
+                            "report_data": q.report_data_hex,
+                        }
+                        if q
+                        else {}
+                    ),
+                    errors=list(r.errors),
+                )
+            )
+
+        # 1c. NVIDIA GPU SPDM payload (nested `nvidia_payload` or direct `{evidence, certificate}`)
+        nv_payload = obj.get("nvidia_payload")
+        if isinstance(nv_payload, str) and nv_payload.lstrip().startswith("{"):
+            try:
+                nv_payload = json.loads(nv_payload)
+            except Exception:
+                pass
+        if isinstance(nv_payload, dict) and "evidence_list" in nv_payload:
+            rep.detected_roots.append("nvidia_gpu")
+            exp_n = expected_nonce.hex() if isinstance(expected_nonce, bytes) else expected_nonce
+            ok_nv, gpus, errs = verify_nvidia_payload(
+                nv_payload,
+                expected_nonce_hex=exp_n,
+                rim_xmls=rim_xmls,
+                now_utc=now_utc,
+            )
+            meas = {}
+            if gpus:
+                meas["driver"] = gpus[0].driver_version or ""
+                meas["vbios"] = gpus[0].vbios_version or ""
+                meas["arch"] = gpus[0].arch or ""
+                meas["registers"] = str(gpus[0].num_measurements)
+            rep.checks.append(
+                SiliconCheck(
+                    silicon="nvidia_gpu",
+                    ok=ok_nv,
+                    summary=(
+                        f"NVIDIA GPU SPDM verified ({len(gpus)} GPU(s), RIMs={'yes' if rim_xmls else 'no'})"
+                        if ok_nv
+                        else f"NVIDIA GPU SPDM failed ({len(errs)} error(s))"
+                    ),
+                    measurements={k: v for k, v in meas.items() if v},
+                    errors=list(errs),
+                )
+            )
+        elif "evidence" in obj and "certificate" in obj:
+            rep.detected_roots.append("nvidia_gpu")
+            exp_n = expected_nonce.hex() if isinstance(expected_nonce, bytes) else expected_nonce
+            g = verify_nvidia_gpu_attestation(
+                obj["evidence"],
+                obj["certificate"],
+                arch=str(obj.get("arch", "")),
+                expected_nonce_hex=exp_n or obj.get("nonce"),
+                rim_xmls=rim_xmls,
+                now_utc=now_utc,
+            )
+            meas = {
+                "driver": g.driver_version or "",
+                "vbios": g.vbios_version or "",
+                "registers": str(g.num_measurements),
+            }
+            rep.checks.append(
+                SiliconCheck(
+                    silicon="nvidia_gpu",
+                    ok=g.ok,
+                    summary=(
+                        f"NVIDIA {g.arch or 'GPU'} SPDM verified ({g.num_measurements} registers"
+                        + (f", RIM={g.rim_registers_matched}/{g.rim_registers_checked})" if rim_xmls else ")")
+                        if g.ok
+                        else "NVIDIA GPU SPDM verification failed"
+                    ),
+                    measurements={k: v for k, v in meas.items() if v},
+                    errors=list(g.problems),
+                )
+            )
+
+        # 1d. AWS Nitro COSE_Sign1 wrapper
+        for k in ("attestation_document", "attestation_doc", "document", "cose"):
+            if isinstance(obj.get(k), str) and obj[k].strip():
+                rep.detected_roots.append("aws_nitro")
+                nr = verify_nitro_attestation(
+                    obj[k],
+                    expected_nonce=expected_nonce,
+                    expected_pcrs=expected_pcrs,
+                    allow_debug=allow_debug,
+                )
+                rep.checks.append(
+                    SiliconCheck(
+                        silicon="aws_nitro",
+                        ok=nr.ok,
+                        summary=(
+                            f"AWS Nitro COSE_Sign1 ES384 verified ({nr.chain_len}-cert Root-G1 chain, {nr.module_id})"
+                            if nr.ok
+                            else "AWS Nitro COSE_Sign1 verification failed"
+                        ),
+                        measurements={
+                            f"pcr{i}": nr.pcrs[i]
+                            for i in (0, 1, 2)
+                            if i in nr.pcrs
+                        },
+                        errors=list(nr.errors),
+                    )
+                )
+                break
+
+        if not rep.detected_roots:
+            rep.errors.append("JSON payload did not match any known SEV-SNP, TDX, GPU SPDM, or AWS Nitro schema")
+            return rep
+        rep.ok = all(c.ok for c in rep.checks) and len(rep.errors) == 0
+        return rep
+
+    # 2. Raw binary / hex / base64 blob auto-detection
+    raw_bytes = _try_decode_bytes(raw_input) if isinstance(raw_input, (bytes, bytearray, str)) else None
+    if not raw_bytes:
+        rep.errors.append("could not decode input as JSON, hex, base64, or raw bytes")
+        return rep
+
+    if _looks_like_tdx_quote(raw_bytes):
+        rep.detected_roots.append("intel_tdx")
+        r = verify_tdx_quote(
+            raw_bytes,
+            expected_report_data=expected_report_data,
+            allow_debug=allow_debug,
+            now=now_utc,
+        )
+        q = r.quote
+        rep.checks.append(
+            SiliconCheck(
+                silicon="intel_tdx",
+                ok=r.ok,
+                summary=(
+                    f"Intel TDX Quote v{q.version} ({'TDX 1.5' if q.body_type == 3 else 'TDX 1.0'}) verified offline"
+                    if r.ok and q
+                    else "Intel TDX DCAP verification failed"
+                ),
+                measurements=(
+                    {"mrtd": q.mrtd_hex, "rtmr0": q.rtmr0_hex, "report_data": q.report_data_hex}
+                    if q
+                    else {}
+                ),
+                errors=list(r.errors),
+            )
+        )
+    elif _looks_like_nitro_cose(raw_bytes):
+        rep.detected_roots.append("aws_nitro")
+        nr = verify_nitro_attestation(
+            raw_bytes,
+            expected_nonce=expected_nonce,
+            expected_pcrs=expected_pcrs,
+            allow_debug=allow_debug,
+        )
+        rep.checks.append(
+            SiliconCheck(
+                silicon="aws_nitro",
+                ok=nr.ok,
+                summary=(
+                    f"AWS Nitro COSE_Sign1 ES384 verified ({nr.chain_len}-cert Root-G1 chain, {nr.module_id})"
+                    if nr.ok
+                    else "AWS Nitro COSE_Sign1 verification failed"
+                ),
+                measurements={f"pcr{i}": nr.pcrs[i] for i in (0, 1, 2) if i in nr.pcrs},
+                errors=list(nr.errors),
+            )
+        )
+    elif _looks_like_sev_snp_report(raw_bytes):
+        rep.detected_roots.append("amd_sev_snp")
+        parsed = parse_sev_snp_report(raw_bytes)
+        # Raw report without VCEK/ASK/ARK chain cannot verify signature offline — fail closed!
+        rep.checks.append(
+            SiliconCheck(
+                silicon="amd_sev_snp",
+                ok=False,
+                summary="Parsed raw AMD SEV-SNP report (missing VCEK/ASK/ARK chain — fail-closed)",
+                measurements={
+                    "measurement": parsed.measurement.hex(),
+                    "report_data": parsed.report_data.hex(),
+                },
+                errors=["raw SEV-SNP report lacks VCEK/ASK/ARK certificates for offline signature verification"],
+            )
+        )
+    else:
+        rep.errors.append(f"unrecognized binary attestation format ({len(raw_bytes)} bytes, magic={raw_bytes[:8].hex()})")
+        return rep
+
+    rep.ok = all(c.ok for c in rep.checks) and len(rep.errors) == 0
+    return rep
+
+
+def xray_url(url: str, *, timeout: float = 12.0, allow_debug: bool = False) -> XrayReport:
+    """Perform a $0.00 read-only GET of a public attestation endpoint and X-Ray it offline."""
+    req = urllib.request.Request(url, headers={"User-Agent": "llmverify-xray/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read(2_000_000)
+    except Exception as e:
+        return XrayReport(ok=False, source=url, errors=[f"HTTP fetch failed: {e}"])
+    return xray_attestation(body, source=url, allow_debug=allow_debug)

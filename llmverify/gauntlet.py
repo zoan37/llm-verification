@@ -1,0 +1,323 @@
+"""The 24-Vector TEE Verifier Gauntlet (All 4 Silicon Roots).
+
+Encodes the real-world cryptographic & policy verification failures discovered
+across our 20 commercial + 2 Big Tech confidential-AI audits into a repeatable
+24-vector test suite spanning:
+  1. Intel TDX DCAP v4 & v5 (TDX 1.5)
+  2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
+  3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
+  4. AMD SEV-SNP (VCEK/ASK/ARK chain, DEBUG, MIGRATE_MA, SMT, VMPL)
+
+Each vector specifies whether a sound, fail-closed verifier MUST accept
+(`expect_ok=True`) or MUST reject (`expect_ok=False`), along with the real-world
+audit failure mode it tests.
+"""
+
+from __future__ import annotations
+
+import base64
+import datetime
+import hashlib
+import json
+import struct
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Optional
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, utils as asym_utils
+from cryptography.hazmat.primitives.serialization import Encoding
+from cryptography.x509.oid import NameOID
+
+from llmverify.gpu_attest import verify_nvidia_gpu_attestation, verify_nvidia_rim_xml
+from llmverify.nitro_attest import (
+    COSE_ALG_ES384,
+    ZERO_PCR_48,
+    _encode_cbor_head,
+    encode_cose_sig_structure,
+    verify_nitro_attestation,
+)
+from llmverify.tdx_attest import verify_tdx_quote
+from llmverify.tee import parse_sev_snp_report, verify_attestation_document
+
+
+@dataclass
+class GauntletVectorResult:
+    vector_id: str
+    silicon: str
+    title: str
+    inspired_by: str
+    expect_ok: bool
+    actual_ok: bool
+    passed: bool
+    detail: str = ""
+
+
+@dataclass
+class GauntletReport:
+    results: list[GauntletVectorResult] = field(default_factory=list)
+
+    @property
+    def passed_count(self) -> int:
+        return sum(1 for r in self.results if r.passed)
+
+    @property
+    def total_count(self) -> int:
+        return len(self.results)
+
+    @property
+    def ok(self) -> bool:
+        return self.total_count > 0 and self.passed_count == self.total_count
+
+    def summary(self) -> str:
+        lines = [f"TEE Verifier Gauntlet: {self.passed_count}/{self.total_count} vectors passed"]
+        for r in self.results:
+            mark = "PASS" if r.passed else "FAIL"
+            exp = "ACCEPT" if r.expect_ok else "REJECT"
+            lines.append(f"  [{mark}] {r.vector_id} ({r.silicon}, expect {exp}): {r.title} [{r.inspired_by}]")
+        return "\n".join(lines)
+
+
+def _cbor_enc(val) -> bytes:
+    if val is None:
+        return b"\xf6"
+    if isinstance(val, bool):
+        return b"\xf5" if val else b"\xf4"
+    if isinstance(val, int):
+        return _encode_cbor_head(0, val) if val >= 0 else _encode_cbor_head(1, -1 - val)
+    if isinstance(val, bytes):
+        return _encode_cbor_head(2, len(val)) + val
+    if isinstance(val, str):
+        b = val.encode("utf-8")
+        return _encode_cbor_head(3, len(b)) + b
+    if isinstance(val, list):
+        return _encode_cbor_head(4, len(val)) + b"".join(_cbor_enc(x) for x in val)
+    if isinstance(val, dict):
+        return _encode_cbor_head(5, len(val)) + b"".join(_cbor_enc(k) + _cbor_enc(v) for k, v in val.items())
+    raise TypeError(type(val))
+
+
+def _synth_nitro(
+    *,
+    pcr0: bytes = b"\x11" * 48,
+    timestamp_ms: int = 1_796_160_000_000,
+    inter_ca: bool = True,
+    root_path_len: Optional[int] = None,
+    unknown_crit_ext: bool = False,
+) -> tuple[bytes, str]:
+    now = datetime.datetime.fromtimestamp(timestamp_ms / 1000.0, tz=datetime.timezone.utc)
+    nb, na = now - datetime.timedelta(hours=1), now + datetime.timedelta(hours=2)
+    rk, ik, lk = (
+        ec.generate_private_key(ec.SECP384R1()),
+        ec.generate_private_key(ec.SECP384R1()),
+        ec.generate_private_key(ec.SECP384R1()),
+    )
+    rn = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "gauntlet-root")])
+    inm = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "gauntlet-inter")])
+    ln = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "gauntlet-leaf")])
+
+    rc = (
+        x509.CertificateBuilder()
+        .subject_name(rn).issuer_name(rn).public_key(rk.public_key()).serial_number(1)
+        .not_valid_before(nb).not_valid_after(na)
+        .add_extension(x509.BasicConstraints(ca=True, path_length=root_path_len), critical=True)
+        .add_extension(x509.KeyUsage(True, False, False, False, False, True, True, False, False), critical=True)
+        .sign(rk, hashes.SHA384())
+    )
+    ib = (
+        x509.CertificateBuilder()
+        .subject_name(inm).issuer_name(rn).public_key(ik.public_key()).serial_number(2)
+        .not_valid_before(nb).not_valid_after(na)
+        .add_extension(x509.BasicConstraints(ca=inter_ca, path_length=0 if inter_ca else None), critical=True)
+        .add_extension(x509.KeyUsage(True, False, False, False, False, True, False, False, False), critical=True)
+    )
+    if unknown_crit_ext:
+        ib = ib.add_extension(
+            x509.UnrecognizedExtension(x509.ObjectIdentifier("1.3.6.1.4.1.99999.9"), b"\x05\x00"),
+            critical=True,
+        )
+    ic = ib.sign(rk, hashes.SHA384())
+    lc = (
+        x509.CertificateBuilder()
+        .subject_name(ln).issuer_name(inm).public_key(lk.public_key()).serial_number(3)
+        .not_valid_before(nb).not_valid_after(na)
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(x509.KeyUsage(True, True, False, False, False, False, False, False, False), critical=False)
+        .sign(ik, hashes.SHA384())
+    )
+    r_der, i_der, l_der = rc.public_bytes(Encoding.DER), ic.public_bytes(Encoding.DER), lc.public_bytes(Encoding.DER)
+    payload = {
+        "module_id": "i-gauntlet-enc01",
+        "digest": "SHA384",
+        "timestamp": timestamp_ms,
+        "pcrs": {0: pcr0, 1: b"\x22" * 48, 2: b"\x33" * 48},
+        "certificate": l_der,
+        "cabundle": [r_der, i_der],
+        "public_key": None,
+        "user_data": None,
+        "nonce": b"gauntlet-nonce",
+    }
+    prot = _cbor_enc({1: COSE_ALG_ES384})
+    pb = _cbor_enc(payload)
+    der_sig = lk.sign(encode_cose_sig_structure(prot, pb), ec.ECDSA(hashes.SHA384()))
+    r, s = asym_utils.decode_dss_signature(der_sig)
+    raw_sig = r.to_bytes(48, "big") + s.to_bytes(48, "big")
+    return _cbor_enc([prot, {}, pb, raw_sig]), hashlib.sha256(r_der).hexdigest()
+
+
+def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
+    """Build a syntactically valid 1184-byte AMD SEV-SNP report for policy-gate testing."""
+    buf = bytearray(1184)
+    struct.pack_into("<I", buf, 0x00, 2)       # version = 2
+    struct.pack_into("<Q", buf, 0x08, policy)  # guest policy
+    struct.pack_into("<I", buf, 0x30, vmpl)    # vmpl
+    struct.pack_into("<I", buf, 0x34, 1)       # sig_algo = ECDSA P-384 with SHA-384
+    buf[0x90:0xC0] = b"\xAA" * 48              # measurement
+    buf[0x50:0x90] = b"\xBB" * 64              # report_data
+    return bytes(buf)
+
+
+def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
+    """Execute all 24 adversarial & baseline vectors across all 4 silicon roots."""
+    fx = fixtures_dir or (Path(__file__).resolve().parent.parent / "tests" / "fixtures")
+    rep = GauntletReport()
+
+    def record(vid: str, sil: str, title: str, ref: str, expect_ok: bool, fn: Callable[[], tuple[bool, str]]):
+        actual_ok, detail = fn()
+        rep.results.append(
+            GauntletVectorResult(
+                vector_id=vid,
+                silicon=sil,
+                title=title,
+                inspired_by=ref,
+                expect_ok=expect_ok,
+                actual_ok=actual_ok,
+                passed=(actual_ok == expect_ok),
+                detail=detail,
+            )
+        )
+
+    # ── 1. Intel TDX DCAP v4/v5 (7 vectors) ──────────────────────────────────
+    tdx_v4 = (fx / "tdx_quote_v4_prod.dat").read_bytes()
+    tdx_v5 = (fx / "tdx_quote_v5_tdx15.dat").read_bytes()
+    tdx_dbg = (fx / "tdx_quote_v4_debug.dat").read_bytes()
+
+    record("TDX-01", "intel_tdx", "Real hardware Intel TDX Quote v4 baseline", "Baseline", True,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v4)))
+    record("TDX-02", "intel_tdx", "Real hardware Intel TDX Quote v5 (TDX 1.5) baseline", "Baseline", True,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5)))
+    record("TDX-03", "intel_tdx", "Real hardware TDX DEBUG=1 quote must fail closed", "0G / Oak / SecretVM", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_dbg)))
+    record("TDX-04", "intel_tdx", "Tampered TDX quote body byte rejected", "General crypto", False,
+           lambda: (lambda b: (verify_tdx_quote(bytes(b)).ok, "mutated body"))(
+               bytearray(tdx_v5[:100]) + bytes([tdx_v5[100] ^ 1]) + tdx_v5[101:]
+           ))
+    record("TDX-05", "intel_tdx", "Wrong Intel SGX Root CA SHA-256 pin rejected", "Marlin / Nillion", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5, expected_root_sha256="00" * 32)))
+    record("TDX-06", "intel_tdx", "Wrong expected REPORT_DATA rejected", "Nillion / Targon", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5, expected_report_data="ff" * 64)))
+    record("TDX-07", "intel_tdx", "Wrong expected MRTD measurement rejected", "Confer / Oak legacy", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5, expected_mrtd="aa" * 48)))
+
+    # ── 2. AWS Nitro Enclaves CBOR/COSE_Sign1 (8 vectors) ────────────────────
+    nitro_live = (fx / "nitro_attestation_live.cbor").read_bytes()
+
+    record("NITRO-01", "aws_nitro", "Real live AWS Nitro COSE_Sign1 P-384 baseline", "Baseline", True,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_nitro_attestation(nitro_live)))
+    record("NITRO-02", "aws_nitro", "AWS Nitro --debug-mode (all-zero PCR0) rejected", "Marlin Oyster", False,
+           lambda: (lambda d, rs: (verify_nitro_attestation(d, expected_root_sha256=rs).ok, "debug PCR0=0"))(
+               *_synth_nitro(pcr0=ZERO_PCR_48)
+           ))
+    record("NITRO-03", "aws_nitro", "Non-CA intermediate (BasicConstraints ca=False) rejected", "Marlin Oyster / Oak GCP", False,
+           lambda: (lambda d, rs: (verify_nitro_attestation(d, expected_root_sha256=rs).ok, "ca=False"))(
+               *_synth_nitro(inter_ca=False)
+           ))
+    record("NITRO-04", "aws_nitro", "X.509 pathLenConstraint=0 violation rejected", "Marlin Oyster / Oak GCP", False,
+           lambda: (lambda d, rs: (verify_nitro_attestation(d, expected_root_sha256=rs).ok, "pathLen=0"))(
+               *_synth_nitro(root_path_len=0)
+           ))
+    record("NITRO-05", "aws_nitro", "Unrecognized critical X.509 extension rejected", "RFC 5280 strict", False,
+           lambda: (lambda d, rs: (verify_nitro_attestation(d, expected_root_sha256=rs).ok, "unknown crit OID"))(
+               *_synth_nitro(unknown_crit_ext=True)
+           ))
+    record("NITRO-06", "aws_nitro", "Future timestamp_ms beyond clock skew rejected", "Marlin Oyster age_ms", False,
+           lambda: (lambda d, rs: (verify_nitro_attestation(d, expected_root_sha256=rs, now_ms=1_796_150_000_000, max_clock_skew_ms=300_000).ok, "future ts"))(
+               *_synth_nitro(timestamp_ms=1_796_160_000_000)
+           ))
+    record("NITRO-07", "aws_nitro", "Wrong AWS Nitro Root-G1 pin rejected", "Marlin root=None", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_nitro_attestation(nitro_live, expected_root_sha256="11" * 32)))
+    record("NITRO-08", "aws_nitro", "Trailing garbage byte after COSE_Sign1 rejected", "LibertAI / strict CBOR", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_nitro_attestation(nitro_live + b"\x00")))
+
+    # ── 3. NVIDIA Hopper & Blackwell SPDM + XML-DSig RIMs (5 vectors) ────────
+    hopper = json.loads((fx / "live_hopper_gpu0.json").read_text())
+    blackwell = json.loads((fx / "live_blackwell_gpu0.json").read_text())
+    gh_drv_rim = (fx / "NV_GPU_DRIVER_GH100_595.58.03.swidtag").read_bytes()
+    gh_vbios_rim = (fx / "NV_GPU_VBIOS_G520_0280_895_9600CF0002.swidtag").read_bytes()
+    gb_vbios_rim = (fx / "NV_GPU_VBIOS_G540_0216_887_971064000C.swidtag").read_bytes()
+    # Pin verification time inside captured fixture cert validity window
+    gpu_now = datetime.datetime(2026, 12, 1, 16, 0, tzinfo=datetime.timezone.utc)
+
+    record("GPU-01", "nvidia_gpu", "Real Hopper GH100 SPDM + signed Driver & VBIOS RIMs (34/34)", "0/20 client SDKs", True,
+           lambda: (lambda r: (r.ok, "; ".join(r.problems)))(
+               verify_nvidia_gpu_attestation(
+                   hopper["ev0"]["evidence"], hopper["ev0"]["certificate"], arch="HOPPER",
+                   expected_nonce_hex=hopper["nonce"], rim_xmls=[gh_drv_rim, gh_vbios_rim], now_utc=gpu_now
+               )
+           ))
+    record("GPU-02", "nvidia_gpu", "Real Blackwell GB110 SPDM + signed VBIOS RIM (19/19)", "0/20 client SDKs", True,
+           lambda: (lambda r: (r.ok, "; ".join(r.problems)))(
+               verify_nvidia_gpu_attestation(
+                   blackwell["ev0"]["evidence"], blackwell["ev0"]["certificate"], arch="BLACKWELL",
+                   expected_nonce_hex=blackwell["nonce"], rim_xmls=[gb_vbios_rim], now_utc=gpu_now
+               )
+           ))
+    record("GPU-03", "nvidia_gpu", "Wrong GPU challenge nonce rejected", "Nillion / Tinfoil", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.problems)))(
+               verify_nvidia_gpu_attestation(
+                   blackwell["ev0"]["evidence"], blackwell["ev0"]["certificate"], arch="BLACKWELL",
+                   expected_nonce_hex="00" * 32, now_utc=gpu_now
+               )
+           ))
+    record("GPU-04", "nvidia_gpu", "Tampered XML-DSig RIM payload rejected", "Signed RIM integrity", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.problems)))(
+               verify_nvidia_rim_xml(gh_drv_rim.replace(b"595.58.03", b"595.58.04"), now_utc=gpu_now)
+           ))
+    record("GPU-05", "nvidia_gpu", "Wrong NVIDIA Device Root CA pin rejected", "Root pinning", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.problems)))(
+               verify_nvidia_gpu_attestation(
+                   hopper["ev0"]["evidence"], hopper["ev0"]["certificate"], arch="HOPPER",
+                   expected_nonce_hex=hopper["nonce"], expected_root_ca_sha256="22" * 32, now_utc=gpu_now
+               )
+           ))
+
+    # ── 4. AMD SEV-SNP Policy Gates (4 vectors) ──────────────────────────────
+    def _check_snp_policy(policy: int, vmpl: int = 0) -> tuple[bool, str]:
+        raw = _synth_snp_report(policy=policy, vmpl=vmpl)
+        p = parse_sev_snp_report(raw)
+        doc = {
+            "platform": "amd-sev-snp",
+            "mode": "attested",
+            "quote_b64": base64.b64encode(raw).decode("ascii"),
+            "report_data_hex": p.report_data.hex(),
+            "measurement_hex": p.measurement.hex(),
+            "model_sha256": "00" * 32,
+            "policy_sha256": "00" * 32,
+            "hpke_pub_hex": "11" * 32,
+            "ed25519_pub_hex": "22" * 32,
+        }
+        v = verify_attestation_document(doc, allow_unverified_quote_signature=True)
+        return v.ok, "; ".join(v.problems)
+
+    # SEV-SNP policy bits: bit 16=SMT, bit 18=MIGRATE_MA, bit 19=DEBUG
+    record("SNP-01", "amd_sev_snp", "SEV-SNP GuestPolicy DEBUG=1 (bit 19) rejected", "aleph-tee / 0G", False,
+           lambda: _check_snp_policy(policy=(1 << 19) | (1 << 17)))
+    record("SNP-02", "amd_sev_snp", "SEV-SNP GuestPolicy MIGRATE_MA=1 (bit 18) rejected", "Google Oak / LibertAI", False,
+           lambda: _check_snp_policy(policy=(1 << 18) | (1 << 17)))
+    record("SNP-03", "amd_sev_snp", "SEV-SNP GuestPolicy SMT=1 (bit 16) rejected by default", "Google Oak / LibertAI", False,
+           lambda: _check_snp_policy(policy=(1 << 16) | (1 << 17)))
+    record("SNP-04", "amd_sev_snp", "SEV-SNP non-zero VMPL (VMPL=1) rejected", "LibertAI core", False,
+           lambda: _check_snp_policy(policy=(1 << 17), vmpl=1))
+
+    return rep
