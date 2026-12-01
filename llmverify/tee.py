@@ -289,6 +289,58 @@ def open_response(envelope: dict, resp_key: bytes, resp_aad: bytes) -> dict:
     return obj
 
 
+STREAM_DELTA_PAD_BYTES = 512
+
+
+def seal_stream_chunk(
+    plaintext_obj: dict,
+    resp_key: bytes,
+    resp_aad: bytes,
+    seq: int,
+    *,
+    min_bytes: int = STREAM_DELTA_PAD_BYTES,
+) -> dict:
+    """Encrypt one sequence-bound SSE chunk (AAD binds request transcript + exact u32 seq index)."""
+    if type(seq) is not int or seq < 0 or seq >= (1 << 32):
+        raise ValueError("stream seq must be uint32")
+    nonce = secrets.token_bytes(12)
+    chunk_aad = resp_aad + struct.pack("<I", seq)
+    pt_bytes = _pad_pow2_json(plaintext_obj, min_bytes=min_bytes)
+    ct = ChaCha20Poly1305(resp_key).encrypt(nonce, pt_bytes, chunk_aad)
+    return {
+        "v": TEE_PROTOCOL_VERSION,
+        "seq": seq,
+        "nonce": base64.b64encode(nonce).decode("ascii"),
+        "ciphertext": base64.b64encode(ct).decode("ascii"),
+    }
+
+
+def open_stream_chunk(envelope: dict, resp_key: bytes, resp_aad: bytes, expected_seq: int) -> dict:
+    """Decrypt and authenticate one sequence-bound SSE chunk (rejects reordering/drops/duplicates)."""
+    if not isinstance(envelope, dict) or set(envelope.keys()) != {"v", "seq", "nonce", "ciphertext"}:
+        raise ValueError("malformed stream chunk envelope schema")
+    if envelope.get("v") != TEE_PROTOCOL_VERSION:
+        raise ValueError("unsupported stream chunk version")
+    if type(envelope.get("seq")) is not int or envelope["seq"] != expected_seq:
+        raise ValueError(f"unexpected stream chunk seq={envelope.get('seq')!r}, expected {expected_seq}")
+    if any(not isinstance(envelope[k], str) for k in ("nonce", "ciphertext")):
+        raise ValueError("stream chunk fields must be strings")
+    nonce = base64.b64decode(envelope["nonce"], validate=True)
+    ct = base64.b64decode(envelope["ciphertext"], validate=True)
+    if len(nonce) != 12 or len(ct) < 16:
+        raise ValueError("invalid stream chunk nonce or ciphertext length")
+    chunk_aad = resp_aad + struct.pack("<I", expected_seq)
+    pt = ChaCha20Poly1305(resp_key).decrypt(nonce, ct, chunk_aad)
+    try:
+        obj = json.loads(pt.decode("utf-8"))
+    except RecursionError as exc:
+        raise ValueError("excessive JSON nesting in decrypted stream chunk") from exc
+    if not isinstance(obj, dict):
+        raise ValueError("decrypted stream chunk payload must be a JSON object")
+    obj.pop("_pad", None)
+    return obj
+
+
 # ---------------------------------------------------------------------------
 # Hardware quote parsing (AMD SEV-SNP ABI Table 21/22/23 & Intel TDX v4/v5)
 # ---------------------------------------------------------------------------
@@ -1211,6 +1263,7 @@ class TeeEnclaveServer:
                 if not server_ref._conn_sem.acquire(blocking=False):
                     self._send_json(503, {"error": "busy"})
                     return
+                headers_sent = False
                 try:
                     # Fix H5: reject Transfer-Encoding or duplicate Content-Length (smuggling defense)
                     if self.headers.get("Transfer-Encoding") is not None:
@@ -1278,8 +1331,58 @@ class TeeEnclaveServer:
                             return
                         nonce = check_nonce(raw_nonce)
                     spec = SamplingSpec.from_request(req.get("sampling") or {})
+                    want_stream = req.get("stream", False)
+                    if type(want_stream) is not bool:
+                        self._send_json(400, {"error": "bad request"})
+                        return
                     if not server_ref._record_replay_token(replay_tok, req_ts, now_s):
                         self._send_json(400, {"error": "bad request"})
+                        return
+                    if want_stream:
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/event-stream")
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("X-Accel-Buffering", "no")
+                        self.send_header("Connection", "close")
+                        self._send_cors()
+                        self.end_headers()
+                        headers_sent = True
+                        seq = 0
+                        with server_ref._lock:
+                            if hasattr(server_ref.provider, "generate_stream"):
+                                for ev in server_ref.provider.generate_stream(raw_prompt, spec, max_tokens, nonce):
+                                    if ev[0] == "delta":
+                                        _, step_i, tok_i, top_i, delta_txt = ev
+                                        chunk = seal_stream_chunk(
+                                            {"type": "delta", "step": step_i, "token_id": tok_i, "top": top_i, "text": delta_txt},
+                                            resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
+                                        )
+                                    else:
+                                        gen = ev[1]
+                                        chunk = seal_stream_chunk(
+                                            {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
+                                            resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
+                                        )
+                                    self.wfile.write(b"data: " + canonical(chunk) + b"\n\n")
+                                    self.wfile.flush()
+                                    seq += 1
+                            else:
+                                gen = server_ref.provider.generate(raw_prompt, spec, max_tokens, nonce)
+                                for step_i, (tok_i, top_i) in enumerate(zip(gen.trace.tokens, gen.trace.tops)):
+                                    d_txt = "" if tok_i in server_ref.provider.eos else server_ref.provider.model.detokenize([tok_i])
+                                    chunk = seal_stream_chunk(
+                                        {"type": "delta", "step": step_i, "token_id": tok_i, "top": [[i, lp] for i, lp in top_i], "text": d_txt},
+                                        resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
+                                    )
+                                    self.wfile.write(b"data: " + canonical(chunk) + b"\n\n")
+                                    self.wfile.flush()
+                                    seq += 1
+                                done_chunk = seal_stream_chunk(
+                                    {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
+                                    resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
+                                )
+                                self.wfile.write(b"data: " + canonical(done_chunk) + b"\n\n")
+                                self.wfile.flush()
                         return
                     with server_ref._lock:
                         gen = server_ref.provider.generate(raw_prompt, spec, max_tokens, nonce)
@@ -1291,7 +1394,8 @@ class TeeEnclaveServer:
                     sealed = seal_response(reply_plain, resp_key, resp_aad)
                     self._send_json(200, sealed)
                 except Exception:  # noqa: BLE001
-                    self._send_json(400, {"error": "bad request"})
+                    if not headers_sent:
+                        self._send_json(400, {"error": "bad request"})
                 finally:
                     server_ref._conn_sem.release()
 

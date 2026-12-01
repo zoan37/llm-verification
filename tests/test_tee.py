@@ -44,6 +44,7 @@ from llmverify.tee import (
     make_amd_sev_snp_verifier,
     open_request,
     open_response,
+    open_stream_chunk,
     parse_amd_auxblob_certs,
     parse_amd_cert_chain,
     parse_sev_snp_report,
@@ -791,6 +792,30 @@ def test_h1_h4_h5_m1_m3_e2ee_replay_eviction_pow2_padding_smuggling_and_eos():
         brace_env, _, _ = seal_request({"prompt_text": "code {a:{b:{c:[1,2]}}}", "ts": now_s}, ident.hpke_pub, ident.report_data)
         dec_brace, _, _, _ = open_request(brace_env, ident.hpke_priv, ident.report_data)
         assert dec_brace["prompt_text"] == "code {a:{b:{c:[1,2]}}}"
+
+        # Sequence-bound E2EE SSE streaming: every chunk authenticated & rejects reordering!
+        st_env, st_rk, st_aad = seal_request(
+            {"prompt_ids": [3, 5], "max_tokens": 4, "stream": True, "ts": now_s},
+            ident.hpke_pub, ident.report_data,
+        )
+        st_req = urllib.request.Request(
+            f"{srv.base_url}/v1/tee/chat/completions", data=json.dumps(st_env).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        chunks = []
+        with urllib.request.urlopen(st_req, timeout=5) as rst:
+            assert "text/event-stream" in rst.headers.get("Content-Type", "")
+            raw_sse = rst.read().decode("utf-8")
+        for line in raw_sse.splitlines():
+            if line.startswith("data: "):
+                chunks.append(json.loads(line[6:]))
+        assert len(chunks) >= 2
+        # Verify sequence binding rejects out-of-order decryption
+        with pytest.raises(ValueError, match="unexpected stream chunk seq"):
+            open_stream_chunk(chunks[1], st_rk, st_aad, 0)
+        dec_chunks = [open_stream_chunk(c, st_rk, st_aad, idx) for idx, c in enumerate(chunks)]
+        assert all(c["type"] == "delta" for c in dec_chunks[:-1])
+        assert dec_chunks[-1]["type"] == "done" and isinstance(dec_chunks[-1]["receipt"], dict)
 
         # Fix L1: open_response rejects malformed schema / extra fields
         with pytest.raises(ValueError, match="malformed"):

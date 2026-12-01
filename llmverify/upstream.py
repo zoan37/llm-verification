@@ -121,6 +121,54 @@ class UpstreamLlama:
             raise RuntimeError("upstream tokens and probabilities disagree")
         return tokens, [[(int(t["id"]), float(t["logprob"])) for t in s["top_logprobs"]] for s in steps]
 
+    def complete_stream(self, prompt_ids: Sequence[int], spec: SamplingSpec, max_tokens: int, nonce: str):
+        """Stream `(tok, raw_top, content_delta)` per token from llama-server SSE, enforcing slot-0 erase."""
+        if self.erase_slot and self._slot_dirty:
+            self._erase_slot_0()
+        body = {
+            "prompt": [int(x) for x in prompt_ids], "n_predict": int(max_tokens), "stream": True,
+            "return_tokens": True, "cache_prompt": self.cache_prompt, "stop": [],
+            "llmverify": {"key": nonce, "seed": spec.seed, "temperature": spec.temperature, "top_k": spec.top_k,
+                          "top_p": spec.top_p, "min_p": spec.min_p},
+        }
+        if self.erase_slot:
+            body["id_slot"] = 0
+            self._slot_dirty = True
+        req = urllib.request.Request(
+            self.base + "/completion",
+            json.dumps(body).encode(),
+            {"Content-Type": "application/json", "Accept": "text/event-stream"},
+        )
+        saw_slot_0 = False
+        try:
+            with _DIRECT_UPSTREAM_OPENER.open(req, timeout=self.timeout) as resp:
+                for raw_line in resp:
+                    if not raw_line.startswith(b"data:"):
+                        continue
+                    payload = raw_line[5:].strip()
+                    if not payload or payload == b"[DONE]":
+                        continue
+                    ev = json.loads(payload)
+                    if ev.get("stop"):
+                        if self.erase_slot:
+                            if type(ev.get("id_slot")) is not int or ev.get("id_slot") != 0:
+                                raise RuntimeError(f"llama-server streamed on unexpected slot {ev.get('id_slot')!r}")
+                            saw_slot_0 = True
+                    steps = ev.get("completion_probabilities") or []
+                    content = ev.get("content", "")
+                    ev_tokens = ev.get("tokens")
+                    for idx_s, s in enumerate(steps):
+                        tok = int(s["id"])
+                        if ev_tokens is not None and idx_s < len(ev_tokens) and int(ev_tokens[idx_s]) != tok:
+                            raise RuntimeError("upstream streamed tokens and probabilities disagree")
+                        raw_top = [(int(t["id"]), float(t["logprob"])) for t in s["top_logprobs"]]
+                        yield tok, raw_top, (content if idx_s == 0 else "")
+            if self.erase_slot and not saw_slot_0:
+                raise RuntimeError("llama-server stream ended without confirming id_slot=0")
+        finally:
+            if self.erase_slot:
+                self._erase_slot_0()
+
 
 def vllm_stop_ids(tok, name: str) -> List[int]:
     """Every id vLLM stops on by default: the tokenizer's EOS plus generation_config.json's eos_token_id list
@@ -301,3 +349,36 @@ class UpstreamProvider(VerifiableProvider):
         trace = Trace(prompt_ids=[int(x) for x in prompt_ids], tokens=tokens, tops=tops, finish_reason=finish)
         text = self.model.detokenize([t for t in tokens if t not in self.eos])
         return Generation(trace, make_receipt(self.signer, trace, self.model_info, spec, nonce, max_tokens, text), text)
+
+    def generate_stream(self, prompt_ids: Sequence[int], spec: SamplingSpec, max_tokens: int,
+                        client_nonce: Optional[str] = None):
+        """Stream rule-verified token deltas `('delta', step, tok, top, content)` then `('done', Generation)`."""
+        nonce = client_nonce or new_nonce()
+        tokens: List[int] = []
+        tops = []
+        stopped_eos = False
+        for tok, raw_top, content in self.model.complete_stream(prompt_ids, spec, max_tokens, nonce):
+            if stopped_eos:
+                raise RuntimeError("upstream generated past an end-of-generation token")
+            if any(lp != lp for _, lp in raw_top):
+                raise RuntimeError("upstream returned a NaN logprob")
+            top = round_top(raw_top)
+            bad = top_problem(top)
+            if bad:
+                raise RuntimeError(f"upstream top list at step {len(tokens)} is malformed: {bad}")
+            step = len(tokens)
+            if choose(top, spec, nonce, step) != tok:
+                raise RuntimeError(f"upstream reply does not follow the rule at step {step}")
+            tokens.append(tok)
+            tops.append(top)
+            is_eos = tok in self.eos
+            if is_eos:
+                stopped_eos = True
+            yield ("delta", step, tok, [[i, lp] for i, lp in top], "" if is_eos else content)
+        finish = "stop" if tokens and tokens[-1] in self.eos else "length"
+        if finish == "length" and len(tokens) != max_tokens:
+            raise RuntimeError(f"upstream stopped after {len(tokens)} of {max_tokens} tokens on token "
+                               f"{tokens[-1] if tokens else None}, which is not in the eos list {sorted(self.eos)}")
+        trace = Trace(prompt_ids=[int(x) for x in prompt_ids], tokens=tokens, tops=tops, finish_reason=finish)
+        text = self.model.detokenize([t for t in tokens if t not in self.eos])
+        yield ("done", Generation(trace, make_receipt(self.signer, trace, self.model_info, spec, nonce, max_tokens, text), text))
