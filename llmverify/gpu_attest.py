@@ -24,10 +24,13 @@ from __future__ import annotations
 
 import base64
 import datetime
+import hashlib
 import re
 import struct
+import xml.etree.ElementTree as ET
+import xml.parsers.expat as expat
 from dataclasses import dataclass, field
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Union
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
@@ -39,6 +42,14 @@ from cryptography.x509.oid import ExtensionOID, SignatureAlgorithmOID
 NVIDIA_DEVICE_IDENTITY_ROOT_CA_SHA256 = (
     "102bf659d5419614c9d8e6aecebc80454eb26b1df6a769ac720b9a690b167b48"
 )
+# Official NVIDIA CoRIM / SWID Reference Integrity Manifest (RIM) Signing Root CA SHA-256 fingerprint
+NVIDIA_CORIM_ROOT_CA_SHA256 = (
+    "12977b5115acb0381179279fffeb5a8c4d264971ebb32298023a465fa41df5d1"
+)
+_SWID_NS = "http://standards.iso.org/iso/19770/-2/2015/schema.xsd"
+_DS_NS = "http://www.w3.org/2000/09/xmldsig#"
+_XMLENC_SHA384_NS = "http://www.w3.org/2001/04/xmlenc#sha384"
+_MAX_RIM_XML_BYTES = 2 * 1024 * 1024
 
 P384_ORDER = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC7634D81F4372DDF581A0DB248B0A77AECEC196ACCC52973
 TCG_DICE_BLACKWELL_OID = x509.ObjectIdentifier("2.23.133.5.4.1.1")
@@ -126,6 +137,20 @@ class NvidiaGpuVerification:
     protected_pcie_status: Optional[int] = None
     sys_enable_status_hex: Optional[str] = None
     feature_flag_hex: Optional[str] = None
+    rim_registers_matched: int = 0
+    rim_registers_checked: int = 0
+    problems: list[str] = field(default_factory=list)
+
+
+@dataclass
+class NvidiaRimVerification:
+    ok: bool
+    product: str
+    colloquial_version: str
+    root_ca_sha256: str
+    signer_cn: str
+    chain_len: int
+    active_measurements: dict[int, tuple[str, ...]] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
 
@@ -334,14 +359,15 @@ def _parse_strict_pem_chain(cert_pem: bytes) -> list[x509.Certificate]:
     return certs
 
 
-def _verify_nvidia_cert_chain(
-    cert_pem: bytes,
+def _verify_nvidia_x509_certs(
+    certs: list[x509.Certificate],
     *,
-    expected_root_ca_sha256: str = NVIDIA_DEVICE_IDENTITY_ROOT_CA_SHA256,
+    expected_root_ca_sha256: str,
     now_utc: Optional[datetime.datetime] = None,
 ) -> tuple[list[x509.Certificate], str, str]:
-    """Verify NVIDIA GPU X.509 ECDSA-P384 chain up to the pinned NVIDIA Device Identity Root CA."""
-    certs = _parse_strict_pem_chain(cert_pem)
+    """Verify an NVIDIA ECDSA-P384 X.509 chain up to a pinned Root CA SHA-256."""
+    if not (3 <= len(certs) <= 7):
+        raise ValueError(f"unexpected NVIDIA cert chain length: {len(certs)}")
     if now_utc is None:
         now = datetime.datetime.now(datetime.timezone.utc)
     else:
@@ -426,6 +452,350 @@ def _verify_nvidia_cert_chain(
     return certs, root_sha, leaf_sha
 
 
+def _verify_nvidia_cert_chain(
+    cert_pem: bytes,
+    *,
+    expected_root_ca_sha256: str = NVIDIA_DEVICE_IDENTITY_ROOT_CA_SHA256,
+    now_utc: Optional[datetime.datetime] = None,
+) -> tuple[list[x509.Certificate], str, str]:
+    """Verify NVIDIA GPU PEM X.509 ECDSA-P384 chain up to the pinned NVIDIA Device Identity Root CA."""
+    certs = _parse_strict_pem_chain(cert_pem)
+    return _verify_nvidia_x509_certs(
+        certs,
+        expected_root_ca_sha256=expected_root_ca_sha256,
+        now_utc=now_utc,
+    )
+
+
+def _xml_c14n11(
+    xml_bytes: bytes,
+    *,
+    skip_direct_child_of_root: Optional[tuple[str, str]] = None,
+    extract_tag_ns: Optional[tuple[str, str]] = None,
+) -> bytes:
+    """Minimal W3C Canonical XML 1.1 (no comments, XXE-hardened) via stdlib xml.parsers.expat."""
+    out: list[str] = []
+    ns_stack: list[dict[str, str]] = [{}]
+    rendered_ns_stack: list[dict[str, str]] = [{}]
+    depth = 0
+    skip_depth = 0
+    extract_depth = 0
+    capturing = extract_tag_ns is None
+
+    def _esc_text(s: str) -> str:
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\r", "&#xD;")
+
+    def _esc_attr(s: str) -> str:
+        return (
+            s.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace('"', "&quot;")
+            .replace("\t", "&#x9;")
+            .replace("\n", "&#xA;")
+            .replace("\r", "&#xD;")
+        )
+
+    def _resolve(name: str, cur_ns: dict[str, str]) -> tuple[str, str]:
+        if ":" in name:
+            p, local = name.split(":", 1)
+            return cur_ns.get(p, ""), local
+        return cur_ns.get("", ""), name
+
+    def _forbid_dtd(*_args, **_kwargs) -> None:
+        raise ValueError("XML DOCTYPE/ENTITY declarations are forbidden")
+
+    def _start_el(name: str, attrs: dict[str, str]) -> None:
+        nonlocal depth, skip_depth, extract_depth, capturing
+        depth += 1
+        cur_ns = dict(ns_stack[-1])
+        cur_rendered = dict(rendered_ns_stack[-1])
+        new_ns: dict[str, str] = {}
+        reg_attrs: list[tuple[str, str]] = []
+        for k, v in attrs.items():
+            if k == "xmlns":
+                cur_ns[""] = v
+                new_ns[""] = v
+            elif k.startswith("xmlns:"):
+                p = k.split(":", 1)[1]
+                cur_ns[p] = v
+                new_ns[p] = v
+            else:
+                reg_attrs.append((k, v))
+        ns_stack.append(cur_ns)
+        qname = _resolve(name, cur_ns)
+
+        if skip_depth > 0:
+            skip_depth += 1
+            rendered_ns_stack.append(cur_rendered)
+            return
+        if skip_direct_child_of_root and depth == 2 and qname == skip_direct_child_of_root:
+            skip_depth = 1
+            rendered_ns_stack.append(cur_rendered)
+            return
+
+        if extract_tag_ns:
+            if not capturing:
+                if qname == extract_tag_ns:
+                    capturing = True
+                    extract_depth = 1
+                    cur_rendered = {}
+                    new_ns = dict(cur_ns)
+                else:
+                    rendered_ns_stack.append(cur_rendered)
+                    return
+            else:
+                extract_depth += 1
+
+        emit_ns: list[tuple[str, str]] = []
+        for p in sorted(new_ns.keys()):
+            uri = new_ns[p]
+            if uri != cur_rendered.get(p, ""):
+                emit_ns.append(("xmlns" if p == "" else f"xmlns:{p}", uri))
+                cur_rendered[p] = uri
+        rendered_ns_stack.append(cur_rendered)
+
+        def _attr_key(kv: tuple[str, str]) -> tuple[str, str]:
+            k = kv[0]
+            if ":" in k:
+                p, local = k.split(":", 1)
+                return (cur_ns.get(p, ""), local)
+            return ("", k)
+
+        reg_attrs.sort(key=_attr_key)
+        parts = ["<" + name]
+        for k, v in emit_ns:
+            parts.append(f' {k}="{_esc_attr(v)}"')
+        for k, v in reg_attrs:
+            parts.append(f' {k}="{_esc_attr(v)}"')
+        parts.append(">")
+        out.append("".join(parts))
+
+    def _end_el(name: str) -> None:
+        nonlocal depth, skip_depth, extract_depth, capturing
+        depth -= 1
+        ns_stack.pop()
+        rendered_ns_stack.pop()
+        if skip_depth > 0:
+            skip_depth -= 1
+            return
+        if extract_tag_ns:
+            if not capturing:
+                return
+            out.append(f"</{name}>")
+            extract_depth -= 1
+            if extract_depth == 0:
+                capturing = False
+            return
+        out.append(f"</{name}>")
+
+    def _char_data(data: str) -> None:
+        if skip_depth > 0 or not capturing:
+            return
+        out.append(_esc_text(data))
+
+    parser = expat.ParserCreate()
+    parser.buffer_text = True
+    parser.StartDoctypeDeclHandler = _forbid_dtd
+    parser.EntityDeclHandler = _forbid_dtd
+    parser.UnparsedEntityDeclHandler = _forbid_dtd
+    parser.NotationDeclHandler = _forbid_dtd
+    parser.StartElementHandler = _start_el
+    parser.EndElementHandler = _end_el
+    parser.CharacterDataHandler = _char_data
+    parser.Parse(xml_bytes, True)
+    return "".join(out).encode("utf-8")
+
+
+def verify_nvidia_rim_xml(
+    rim_xml: Union[bytes, str],
+    *,
+    expected_root_ca_sha256: str = NVIDIA_CORIM_ROOT_CA_SHA256,
+    now_utc: Optional[datetime.datetime] = None,
+) -> NvidiaRimVerification:
+    """Offline, zero-xmlsec verification of an NVIDIA signed CoRIM/SWID XML Reference Integrity Manifest.
+
+    Defends against XXE and XML Signature Wrapping (XSW):
+      - Rejects DOCTYPE/ENTITY declarations and oversized XML (> 2 MB).
+      - Requires root `<SoftwareIdentity>` with EXACTLY ONE `<ds:Signature>` as a direct child.
+      - Requires `<ds:Reference URI="">` (whole-document enveloped C14N 1.1 + SHA-384 + ECDSA-P384-SHA384).
+      - Verifies embedded X.509 ECDSA-P384 cert chain up to pinned `NVIDIA CoRIM signing Root CA`.
+      - Parses golden measurement registers STRICTLY from the verified `doc_c14n` byte stream.
+    """
+    raw = rim_xml.encode("utf-8") if isinstance(rim_xml, str) else bytes(rim_xml)
+    if not raw or len(raw) > _MAX_RIM_XML_BYTES:
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"RIM XML empty or exceeds {_MAX_RIM_XML_BYTES} bytes"],
+        )
+    if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=["RIM XML DOCTYPE/ENTITY declarations are forbidden"],
+        )
+
+    try:
+        root = ET.fromstring(raw)
+    except Exception as exc:  # noqa: BLE001
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"RIM XML parse failed: {exc}"],
+        )
+
+    if root.tag != f"{{{_SWID_NS}}}SoftwareIdentity":
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"unexpected RIM root element: {root.tag}"],
+        )
+
+    all_sigs = root.findall(f".//{{{_DS_NS}}}Signature")
+    direct_sigs = [el for el in list(root) if el.tag == f"{{{_DS_NS}}}Signature"]
+    if len(all_sigs) != 1 or len(direct_sigs) != 1:
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=["RIM XML must contain exactly one <ds:Signature> as a direct child of <SoftwareIdentity>"],
+        )
+    sig_el = direct_sigs[0]
+
+    si_els = sig_el.findall(f"{{{_DS_NS}}}SignedInfo")
+    sv_els = sig_el.findall(f"{{{_DS_NS}}}SignatureValue")
+    ki_els = sig_el.findall(f"{{{_DS_NS}}}KeyInfo")
+    if len(si_els) != 1 or len(sv_els) != 1 or len(ki_els) != 1:
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=["malformed <ds:Signature> children (need single SignedInfo, SignatureValue, KeyInfo)"],
+        )
+    si_el, sv_el, ki_el = si_els[0], sv_els[0], ki_els[0]
+
+    c14n_el = si_el.find(f"{{{_DS_NS}}}CanonicalizationMethod")
+    sm_el = si_el.find(f"{{{_DS_NS}}}SignatureMethod")
+    refs = si_el.findall(f"{{{_DS_NS}}}Reference")
+    c14n_alg = c14n_el.attrib.get("Algorithm", "") if c14n_el is not None else ""
+    sm_alg = sm_el.attrib.get("Algorithm", "") if sm_el is not None else ""
+    if c14n_alg not in ("http://www.w3.org/2006/12/xml-c14n11", "http://www.w3.org/TR/2001/REC-xml-c14n-20010315"):
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"unsupported XML-DSig CanonicalizationMethod: {c14n_alg!r}"],
+        )
+    if sm_alg != "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha384":
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"unsupported XML-DSig SignatureMethod: {sm_alg!r}"],
+        )
+    if len(refs) != 1 or refs[0].attrib.get("URI") != "":
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=["XML-DSig must contain exactly one whole-document Reference with URI=''"],
+        )
+    ref_el = refs[0]
+    transforms = [t.attrib.get("Algorithm", "") for t in ref_el.findall(f"{{{_DS_NS}}}Transforms/{{{_DS_NS}}}Transform")]
+    if transforms not in (
+        ["http://www.w3.org/2000/09/xmldsig#enveloped-signature", "http://www.w3.org/2006/12/xml-c14n11"],
+        ["http://www.w3.org/2000/09/xmldsig#enveloped-signature", "http://www.w3.org/TR/2001/REC-xml-c14n-20010315"],
+        ["http://www.w3.org/2000/09/xmldsig#enveloped-signature"],
+    ):
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"unsupported XML-DSig Transforms: {transforms!r}"],
+        )
+    dm_el = ref_el.find(f"{{{_DS_NS}}}DigestMethod")
+    dv_el = ref_el.find(f"{{{_DS_NS}}}DigestValue")
+    if dm_el is None or dm_el.attrib.get("Algorithm") != "http://www.w3.org/2001/04/xmldsig-more#sha384" or dv_el is None or not dv_el.text:
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=["XML-DSig Reference must use SHA-384 DigestMethod with non-empty DigestValue"],
+        )
+
+    try:
+        cert_els = ki_el.findall(f"{{{_DS_NS}}}X509Data/{{{_DS_NS}}}X509Certificate")
+        certs = [
+            x509.load_der_x509_certificate(base64.b64decode(re.sub(r"\s+", "", (el.text or "")), validate=True))
+            for el in cert_els
+        ]
+        certs, root_sha, _leaf_sha = _verify_nvidia_x509_certs(
+            certs,
+            expected_root_ca_sha256=expected_root_ca_sha256,
+            now_utc=now_utc,
+        )
+        cn_attrs = certs[0].subject.get_attributes_for_oid(x509.oid.NameOID.COMMON_NAME)
+        signer_cn = str(cn_attrs[0].value) if cn_attrs else ""
+    except Exception as exc:  # noqa: BLE001
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256="", signer_cn="", chain_len=0,
+            problems=[f"RIM X.509 chain verification failed: {exc}"],
+        )
+
+    try:
+        expected_digest = base64.b64decode(re.sub(r"\s+", "", dv_el.text), validate=True)
+        if len(expected_digest) != 48:
+            raise ValueError("DigestValue must be 48 bytes (SHA-384)")
+        doc_c14n = _xml_c14n11(raw, skip_direct_child_of_root=(_DS_NS, "Signature"))
+        if hashlib.sha384(doc_c14n).digest() != expected_digest:
+            raise ValueError("XML-DSig enveloped document SHA-384 DigestValue mismatch")
+
+        sig_raw = base64.b64decode(re.sub(r"\s+", "", (sv_el.text or "")), validate=True)
+        if len(sig_raw) != SPDM_P384_SIG_LEN:
+            raise ValueError(f"XML-DSig SignatureValue must be 96 bytes, got {len(sig_raw)}")
+        r_int = int.from_bytes(sig_raw[:48], "big")
+        s_int = int.from_bytes(sig_raw[48:], "big")
+        if not (1 <= r_int < P384_ORDER and 1 <= s_int < P384_ORDER):
+            raise ValueError("XML-DSig ECDSA-P384 scalar out of range")
+        si_c14n = _xml_c14n11(raw, extract_tag_ns=(_DS_NS, "SignedInfo"))
+        certs[0].public_key().verify(
+            asym_utils.encode_dss_signature(r_int, s_int),
+            si_c14n,
+            ec.ECDSA(hashes.SHA384()),
+        )
+    except Exception as exc:  # noqa: BLE001
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256=root_sha, signer_cn=signer_cn, chain_len=len(certs),
+            problems=[f"RIM XML-DSig verification failed: {exc}"],
+        )
+
+    # Parse metadata & active measurement registers strictly from the verified canonicalized bytes
+    try:
+        signed_root = ET.fromstring(doc_c14n)
+        meta = signed_root.find(f"{{{_SWID_NS}}}Meta")
+        product = (meta.attrib.get("product", "") if meta is not None else "").strip().upper()
+        colloquial_version = (meta.attrib.get("colloquialVersion", "") if meta is not None else "").strip().upper()
+        active_measurements: dict[int, tuple[str, ...]] = {}
+        for res in signed_root.findall(f"{{{_SWID_NS}}}Payload/{{{_SWID_NS}}}Resource"):
+            if res.attrib.get("type") != "Measurement":
+                continue
+            if res.attrib.get("active", "").lower() != "true":
+                continue
+            idx = int(res.attrib["index"])
+            if idx in active_measurements:
+                raise ValueError(f"duplicate active measurement index {idx} in RIM")
+            alts = int(res.attrib.get("alternatives", "1"))
+            if alts < 1 or alts > 32:
+                raise ValueError(f"invalid alternatives count {alts} at RIM index {idx}")
+            hashes_for_idx: list[str] = []
+            for k in range(alts):
+                h_hex = res.attrib.get(f"{{{_XMLENC_SHA384_NS}}}Hash{k}", "").strip().lower()
+                if not re.fullmatch(r"[0-9a-f]{96}", h_hex):
+                    raise ValueError(f"invalid SHA-384 Hash{k} at RIM index {idx}")
+                hashes_for_idx.append(h_hex)
+            active_measurements[idx] = tuple(hashes_for_idx)
+        if not active_measurements:
+            raise ValueError("RIM contains zero active measurement registers")
+    except Exception as exc:  # noqa: BLE001
+        return NvidiaRimVerification(
+            ok=False, product="", colloquial_version="", root_ca_sha256=root_sha, signer_cn=signer_cn, chain_len=len(certs),
+            problems=[f"RIM measurement extraction failed: {exc}"],
+        )
+
+    return NvidiaRimVerification(
+        ok=True,
+        product=product,
+        colloquial_version=colloquial_version,
+        root_ca_sha256=root_sha,
+        signer_cn=signer_cn,
+        chain_len=len(certs),
+        active_measurements=active_measurements,
+        problems=[],
+    )
+
+
 def _parse_fwid_seq(seq_val: bytes) -> bytes:
     """Strictly parse `FWID ::= SEQUENCE { hashAlg OID(SHA-384), digest OCTET STRING(48B) }`."""
     items = _der_children(seq_val)
@@ -506,6 +876,8 @@ def verify_nvidia_gpu_attestation(
     allowed_driver_versions: Optional[Sequence[str]] = None,
     allowed_vbios_versions: Optional[Sequence[str]] = None,
     expected_measurements: Optional[dict[int, str]] = None,
+    rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
+    expected_rim_root_ca_sha256: str = NVIDIA_CORIM_ROOT_CA_SHA256,
     require_dice_fwid_match: bool = True,
     require_gpu_leaf_cn: bool = True,
     now_utc: Optional[datetime.datetime] = None,
@@ -639,6 +1011,37 @@ def verify_nvidia_gpu_attestation(
             elif got.hex() != exp_hex.lower():
                 problems.append(f"SPDM measurement[{idx}] mismatch")
 
+    rim_registers_matched = 0
+    rim_registers_checked = 0
+    if rim_xmls is not None:
+        if len(rim_xmls) == 0:
+            problems.append("rim_xmls was supplied but empty")
+        hw_chip = (rep.chip_info or (leaf_cn.split()[0] if leaf_cn else "")).strip().upper()
+        for r_i, r_xml in enumerate(rim_xmls):
+            rim_res = verify_nvidia_rim_xml(
+                r_xml,
+                expected_root_ca_sha256=expected_rim_root_ca_sha256,
+                now_utc=now_utc,
+            )
+            if not rim_res.ok:
+                problems.extend(f"rim[{r_i}]: {p}" for p in rim_res.problems)
+                continue
+            if rim_res.product and hw_chip and not hw_chip.startswith(rim_res.product):
+                problems.append(f"rim[{r_i}] product {rim_res.product!r} does not match GPU hardware {hw_chip!r}")
+            if rim_res.colloquial_version not in (rep.driver_version.upper(), rep.vbios_version.upper()):
+                problems.append(
+                    f"rim[{r_i}] version {rim_res.colloquial_version!r} matches neither driver {rep.driver_version!r} nor vbios {rep.vbios_version!r}"
+                )
+            for idx, allowed_hashes in rim_res.active_measurements.items():
+                rim_registers_checked += 1
+                got = rep.measurements.get(idx)
+                if got is None:
+                    problems.append(f"rim[{r_i}]: GPU missing active RIM measurement[{idx}]")
+                elif got.hex().lower() in allowed_hashes:
+                    rim_registers_matched += 1
+                else:
+                    problems.append(f"rim[{r_i}]: GPU measurement[{idx}] disagrees with signed NVIDIA RIM")
+
     return NvidiaGpuVerification(
         ok=len(problems) == 0,
         arch=hw_arch,
@@ -658,6 +1061,8 @@ def verify_nvidia_gpu_attestation(
         protected_pcie_status=rep.protected_pcie_status,
         sys_enable_status_hex=rep.sys_enable_status_hex,
         feature_flag_hex=rep.feature_flag_hex,
+        rim_registers_matched=rim_registers_matched,
+        rim_registers_checked=rim_registers_checked,
         problems=problems,
     )
 
@@ -670,6 +1075,8 @@ def verify_nvidia_payload(
     allowed_driver_versions: Optional[Sequence[str]] = None,
     allowed_vbios_versions: Optional[Sequence[str]] = None,
     expected_measurements: Optional[dict[int, str]] = None,
+    rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
+    expected_rim_root_ca_sha256: str = NVIDIA_CORIM_ROOT_CA_SHA256,
     require_dice_fwid_match: bool = True,
     require_gpu_leaf_cn: bool = True,
     min_gpus: int = 1,
@@ -705,6 +1112,8 @@ def verify_nvidia_payload(
             allowed_driver_versions=allowed_driver_versions,
             allowed_vbios_versions=allowed_vbios_versions,
             expected_measurements=expected_measurements,
+            rim_xmls=rim_xmls,
+            expected_rim_root_ca_sha256=expected_rim_root_ca_sha256,
             require_dice_fwid_match=require_dice_fwid_match,
             require_gpu_leaf_cn=require_gpu_leaf_cn,
             now_utc=now_utc,

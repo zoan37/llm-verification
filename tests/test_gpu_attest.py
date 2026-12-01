@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, utils as asym_utils
 from cryptography.hazmat.primitives.serialization import Encoding
 
 from llmverify.gpu_attest import (
+    NVIDIA_CORIM_ROOT_CA_SHA256,
     NVIDIA_DEVICE_IDENTITY_ROOT_CA_SHA256,
     OPAQUE_DRIVER_VERSION,
     OPAQUE_FWID,
@@ -29,6 +30,7 @@ from llmverify.gpu_attest import (
     parse_nvidia_spdm_evidence,
     verify_nvidia_gpu_attestation,
     verify_nvidia_payload,
+    verify_nvidia_rim_xml,
 )
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
@@ -316,3 +318,91 @@ def test_parse_nvidia_spdm_rejects_empty_and_truncated():
     empty_ev = bytes([0x11, 0xE0, 0x01, 0xFF]) + (b"\x01" * 32) + b"\x00" + bytes([0x11, 0x60, 0x00, 0x00, 0, 0, 0, 0]) + (b"\x02" * 32) + b"\x00\x00" + (b"\x03" * 96)
     with pytest.raises(ValueError, match="zero measurement blocks"):
         parse_nvidia_spdm_evidence(empty_ev)
+
+
+def test_real_nvidia_signed_rims_verify_and_match_hopper_and_blackwell_quotes():
+    hop_drv = (FIXTURES / "NV_GPU_DRIVER_GH100_595.58.03.swidtag").read_bytes()
+    hop_vb = (FIXTURES / "NV_GPU_VBIOS_G520_0280_895_9600CF0002.swidtag").read_bytes()
+    blk_vb = (FIXTURES / "NV_GPU_VBIOS_G540_0216_887_971064000C.swidtag").read_bytes()
+
+    r_hd = verify_nvidia_rim_xml(hop_drv)
+    assert r_hd.ok, r_hd.problems
+    assert r_hd.product == "GH100" and r_hd.colloquial_version == "595.58.03"
+    assert r_hd.root_ca_sha256 == NVIDIA_CORIM_ROOT_CA_SHA256
+    assert len(r_hd.active_measurements) == 22
+
+    r_hv = verify_nvidia_rim_xml(hop_vb)
+    assert r_hv.ok, r_hv.problems
+    assert r_hv.product == "GH100" and r_hv.colloquial_version == "96.00.CF.00.02"
+    assert len(r_hv.active_measurements) == 12
+
+    r_bv = verify_nvidia_rim_xml(blk_vb)
+    assert r_bv.ok, r_bv.problems
+    assert r_bv.product == "GB110" and r_bv.colloquial_version == "97.10.64.00.0C"
+    assert len(r_bv.active_measurements) == 19
+
+    # End-to-end: real Hopper GH100 quote matches 34/34 signed Driver+VBIOS golden registers!
+    hop_q = json.loads((FIXTURES / "live_hopper_gpu0.json").read_text())
+    res_h = verify_nvidia_gpu_attestation(
+        hop_q["ev0"]["evidence"],
+        hop_q["ev0"]["certificate"],
+        arch="HOPPER",
+        expected_nonce_hex=hop_q["nonce"],
+        rim_xmls=[hop_drv, hop_vb],
+    )
+    assert res_h.ok, res_h.problems
+    assert res_h.rim_registers_checked == 34 and res_h.rim_registers_matched == 34
+
+    # End-to-end: real Blackwell GB110 quote matches 19/19 signed VBIOS golden registers!
+    blk_q = json.loads((FIXTURES / "live_blackwell_gpu0.json").read_text())
+    res_b = verify_nvidia_gpu_attestation(
+        blk_q["ev0"]["evidence"],
+        blk_q["ev0"]["certificate"],
+        arch="BLACKWELL",
+        expected_nonce_hex=blk_q["nonce"],
+        rim_xmls=[blk_vb],
+    )
+    assert res_b.ok, res_b.problems
+    assert res_b.rim_registers_checked == 19 and res_b.rim_registers_matched == 19
+
+
+def test_adversarial_nvidia_rim_tamper_xsw_xxe_and_cross_product_rejected():
+    blk_vb = (FIXTURES / "NV_GPU_VBIOS_G540_0216_887_971064000C.swidtag").read_bytes()
+    hop_vb = (FIXTURES / "NV_GPU_VBIOS_G520_0280_895_9600CF0002.swidtag").read_bytes()
+
+    # 1. Tamper 1 hex char in an active golden measurement -> DigestValue mismatch
+    tampered = blk_vb.replace(b'Hash0="013c2f7d', b'Hash0="013c2f7e', 1)
+    assert tampered != blk_vb
+    rt = verify_nvidia_rim_xml(tampered)
+    assert not rt.ok and any("DigestValue mismatch" in p for p in rt.problems)
+
+    # 2. Tamper XML-DSig SignatureValue -> ECDSA verification fails
+    s_idx = blk_vb.index(b"<ds:SignatureValue>") + len(b"<ds:SignatureValue>")
+    flipped_ch = b"A" if blk_vb[s_idx : s_idx + 1] != b"A" else b"B"
+    bad_sig = blk_vb[:s_idx] + flipped_ch + blk_vb[s_idx + 1 :]
+    assert not verify_nvidia_rim_xml(bad_sig).ok
+
+    # 3. Wrong pinned CoRIM root CA rejected
+    assert not verify_nvidia_rim_xml(blk_vb, expected_root_ca_sha256="00" * 32).ok
+
+    # 4. XXE / DOCTYPE injection rejected
+    xxe = b'<!DOCTYPE foo [<!ENTITY xxe "bar">]>' + blk_vb
+    rx = verify_nvidia_rim_xml(xxe)
+    assert not rx.ok and any("DOCTYPE" in p for p in rx.problems)
+
+    # 5. XML Signature Wrapping (duplicate <ds:Signature>) rejected
+    sig_start = blk_vb.index(b"<ds:Signature")
+    sig_end = blk_vb.index(b"</ds:Signature>") + len(b"</ds:Signature>")
+    dup_sig = blk_vb[:sig_end] + blk_vb[sig_start:sig_end] + blk_vb[sig_end:]
+    assert not verify_nvidia_rim_xml(dup_sig).ok
+
+    # 6. Cross-product mismatch (passing Hopper VBIOS RIM to Blackwell quote) rejected
+    blk_q = json.loads((FIXTURES / "live_blackwell_gpu0.json").read_text())
+    rc = verify_nvidia_gpu_attestation(
+        blk_q["ev0"]["evidence"],
+        blk_q["ev0"]["certificate"],
+        arch="BLACKWELL",
+        expected_nonce_hex=blk_q["nonce"],
+        rim_xmls=[hop_vb],
+    )
+    assert not rc.ok and any("product" in p for p in rc.problems)
