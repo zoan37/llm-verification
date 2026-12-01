@@ -47,34 +47,40 @@ ls -la /sys/kernel/config/tsm/report
 # Should exist; llmverify.tee.EnclaveIdentity auto-detects it with zero extra config.
 ```
 
-### 3. Run Patched `llama-server` With Prefix Caching Disabled + `TeeEnclaveServer`
+### 3. Run Patched `llama-server` With Strict Per-Request KV Erasure + `TeeEnclaveServer`
 ```bash
-# Start llama-server strictly on loopback with NO prompt/KV caching across requests
+# Start llama-server strictly on loopback with NO cross-request KV reuse and slots API enabled for per-request erasure
 ./llama-server \
   -m Qwen3-4B-Q4_K_M.gguf \
   --host 127.0.0.1 --port 8080 \
-  --cache-ram 0 --no-context-shift \
+  --cache-ram 0 --cache-reuse 0 --no-context-shift --slots \
   -c 8192 -np 1
 ```
 
-Then instantiate `EnclaveIdentity(model_info, model_sha256_hex)` (which fetches a live SEV-SNP or TDX quote from `/sys/kernel/config/tsm/report`) and serve `TeeEnclaveServer(VerifiableProvider(upstream, identity.signer, model_info), identity, host="0.0.0.0", port=8443)`.
+Then instantiate `EnclaveIdentity(model_info, sha256_file("Qwen3-4B-Q4_K_M.gguf"), eos_ids=..., n_vocab=...)` (which fetches a live SEV-SNP or TDX quote from `/sys/kernel/config/tsm/report` before dropping root privileges) and wrap `UpstreamProvider(UpstreamLlama("http://127.0.0.1:8080", eos_ids=..., parallel=1, cache_prompt=False, erase_slot=True), identity.signer, identity.model_info)` inside `TeeEnclaveServer`. `TeeEnclaveServer.__init__` fails closed if `cache_prompt=False, erase_slot=True, parallel=1` is not set.
 
 ### 4. Client Verification (Zero Trust in the Reverse Proxy / Network)
 ```python
-from llmverify.tee import TeeVerifyingClient
+from llmverify.tee import SnpTcbVersion, TeeVerifyingClient, verify_sev_snp_cert_chain_and_signature
 from llmverify.sampling import SamplingSpec
 
 client = TeeVerifyingClient(
     "https://your-enclave-or-untrusted-proxy.example",
     expected_model_sha256="<sha256 of Qwen3-4B-Q4_K_M.gguf>",
     expected_snp_measurement_hex="<reproducible OVMF+kernel+initrd measurement>",
+    signature_verifier=lambda _t, q, _a: verify_sev_snp_cert_chain_and_signature(
+        q, vcek_pem, ask_pem, ark_pem,
+        expected_ark_sha256="<pinned AMD ARK SHA-256>",
+        min_tcb=SnpTcbVersion(bl_spl=3, tee_spl=0, snp_spl=14, ucode_spl=115),
+        crl_pem=amd_crl_pem,
+    ),
 )
-result = client.chat_completion(prompt_ids=[1, 2, 3], spec=SamplingSpec(temperature=0.0, seed=42), max_tokens=32)
+result = client.chat_completion(prompt_ids=[1, 2, 3], spec=SamplingSpec(mode="greedy", seed=42), max_tokens=32)
 assert result["attestation"].hardware_attested and result["attestation"].ok
 assert result["receipt_check"].ok
 ```
 
-*(For full silicon root-of-trust certificate chain validation in production, pass a `signature_verifier` callback validating AMD's ARK → ASK → VCEK ECDSA-P384 signature or Intel's DCAP PCK/TCB collateral against `raw_quote` and `aux_certs`.)*
+*(Note on browser WebCrypto: Python/CLI clients use ChaCha20-Poly1305 natively; for zero-dependency browser `crypto.subtle`, pair with AES-256-GCM or bundle a constant-time WASM ChaCha20-Poly1305 + RFC 8785 float serializer.)*
 
 ---
 

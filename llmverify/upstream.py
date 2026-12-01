@@ -22,9 +22,13 @@ from .sampling import COMMIT_K, SamplingSpec, choose
 class UpstreamLlama:
     """The parts of the engine interface the front end needs, served by llama-server's HTTP API."""
 
-    def __init__(self, base_url: str, eos_ids: Optional[Sequence[int]] = None, parallel: int = 4, timeout: float = 600):
+    def __init__(self, base_url: str, eos_ids: Optional[Sequence[int]] = None, parallel: int = 4, timeout: float = 600,
+                 cache_prompt: bool = True, erase_slot: bool = False):
         self.base, self.timeout = base_url.rstrip("/"), timeout
         self.native_generate = parallel  # how many requests the front end may hand over at once
+        self.cache_prompt = bool(cache_prompt)
+        self.erase_slot = bool(erase_slot)
+        self.ephemeral_kv_enforced = (not self.cache_prompt) and self.erase_slot and (parallel == 1)
         props = self.get("/props")
         self.meta = {"chat_template": props.get("chat_template", ""), "add_bos": False, "bos": -1}
         bos = props.get("bos_token")
@@ -53,11 +57,15 @@ class UpstreamLlama:
 
     def complete(self, prompt_ids: Sequence[int], spec: SamplingSpec, max_tokens: int, nonce: str):
         """Generated token ids and, per step, the top-20 [(id, logprob)] the server committed to."""
-        r = self.post("/completion", {
-            "prompt": [int(x) for x in prompt_ids], "n_predict": int(max_tokens), "stream": False,
-            "return_tokens": True, "cache_prompt": True, "stop": [],
-            "llmverify": {"key": nonce, "seed": spec.seed, "temperature": spec.temperature, "top_k": spec.top_k,
-                          "top_p": spec.top_p, "min_p": spec.min_p}})
+        try:
+            r = self.post("/completion", {
+                "prompt": [int(x) for x in prompt_ids], "n_predict": int(max_tokens), "stream": False,
+                "return_tokens": True, "cache_prompt": self.cache_prompt, "stop": [],
+                "llmverify": {"key": nonce, "seed": spec.seed, "temperature": spec.temperature, "top_k": spec.top_k,
+                              "top_p": spec.top_p, "min_p": spec.min_p}})
+        finally:
+            if self.erase_slot:
+                self.post("/slots/0?action=erase", {})
         steps = r.get("completion_probabilities") or []
         tokens = [int(s["id"]) for s in steps]
         if [int(t) for t in r.get("tokens", tokens)] != tokens:
