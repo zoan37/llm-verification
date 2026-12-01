@@ -28,8 +28,15 @@ class UpstreamLlama:
         self.native_generate = parallel  # how many requests the front end may hand over at once
         self.cache_prompt = bool(cache_prompt)
         self.erase_slot = bool(erase_slot)
-        self.ephemeral_kv_enforced = (not self.cache_prompt) and self.erase_slot and (parallel == 1)
+        self._slot_dirty = False
         props = self.get("/props")
+        self._total_slots = props.get("total_slots")
+        if self.erase_slot:
+            if self.cache_prompt or parallel != 1:
+                raise ValueError("erase_slot=True requires cache_prompt=False and parallel=1")
+            if self._total_slots != 1:
+                raise ValueError(f"erase_slot=True requires llama-server total_slots=1, got {self._total_slots!r}")
+            self._erase_slot_0()
         self.meta = {"chat_template": props.get("chat_template", ""), "add_bos": False, "bos": -1}
         bos = props.get("bos_token")
         if bos and props.get("add_bos_token", False):  # newer servers report it; otherwise templates add it
@@ -38,6 +45,16 @@ class UpstreamLlama:
             eos = props.get("eos_token")
             eos_ids = self.tokenize(eos, special=True)[:1] if eos else []
         self.eos_ids = [int(x) for x in eos_ids]
+
+    @property
+    def ephemeral_kv_enforced(self) -> bool:
+        return (not self.cache_prompt) and self.erase_slot and (self.native_generate == 1) and (self._total_slots == 1)
+
+    def _erase_slot_0(self) -> None:
+        resp = self.post("/slots/0?action=erase", {})
+        if not isinstance(resp, dict) or resp.get("id_slot") != 0:
+            raise RuntimeError(f"llama-server failed to confirm slot 0 erase: {resp!r}")
+        self._slot_dirty = False
 
     def post(self, path: str, body: dict) -> dict:
         req = urllib.request.Request(self.base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
@@ -57,15 +74,25 @@ class UpstreamLlama:
 
     def complete(self, prompt_ids: Sequence[int], spec: SamplingSpec, max_tokens: int, nonce: str):
         """Generated token ids and, per step, the top-20 [(id, logprob)] the server committed to."""
+        if self.erase_slot and self._slot_dirty:
+            # Fail-closed recovery: refuse inference if a prior dirty slot cannot be erased first
+            self._erase_slot_0()
+        body = {
+            "prompt": [int(x) for x in prompt_ids], "n_predict": int(max_tokens), "stream": False,
+            "return_tokens": True, "cache_prompt": self.cache_prompt, "stop": [],
+            "llmverify": {"key": nonce, "seed": spec.seed, "temperature": spec.temperature, "top_k": spec.top_k,
+                          "top_p": spec.top_p, "min_p": spec.min_p},
+        }
+        if self.erase_slot:
+            body["id_slot"] = 0
+            self._slot_dirty = True
         try:
-            r = self.post("/completion", {
-                "prompt": [int(x) for x in prompt_ids], "n_predict": int(max_tokens), "stream": False,
-                "return_tokens": True, "cache_prompt": self.cache_prompt, "stop": [],
-                "llmverify": {"key": nonce, "seed": spec.seed, "temperature": spec.temperature, "top_k": spec.top_k,
-                              "top_p": spec.top_p, "min_p": spec.min_p}})
+            r = self.post("/completion", body)
+            if self.erase_slot and r.get("id_slot", 0) != 0:
+                raise RuntimeError(f"llama-server used unexpected slot {r.get('id_slot')!r} instead of 0")
         finally:
             if self.erase_slot:
-                self.post("/slots/0?action=erase", {})
+                self._erase_slot_0()
         steps = r.get("completion_probabilities") or []
         tokens = [int(s["id"]) for s in steps]
         if [int(t) for t in r.get("tokens", tokens)] != tokens:
