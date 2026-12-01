@@ -1,0 +1,4096 @@
+{
+  "audit": "Audit #75 \u2014 Bittensor PoA Aura Fee-Sink Operator Clustering, Frontier EVM Precompiles Security Audit, and ColdkeySwap v2 Dispute Forensics",
+  "timestamp_utc": "2026-12-01T02:18:19Z",
+  "elapsed_seconds": 307.19,
+  "rpc_stats": {
+    "batches": 219,
+    "calls": 1511,
+    "retries": 0
+  },
+  "chain_snapshot": {
+    "network": "Finney mainnet",
+    "rpc_endpoint": "https://archive.chain.opentensor.ai:443",
+    "block_number": 9623924,
+    "block_hash": "0xd8b49b2bb60ec27ddab31f767f2c27b8422fbd7be9740627505149ccfacabe1c",
+    "spec_version": 497,
+    "total_networks": 132,
+    "subnet_limit": 160,
+    "sudo_key": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+    "tao_usd_oracle": 180.9764
+  },
+  "part1_poa_aura_fee_sink_audit": {
+    "block_author_from_aura_verified": true,
+    "authority_count_now": 20,
+    "authority_set_unchanged_30d": true,
+    "authority_set_unchanged_90d": true,
+    "authority_set_unchanged_180d": false,
+    "authority_set_overlap_180d": 0,
+    "identities_v2_set_count": 0,
+    "nonzero_nonce_authorities_count": 0,
+    "zero_nonce_authorities_count": 20,
+    "birth_origin_breakdown": {
+      "authored_block_fee_credit": 20
+    },
+    "historical_blocks": {
+      "t_30d": 9407924,
+      "t_90d": 8975924,
+      "t_180d": 8327924
+    },
+    "aggregate_balances": {
+      "now_tao": 6896.6075,
+      "now_usd": 1248122.95,
+      "t_30d_tao": 5031.2138,
+      "t_90d_tao": 1044.4437,
+      "t_180d_tao": 0.0,
+      "net_delta_30d_tao": 1865.3937,
+      "net_delta_90d_tao": 5852.1639,
+      "net_delta_180d_tao": 6896.6075
+    },
+    "passive_accrual_benchmark": {
+      "zero_spend_30d_count": 20,
+      "avg_per_authority_30d_tao": 93.2697,
+      "implied_20_auth_gross_30d_tao": 1865.3937,
+      "implied_20_auth_gross_30d_usd": 337592.17,
+      "zero_spend_90d_count": 20,
+      "avg_per_authority_90d_tao": 292.6082,
+      "implied_20_auth_gross_90d_tao": 5852.1639,
+      "implied_20_auth_gross_90d_usd": 1059103.34,
+      "zero_spend_180d_count": 20,
+      "avg_per_authority_180d_tao": 344.8304,
+      "implied_20_auth_gross_180d_tao": 6896.6075,
+      "implied_20_auth_gross_180d_usd": 1248122.95,
+      "implied_180d_withdrawals_tao": 0.0
+    },
+    "cashout_destination_sharing": {},
+    "birth_funder_sharing": {},
+    "distinct_clusters_count": 20,
+    "clusters": [
+      {
+        "cluster_id": 1,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 352.5424,
+        "aggregate_balance_usd": 63801.84,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6"
+        ],
+        "authority_nonces": {
+          "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6": 0
+        }
+      },
+      {
+        "cluster_id": 2,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 351.4875,
+        "aggregate_balance_usd": 63610.93,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3"
+        ],
+        "authority_nonces": {
+          "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3": 0
+        }
+      },
+      {
+        "cluster_id": 3,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 350.4231,
+        "aggregate_balance_usd": 63418.3,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS"
+        ],
+        "authority_nonces": {
+          "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS": 0
+        }
+      },
+      {
+        "cluster_id": 4,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 349.7923,
+        "aggregate_balance_usd": 63304.14,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM"
+        ],
+        "authority_nonces": {
+          "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM": 0
+        }
+      },
+      {
+        "cluster_id": 5,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 349.7093,
+        "aggregate_balance_usd": 63289.12,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj"
+        ],
+        "authority_nonces": {
+          "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj": 0
+        }
+      },
+      {
+        "cluster_id": 6,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 349.3345,
+        "aggregate_balance_usd": 63221.29,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5ERsyFZxk6BeztByYJ6yufe4fF8PosGvRMNpNouCsAgJ9xcT"
+        ],
+        "authority_nonces": {
+          "5ERsyFZxk6BeztByYJ6yufe4fF8PosGvRMNpNouCsAgJ9xcT": 0
+        }
+      },
+      {
+        "cluster_id": 7,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 349.2427,
+        "aggregate_balance_usd": 63204.67,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5H1W9iDbiEzvbP97VHWFerjsQUpKx1dARLXczdBpqQKc2ZAa"
+        ],
+        "authority_nonces": {
+          "5H1W9iDbiEzvbP97VHWFerjsQUpKx1dARLXczdBpqQKc2ZAa": 0
+        }
+      },
+      {
+        "cluster_id": 8,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 345.2953,
+        "aggregate_balance_usd": 62490.29,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5GHtTroZhAxDFaEKR8HAdQRfvzdwqSr3YkbPvAi3hLktSxsN"
+        ],
+        "authority_nonces": {
+          "5GHtTroZhAxDFaEKR8HAdQRfvzdwqSr3YkbPvAi3hLktSxsN": 0
+        }
+      },
+      {
+        "cluster_id": 9,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 345.0613,
+        "aggregate_balance_usd": 62447.94,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5DZpHNGg8CxswBhQHyx1cSRQMwpAjzyDcz4omk6ZYCURyde8"
+        ],
+        "authority_nonces": {
+          "5DZpHNGg8CxswBhQHyx1cSRQMwpAjzyDcz4omk6ZYCURyde8": 0
+        }
+      },
+      {
+        "cluster_id": 10,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 344.8967,
+        "aggregate_balance_usd": 62418.15,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5EPBWhqtjX55npspRCPD3R9sNkm3agWJdaTjBjH6a27RwGnH"
+        ],
+        "authority_nonces": {
+          "5EPBWhqtjX55npspRCPD3R9sNkm3agWJdaTjBjH6a27RwGnH": 0
+        }
+      },
+      {
+        "cluster_id": 11,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 344.8369,
+        "aggregate_balance_usd": 62407.33,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5CDjMevVJ9qndrCKqagcUnsAoi5mNsFEZHDkvNWDaqiLSAAq"
+        ],
+        "authority_nonces": {
+          "5CDjMevVJ9qndrCKqagcUnsAoi5mNsFEZHDkvNWDaqiLSAAq": 0
+        }
+      },
+      {
+        "cluster_id": 12,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 344.0772,
+        "aggregate_balance_usd": 62269.84,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5Dvuo8ooQvgswyExvhJvutiwHTqrGRANVeJ6Kse7BW7xk8TJ"
+        ],
+        "authority_nonces": {
+          "5Dvuo8ooQvgswyExvhJvutiwHTqrGRANVeJ6Kse7BW7xk8TJ": 0
+        }
+      },
+      {
+        "cluster_id": 13,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 341.7709,
+        "aggregate_balance_usd": 61852.45,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5EDGNWS7F4xn7ivsb1eHvKFNtgkkNvyDWuZCJkGPwHWsGk9P"
+        ],
+        "authority_nonces": {
+          "5EDGNWS7F4xn7ivsb1eHvKFNtgkkNvyDWuZCJkGPwHWsGk9P": 0
+        }
+      },
+      {
+        "cluster_id": 14,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 341.7296,
+        "aggregate_balance_usd": 61844.98,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5FsGx1q3Z4BZW64MfG1MWbuXP8MBgFcgck7wuTp6yqxTyv9D"
+        ],
+        "authority_nonces": {
+          "5FsGx1q3Z4BZW64MfG1MWbuXP8MBgFcgck7wuTp6yqxTyv9D": 0
+        }
+      },
+      {
+        "cluster_id": 15,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 341.397,
+        "aggregate_balance_usd": 61784.79,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5FWLR3LePPvKp4dWQ94g41FFPbqj7LJQ5aSogVLDcAxqms6m"
+        ],
+        "authority_nonces": {
+          "5FWLR3LePPvKp4dWQ94g41FFPbqj7LJQ5aSogVLDcAxqms6m": 0
+        }
+      },
+      {
+        "cluster_id": 16,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 340.6304,
+        "aggregate_balance_usd": 61646.05,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5DcSo5rTHSB7N6YawzPafWRbsFBFL8JEoLRk3DhcS9un5Dbn"
+        ],
+        "authority_nonces": {
+          "5DcSo5rTHSB7N6YawzPafWRbsFBFL8JEoLRk3DhcS9un5Dbn": 0
+        }
+      },
+      {
+        "cluster_id": 17,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 338.908,
+        "aggregate_balance_usd": 61334.34,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5DWi2VuzGz1QrtDcvveur8yDxfvtHFarAmjzqZUrnj1WMwM5"
+        ],
+        "authority_nonces": {
+          "5DWi2VuzGz1QrtDcvveur8yDxfvtHFarAmjzqZUrnj1WMwM5": 0
+        }
+      },
+      {
+        "cluster_id": 18,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 338.657,
+        "aggregate_balance_usd": 61288.91,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5Hajnr2huwPfurD4nhJw2Baug4BfK3Z6NWr83SJH7nvMSz34"
+        ],
+        "authority_nonces": {
+          "5Hajnr2huwPfurD4nhJw2Baug4BfK3Z6NWr83SJH7nvMSz34": 0
+        }
+      },
+      {
+        "cluster_id": 19,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 338.4567,
+        "aggregate_balance_usd": 61252.66,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5HTbKV9xvk5H1DgHpnHKCmzqvckNGgTnGa4MUaG2b2vw28VS"
+        ],
+        "authority_nonces": {
+          "5HTbKV9xvk5H1DgHpnHKCmzqvckNGgTnGa4MUaG2b2vw28VS": 0
+        }
+      },
+      {
+        "cluster_id": 20,
+        "authority_count": 1,
+        "pct_of_20_poa_set": 5.0,
+        "aggregate_balance_tao": 338.3589,
+        "aggregate_balance_usd": 61234.96,
+        "shared_cashout_destinations": [],
+        "shared_birth_funders": [],
+        "authorities": [
+          "5FFVBixHWLUBha3ryDTKybWe35i9dLSrnTcmZ6PbWzNxc78D"
+        ],
+        "authority_nonces": {
+          "5FFVBixHWLUBha3ryDTKybWe35i9dLSrnTcmZ6PbWzNxc78D": 0
+        }
+      }
+    ],
+    "related_account_profiles": {},
+    "prior_t180d_aura_set_forensics": {
+      "first_block_with_new_authority": 8867015,
+      "rotation_age_days": 105.13,
+      "rotation_block_signed_extrinsics": [
+        {
+          "extrinsic_index": 3,
+          "signer": "5EFPftBRyABQfdZNFRjFZkxBuvHU1kDXSsrBbTV3YYybWSL1",
+          "pallet": "SubtensorModule",
+          "call": "call_118",
+          "call_details": {
+            "pallet_id": 7,
+            "call_id": 118,
+            "pallet": "SubtensorModule",
+            "call": "call_118"
+          }
+        },
+        {
+          "extrinsic_index": 5,
+          "signer": "5H9ABR2Z4hvFkZycn3DuUfWvRYUAQXXu46uHgLFaNZ1ZL9dd",
+          "pallet": "SubtensorModule",
+          "call": "call_119",
+          "call_details": {
+            "pallet_id": 7,
+            "call_id": 119,
+            "pallet": "SubtensorModule",
+            "call": "call_119"
+          }
+        },
+        {
+          "extrinsic_index": 6,
+          "signer": "5H9ABR2Z4hvFkZycn3DuUfWvRYUAQXXu46uHgLFaNZ1ZL9dd",
+          "pallet": "SubtensorModule",
+          "call": "call_119",
+          "call_details": {
+            "pallet_id": 7,
+            "call_id": 119,
+            "pallet": "SubtensorModule",
+            "call": "call_119"
+          }
+        },
+        {
+          "extrinsic_index": 8,
+          "signer": "5DXCJuHu5uwFPT3wZHHP4WGSxq3ynQq6x3inAKmgZgHNMRr5",
+          "pallet": "SubtensorModule",
+          "call": "call_119",
+          "call_details": {
+            "pallet_id": 7,
+            "call_id": 119,
+            "pallet": "SubtensorModule",
+            "call": "call_119"
+          }
+        },
+        {
+          "extrinsic_index": 9,
+          "signer": "5C4kYrcC2S6s58YRMBm8Qeb7hUtmSRss9sQVhvA5YvS5f2aP",
+          "pallet": "Commitments",
+          "call": "call_0",
+          "call_details": {
+            "pallet_id": 18,
+            "call_id": 0,
+            "pallet": "Commitments",
+            "call": "call_0"
+          }
+        },
+        {
+          "extrinsic_index": 10,
+          "signer": "5HYNhRxJiubTYTMtandYkgDvpiU1ZjBM5wxpb8tX8n21RiH1",
+          "pallet": "SubtensorModule",
+          "call": "add_stake_limit",
+          "call_details": {
+            "pallet_id": 7,
+            "call_id": 88,
+            "pallet": "SubtensorModule",
+            "call": "add_stake_limit",
+            "hotkey": "5DXdHixxtCvoa6GHKs2Jgrdzc61882Ftx1zN2sYFQuwgL1S1",
+            "netuid": 0,
+            "amount_tao_or_alpha": 1.45
+          }
+        },
+        {
+          "extrinsic_index": 11,
+          "signer": "5FevFjov8435t5XC2MUSRpFYxtthE8pZy1toHpgAAia3ZphG",
+          "pallet": "Multisig",
+          "call": "call_1",
+          "call_details": {
+            "pallet_id": 13,
+            "call_id": 1,
+            "pallet": "Multisig",
+            "call": "call_1"
+          }
+        },
+        {
+          "extrinsic_index": 12,
+          "signer": "5Ew3RCEpTDnigdxpJ5uqiKMSFUNKY9ic8Dk1QMCio1YVHfNT",
+          "pallet": "SubtensorModule",
+          "call": "call_118",
+          "call_details": {
+            "pallet_id": 7,
+            "call_id": 118,
+            "pallet": "SubtensorModule",
+            "call": "call_118"
+          }
+        }
+      ],
+      "prior_count": 20,
+      "prior_aggregate_now_tao": 96.8796,
+      "prior_aggregate_now_usd": 17532.91,
+      "prior_aggregate_t180d_tao": 220.398,
+      "prior_nonzero_nonce_count": 20,
+      "prior_identities_v2_set_count": 0,
+      "prior_distinct_clusters_count": 1,
+      "prior_clusters": [
+        {
+          "cluster_id": 1,
+          "authority_count": 20,
+          "pct_of_20_poa_set": 100.0,
+          "shared_proxy_controllers": [
+            "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo"
+          ],
+          "shared_cashout_destinations": [
+            "5E9Z91omfkQc7e9AGucNXG9W7Ra66HwHQr3JhyKpkNatwFbN",
+            "5GYaYaNbctddLvDCWEJFV6gaEmogokKJMiyFLtnbyLJeCMnx"
+          ],
+          "authorities": [
+            "5EJUcFbe74FDQwPsZDbRVpdDxVZQQxjoGZA9ayJqJTbcRrGf",
+            "5H5oVSbQxDSw1TohAvLvp9CTAua6PN4yHme19UrG4c1ojS8J",
+            "5CfBazEwCAsmscGj1J9rhXess9ZXZ5qYcuZvFWii9sxT977v",
+            "5HZDvVFWH3ifx1Sx8Uaaa7oiT6U4fAKrR3LKy9r1zFnptc1z",
+            "5H3v2VfQmsAAgj63EDaB1ZWmruTHHkJ4kci5wkt6SwMi2VW1",
+            "5CPhKdvHmMqRmMUrpFnvLc6GUcduVwpNHsPPEhnYQ7QXjPdz",
+            "5DZTjVhqVjHyhXLhommE4jqY9w1hJEKNQWJ8p6QnUWghRYS1",
+            "5ETyBUhi3uVCzsk4gyTmtf41nheH7wALqQQxbUkmRPNqEMGS",
+            "5DUSt6KiZWxA3tsiFkv3xYSNuox6PCfhyvqqM9x7N5kuHV2S",
+            "5GgsDz9yixsdHxFu52SN37f6TrUtU2RwmGJejbHVmN1ERXL4",
+            "5HjhkCMa89QJbFULs8WPZBgVg8kMq5qdX1nx7CnQpZgoyKAN",
+            "5F257gHitacwDGvYm2Xm7dBE882auTU8wraG6w4T3r63wh9V",
+            "5CtGLbiHWs6XVgNi9nW7oqSP4D4JMot7yHYuFokidZzAP6ny",
+            "5DeVtxyiniPzoHo4iQiLhGfhED6RP3V73B5nGSYWr5Mgt82c",
+            "5GF4a6pQ8TQuPhdkKqugzrZSW7YnpQtB4ihouKGZsVMwoTn6",
+            "5DAC8Did2NgeVfZeNmEfZuU6t7UseJNf9J68XTvhLf5yCsBZ",
+            "5FmxaYznqMqiorPHQgKoRQgEHN7ud4yKsJWr6FvXuS6FS6be",
+            "5GNAkfKYmFbVRAYm1tPr1yG6bHCapaY7WKRmzkEdendDXj1j",
+            "5GYk3B38R9F2TEcWoqCLojqPwx6AA1TsD3EovoTgggyRdzki",
+            "5D7fthS7zBDhwi2u2JYd74t7FpQuseDkUkTuaLZoenXNpXPK"
+          ]
+        }
+      ],
+      "prior_proxy_controller_sharing": {
+        "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo": [
+          "5CPhKdvHmMqRmMUrpFnvLc6GUcduVwpNHsPPEhnYQ7QXjPdz",
+          "5CfBazEwCAsmscGj1J9rhXess9ZXZ5qYcuZvFWii9sxT977v",
+          "5CtGLbiHWs6XVgNi9nW7oqSP4D4JMot7yHYuFokidZzAP6ny",
+          "5D7fthS7zBDhwi2u2JYd74t7FpQuseDkUkTuaLZoenXNpXPK",
+          "5DAC8Did2NgeVfZeNmEfZuU6t7UseJNf9J68XTvhLf5yCsBZ",
+          "5DUSt6KiZWxA3tsiFkv3xYSNuox6PCfhyvqqM9x7N5kuHV2S",
+          "5DZTjVhqVjHyhXLhommE4jqY9w1hJEKNQWJ8p6QnUWghRYS1",
+          "5DeVtxyiniPzoHo4iQiLhGfhED6RP3V73B5nGSYWr5Mgt82c",
+          "5EJUcFbe74FDQwPsZDbRVpdDxVZQQxjoGZA9ayJqJTbcRrGf",
+          "5ETyBUhi3uVCzsk4gyTmtf41nheH7wALqQQxbUkmRPNqEMGS",
+          "5F257gHitacwDGvYm2Xm7dBE882auTU8wraG6w4T3r63wh9V",
+          "5FmxaYznqMqiorPHQgKoRQgEHN7ud4yKsJWr6FvXuS6FS6be",
+          "5GF4a6pQ8TQuPhdkKqugzrZSW7YnpQtB4ihouKGZsVMwoTn6",
+          "5GNAkfKYmFbVRAYm1tPr1yG6bHCapaY7WKRmzkEdendDXj1j",
+          "5GYk3B38R9F2TEcWoqCLojqPwx6AA1TsD3EovoTgggyRdzki",
+          "5GgsDz9yixsdHxFu52SN37f6TrUtU2RwmGJejbHVmN1ERXL4",
+          "5H3v2VfQmsAAgj63EDaB1ZWmruTHHkJ4kci5wkt6SwMi2VW1",
+          "5H5oVSbQxDSw1TohAvLvp9CTAua6PN4yHme19UrG4c1ojS8J",
+          "5HZDvVFWH3ifx1Sx8Uaaa7oiT6U4fAKrR3LKy9r1zFnptc1z",
+          "5HjhkCMa89QJbFULs8WPZBgVg8kMq5qdX1nx7CnQpZgoyKAN"
+        ]
+      },
+      "prior_cashout_destination_sharing": {
+        "5E9Z91omfkQc7e9AGucNXG9W7Ra66HwHQr3JhyKpkNatwFbN": [
+          "5DZTjVhqVjHyhXLhommE4jqY9w1hJEKNQWJ8p6QnUWghRYS1"
+        ],
+        "5GYaYaNbctddLvDCWEJFV6gaEmogokKJMiyFLtnbyLJeCMnx": [
+          "5EJUcFbe74FDQwPsZDbRVpdDxVZQQxjoGZA9ayJqJTbcRrGf"
+        ]
+      },
+      "post_rotation_proxy_sweep_sample": {
+        "block": 8867892,
+        "extrinsic_index": 23,
+        "proxy_controller": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+        "real_authority": "5EJUcFbe74FDQwPsZDbRVpdDxVZQQxjoGZA9ayJqJTbcRrGf",
+        "sweep_destination": "5GYaYaNbctddLvDCWEJFV6gaEmogokKJMiyFLtnbyLJeCMnx",
+        "amount_tao": 3.098607,
+        "inner_call": {
+          "pallet_id": 5,
+          "call_id": 3,
+          "pallet": "Balances",
+          "call": "transfer_keep_alive",
+          "dest": "5GYaYaNbctddLvDCWEJFV6gaEmogokKJMiyFLtnbyLJeCMnx",
+          "amount_tao": 3.098607
+        }
+      },
+      "prior_related_account_profiles": {
+        "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo": {
+          "ss58": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+          "authorities_granting_proxy": 20,
+          "authorities_cashing_out_here": 0,
+          "identity_v2": null,
+          "current_balance_tao": 0.01,
+          "current_nonce": 2700
+        },
+        "5E9Z91omfkQc7e9AGucNXG9W7Ra66HwHQr3JhyKpkNatwFbN": {
+          "ss58": "5E9Z91omfkQc7e9AGucNXG9W7Ra66HwHQr3JhyKpkNatwFbN",
+          "authorities_granting_proxy": 0,
+          "authorities_cashing_out_here": 1,
+          "identity_v2": null,
+          "current_balance_tao": 0.0,
+          "current_nonce": 5
+        },
+        "5GYaYaNbctddLvDCWEJFV6gaEmogokKJMiyFLtnbyLJeCMnx": {
+          "ss58": "5GYaYaNbctddLvDCWEJFV6gaEmogokKJMiyFLtnbyLJeCMnx",
+          "authorities_granting_proxy": 0,
+          "authorities_cashing_out_here": 1,
+          "identity_v2": null,
+          "current_balance_tao": 0.902711,
+          "current_nonce": 27
+        }
+      },
+      "prior_authorities": [
+        {
+          "index_t180d": 0,
+          "ss58": "5EJUcFbe74FDQwPsZDbRVpdDxVZQQxjoGZA9ayJqJTbcRrGf",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35879,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35879,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10564451296,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.657451
+          },
+          "latest_outgoing_tx": {
+            "block": 7831929,
+            "age_days": 248.89,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 15,
+                "nonce": 35878,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 1,
+          "ss58": "5H5oVSbQxDSw1TohAvLvp9CTAua6PN4yHme19UrG4c1ojS8J",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35955,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35955,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 11459255972,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.552256
+          },
+          "latest_outgoing_tx": {
+            "block": 7832184,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 18,
+                "nonce": 35954,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 2,
+          "ss58": "5CfBazEwCAsmscGj1J9rhXess9ZXZ5qYcuZvFWii9sxT977v",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35956,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35956,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 11215345538,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.308346
+          },
+          "latest_outgoing_tx": {
+            "block": 7832190,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 18,
+                "nonce": 35955,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 3,
+          "ss58": "5HZDvVFWH3ifx1Sx8Uaaa7oiT6U4fAKrR3LKy9r1zFnptc1z",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35962,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35962,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10795746632,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.888747
+          },
+          "latest_outgoing_tx": {
+            "block": 7832196,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 19,
+                "nonce": 35961,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 4,
+          "ss58": "5H3v2VfQmsAAgj63EDaB1ZWmruTHHkJ4kci5wkt6SwMi2VW1",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35936,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35936,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 11448976387,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.541976
+          },
+          "latest_outgoing_tx": {
+            "block": 7832202,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 24,
+                "nonce": 35935,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 5,
+          "ss58": "5CPhKdvHmMqRmMUrpFnvLc6GUcduVwpNHsPPEhnYQ7QXjPdz",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35968,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35968,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10521145059,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.614145
+          },
+          "latest_outgoing_tx": {
+            "block": 7832208,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 20,
+                "nonce": 35967,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 6,
+          "ss58": "5DZTjVhqVjHyhXLhommE4jqY9w1hJEKNQWJ8p6QnUWghRYS1",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35967,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 500,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 0.093
+          },
+          "t_180d": {
+            "nonce": 35965,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 11033190830,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.126191
+          },
+          "latest_outgoing_tx": {
+            "block": 9226161,
+            "age_days": 55.24,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 2,
+                "nonce": 35966,
+                "pallet": "Balances",
+                "call": "transfer_all",
+                "call_details": {
+                  "pallet_id": 5,
+                  "call_id": 4,
+                  "pallet": "Balances",
+                  "call": "transfer_all",
+                  "dest": "5E9Z91omfkQc7e9AGucNXG9W7Ra66HwHQr3JhyKpkNatwFbN",
+                  "keep_alive": true
+                },
+                "extracted_targets": [
+                  {
+                    "dest": "5E9Z91omfkQc7e9AGucNXG9W7Ra66HwHQr3JhyKpkNatwFbN",
+                    "amount_tao": null,
+                    "via": "Balances::transfer_all"
+                  }
+                ]
+              }
+            ]
+          },
+          "historical_proxy_grant": {
+            "block": 7832214,
+            "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+            "call": "Proxy::set_real_pays_fee"
+          }
+        },
+        {
+          "index_t180d": 7,
+          "ss58": "5ETyBUhi3uVCzsk4gyTmtf41nheH7wALqQQxbUkmRPNqEMGS",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35955,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35955,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 12090531740,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 12.183532
+          },
+          "latest_outgoing_tx": {
+            "block": 7832220,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 21,
+                "nonce": 35954,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 8,
+          "ss58": "5DUSt6KiZWxA3tsiFkv3xYSNuox6PCfhyvqqM9x7N5kuHV2S",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35961,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35961,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 11982808362,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 12.075808
+          },
+          "latest_outgoing_tx": {
+            "block": 7832226,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 23,
+                "nonce": 35960,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 9,
+          "ss58": "5GgsDz9yixsdHxFu52SN37f6TrUtU2RwmGJejbHVmN1ERXL4",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35956,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35956,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10960753669,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.053754
+          },
+          "latest_outgoing_tx": {
+            "block": 7832232,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 16,
+                "nonce": 35955,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 10,
+          "ss58": "5HjhkCMa89QJbFULs8WPZBgVg8kMq5qdX1nx7CnQpZgoyKAN",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35968,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35968,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10840821594,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.933822
+          },
+          "latest_outgoing_tx": {
+            "block": 7832238,
+            "age_days": 248.85,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 13,
+                "nonce": 35967,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 11,
+          "ss58": "5F257gHitacwDGvYm2Xm7dBE882auTU8wraG6w4T3r63wh9V",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35962,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35962,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10458610688,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.551611
+          },
+          "latest_outgoing_tx": {
+            "block": 7832244,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 14,
+                "nonce": 35961,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 12,
+          "ss58": "5CtGLbiHWs6XVgNi9nW7oqSP4D4JMot7yHYuFokidZzAP6ny",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35954,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35954,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10990718004,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.083718
+          },
+          "latest_outgoing_tx": {
+            "block": 7832250,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 23,
+                "nonce": 35953,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 13,
+          "ss58": "5DeVtxyiniPzoHo4iQiLhGfhED6RP3V73B5nGSYWr5Mgt82c",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35958,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35958,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10597207079,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.690207
+          },
+          "latest_outgoing_tx": {
+            "block": 7832256,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 19,
+                "nonce": 35957,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 14,
+          "ss58": "5GF4a6pQ8TQuPhdkKqugzrZSW7YnpQtB4ihouKGZsVMwoTn6",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35958,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35958,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10931688824,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.024689
+          },
+          "latest_outgoing_tx": {
+            "block": 7832262,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 12,
+                "nonce": 35957,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 15,
+          "ss58": "5DAC8Did2NgeVfZeNmEfZuU6t7UseJNf9J68XTvhLf5yCsBZ",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35952,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35952,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 9944869857,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.03787
+          },
+          "latest_outgoing_tx": {
+            "block": 7832268,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 15,
+                "nonce": 35951,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 16,
+          "ss58": "5FmxaYznqMqiorPHQgKoRQgEHN7ud4yKsJWr6FvXuS6FS6be",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35957,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35957,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10286725546,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.379726
+          },
+          "latest_outgoing_tx": {
+            "block": 7832274,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 18,
+                "nonce": 35956,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 17,
+          "ss58": "5GNAkfKYmFbVRAYm1tPr1yG6bHCapaY7WKRmzkEdendDXj1j",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35961,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35961,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10904540685,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.997541
+          },
+          "latest_outgoing_tx": {
+            "block": 7832280,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 17,
+                "nonce": 35960,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 18,
+          "ss58": "5GYk3B38R9F2TEcWoqCLojqPwx6AA1TsD3EovoTgggyRdzki",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35954,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35954,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10548166142,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 10.641166
+          },
+          "latest_outgoing_tx": {
+            "block": 7832286,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 17,
+                "nonce": 35953,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "index_t180d": 19,
+          "ss58": "5D7fthS7zBDhwi2u2JYd74t7FpQuseDkUkTuaLZoenXNpXPK",
+          "identity_v2": null,
+          "now": {
+            "nonce": 35941,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 5001030000,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 5.09403
+          },
+          "t_180d": {
+            "nonce": 35941,
+            "consumers": 1,
+            "providers": 1,
+            "sufficients": 0,
+            "free_rao": 10962396731,
+            "reserved_rao": 93000000,
+            "frozen_rao": 0,
+            "total_tao": 11.055397
+          },
+          "latest_outgoing_tx": {
+            "block": 7832292,
+            "age_days": 248.84,
+            "matched_extrinsics": [
+              {
+                "extrinsic_index": 18,
+                "nonce": 35940,
+                "pallet": "Proxy",
+                "call": "set_real_pays_fee",
+                "call_details": {
+                  "pallet_id": 16,
+                  "call_id": 11,
+                  "pallet": "Proxy",
+                  "call": "set_real_pays_fee",
+                  "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                  "pays_fee": true
+                },
+                "extracted_targets": [
+                  {
+                    "delegate": "5C8M6nXLgFzsK68XnyJ4DSDrkcsESqWdsDjxKLYs3r5wTZbo",
+                    "pays_fee": true,
+                    "via": "Proxy::set_real_pays_fee"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "authorities": [
+      {
+        "index": 0,
+        "ss58": "5H1W9iDbiEzvbP97VHWFerjsQUpKx1dARLXczdBpqQKc2ZAa",
+        "pubkey_hex": "0xdabc064c6e5cc3a0cedcf261c01fafbab51e2bc2cb4406ba2c6c642e086ff52a",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 349242681678,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 349.242682
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 257195797208,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 257.195797
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 55620379887,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 55.62038
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 92.046885,
+        "net_tao_delta_90d": 293.622302,
+        "net_tao_delta_180d": 349.242682,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867050,
+          "age_days": 105.12,
+          "birth_balance_tao": 0.017397,
+          "birth_nonce": 0,
+          "aura_slot": 148916780,
+          "block_author_at_birth": "5H1W9iDbiEzvbP97VHWFerjsQUpKx1dARLXczdBpqQKc2ZAa",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 1,
+        "ss58": "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3",
+        "pubkey_hex": "0x8c2993efeca89c5de543a908f1e71b5f1c2be45e1701021cc57f840d82a2f702",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 351487455020,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 351.487455
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 253504318325,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 253.504318
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51563407472,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.563407
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 97.983137,
+        "net_tao_delta_90d": 299.924048,
+        "net_tao_delta_180d": 351.487455,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867051,
+          "age_days": 105.12,
+          "birth_balance_tao": 0.061089,
+          "birth_nonce": 0,
+          "aura_slot": 148916781,
+          "block_author_at_birth": "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 2,
+        "ss58": "5GHtTroZhAxDFaEKR8HAdQRfvzdwqSr3YkbPvAi3hLktSxsN",
+        "pubkey_hex": "0xbafed45bea146e871cfa990fba657a349eb816e77f76e211c3d7bfb1926baa22",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 345295304179,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 345.295304
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 254040679905,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 254.04068
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 52178851030,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 52.178851
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 91.254624,
+        "net_tao_delta_90d": 293.116453,
+        "net_tao_delta_180d": 345.295304,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867032,
+          "age_days": 105.12,
+          "birth_balance_tao": 7.3e-05,
+          "birth_nonce": 0,
+          "aura_slot": 148916762,
+          "block_author_at_birth": "5GHtTroZhAxDFaEKR8HAdQRfvzdwqSr3YkbPvAi3hLktSxsN",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 3,
+        "ss58": "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj",
+        "pubkey_hex": "0x34be319e058fc1dd864c3e9e2722e0e6748eb9b0bc5885b60142cfbabcbb2c74",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 349709261867,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 349.709262
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 250157786016,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 250.157786
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51987646493,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.987646
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 99.551476,
+        "net_tao_delta_90d": 297.721616,
+        "net_tao_delta_180d": 349.709262,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867053,
+          "age_days": 105.12,
+          "birth_balance_tao": 0.103566,
+          "birth_nonce": 0,
+          "aura_slot": 148916783,
+          "block_author_at_birth": "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 4,
+        "ss58": "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS",
+        "pubkey_hex": "0x8caf0abca3bcc146d5223cf123759ba35a71ce0d020eedee53724c0e1572203a",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 350423116333,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 350.423116
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 255293379840,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 255.29338
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 54628259957,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 54.62826
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 95.129736,
+        "net_tao_delta_90d": 295.794856,
+        "net_tao_delta_180d": 350.423116,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867054,
+          "age_days": 105.12,
+          "birth_balance_tao": 0.066382,
+          "birth_nonce": 0,
+          "aura_slot": 148916784,
+          "block_author_at_birth": "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 5,
+        "ss58": "5HTbKV9xvk5H1DgHpnHKCmzqvckNGgTnGa4MUaG2b2vw28VS",
+        "pubkey_hex": "0xeea1cdcf2cfe4947c8b39af0cf97ae2d548e693ffee2b09e3d246075ef667274",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 338456685108,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 338.456685
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 245983325017,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 245.983325
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51733959008,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.733959
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 92.47336,
+        "net_tao_delta_90d": 286.722726,
+        "net_tao_delta_180d": 338.456685,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867355,
+          "age_days": 105.08,
+          "birth_balance_tao": 6.3e-05,
+          "birth_nonce": 0,
+          "aura_slot": 148917085,
+          "block_author_at_birth": "5HTbKV9xvk5H1DgHpnHKCmzqvckNGgTnGa4MUaG2b2vw28VS",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 6,
+        "ss58": "5FWLR3LePPvKp4dWQ94g41FFPbqj7LJQ5aSogVLDcAxqms6m",
+        "pubkey_hex": "0x9840e6b1f55dedad1c2b385b0978902bbed1007e5d4490767ffb022eb8341125",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 341397033287,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 341.397033
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 247026779768,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 247.02678
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51531659004,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.531659
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 94.370253,
+        "net_tao_delta_90d": 289.865374,
+        "net_tao_delta_180d": 341.397033,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867356,
+          "age_days": 105.08,
+          "birth_balance_tao": 4e-05,
+          "birth_nonce": 0,
+          "aura_slot": 148917086,
+          "block_author_at_birth": "5FWLR3LePPvKp4dWQ94g41FFPbqj7LJQ5aSogVLDcAxqms6m",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 7,
+        "ss58": "5EDGNWS7F4xn7ivsb1eHvKFNtgkkNvyDWuZCJkGPwHWsGk9P",
+        "pubkey_hex": "0x5effe234def96ddbea1c4d4d67850b6c57808967d5b066358ed263a5471ff232",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 341770890167,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 341.77089
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 250066059740,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 250.06606
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51491610113,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.49161
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 91.70483,
+        "net_tao_delta_90d": 290.27928,
+        "net_tao_delta_180d": 341.77089,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867357,
+          "age_days": 105.08,
+          "birth_balance_tao": 0.001051,
+          "birth_nonce": 0,
+          "aura_slot": 148917087,
+          "block_author_at_birth": "5EDGNWS7F4xn7ivsb1eHvKFNtgkkNvyDWuZCJkGPwHWsGk9P",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 8,
+        "ss58": "5ERsyFZxk6BeztByYJ6yufe4fF8PosGvRMNpNouCsAgJ9xcT",
+        "pubkey_hex": "0x689eaa5d627b821b760b23269f509921ad5da8c32ed5722bbccccf2e66e36f55",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 349334474842,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 349.334475
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 253998877731,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 253.998878
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 54972851667,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 54.972852
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 95.335597,
+        "net_tao_delta_90d": 294.361623,
+        "net_tao_delta_180d": 349.334475,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867358,
+          "age_days": 105.08,
+          "birth_balance_tao": 0.013078,
+          "birth_nonce": 0,
+          "aura_slot": 148917088,
+          "block_author_at_birth": "5ERsyFZxk6BeztByYJ6yufe4fF8PosGvRMNpNouCsAgJ9xcT",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 9,
+        "ss58": "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6",
+        "pubkey_hex": "0xecf82af34921ec7e61e72ffac388fc16dd39470fbfe6fa2a43d379e42a837d59",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 352542362549,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 352.542363
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 256976805051,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 256.976805
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51548751321,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.548751
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 95.565558,
+        "net_tao_delta_90d": 300.993612,
+        "net_tao_delta_180d": 352.542363,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867359,
+          "age_days": 105.08,
+          "birth_balance_tao": 5e-06,
+          "birth_nonce": 0,
+          "aura_slot": 148917089,
+          "block_author_at_birth": "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 10,
+        "ss58": "5DcSo5rTHSB7N6YawzPafWRbsFBFL8JEoLRk3DhcS9un5Dbn",
+        "pubkey_hex": "0x44716244c29353b6bca0edeb8dd114f27e0e14471bedc9e8060c7b801f57f344",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 340630365542,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 340.630366
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 250467207559,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 250.467208
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51587446063,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.587446
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 90.163158,
+        "net_tao_delta_90d": 289.04292,
+        "net_tao_delta_180d": 340.630366,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867460,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.000687,
+          "birth_nonce": 0,
+          "aura_slot": 148917190,
+          "block_author_at_birth": "5DcSo5rTHSB7N6YawzPafWRbsFBFL8JEoLRk3DhcS9un5Dbn",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 11,
+        "ss58": "5FFVBixHWLUBha3ryDTKybWe35i9dLSrnTcmZ6PbWzNxc78D",
+        "pubkey_hex": "0x8cedbe6e90299446c8d03babe22b7e0e2b7689431170dd64da52eb96a0d06f7f",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 338358930143,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 338.35893
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 247021641019,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 247.021641
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 50002395185,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 50.002395
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 91.337289,
+        "net_tao_delta_90d": 288.356535,
+        "net_tao_delta_180d": 338.35893,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867481,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.018441,
+          "birth_nonce": 0,
+          "aura_slot": 148917211,
+          "block_author_at_birth": "5FFVBixHWLUBha3ryDTKybWe35i9dLSrnTcmZ6PbWzNxc78D",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 12,
+        "ss58": "5Hajnr2huwPfurD4nhJw2Baug4BfK3Z6NWr83SJH7nvMSz34",
+        "pubkey_hex": "0xf4150a46300dd97e3a11c084c54f7ca0fddc20acfa0c45dd70396a0eed2c3c09",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 338656952603,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 338.656953
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 251208237403,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 251.208237
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 52521302304,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 52.521302
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 87.448716,
+        "net_tao_delta_90d": 286.135651,
+        "net_tao_delta_180d": 338.656953,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867482,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.001027,
+          "birth_nonce": 0,
+          "aura_slot": 148917212,
+          "block_author_at_birth": "5Hajnr2huwPfurD4nhJw2Baug4BfK3Z6NWr83SJH7nvMSz34",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 13,
+        "ss58": "5FsGx1q3Z4BZW64MfG1MWbuXP8MBgFcgck7wuTp6yqxTyv9D",
+        "pubkey_hex": "0xa839631d0fabea178ee72ce38c1324bfcb5c1bfad509eb4e25356477cee7db46",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 341729576961,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 341.729577
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 246172100080,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 246.1721
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 49587887000,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 49.587887
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 95.557477,
+        "net_tao_delta_90d": 292.14169,
+        "net_tao_delta_180d": 341.729577,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867483,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.001004,
+          "birth_nonce": 0,
+          "aura_slot": 148917213,
+          "block_author_at_birth": "5FsGx1q3Z4BZW64MfG1MWbuXP8MBgFcgck7wuTp6yqxTyv9D",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 14,
+        "ss58": "5CDjMevVJ9qndrCKqagcUnsAoi5mNsFEZHDkvNWDaqiLSAAq",
+        "pubkey_hex": "0x06e241dc7f7694ab47b7c824e3c9e83bd6516a4a5c083f952b4db3d4d4e17c5d",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 344836914290,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 344.836914
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 248917100423,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 248.9171
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 50998101555,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 50.998102
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 95.919814,
+        "net_tao_delta_90d": 293.838812,
+        "net_tao_delta_180d": 344.836914,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867464,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.012348,
+          "birth_nonce": 0,
+          "aura_slot": 148917194,
+          "block_author_at_birth": "5CDjMevVJ9qndrCKqagcUnsAoi5mNsFEZHDkvNWDaqiLSAAq",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 15,
+        "ss58": "5EPBWhqtjX55npspRCPD3R9sNkm3agWJdaTjBjH6a27RwGnH",
+        "pubkey_hex": "0x668ffb5da465590dc5684ee630be3e01b808e106b3547e212578348443f19b14",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 344896746377,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 344.896746
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 252037079135,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 252.037079
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 52628578095,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 52.628578
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 92.859667,
+        "net_tao_delta_90d": 292.268168,
+        "net_tao_delta_180d": 344.896746,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867485,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.021373,
+          "birth_nonce": 0,
+          "aura_slot": 148917215,
+          "block_author_at_birth": "5EPBWhqtjX55npspRCPD3R9sNkm3agWJdaTjBjH6a27RwGnH",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 16,
+        "ss58": "5Dvuo8ooQvgswyExvhJvutiwHTqrGRANVeJ6Kse7BW7xk8TJ",
+        "pubkey_hex": "0x5286b1b6fe737cbdd2d5a380d78c8b62170c88ffd8ebb73d6351b4466ca70c1d",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 344077245598,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 344.077246
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 254287574801,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 254.287575
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 52422297082,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 52.422297
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 89.789671,
+        "net_tao_delta_90d": 291.654949,
+        "net_tao_delta_180d": 344.077246,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867466,
+          "age_days": 105.06,
+          "birth_balance_tao": 1.9e-05,
+          "birth_nonce": 0,
+          "aura_slot": 148917196,
+          "block_author_at_birth": "5Dvuo8ooQvgswyExvhJvutiwHTqrGRANVeJ6Kse7BW7xk8TJ",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 17,
+        "ss58": "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM",
+        "pubkey_hex": "0x02436f394a241292fe933de1322dc6d5d036ff0a20fd6f27d0bbfe190b11235c",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 349792268612,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 349.792269
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 256046648668,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 256.046649
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 54109704401,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 54.109704
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 93.74562,
+        "net_tao_delta_90d": 295.682565,
+        "net_tao_delta_180d": 349.792269,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867467,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.002689,
+          "birth_nonce": 0,
+          "aura_slot": 148917197,
+          "block_author_at_birth": "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 18,
+        "ss58": "5DZpHNGg8CxswBhQHyx1cSRQMwpAjzyDcz4omk6ZYCURyde8",
+        "pubkey_hex": "0x426ffb42e3c41abfd1f77fbc29083b3c80d49d32a70ea5c46ad1618554444e37",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 345061268746,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 345.061269
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 255078798556,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 255.078799
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51880403770,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.880404
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 89.98247,
+        "net_tao_delta_90d": 293.180865,
+        "net_tao_delta_180d": 345.061269,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867488,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.012777,
+          "birth_nonce": 0,
+          "aura_slot": 148917218,
+          "block_author_at_birth": "5DZpHNGg8CxswBhQHyx1cSRQMwpAjzyDcz4omk6ZYCURyde8",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      },
+      {
+        "index": 19,
+        "ss58": "5DWi2VuzGz1QrtDcvveur8yDxfvtHFarAmjzqZUrnj1WMwM5",
+        "pubkey_hex": "0x40112f3d548b6316e3ec4b5da6cd1f9704708a4f31c1da267d4b9a040190db23",
+        "identity_v2": null,
+        "owned_hotkeys_count": 0,
+        "staking_hotkeys_count": 0,
+        "now": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 338907992921,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 338.907993
+        },
+        "t_30d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 245733632295,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 245.733632
+        },
+        "t_90d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 1,
+          "sufficients": 0,
+          "free_rao": 51448167591,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 51.448168
+        },
+        "t_180d": {
+          "nonce": 0,
+          "consumers": 0,
+          "providers": 0,
+          "sufficients": 0,
+          "free_rao": 0,
+          "reserved_rao": 0,
+          "frozen_rao": 0,
+          "total_tao": 0.0
+        },
+        "net_tao_delta_30d": 93.174361,
+        "net_tao_delta_90d": 287.459825,
+        "net_tao_delta_180d": 338.907993,
+        "nonce_delta_30d": 0,
+        "nonce_delta_90d": 0,
+        "nonce_delta_180d": 0,
+        "birth": {
+          "block": 8867469,
+          "age_days": 105.06,
+          "birth_balance_tao": 0.015125,
+          "birth_nonce": 0,
+          "aura_slot": 148917199,
+          "block_author_at_birth": "5DWi2VuzGz1QrtDcvveur8yDxfvtHFarAmjzqZUrnj1WMwM5",
+          "is_self_authored_block": true,
+          "origin_type": "authored_block_fee_credit",
+          "funding_extrinsics": []
+        },
+        "latest_outgoing_tx": null,
+        "first_outgoing_tx": null,
+        "prev_outgoing_tx": null,
+        "observed_cashout_destinations": []
+      }
+    ]
+  },
+  "part2_evm_precompiles_security_audit": {
+    "precompiles_src_rs_files_count": 26,
+    "precompiles_src_rs_files": [
+      "address_mapping.rs",
+      "alpha.rs",
+      "balance.rs",
+      "balance_transfer.rs",
+      "bls12381_tests.rs",
+      "crowdloan.rs",
+      "dispatch_security.rs",
+      "drand.rs",
+      "ed25519.rs",
+      "extensions.rs",
+      "leasing.rs",
+      "lib.rs",
+      "metagraph.rs",
+      "mock.rs",
+      "neuron.rs",
+      "proxy.rs",
+      "registry.rs",
+      "runtime_configuration.rs",
+      "scheduler.rs",
+      "sr25519.rs",
+      "staking.rs",
+      "storage_query.rs",
+      "subnet.rs",
+      "timestamp.rs",
+      "uid_lookup.rs",
+      "voting_power.rs"
+    ],
+    "used_addresses_total": 40,
+    "custom_non_ethereum_precompiles_count": 22,
+    "block_author_from_aura_verified": true,
+    "live_precompile_enable_flags": [
+      {
+        "enum_index": 0,
+        "name": "BalanceTransfer",
+        "precompile_indices": [
+          2048
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 1,
+        "name": "Staking",
+        "precompile_indices": [
+          2049,
+          2053
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 2,
+        "name": "Subnet",
+        "precompile_indices": [
+          2051
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 3,
+        "name": "Metagraph",
+        "precompile_indices": [
+          2050
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 4,
+        "name": "Neuron",
+        "precompile_indices": [
+          2052
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 5,
+        "name": "UidLookup",
+        "precompile_indices": [
+          2054
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 6,
+        "name": "Alpha",
+        "precompile_indices": [
+          2056
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 7,
+        "name": "Crowdloan",
+        "precompile_indices": [
+          2057
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 8,
+        "name": "Proxy",
+        "precompile_indices": [
+          2059
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 9,
+        "name": "Leasing",
+        "precompile_indices": [
+          2058
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 10,
+        "name": "AddressMapping",
+        "precompile_indices": [
+          2060
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 11,
+        "name": "VotingPower",
+        "precompile_indices": [
+          2061
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 12,
+        "name": "AccountBalance",
+        "precompile_indices": [
+          2062
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 13,
+        "name": "Scheduler",
+        "precompile_indices": [
+          2063
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 14,
+        "name": "Drand",
+        "precompile_indices": [
+          2064
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 15,
+        "name": "Timestamp",
+        "precompile_indices": [
+          2065
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 16,
+        "name": "RuntimeConfiguration",
+        "precompile_indices": [
+          2066
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      },
+      {
+        "enum_index": 17,
+        "name": "PrecompileRegistry",
+        "precompile_indices": [
+          2067
+        ],
+        "raw_storage": null,
+        "effective_enabled": true
+      }
+    ],
+    "live_precompile_accounts_total_tao": 3.441705,
+    "live_precompile_accounts_total_usd": 622.87,
+    "live_precompile_accounts_nonzero": [
+      {
+        "index": 2052,
+        "name": "NeuronPrecompile",
+        "h160": "0x0000000000000000000000000000000000000804",
+        "mapped_ss58": "5GKZiUUgTnWSz3BgiVBMehEKkLszsG4ZXnvgWpWFUFKqrqyn",
+        "free_tao": 0.101,
+        "reserved_tao": 0.0,
+        "total_tao": 0.101,
+        "nonce": 0
+      },
+      {
+        "index": 2053,
+        "name": "StakingPrecompileV2",
+        "h160": "0x0000000000000000000000000000000000000805",
+        "mapped_ss58": "5Ha1yegRNUqRYrE9myDohjtkozYniugt7K46AN7ywDSW5MXz",
+        "free_tao": 3.340705,
+        "reserved_tao": 0.0,
+        "total_tao": 3.340705,
+        "nonce": 0
+      }
+    ],
+    "live_precompile_accounts_all": [
+      {
+        "index": 6,
+        "name": "FrontierDispatch",
+        "h160": "0x0000000000000000000000000000000000000006",
+        "mapped_ss58": "5GDSpMapaL5FmyS51XwkU787fWimpepUc4xje4B86RZPuskB",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 1026,
+        "name": "Ed25519Verify",
+        "h160": "0x0000000000000000000000000000000000000402",
+        "mapped_ss58": "5DSH8DZVCEDyQP1E8H2LjSy5ScDWeNYDHQeVZwuLAUeBRxSB",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 1027,
+        "name": "Sr25519Verify",
+        "h160": "0x0000000000000000000000000000000000000403",
+        "mapped_ss58": "5HEsNDdVM9KKXNc3E7imSqPXUk4doGUaGuopL7wRTuUntXeM",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2048,
+        "name": "BalanceTransferPrecompile",
+        "h160": "0x0000000000000000000000000000000000000800",
+        "mapped_ss58": "5CF6Ruq6u7DoF6TYxyaFzEuviWi7tjvJtz19XgPS2b7XDCFM",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2049,
+        "name": "StakingPrecompile_V1",
+        "h160": "0x0000000000000000000000000000000000000801",
+        "mapped_ss58": "5CwnBK9Ack1mhznmCnwiibCNQc174pYQVktYW3ayRpLm4K2X",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2050,
+        "name": "MetagraphPrecompile",
+        "h160": "0x0000000000000000000000000000000000000802",
+        "mapped_ss58": "5EMcctoQrxLLDicJLW7RDwLeQ3aTHod2yzm26FT1dRMtcvEB",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2051,
+        "name": "SubnetPrecompile",
+        "h160": "0x0000000000000000000000000000000000000803",
+        "mapped_ss58": "5DPSUCb5mZFfizvBDSnRoAqmxV5Bmov2CS3xV773qU6VP1w2",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2052,
+        "name": "NeuronPrecompile",
+        "h160": "0x0000000000000000000000000000000000000804",
+        "mapped_ss58": "5GKZiUUgTnWSz3BgiVBMehEKkLszsG4ZXnvgWpWFUFKqrqyn",
+        "free_tao": 0.101,
+        "reserved_tao": 0.0,
+        "total_tao": 0.101,
+        "nonce": 0
+      },
+      {
+        "index": 2053,
+        "name": "StakingPrecompileV2",
+        "h160": "0x0000000000000000000000000000000000000805",
+        "mapped_ss58": "5Ha1yegRNUqRYrE9myDohjtkozYniugt7K46AN7ywDSW5MXz",
+        "free_tao": 3.340705,
+        "reserved_tao": 0.0,
+        "total_tao": 3.340705,
+        "nonce": 0
+      },
+      {
+        "index": 2054,
+        "name": "UidLookupPrecompile",
+        "h160": "0x0000000000000000000000000000000000000806",
+        "mapped_ss58": "5Fbq2AQ6L5EscMjpNp4QQbLeNR84wEDbpNxfnDQB9wNkF4VZ",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2055,
+        "name": "StorageQueryPrecompile",
+        "h160": "0x0000000000000000000000000000000000000807",
+        "mapped_ss58": "5DDBVAiUSQgqVxmVxMejyGkUNn5tiDsp8wKFwUY45HZK9nHU",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2056,
+        "name": "AlphaPrecompile",
+        "h160": "0x0000000000000000000000000000000000000808",
+        "mapped_ss58": "5HKDB76nZi6z4eF7FfDD1K6XdJeThNeU9Z2PaavLMB9G8dvz",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2057,
+        "name": "CrowdloanPrecompile",
+        "h160": "0x0000000000000000000000000000000000000809",
+        "mapped_ss58": "5CnuxVMzQbAUkUPY5mifhNSwVxDJQemy9m5uptQANynLpWqn",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2058,
+        "name": "LeasingPrecompile",
+        "h160": "0x000000000000000000000000000000000000080a",
+        "mapped_ss58": "5HARpo8MAmg3eKg8YoiuL5YMGYBZkVjBkaF7Db87bLeHsno7",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2059,
+        "name": "ProxyPrecompile",
+        "h160": "0x000000000000000000000000000000000000080b",
+        "mapped_ss58": "5D5hFF9xStg3pqinFVvUsRxti6y5KaugD3mKisCP3ByyagkS",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2060,
+        "name": "AddressMappingPrecompile",
+        "h160": "0x000000000000000000000000000000000000080c",
+        "mapped_ss58": "5CPe9mTkEvvqXrStBvYyMo88s4zeZiHCxc6H3scueVpds9Nc",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2061,
+        "name": "VotingPowerPrecompile",
+        "h160": "0x000000000000000000000000000000000000080d",
+        "mapped_ss58": "5Drtv81mNJmjYe3XrXc8KSCXi7zwrLT6uX6HNzUHurGWGb3G",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2062,
+        "name": "BalancePrecompile",
+        "h160": "0x000000000000000000000000000000000000080e",
+        "mapped_ss58": "5DFUh87w73XmCN7J9SbLtmn5bnpqziZz1JMEyLhkXpbVpzTb",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2063,
+        "name": "SchedulerPrecompile",
+        "h160": "0x000000000000000000000000000000000000080f",
+        "mapped_ss58": "5FwCe8ZgMk2xZGhVgNXUDtyyjxNR92cL8fqE5PfFBPrsgFb8",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2064,
+        "name": "DrandPrecompile",
+        "h160": "0x0000000000000000000000000000000000000810",
+        "mapped_ss58": "5Fc2C64hXq11YEng51kVaBb5NLhSmvdfgWFbMMr4JkFuDErD",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2065,
+        "name": "TimestampPrecompile",
+        "h160": "0x0000000000000000000000000000000000000811",
+        "mapped_ss58": "5H2JhDcR4SGx3wXU9hxxEyY1XEw9TMNLUKWC4bfF9a7AwnG8",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2066,
+        "name": "RuntimeConfigurationPrecompile",
+        "h160": "0x0000000000000000000000000000000000000812",
+        "mapped_ss58": "5CGvVSHDRbSK4z74hDbRhkFN7iWRQovJYwj6juUbyAwvf4fr",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      },
+      {
+        "index": 2067,
+        "name": "PrecompileRegistry",
+        "h160": "0x0000000000000000000000000000000000000813",
+        "mapped_ss58": "5HW6gqKjare6YfDDWp2zcYn4dnz3mbt1QECVqEqxsKxSEzYx",
+        "free_tao": 0.0,
+        "reserved_tao": 0.0,
+        "total_tao": 0.0,
+        "nonce": 0
+      }
+    ],
+    "verified_findings": {
+      "metagraph_get_stake_gas_underpricing_dos": {
+        "confirmed": true,
+        "location": "precompiles/src/metagraph.rs:40-49 vs precompiles/src/staking.rs:1861-1870",
+        "charged_db_reads": 2,
+        "actual_db_reads_per_subnet": 5,
+        "live_finney_subnets": 132,
+        "live_subnet_limit": 160,
+        "estimated_actual_db_reads_now": 661,
+        "estimated_worst_case_db_reads": 801,
+        "amplification_factor_now": 330.5,
+        "same_helper_patched_in_staking_precompile": true
+      },
+      "ethereum_transact_bypasses_coldkey_swap_freeze": {
+        "confirmed": true,
+        "location": "pallets/subtensor/src/guards/check_coldkey_swap.rs:106 + runtime/src/lib.rs:1500-1504",
+        "mechanism": "CheckColdkeySwap::pre_dispatch only inspects frame_system::RawOrigin::Signed (origin.as_signer()). Ethereum::transact dispatches under pallet_ethereum::RawOrigin::EthereumTransaction(H160) where as_signer() is None, and Frontier moves native msg.value via T::Currency::transfer without dispatching Balances::transfer*. A frozen/disputed EVM-backed coldkey can therefore drain 100% of free TAO to another H160 via plain Ethereum::transact (and then exit via BalanceTransferPrecompile from the second H160).",
+        "scope": "Applies to EVM-backed coldkeys (H160 -> blake2_256(b'evm:' ++ H160)); standard SR25519/Ed25519 SS58 coldkeys cannot sign Ethereum::transact."
+      },
+      "precompile_enable_kill_switch_omissions": {
+        "confirmed": true,
+        "location": "precompiles/src/lib.rs:310 & 356-358",
+        "ungated_dispatch_address": "0x0000000000000000000000000000000000000006",
+        "ungated_storage_query_address": "0x0000000000000000000000000000000000000807",
+        "impact": "Neither Frontier Dispatch (arbitrary Substrate RuntimeCall execution) nor StorageQueryPrecompile is gated by AdminUtils::PrecompileEnable. Disabling all 18 PrecompileEnum entries via Sudo cannot stop EVM contracts from dispatching Substrate calls through address 0x06."
+      },
+      "unchecked_payable_msg_value_blackhole": {
+        "confirmed": true,
+        "total_unchecked_payable_methods": 65,
+        "by_file": {
+          "crowdloan.rs": {
+            "payable_reading_msg_value": [],
+            "payable_ignoring_msg_value_count": 9,
+            "payable_ignoring_msg_value_sample": [
+              "create(uint64,uint64,uint64,uint32,address)",
+              "contribute(uint32,uint64)",
+              "withdraw(uint32)",
+              "finalize(uint32)",
+              "refund(uint32)",
+              "dissolve(uint32)",
+              "updateMinContribution(uint32,uint64)",
+              "updateEnd(uint32,uint32)",
+              "updateCap(uint32,uint64)"
+            ]
+          },
+          "subnet.rs": {
+            "payable_reading_msg_value": [],
+            "payable_ignoring_msg_value_count": 29,
+            "payable_ignoring_msg_value_sample": [
+              "registerNetwork(bytes32)",
+              "setServingRateLimit(uint16,uint64)",
+              "setMinDifficulty(uint16,uint64)",
+              "setMaxDifficulty(uint16,uint64)",
+              "setWeightsVersionKey(uint16,uint64)",
+              "setWeightsSetRateLimit(uint16,uint64)",
+              "setAdjustmentAlpha(uint16,uint64)",
+              "setImmunityPeriod(uint16,uint16)",
+              "setMinAllowedWeights(uint16,uint16)",
+              "setKappa(uint16,uint16)",
+              "setRho(uint16,uint16)",
+              "setAlphaSigmoidSteepness(uint16,uint16)"
+            ]
+          },
+          "staking.rs": {
+            "payable_reading_msg_value": [
+              "addStake(bytes32,uint256)"
+            ],
+            "payable_ignoring_msg_value_count": 18,
+            "payable_ignoring_msg_value_sample": [
+              "addStake(bytes32,uint256,uint256)",
+              "removeStake(bytes32,uint256,uint256)",
+              "removeStakeFull(bytes32,uint256)",
+              "removeStakeFullLimit(bytes32,uint256,uint256)",
+              "moveStake(bytes32,bytes32,uint256,uint256,uint256)",
+              "transferStake(bytes32,bytes32,uint256,uint256,uint256)",
+              "burnAlpha(bytes32,uint256,uint256)",
+              "lockStake(bytes32,uint256,uint256)",
+              "moveLock(bytes32,uint256)",
+              "setPerpetualLock(uint256,bool)",
+              "setRejectLockedAlpha(bool)",
+              "addProxy(bytes32)"
+            ]
+          },
+          "neuron.rs": {
+            "payable_reading_msg_value": [],
+            "payable_ignoring_msg_value_count": 7,
+            "payable_ignoring_msg_value_sample": [
+              "setWeights(uint16,uint16[],uint16[],uint64)",
+              "commitWeights(uint16,bytes32)",
+              "revealWeights(uint16,uint16[],uint16[],uint16[],uint64)",
+              "burnedRegister(uint16,bytes32)",
+              "registerLimit(uint16,bytes32,uint64)",
+              "serveAxon(uint16,uint32,uint128,uint16,uint8,uint8,uint8,uint8)",
+              "servePrometheus(uint16,uint32,uint128,uint16,uint8)"
+            ]
+          },
+          "leasing.rs": {
+            "payable_reading_msg_value": [],
+            "payable_ignoring_msg_value_count": 2,
+            "payable_ignoring_msg_value_sample": [
+              "createLeaseCrowdloan(uint64,uint64,uint64,uint32,uint8,bool,uint32)",
+              "terminateLease(uint32,bytes32)"
+            ]
+          },
+          "balance_transfer.rs": {
+            "payable_reading_msg_value": [
+              "transfer(bytes32)"
+            ],
+            "payable_ignoring_msg_value_count": 0,
+            "payable_ignoring_msg_value_sample": []
+          }
+        },
+        "impact": "Methods annotated #[precompile::payable] that never inspect or refund handle.context().apparent_value allow Frontier to transfer attached msg.value into the precompile's keyless blake2_256('evm:' ++ H160(index)) account permanently."
+      },
+      "staking_v1_unmetered_transfer_back_to_caller": {
+        "confirmed": true,
+        "location": "precompiles/src/staking.rs:2132-2164",
+        "detail": "Calls transfer_call.dispatch(RawOrigin::Signed(Self::account_id())) directly without metering EVM gas or external weight."
+      },
+      "storage_query_reads_before_gas_charge": {
+        "confirmed": true,
+        "location": "precompiles/src/storage_query.rs:104-106",
+        "detail": "Invokes sp_io::storage::get(input) prior to handle.record_db_read::<R>(value.len())."
+      }
+    },
+    "honest_clean_checks": {
+      "safe_mode_enforced_via_base_call_filter": true,
+      "dispatch_extensions_enforced_inside_precompiles": true,
+      "delegatecall_callcode_blocked_on_mutators": true,
+      "proxy_precompile_depth_and_type_enforced": true,
+      "rate_limits_enforced_via_dispatch_extension": true
+    }
+  },
+  "part3_coldkey_swap_v2_dispute_audit": {
+    "source_code_verification": {
+      "dispute_requires_coldkey_signature_and_existing_announcement": true,
+      "third_party_cannot_dispute_others_coldkey": true,
+      "dispute_blocks_all_signed_calls_except_proxy_remove_announcement": true,
+      "proxy_non_any_types_denied_coldkey_swap_calls": true,
+      "resolution_is_100pct_sudo_root_only": true,
+      "stale_triumvirate_docstring_present": true,
+      "triumvirate_pallet_removed_from_runtime": true,
+      "no_onchain_dispute_timeout_or_self_recovery": true,
+      "v2_destination_reservation_self_release_supported": true,
+      "key_swap_cost_tao": 0.1
+    },
+    "live_parameters": {
+      "ColdkeySwapAnnouncementDelay_blocks": 36000,
+      "ColdkeySwapAnnouncementDelay_days": 5.0,
+      "ColdkeySwapReannouncementDelay_blocks": 7200,
+      "ColdkeySwapReannouncementDelay_days": 1.0
+    },
+    "live_counts": {
+      "active_disputes": 6,
+      "root_reset_keep_locked": 0,
+      "total_dispute_entries": 6,
+      "active_announcements": 22,
+      "v2_policy_snapshots": 4,
+      "active_destination_reservations": 0,
+      "stuck_over_210_days": 2
+    },
+    "frozen_value_summary": {
+      "total_free_tao": 14.598621,
+      "total_reserved_tao": 0.0,
+      "total_alpha_stake_tao": 20.459306,
+      "grand_total_frozen_tao": 35.057927,
+      "grand_total_frozen_usd": 6344.66
+    },
+    "active_destination_reservations": [],
+    "disputed_coldkeys": [
+      {
+        "coldkey": "5GncbQk5dN6hWyTZMNaPoe8t9PEfx5G7px6PPGthvxuzeK5Q",
+        "dispute_block": 8051159,
+        "state": "active_dispute_frozen",
+        "age_blocks": 1572765,
+        "age_days": 218.44,
+        "announcement": {
+          "execution_block": 8049208,
+          "new_coldkey_hash": "0x0e4aef027e9469ac165ed99e49c5590c7c4ac00c0eff8a7d985d715830626e2d"
+        },
+        "v2_policy_snapshot": null,
+        "identity_v2": null,
+        "owned_subnets": [],
+        "owned_hotkeys_count": 14,
+        "staking_hotkeys_count": 2,
+        "nonce": 48,
+        "free_tao": 0.27388,
+        "reserved_tao": 0.0,
+        "frozen_alpha_stake_tao": 12.729375,
+        "total_frozen_tao": 13.003255,
+        "total_frozen_usd": 2353.28,
+        "stake_positions_count": 2,
+        "stake_positions_top15": [
+          {
+            "netuid": 3,
+            "hotkey": "5GbxrXh6kDL3HQfkDJztARVS1zQ1BiMGuQ2CCnkV3Phywv71",
+            "alpha_amount": 444.032478,
+            "alpha_price_tao": 0.01727228,
+            "tao_value": 7.669452,
+            "usd_value": 1387.99
+          },
+          {
+            "netuid": 102,
+            "hotkey": "5Hav41pgShm3LePXmDgG4ufSPfh1h32m6SDjzuqeD6QzRm5T",
+            "alpha_amount": 1489.269538,
+            "alpha_price_tao": 0.00339759,
+            "tao_value": 5.059923,
+            "usd_value": 915.73
+          }
+        ],
+        "dispute_extrinsic": {
+          "extrinsic_index": 15,
+          "signer": "5GncbQk5dN6hWyTZMNaPoe8t9PEfx5G7px6PPGthvxuzeK5Q",
+          "via_proxy": false,
+          "pallet": "SubtensorModule",
+          "call": "dispute_coldkey_swap"
+        }
+      },
+      {
+        "coldkey": "5DhAqMpdYNWyHxdW64S23SeESabdHKFWXJph693obp8BNKsi",
+        "dispute_block": 8111502,
+        "state": "active_dispute_frozen",
+        "age_blocks": 1512422,
+        "age_days": 210.06,
+        "announcement": {
+          "execution_block": 8104959,
+          "new_coldkey_hash": "0xf7bf05f59e87def432807e12177ee200aa9ea0cd863b9f24bca503636dc8272c"
+        },
+        "v2_policy_snapshot": null,
+        "identity_v2": null,
+        "owned_subnets": [],
+        "owned_hotkeys_count": 82,
+        "staking_hotkeys_count": 5,
+        "nonce": 161,
+        "free_tao": 7.586483,
+        "reserved_tao": 0.0,
+        "frozen_alpha_stake_tao": 7.01676,
+        "total_frozen_tao": 14.603243,
+        "total_frozen_usd": 2642.84,
+        "stake_positions_count": 5,
+        "stake_positions_top15": [
+          {
+            "netuid": 66,
+            "hotkey": "5GgDgZjEeZUkVdTF3km5Tht7hPEQEWJeegG4t57kCH1Hr52e",
+            "alpha_amount": 1628.119085,
+            "alpha_price_tao": 0.00180841,
+            "tao_value": 2.94431,
+            "usd_value": 532.85
+          },
+          {
+            "netuid": 3,
+            "hotkey": "5G9NB3moWj2YQCZpTD3NRxpqUckpanb1rGj1xMgoSvo5mcn3",
+            "alpha_amount": 74.005413,
+            "alpha_price_tao": 0.01727228,
+            "tao_value": 1.278242,
+            "usd_value": 231.33
+          },
+          {
+            "netuid": 3,
+            "hotkey": "5H8zNyic2CPxpiqjbywMLohuYQNpzhMToyTjrYLKJMpSFJM1",
+            "alpha_amount": 74.005413,
+            "alpha_price_tao": 0.01727228,
+            "tao_value": 1.278242,
+            "usd_value": 231.33
+          },
+          {
+            "netuid": 102,
+            "hotkey": "5CXA6rg9XAFbZK82yCVCzbm61doespoUYqKvm9vDkT2uq1rR",
+            "alpha_amount": 258.078847,
+            "alpha_price_tao": 0.00339759,
+            "tao_value": 0.876845,
+            "usd_value": 158.69
+          },
+          {
+            "netuid": 3,
+            "hotkey": "5DSHJjKj592zLZgQHM82hEH1kQAGfGbYx3YhpzsZ5qs9iaFP",
+            "alpha_amount": 37.002706,
+            "alpha_price_tao": 0.01727228,
+            "tao_value": 0.639121,
+            "usd_value": 115.67
+          }
+        ],
+        "dispute_extrinsic": {
+          "extrinsic_index": 27,
+          "signer": "5DhAqMpdYNWyHxdW64S23SeESabdHKFWXJph693obp8BNKsi",
+          "via_proxy": false,
+          "pallet": "SubtensorModule",
+          "call": "dispute_coldkey_swap"
+        }
+      },
+      {
+        "coldkey": "5DkPkHFrgse5yPEamsfomauUxoxmcERisFRVugREXNyy5Vr4",
+        "dispute_block": 9402097,
+        "state": "active_dispute_frozen",
+        "age_blocks": 221827,
+        "age_days": 30.81,
+        "announcement": {
+          "execution_block": 9417600,
+          "new_coldkey_hash": "0x7187dcea8a0d002002c2c93fbc6fd4e488a73c2620432971b9739e9c490d46f4"
+        },
+        "v2_policy_snapshot": null,
+        "identity_v2": null,
+        "owned_subnets": [],
+        "owned_hotkeys_count": 3,
+        "staking_hotkeys_count": 1,
+        "nonce": 42,
+        "free_tao": 6.592622,
+        "reserved_tao": 0.0,
+        "frozen_alpha_stake_tao": 0.147394,
+        "total_frozen_tao": 6.740016,
+        "total_frozen_usd": 1219.78,
+        "stake_positions_count": 1,
+        "stake_positions_top15": [
+          {
+            "netuid": 44,
+            "hotkey": "5Hpv9V5d53WyTxDBCofCd7xVa6DTJNUVyTs3Wx47DXhorkFw",
+            "alpha_amount": 5.610873,
+            "alpha_price_tao": 0.02626932,
+            "tao_value": 0.147394,
+            "usd_value": 26.67
+          }
+        ],
+        "dispute_extrinsic": {
+          "extrinsic_index": 20,
+          "signer": "5DkPkHFrgse5yPEamsfomauUxoxmcERisFRVugREXNyy5Vr4",
+          "via_proxy": false,
+          "pallet": "SubtensorModule",
+          "call": "dispute_coldkey_swap"
+        }
+      },
+      {
+        "coldkey": "5FehcnbjHjDZa32TQTyydPcCah3HTyXWC7NWtQdkNqdbLVx1",
+        "dispute_block": 9484129,
+        "state": "active_dispute_frozen",
+        "age_blocks": 139795,
+        "age_days": 19.42,
+        "announcement": {
+          "execution_block": 9505945,
+          "new_coldkey_hash": "0x793a0e00e7a3243a7c352fdc317d1afe1dce786c0573c2d6c73415c4f69117d0"
+        },
+        "v2_policy_snapshot": null,
+        "identity_v2": null,
+        "owned_subnets": [],
+        "owned_hotkeys_count": 18,
+        "staking_hotkeys_count": 15,
+        "nonce": 4,
+        "free_tao": 0.009405,
+        "reserved_tao": 0.0,
+        "frozen_alpha_stake_tao": 0.189435,
+        "total_frozen_tao": 0.19884,
+        "total_frozen_usd": 35.99,
+        "stake_positions_count": 14,
+        "stake_positions_top15": [
+          {
+            "netuid": 70,
+            "hotkey": "5CafYBkAN17N5j1a8SAeRLfvoSuf5eGpABVeNiiaDzqdjGxf",
+            "alpha_amount": 17.929533,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.031936,
+            "usd_value": 5.78
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5HNQtYWhZZMR7RZvtUaiu1oUsJopHKoBZadpjA7d4TrKc47A",
+            "alpha_amount": 17.373071,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.030945,
+            "usd_value": 5.6
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5FRK1cqTNhruL9YtS2vntPgvqpYVQPqnqYdAiWja7yJq6dci",
+            "alpha_amount": 17.084909,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.030432,
+            "usd_value": 5.51
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5CymVbT8AG13fxSXJKg4fnfiYWa1ynXjkHgqpTLqz3i4FYt4",
+            "alpha_amount": 16.82715,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.029973,
+            "usd_value": 5.42
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5ENqrjC59YAwEEe2DWoQ13wrDeQnu8pE2u6GkB81b6YnaFAF",
+            "alpha_amount": 15.97449,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.028454,
+            "usd_value": 5.15
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5Evjce4Cjpf4V3PFeuSK5eNmywYqbZywVZE2WTAQYjaARy5z",
+            "alpha_amount": 14.495776,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.02582,
+            "usd_value": 4.67
+          },
+          {
+            "netuid": 37,
+            "hotkey": "5CXEMm6u6onoMpFPbpSqFLdeDzkG68nyTirSg3SVQfiMVhJa",
+            "alpha_amount": 3.309883,
+            "alpha_price_tao": 0.00239454,
+            "tao_value": 0.007926,
+            "usd_value": 1.43
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5DtBoN6U8rCdkaNhgx5xk2LZjNrH1Lj6WuCaqbNVRpey2tpt",
+            "alpha_amount": 0.408588,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000728,
+            "usd_value": 0.13
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5D1yzVGiSDJ8x3g4GkEVe6RSS6i8t7xT4gtynnke88cLJAgm",
+            "alpha_amount": 0.34857,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000621,
+            "usd_value": 0.11
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5FR19KQQkEL5Et6YFU8C4UTRW6A4oyArA5eMB8PVjvGvXmMZ",
+            "alpha_amount": 0.339003,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000604,
+            "usd_value": 0.11
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5CXEMm6u6onoMpFPbpSqFLdeDzkG68nyTirSg3SVQfiMVhJa",
+            "alpha_amount": 0.334919,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000597,
+            "usd_value": 0.11
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5Gb7fongSUvyfrStNaxoXjzA89MEcCSPY9VaohwoXUwKnr5b",
+            "alpha_amount": 0.311233,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000554,
+            "usd_value": 0.1
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5GhNwAJEgowvEqV5Gpt1TpeF33zbe1gAm3tkFTvrFF2EzU6i",
+            "alpha_amount": 0.275278,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.00049,
+            "usd_value": 0.09
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5DwU7QxQ6wwv1jq4E9CooGuu1VqX1FjLJpZUP1S75aULQFrW",
+            "alpha_amount": 0.199143,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000355,
+            "usd_value": 0.06
+          }
+        ],
+        "dispute_extrinsic": {
+          "extrinsic_index": 3,
+          "signer": "5FehcnbjHjDZa32TQTyydPcCah3HTyXWC7NWtQdkNqdbLVx1",
+          "via_proxy": false,
+          "pallet": "SubtensorModule",
+          "call": "dispute_coldkey_swap"
+        }
+      },
+      {
+        "coldkey": "5EjT8xMQUoa6eyoK95ShP7QUCZyKiHiaNr7eVkNrzzzujttR",
+        "dispute_block": 9484131,
+        "state": "active_dispute_frozen",
+        "age_blocks": 139793,
+        "age_days": 19.42,
+        "announcement": {
+          "execution_block": 9505944,
+          "new_coldkey_hash": "0x793a0e00e7a3243a7c352fdc317d1afe1dce786c0573c2d6c73415c4f69117d0"
+        },
+        "v2_policy_snapshot": null,
+        "identity_v2": null,
+        "owned_subnets": [],
+        "owned_hotkeys_count": 1,
+        "staking_hotkeys_count": 1,
+        "nonce": 123,
+        "free_tao": 0.126826,
+        "reserved_tao": 0.0,
+        "frozen_alpha_stake_tao": 0.202469,
+        "total_frozen_tao": 0.329295,
+        "total_frozen_usd": 59.59,
+        "stake_positions_count": 1,
+        "stake_positions_top15": [
+          {
+            "netuid": 118,
+            "hotkey": "5ELk1RHE7WC8jBb3WV3hEqus8zEezKhNCunrFa2JdSjBDAf1",
+            "alpha_amount": 91.252645,
+            "alpha_price_tao": 0.00221877,
+            "tao_value": 0.202469,
+            "usd_value": 36.64
+          }
+        ],
+        "dispute_extrinsic": {
+          "extrinsic_index": 8,
+          "signer": "5EjT8xMQUoa6eyoK95ShP7QUCZyKiHiaNr7eVkNrzzzujttR",
+          "via_proxy": false,
+          "pallet": "SubtensorModule",
+          "call": "dispute_coldkey_swap"
+        }
+      },
+      {
+        "coldkey": "5EF47PmD6uouBPGdyvJVecpN1aJNG4DXJNfnwW1T8Fj8SWQy",
+        "dispute_block": 9484148,
+        "state": "active_dispute_frozen",
+        "age_blocks": 139776,
+        "age_days": 19.41,
+        "announcement": {
+          "execution_block": 9505937,
+          "new_coldkey_hash": "0x793a0e00e7a3243a7c352fdc317d1afe1dce786c0573c2d6c73415c4f69117d0"
+        },
+        "v2_policy_snapshot": null,
+        "identity_v2": null,
+        "owned_subnets": [],
+        "owned_hotkeys_count": 50,
+        "staking_hotkeys_count": 50,
+        "nonce": 4,
+        "free_tao": 0.009405,
+        "reserved_tao": 0.0,
+        "frozen_alpha_stake_tao": 0.173874,
+        "total_frozen_tao": 0.183279,
+        "total_frozen_usd": 33.17,
+        "stake_positions_count": 9,
+        "stake_positions_top15": [
+          {
+            "netuid": 70,
+            "hotkey": "5Ci9GetBcWwUNdSrx9J2gfbJPEYad1uWZJ7zoz56QsGpAyQR",
+            "alpha_amount": 16.376937,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.029171,
+            "usd_value": 5.28
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5DstJ5kw7UXa6tZQ2xR7nxfKFdrQTUtnt4wJbs3C4JTuUmBf",
+            "alpha_amount": 16.081159,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.028644,
+            "usd_value": 5.18
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5Fs5QMGakCYjQDAg752HcZ4a5h9Lxpi4sj5ZL3VqqqHXesbQ",
+            "alpha_amount": 15.668632,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.027909,
+            "usd_value": 5.05
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5DAVXjsziMjT43WdXx3ciuQdT7jxspJoxSJEgfNgEBtZATYF",
+            "alpha_amount": 15.220456,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.027111,
+            "usd_value": 4.91
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5H1cV65V5bdaZ6GyhVuuP4SPmLM13skrSoy9Wmez6LEKY5U5",
+            "alpha_amount": 15.095845,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.026889,
+            "usd_value": 4.87
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5D7wMNEwxdDRoVe3jm9vpy2XX8fMh4uUxrwhszHEjxdhEaRP",
+            "alpha_amount": 14.919571,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.026575,
+            "usd_value": 4.81
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5FREYUYuP5p6tjBdEZgFWSJiujivxGFhWoxAZfnsohuLiMxf",
+            "alpha_amount": 3.656879,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.006514,
+            "usd_value": 1.18
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5GxpdbRSye2cC33fZRPj5U5Z5ERJSUs5RaU8TnjQqLvb8UhT",
+            "alpha_amount": 0.303763,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.000541,
+            "usd_value": 0.1
+          },
+          {
+            "netuid": 70,
+            "hotkey": "5CAVtjEaLe76HNMRcojsvoWvxXujXNDu1GUZoyaLGUxTAGS1",
+            "alpha_amount": 0.291949,
+            "alpha_price_tao": 0.00178122,
+            "tao_value": 0.00052,
+            "usd_value": 0.09
+          }
+        ],
+        "dispute_extrinsic": {
+          "extrinsic_index": 28,
+          "signer": "5EF47PmD6uouBPGdyvJVecpN1aJNG4DXJNfnwW1T8Fj8SWQy",
+          "via_proxy": false,
+          "pallet": "SubtensorModule",
+          "call": "dispute_coldkey_swap"
+        }
+      }
+    ]
+  }
+}
