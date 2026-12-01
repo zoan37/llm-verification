@@ -1,0 +1,678 @@
+{
+  "audit_name": "Bittensor 180-Day & 90-Day dTAO AMM Net Capital Extraction, Median Subnet Alpha Return & Top-20 Survival Audit",
+  "audit_number": 71,
+  "generated_utc": "2026-12-01T00:32:21Z",
+  "elapsed_seconds": 17.16,
+  "snapshots_summary": {
+    "now": {
+      "label": "now",
+      "block": 9623419,
+      "spec_version": 497,
+      "tao_usd_oracle": 180.5235,
+      "active_subnets": 131,
+      "total_issuance_tao": 11780961.63,
+      "total_stake_tao": 7489374.75,
+      "liquid_float_tao": 4291586.87,
+      "root_sn0_tao": 5597693.89,
+      "all_subnet_amms_tao": 1891680.86,
+      "observed_daily_tao_em": 3600.0,
+      "observed_daily_tao_in_emission": 1199.88,
+      "observed_daily_excess_tao_buyback": 2400.12
+    },
+    "30d": {
+      "label": "30d",
+      "block": 9407419,
+      "spec_version": 486,
+      "tao_usd_oracle": null,
+      "active_subnets": 128,
+      "total_issuance_tao": 11679197.26,
+      "total_stake_tao": 7469580.17,
+      "liquid_float_tao": 4209617.09,
+      "root_sn0_tao": 5473026.95,
+      "all_subnet_amms_tao": 1996553.22,
+      "observed_daily_tao_em": 3600.0,
+      "observed_daily_tao_in_emission": 1114.11,
+      "observed_daily_excess_tao_buyback": 2485.89
+    },
+    "90d": {
+      "label": "90d",
+      "block": 8975419,
+      "spec_version": 452,
+      "tao_usd_oracle": null,
+      "active_subnets": 128,
+      "total_issuance_tao": 11296386.97,
+      "total_stake_tao": 7296112.25,
+      "liquid_float_tao": 4000274.72,
+      "root_sn0_tao": 5262212.28,
+      "all_subnet_amms_tao": 2030727.85,
+      "observed_daily_tao_em": 3600.0,
+      "observed_daily_tao_in_emission": 1238.97,
+      "observed_daily_excess_tao_buyback": 2361.03
+    },
+    "180d": {
+      "label": "180d",
+      "block": 8327419,
+      "spec_version": 413,
+      "tao_usd_oracle": null,
+      "active_subnets": 128,
+      "total_issuance_tao": 10976575.41,
+      "total_stake_tao": 7305092.77,
+      "liquid_float_tao": 3671482.64,
+      "root_sn0_tao": 5301457.36,
+      "all_subnet_amms_tao": 2003451.67,
+      "observed_daily_tao_em": 3600.0,
+      "observed_daily_tao_in_emission": 1689.85,
+      "observed_daily_excess_tao_buyback": 1910.15
+    }
+  },
+  "horizon_30d": {
+    "days": 30,
+    "block_then": 9407419,
+    "block_now": 9623419,
+    "delta_total_issuance_tao": 101764.37,
+    "delta_liquid_float_tao": 81969.78,
+    "delta_root_sn0_tao": 124666.94,
+    "delta_all_subnet_amms_tao": -104872.36,
+    "protocol_tao_injected_into_amms_at_3600d": 108000.0,
+    "implied_net_external_amm_extraction_tao": 212872.36,
+    "implied_net_external_amm_extraction_usd_at_spot": 38428463.0,
+    "annualized_net_amm_extraction_usd": 467546306.0,
+    "matched_subnets_count": 128,
+    "median_alpha_tao_return_pct": -15.68,
+    "mean_alpha_tao_return_pct": 36.05,
+    "subnets_negative_return_count": 103,
+    "subnets_negative_return_pct": 80.47,
+    "subnets_down_ge_50pct": 7,
+    "subnets_down_ge_75pct": 2,
+    "subnets_down_ge_90pct": 0,
+    "subnets_positive_return_count": 25,
+    "worst_5_subnets": [
+      {
+        "netuid": 103,
+        "return_tao_pct": -79.46,
+        "pool_now": 320.71
+      },
+      {
+        "netuid": 16,
+        "return_tao_pct": -77.11,
+        "pool_now": 110.38
+      },
+      {
+        "netuid": 116,
+        "return_tao_pct": -66.02,
+        "pool_now": 1361.84
+      },
+      {
+        "netuid": 82,
+        "return_tao_pct": -63.68,
+        "pool_now": 1566.39
+      },
+      {
+        "netuid": 86,
+        "return_tao_pct": -60.26,
+        "pool_now": 209.08
+      }
+    ],
+    "best_5_subnets": [
+      {
+        "netuid": 35,
+        "return_tao_pct": 2556.31,
+        "pool_now": 229.6
+      },
+      {
+        "netuid": 36,
+        "return_tao_pct": 1067.61,
+        "pool_now": 936.8
+      },
+      {
+        "netuid": 99,
+        "return_tao_pct": 774.63,
+        "pool_now": 933.05
+      },
+      {
+        "netuid": 78,
+        "return_tao_pct": 726.98,
+        "pool_now": 167.33
+      },
+      {
+        "netuid": 26,
+        "return_tao_pct": 616.79,
+        "pool_now": 527.75
+      }
+    ],
+    "former_top20_survival": {
+      "dropped_out_of_top20": 1,
+      "negative_alpha_return_vs_tao": 18,
+      "lost_ge_50pct_alpha_price": 0,
+      "collapsed_to_zombie_lt_1_tao_day": 1
+    }
+  },
+  "horizon_90d": {
+    "days": 90,
+    "block_then": 8975419,
+    "block_now": 9623419,
+    "delta_total_issuance_tao": 484574.66,
+    "delta_liquid_float_tao": 291312.15,
+    "delta_root_sn0_tao": 335481.61,
+    "delta_all_subnet_amms_tao": -139046.99,
+    "protocol_tao_injected_into_amms_at_3600d": 324000.0,
+    "implied_net_external_amm_extraction_tao": 463046.99,
+    "implied_net_external_amm_extraction_usd_at_spot": 83590863.0,
+    "annualized_net_amm_extraction_usd": 339007390.0,
+    "matched_subnets_count": 128,
+    "median_alpha_tao_return_pct": -29.19,
+    "mean_alpha_tao_return_pct": -5.02,
+    "subnets_negative_return_count": 100,
+    "subnets_negative_return_pct": 78.12,
+    "subnets_down_ge_50pct": 26,
+    "subnets_down_ge_75pct": 4,
+    "subnets_down_ge_90pct": 1,
+    "subnets_positive_return_count": 28,
+    "worst_5_subnets": [
+      {
+        "netuid": 103,
+        "return_tao_pct": -93.43,
+        "pool_now": 320.71
+      },
+      {
+        "netuid": 86,
+        "return_tao_pct": -87.29,
+        "pool_now": 209.08
+      },
+      {
+        "netuid": 70,
+        "return_tao_pct": -85.38,
+        "pool_now": 237.41
+      },
+      {
+        "netuid": 118,
+        "return_tao_pct": -78.19,
+        "pool_now": 3569.19
+      },
+      {
+        "netuid": 40,
+        "return_tao_pct": -74.6,
+        "pool_now": 1090.88
+      }
+    ],
+    "best_5_subnets": [
+      {
+        "netuid": 35,
+        "return_tao_pct": 573.26,
+        "pool_now": 229.6
+      },
+      {
+        "netuid": 82,
+        "return_tao_pct": 323.67,
+        "pool_now": 1566.39
+      },
+      {
+        "netuid": 92,
+        "return_tao_pct": 256.72,
+        "pool_now": 4390.17
+      },
+      {
+        "netuid": 78,
+        "return_tao_pct": 212.22,
+        "pool_now": 167.33
+      },
+      {
+        "netuid": 26,
+        "return_tao_pct": 196.42,
+        "pool_now": 527.75
+      }
+    ],
+    "former_top20_survival": {
+      "dropped_out_of_top20": 2,
+      "negative_alpha_return_vs_tao": 17,
+      "lost_ge_50pct_alpha_price": 1,
+      "collapsed_to_zombie_lt_1_tao_day": 1,
+      "details": [
+        {
+          "then_rank": 1,
+          "netuid": 64,
+          "pool_then_tao": 208175.31,
+          "pool_now_tao": 189484.82,
+          "price_return_tao_pct": -21.81,
+          "now_daily_em_tao": 281.53,
+          "still_top20": true
+        },
+        {
+          "then_rank": 2,
+          "netuid": 51,
+          "pool_then_tao": 150567.22,
+          "pool_now_tao": 188366.33,
+          "price_return_tao_pct": 40.61,
+          "now_daily_em_tao": 549.9,
+          "still_top20": true
+        },
+        {
+          "then_rank": 3,
+          "netuid": 4,
+          "pool_then_tao": 137464.82,
+          "pool_now_tao": 136627.84,
+          "price_return_tao_pct": -7.69,
+          "now_daily_em_tao": 245.72,
+          "still_top20": true
+        },
+        {
+          "then_rank": 4,
+          "netuid": 120,
+          "pool_then_tao": 79994.11,
+          "pool_now_tao": 72956.25,
+          "price_return_tao_pct": -27.09,
+          "now_daily_em_tao": 182.07,
+          "still_top20": true
+        },
+        {
+          "then_rank": 5,
+          "netuid": 8,
+          "pool_then_tao": 79749.71,
+          "pool_now_tao": 95416.99,
+          "price_return_tao_pct": 34.89,
+          "now_daily_em_tao": 180.38,
+          "still_top20": true
+        },
+        {
+          "then_rank": 6,
+          "netuid": 3,
+          "pool_then_tao": 77939.15,
+          "pool_now_tao": 63407.57,
+          "price_return_tao_pct": -37.51,
+          "now_daily_em_tao": 80.58,
+          "still_top20": true
+        },
+        {
+          "then_rank": 7,
+          "netuid": 44,
+          "pool_then_tao": 67204.33,
+          "pool_now_tao": 58374.94,
+          "price_return_tao_pct": -31.2,
+          "now_daily_em_tao": 124.15,
+          "still_top20": true
+        },
+        {
+          "then_rank": 8,
+          "netuid": 9,
+          "pool_then_tao": 58134.65,
+          "pool_now_tao": 54255.0,
+          "price_return_tao_pct": -19.0,
+          "now_daily_em_tao": 113.96,
+          "still_top20": true
+        },
+        {
+          "then_rank": 9,
+          "netuid": 56,
+          "pool_then_tao": 50615.09,
+          "pool_now_tao": 47755.07,
+          "price_return_tao_pct": -15.41,
+          "now_daily_em_tao": 61.58,
+          "still_top20": true
+        },
+        {
+          "then_rank": 10,
+          "netuid": 68,
+          "pool_then_tao": 44621.63,
+          "pool_now_tao": 37758.18,
+          "price_return_tao_pct": -34.01,
+          "now_daily_em_tao": 68.11,
+          "still_top20": true
+        },
+        {
+          "then_rank": 11,
+          "netuid": 34,
+          "pool_then_tao": 35079.92,
+          "pool_now_tao": 35225.51,
+          "price_return_tao_pct": -4.84,
+          "now_daily_em_tao": 51.96,
+          "still_top20": true
+        },
+        {
+          "then_rank": 12,
+          "netuid": 53,
+          "pool_then_tao": 33745.4,
+          "pool_now_tao": 36840.61,
+          "price_return_tao_pct": 2.48,
+          "now_daily_em_tao": 133.01,
+          "still_top20": true
+        },
+        {
+          "then_rank": 13,
+          "netuid": 75,
+          "pool_then_tao": 33399.02,
+          "pool_now_tao": 34411.81,
+          "price_return_tao_pct": -3.61,
+          "now_daily_em_tao": 80.41,
+          "still_top20": true
+        },
+        {
+          "then_rank": 14,
+          "netuid": 5,
+          "pool_then_tao": 33172.38,
+          "pool_now_tao": 33195.02,
+          "price_return_tao_pct": -6.45,
+          "now_daily_em_tao": 53.79,
+          "still_top20": true
+        },
+        {
+          "then_rank": 15,
+          "netuid": 19,
+          "pool_then_tao": 32846.34,
+          "pool_now_tao": 28656.38,
+          "price_return_tao_pct": -27.72,
+          "now_daily_em_tao": 29.71,
+          "still_top20": true
+        },
+        {
+          "then_rank": 16,
+          "netuid": 62,
+          "pool_then_tao": 30067.94,
+          "pool_now_tao": 24168.75,
+          "price_return_tao_pct": -39.26,
+          "now_daily_em_tao": 24.17,
+          "still_top20": true
+        },
+        {
+          "then_rank": 17,
+          "netuid": 95,
+          "pool_then_tao": 28348.92,
+          "pool_now_tao": 19005.22,
+          "price_return_tao_pct": -55.06,
+          "now_daily_em_tao": 0.0,
+          "still_top20": false
+        },
+        {
+          "then_rank": 18,
+          "netuid": 17,
+          "pool_then_tao": 26170.85,
+          "pool_now_tao": 20913.36,
+          "price_return_tao_pct": -39.68,
+          "now_daily_em_tao": 18.34,
+          "still_top20": true
+        },
+        {
+          "then_rank": 19,
+          "netuid": 14,
+          "pool_then_tao": 25229.58,
+          "pool_now_tao": 24589.85,
+          "price_return_tao_pct": -10.84,
+          "now_daily_em_tao": 34.75,
+          "still_top20": true
+        },
+        {
+          "then_rank": 20,
+          "netuid": 1,
+          "pool_then_tao": 24516.65,
+          "pool_now_tao": 20757.78,
+          "price_return_tao_pct": -28.62,
+          "now_daily_em_tao": 3.95,
+          "still_top20": false
+        }
+      ]
+    }
+  },
+  "horizon_180d": {
+    "days": 180,
+    "block_then": 8327419,
+    "block_now": 9623419,
+    "delta_total_issuance_tao": 804386.22,
+    "delta_liquid_float_tao": 620104.23,
+    "delta_root_sn0_tao": 296236.53,
+    "delta_all_subnet_amms_tao": -111770.81,
+    "protocol_tao_injected_into_amms_at_3600d": 648000.0,
+    "implied_net_external_amm_extraction_tao": 759770.81,
+    "implied_net_external_amm_extraction_usd_at_spot": 137156486.0,
+    "annualized_net_amm_extraction_usd": 278122874.0,
+    "matched_subnets_count": 128,
+    "median_alpha_tao_return_pct": -37.77,
+    "mean_alpha_tao_return_pct": -12.32,
+    "subnets_negative_return_count": 99,
+    "subnets_negative_return_pct": 77.34,
+    "subnets_down_ge_50pct": 42,
+    "subnets_down_ge_75pct": 12,
+    "subnets_down_ge_90pct": 0,
+    "subnets_positive_return_count": 29,
+    "worst_5_subnets": [
+      {
+        "netuid": 118,
+        "return_tao_pct": -87.61,
+        "pool_now": 3569.19
+      },
+      {
+        "netuid": 96,
+        "return_tao_pct": -85.82,
+        "pool_now": 1892.57
+      },
+      {
+        "netuid": 122,
+        "return_tao_pct": -84.78,
+        "pool_now": 1049.54
+      },
+      {
+        "netuid": 79,
+        "return_tao_pct": -82.92,
+        "pool_now": 6720.42
+      },
+      {
+        "netuid": 46,
+        "return_tao_pct": -82.74,
+        "pool_now": 6527.39
+      }
+    ],
+    "best_5_subnets": [
+      {
+        "netuid": 92,
+        "return_tao_pct": 571.02,
+        "pool_now": 4390.17
+      },
+      {
+        "netuid": 53,
+        "return_tao_pct": 457.53,
+        "pool_now": 36840.61
+      },
+      {
+        "netuid": 35,
+        "return_tao_pct": 268.48,
+        "pool_now": 229.6
+      },
+      {
+        "netuid": 80,
+        "return_tao_pct": 245.83,
+        "pool_now": 5696.72
+      },
+      {
+        "netuid": 90,
+        "return_tao_pct": 215.24,
+        "pool_now": 5573.48
+      }
+    ],
+    "former_top20_survival": {
+      "dropped_out_of_top20": 3,
+      "negative_alpha_return_vs_tao": 18,
+      "lost_ge_50pct_alpha_price": 2,
+      "collapsed_to_zombie_lt_1_tao_day": 2,
+      "details": [
+        {
+          "then_rank": 1,
+          "netuid": 64,
+          "pool_then_tao": 196263.01,
+          "pool_now_tao": 189484.82,
+          "price_return_tao_pct": -16.76,
+          "now_daily_em_tao": 281.53,
+          "still_top20": true
+        },
+        {
+          "then_rank": 2,
+          "netuid": 4,
+          "pool_then_tao": 130759.39,
+          "pool_now_tao": 136627.84,
+          "price_return_tao_pct": -3.94,
+          "now_daily_em_tao": 245.72,
+          "still_top20": true
+        },
+        {
+          "then_rank": 3,
+          "netuid": 51,
+          "pool_then_tao": 114718.04,
+          "pool_now_tao": 188366.33,
+          "price_return_tao_pct": 124.47,
+          "now_daily_em_tao": 549.9,
+          "still_top20": true
+        },
+        {
+          "then_rank": 4,
+          "netuid": 8,
+          "pool_then_tao": 81400.57,
+          "pool_now_tao": 95416.99,
+          "price_return_tao_pct": 24.57,
+          "now_daily_em_tao": 180.38,
+          "still_top20": true
+        },
+        {
+          "then_rank": 5,
+          "netuid": 120,
+          "pool_then_tao": 80398.8,
+          "pool_now_tao": 72956.25,
+          "price_return_tao_pct": -37.18,
+          "now_daily_em_tao": 182.07,
+          "still_top20": true
+        },
+        {
+          "then_rank": 6,
+          "netuid": 3,
+          "pool_then_tao": 70538.74,
+          "pool_now_tao": 63407.57,
+          "price_return_tao_pct": -27.48,
+          "now_daily_em_tao": 80.58,
+          "still_top20": true
+        },
+        {
+          "then_rank": 7,
+          "netuid": 44,
+          "pool_then_tao": 66366.74,
+          "pool_now_tao": 58374.94,
+          "price_return_tao_pct": -35.44,
+          "now_daily_em_tao": 124.15,
+          "still_top20": true
+        },
+        {
+          "then_rank": 8,
+          "netuid": 56,
+          "pool_then_tao": 56857.13,
+          "pool_now_tao": 47755.07,
+          "price_return_tao_pct": -35.2,
+          "now_daily_em_tao": 61.58,
+          "still_top20": true
+        },
+        {
+          "then_rank": 9,
+          "netuid": 9,
+          "pool_then_tao": 55269.29,
+          "pool_now_tao": 54255.0,
+          "price_return_tao_pct": -16.7,
+          "now_daily_em_tao": 113.96,
+          "still_top20": true
+        },
+        {
+          "then_rank": 10,
+          "netuid": 68,
+          "pool_then_tao": 42890.35,
+          "pool_now_tao": 37758.18,
+          "price_return_tao_pct": -34.42,
+          "now_daily_em_tao": 68.11,
+          "still_top20": true
+        },
+        {
+          "then_rank": 11,
+          "netuid": 5,
+          "pool_then_tao": 39238.49,
+          "pool_now_tao": 33195.02,
+          "price_return_tao_pct": -34.6,
+          "now_daily_em_tao": 53.79,
+          "still_top20": true
+        },
+        {
+          "then_rank": 12,
+          "netuid": 19,
+          "pool_then_tao": 35684.6,
+          "pool_now_tao": 28656.38,
+          "price_return_tao_pct": -39.91,
+          "now_daily_em_tao": 29.71,
+          "still_top20": true
+        },
+        {
+          "then_rank": 13,
+          "netuid": 75,
+          "pool_then_tao": 35009.0,
+          "pool_now_tao": 34411.81,
+          "price_return_tao_pct": -15.31,
+          "now_daily_em_tao": 80.41,
+          "still_top20": true
+        },
+        {
+          "then_rank": 14,
+          "netuid": 34,
+          "pool_then_tao": 35008.94,
+          "pool_now_tao": 35225.51,
+          "price_return_tao_pct": -9.67,
+          "now_daily_em_tao": 51.96,
+          "still_top20": true
+        },
+        {
+          "then_rank": 15,
+          "netuid": 62,
+          "pool_then_tao": 34695.15,
+          "pool_now_tao": 24168.75,
+          "price_return_tao_pct": -55.68,
+          "now_daily_em_tao": 24.17,
+          "still_top20": true
+        },
+        {
+          "then_rank": 16,
+          "netuid": 14,
+          "pool_then_tao": 28910.68,
+          "pool_now_tao": 24589.85,
+          "price_return_tao_pct": -33.54,
+          "now_daily_em_tao": 34.75,
+          "still_top20": true
+        },
+        {
+          "then_rank": 17,
+          "netuid": 1,
+          "pool_then_tao": 27751.6,
+          "pool_now_tao": 20757.78,
+          "price_return_tao_pct": -45.46,
+          "now_daily_em_tao": 3.95,
+          "still_top20": false
+        },
+        {
+          "then_rank": 18,
+          "netuid": 17,
+          "pool_then_tao": 26583.34,
+          "pool_now_tao": 20913.36,
+          "price_return_tao_pct": -44.77,
+          "now_daily_em_tao": 18.34,
+          "still_top20": true
+        },
+        {
+          "then_rank": 19,
+          "netuid": 95,
+          "pool_then_tao": 24973.3,
+          "pool_now_tao": 19005.22,
+          "price_return_tao_pct": -49.38,
+          "now_daily_em_tao": 0.0,
+          "still_top20": false
+        },
+        {
+          "then_rank": 20,
+          "netuid": 13,
+          "pool_then_tao": 22740.91,
+          "pool_now_tao": 15955.71,
+          "price_return_tao_pct": -51.87,
+          "now_daily_em_tao": 0.06,
+          "still_top20": false
+        }
+      ]
+    }
+  }
+}
