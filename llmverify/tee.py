@@ -74,6 +74,9 @@ MAX_RECEIPT_CLOCK_SKEW_S = 300
 MIN_POW2_PAD_BYTES = 4096
 DEFAULT_MAX_CONCURRENT_REQUESTS = 16
 REQUEST_READ_DEADLINE_S = 10.0
+STREAM_WRITE_TIMEOUT_S = 2.0
+STREAM_MAX_WRITE_STALL_S = 10.0
+ALLOWED_REQUEST_KEYS = frozenset({"prompt_ids", "prompt_text", "sampling", "max_tokens", "client_nonce", "stream", "ts", "_pad"})
 
 # AMD SEV-SNP VCEK X.509 extension OIDs (AMD VCEK Certificate & KDS Spec #57230)
 AMD_BL_SPL_OID = x509.ObjectIdentifier("1.3.6.1.4.1.3704.1.3.1")
@@ -206,18 +209,29 @@ def seal_request(
     return envelope, resp_key, resp_aad
 
 
-def _check_json_depth(obj, max_depth: int = 2) -> None:
-    """Enforce shallow JSON nesting without falsely rejecting `{`/`[` inside prompt_text strings."""
-    if max_depth < 0:
-        raise ValueError("excessive JSON nesting inside decrypted payload")
-    if isinstance(obj, dict):
-        for v in obj.values():
-            if isinstance(v, (dict, list)):
-                _check_json_depth(v, max_depth - 1)
-    elif isinstance(obj, list):
-        for v in obj:
-            if isinstance(v, (dict, list)):
-                _check_json_depth(v, max_depth - 1)
+def _check_json_depth(obj, max_depth: int = 1, max_items: int = MAX_PROMPT_TOKENS + 64) -> None:
+    """Enforce shallow JSON nesting & total container element cap without rejecting `{`/`[` inside strings (R6 M1)."""
+    budget = [max_items]
+
+    def _walk(node, depth: int) -> None:
+        if depth < 0:
+            raise ValueError("excessive JSON nesting inside decrypted payload")
+        if isinstance(node, dict):
+            budget[0] -= len(node)
+            if budget[0] < 0:
+                raise ValueError("excessive container items inside decrypted payload")
+            for v in node.values():
+                if isinstance(v, (dict, list)):
+                    _walk(v, depth - 1)
+        elif isinstance(node, list):
+            budget[0] -= len(node)
+            if budget[0] < 0:
+                raise ValueError("excessive container items inside decrypted payload")
+            for v in node:
+                if isinstance(v, (dict, list)):
+                    _walk(v, depth - 1)
+
+    _walk(obj, max_depth)
 
 
 def open_request(
@@ -225,7 +239,7 @@ def open_request(
     enclave_hpke_priv: X25519PrivateKey,
     report_data: bytes,
 ) -> tuple[dict, bytes, bytes, bytes]:
-    """Enclave-side decryption of a sealed request with post-decryption nesting guard."""
+    """Enclave-side decryption of a sealed request with strict schema, depth, and element bounds."""
     if not isinstance(envelope, dict) or set(envelope.keys()) != {"v", "client_pub", "nonce", "ciphertext"}:
         raise ValueError("malformed envelope schema")
     if envelope.get("v") != TEE_PROTOCOL_VERSION:
@@ -248,7 +262,9 @@ def open_request(
         raise ValueError("excessive JSON nesting inside decrypted payload") from exc
     if not isinstance(obj, dict):
         raise ValueError("decrypted payload must be a JSON object")
-    _check_json_depth(obj, max_depth=2)
+    if not set(obj.keys()).issubset(ALLOWED_REQUEST_KEYS):
+        raise ValueError("unknown keys in decrypted request payload")
+    _check_json_depth(obj, max_depth=1, max_items=MAX_PROMPT_TOKENS + 64)
     obj.pop("_pad", None)
     resp_aad = req_aad + hashlib.sha256(nonce + ct).digest()
     replay_token = hashlib.sha256(eph_pub + nonce).digest()
@@ -317,6 +333,8 @@ def seal_stream_chunk(
 
 def open_stream_chunk(envelope: dict, resp_key: bytes, resp_aad: bytes, expected_seq: int) -> dict:
     """Decrypt and authenticate one sequence-bound SSE chunk (rejects reordering/drops/duplicates)."""
+    if type(expected_seq) is not int or expected_seq < 0 or expected_seq >= (1 << 32):
+        raise ValueError("expected_seq must be uint32")
     if not isinstance(envelope, dict) or set(envelope.keys()) != {"v", "seq", "nonce", "ciphertext"}:
         raise ValueError("malformed stream chunk envelope schema")
     if envelope.get("v") != TEE_PROTOCOL_VERSION:
@@ -337,6 +355,7 @@ def open_stream_chunk(envelope: dict, resp_key: bytes, resp_aad: bytes, expected
         raise ValueError("excessive JSON nesting in decrypted stream chunk") from exc
     if not isinstance(obj, dict):
         raise ValueError("decrypted stream chunk payload must be a JSON object")
+    _check_json_depth(obj, max_depth=5, max_items=500_000)
     obj.pop("_pad", None)
     return obj
 
@@ -1187,6 +1206,10 @@ class TeeEnclaveServer:
     def base_url(self) -> str:
         return f"http://{self.host}:{self.port}"
 
+    def _is_replay_seen(self, token: bytes) -> bool:
+        with self._replay_lock:
+            return token in self._seen_replays
+
     def _record_replay_token(self, token: bytes, req_ts: int, now_s: int) -> bool:
         """Min-heap expiration replay check called ONLY after payload validation (R4 H2: zero HoL blocking)."""
         with self._replay_lock:
@@ -1228,22 +1251,26 @@ class TeeEnclaveServer:
                 self.wfile.write(body)
 
             def _read_exact_with_deadline(self, length: int) -> bytes:
-                """Hard wall-clock deadline read defeating 1-byte-every-9s Slowloris trickle (Fix H5)."""
+                """Hard wall-clock deadline read defeating 1-byte-every-9s Slowloris trickle (Fix H5/R4 H1/R6 C2)."""
                 deadline = time.monotonic() + REQUEST_READ_DEADLINE_S
                 chunks: list[bytes] = []
                 remaining = length
-                while remaining > 0:
-                    left_s = deadline - time.monotonic()
-                    if left_s <= 0:
-                        raise TimeoutError("request body read exceeded wall-clock deadline")
-                    self.connection.settimeout(left_s)
-                    # R4 H1: read1() executes at most ONE recv() so wall-clock deadline cannot be reset per byte
-                    chunk = self.rfile.read1(min(remaining, 65536))
-                    if not chunk:
-                        raise ValueError("unexpected EOF reading request body")
-                    chunks.append(chunk)
-                    remaining -= len(chunk)
-                return b"".join(chunks)
+                try:
+                    while remaining > 0:
+                        left_s = deadline - time.monotonic()
+                        if left_s <= 0:
+                            raise TimeoutError("request body read exceeded wall-clock deadline")
+                        self.connection.settimeout(left_s)
+                        # R4 H1: read1() executes at most ONE recv() so wall-clock deadline cannot be reset per byte
+                        chunk = self.rfile.read1(min(remaining, 65536))
+                        if not chunk:
+                            raise ValueError("unexpected EOF reading request body")
+                        chunks.append(chunk)
+                        remaining -= len(chunk)
+                    return b"".join(chunks)
+                finally:
+                    # R6 C2: always restore socket timeout so slow uploads never poison subsequent writes
+                    self.connection.settimeout(REQUEST_READ_DEADLINE_S)
 
             def do_OPTIONS(self):
                 self.send_response(204)
@@ -1287,35 +1314,10 @@ class TeeEnclaveServer:
                         server_ref.identity.hpke_priv,
                         server_ref.identity.report_data,
                     )
-                    # Validate schema & timestamp BEFORE recording replay token (Fix H1)
+                    # Validate ALL cheap scalar/schema fields BEFORE any upstream tokenize() call or replay insert (R6 H6)
                     req_ts = req.get("ts")
                     now_s = int(time.time())
                     if type(req_ts) is not int or abs(now_s - req_ts) > REQUEST_REPLAY_WINDOW_S:
-                        self._send_json(400, {"error": "bad request"})
-                        return
-                    max_tid = server_ref._n_vocab if isinstance(server_ref._n_vocab, int) else (1 << 31)
-                    raw_prompt = req.get("prompt_ids")
-                    raw_text = req.get("prompt_text")
-                    if raw_prompt is not None and raw_text is not None:
-                        self._send_json(400, {"error": "bad request"})
-                        return
-                    if raw_prompt is None and isinstance(raw_text, str):
-                        if not (1 <= len(raw_text) <= 16_384):
-                            self._send_json(400, {"error": "bad request"})
-                            return
-                        model_ref = server_ref.provider.model
-                        if not hasattr(model_ref, "tokenize"):
-                            self._send_json(400, {"error": "bad request"})
-                            return
-                        try:
-                            raw_prompt = model_ref.tokenize(raw_text, special=True)
-                        except TypeError:
-                            raw_prompt = model_ref.tokenize(raw_text)
-                    if (
-                        not isinstance(raw_prompt, list)
-                        or not (1 <= len(raw_prompt) <= MAX_PROMPT_TOKENS)
-                        or any(type(x) is not int or not (0 <= x < max_tid) for x in raw_prompt)
-                    ):
                         self._send_json(400, {"error": "bad request"})
                         return
                     max_tokens = req.get("max_tokens", 64)
@@ -1330,15 +1332,48 @@ class TeeEnclaveServer:
                             self._send_json(400, {"error": "bad request"})
                             return
                         nonce = check_nonce(raw_nonce)
-                    spec = SamplingSpec.from_request(req.get("sampling") or {})
+                    raw_sampling = req.get("sampling")
+                    if raw_sampling is not None and not isinstance(raw_sampling, dict):
+                        self._send_json(400, {"error": "bad request"})
+                        return
+                    spec = SamplingSpec.from_request(raw_sampling or {})
                     want_stream = req.get("stream", False)
                     if type(want_stream) is not bool:
+                        self._send_json(400, {"error": "bad request"})
+                        return
+                    if server_ref._is_replay_seen(replay_tok):
+                        self._send_json(400, {"error": "bad request"})
+                        return
+                    max_tid = server_ref._n_vocab if isinstance(server_ref._n_vocab, int) else (1 << 31)
+                    raw_prompt = req.get("prompt_ids")
+                    raw_text = req.get("prompt_text")
+                    if (raw_prompt is not None) == (raw_text is not None):
+                        self._send_json(400, {"error": "bad request"})
+                        return
+                    if raw_prompt is None:
+                        if not isinstance(raw_text, str) or not (1 <= len(raw_text) <= 16_384):
+                            self._send_json(400, {"error": "bad request"})
+                            return
+                        model_ref = server_ref.provider.model
+                        if not hasattr(model_ref, "tokenize"):
+                            self._send_json(400, {"error": "bad request"})
+                            return
+                        try:
+                            raw_prompt = model_ref.tokenize(raw_text, special=True, timeout=5.0)
+                        except TypeError:
+                            raw_prompt = model_ref.tokenize(raw_text)
+                    if (
+                        not isinstance(raw_prompt, list)
+                        or not (1 <= len(raw_prompt) <= MAX_PROMPT_TOKENS)
+                        or any(type(x) is not int or not (0 <= x < max_tid) for x in raw_prompt)
+                    ):
                         self._send_json(400, {"error": "bad request"})
                         return
                     if not server_ref._record_replay_token(replay_tok, req_ts, now_s):
                         self._send_json(400, {"error": "bad request"})
                         return
                     if want_stream:
+                        self.connection.settimeout(STREAM_WRITE_TIMEOUT_S)
                         self.send_response(200)
                         self.send_header("Content-Type", "text/event-stream")
                         self.send_header("Cache-Control", "no-cache")
@@ -1347,9 +1382,20 @@ class TeeEnclaveServer:
                         self._send_cors()
                         self.end_headers()
                         headers_sent = True
+                        write_stall_s = 0.0
+
+                        def _write_sse(chunk_obj: dict) -> None:
+                            nonlocal write_stall_s
+                            wt0 = time.monotonic()
+                            self.wfile.write(b"data: " + canonical(chunk_obj) + b"\n\n")
+                            self.wfile.flush()
+                            write_stall_s += (time.monotonic() - wt0)
+                            if write_stall_s > STREAM_MAX_WRITE_STALL_S:
+                                raise TimeoutError("slow SSE reader exceeded cumulative write-stall budget (R6 C2)")
+
                         seq = 0
-                        with server_ref._lock:
-                            if hasattr(server_ref.provider, "generate_stream"):
+                        if hasattr(server_ref.provider, "generate_stream"):
+                            with server_ref._lock:
                                 for ev in server_ref.provider.generate_stream(raw_prompt, spec, max_tokens, nonce):
                                     if ev[0] == "delta":
                                         _, step_i, tok_i, top_i, delta_txt = ev
@@ -1363,26 +1409,25 @@ class TeeEnclaveServer:
                                             {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
                                             resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
                                         )
-                                    self.wfile.write(b"data: " + canonical(chunk) + b"\n\n")
-                                    self.wfile.flush()
+                                    _write_sse(chunk)
                                     seq += 1
-                            else:
+                        else:
+                            # R6 C2: release _lock immediately after generate() before writing to client socket!
+                            with server_ref._lock:
                                 gen = server_ref.provider.generate(raw_prompt, spec, max_tokens, nonce)
-                                for step_i, (tok_i, top_i) in enumerate(zip(gen.trace.tokens, gen.trace.tops)):
-                                    d_txt = "" if tok_i in server_ref.provider.eos else server_ref.provider.model.detokenize([tok_i])
-                                    chunk = seal_stream_chunk(
-                                        {"type": "delta", "step": step_i, "token_id": tok_i, "top": [[i, lp] for i, lp in top_i], "text": d_txt},
-                                        resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
-                                    )
-                                    self.wfile.write(b"data: " + canonical(chunk) + b"\n\n")
-                                    self.wfile.flush()
-                                    seq += 1
-                                done_chunk = seal_stream_chunk(
-                                    {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
-                                    resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
+                            for step_i, (tok_i, top_i) in enumerate(zip(gen.trace.tokens, gen.trace.tops)):
+                                d_txt = "" if tok_i in server_ref.provider.eos else server_ref.provider.model.detokenize([tok_i])
+                                chunk = seal_stream_chunk(
+                                    {"type": "delta", "step": step_i, "token_id": tok_i, "top": [[i, lp] for i, lp in top_i], "text": d_txt},
+                                    resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
                                 )
-                                self.wfile.write(b"data: " + canonical(done_chunk) + b"\n\n")
-                                self.wfile.flush()
+                                _write_sse(chunk)
+                                seq += 1
+                            done_chunk = seal_stream_chunk(
+                                {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
+                                resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
+                            )
+                            _write_sse(done_chunk)
                         return
                     with server_ref._lock:
                         gen = server_ref.provider.generate(raw_prompt, spec, max_tokens, nonce)

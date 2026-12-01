@@ -10,6 +10,7 @@ front end (receipts, deferred traces, info) in front of it, so a provider runs l
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -28,6 +29,7 @@ class _NoRedirectUpstreamHandler(urllib.request.HTTPRedirectHandler):
 # Dedicated direct opener: ignores HTTP_PROXY/HTTPS_PROXY and blocks 30x redirects off loopback (R4 H4)
 _DIRECT_UPSTREAM_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectUpstreamHandler())
 MAX_UPSTREAM_RESPONSE_BYTES = 16_000_000
+MAX_SSE_LINE_BYTES = 262_144
 
 
 class UpstreamLlama:
@@ -67,10 +69,23 @@ class UpstreamLlama:
         )
 
     def _erase_slot_0(self) -> None:
-        resp = self.post("/slots/0?action=erase", {}, timeout=min(self.timeout, 10.0))
-        if not isinstance(resp, dict) or type(resp.get("id_slot")) is not int or resp.get("id_slot") != 0:
-            raise RuntimeError(f"llama-server failed to confirm slot 0 erase: {resp!r}")
-        self._slot_dirty = False
+        # Bounded retry on transient 400/503 ("slot is processing" right after mid-stream client disconnect; R6 H5)
+        last_exc: Optional[Exception] = None
+        for attempt in range(5):
+            try:
+                resp = self.post("/slots/0?action=erase", {}, timeout=min(self.timeout, 10.0))
+                if not isinstance(resp, dict) or type(resp.get("id_slot")) is not int or resp.get("id_slot") != 0:
+                    raise RuntimeError(f"llama-server failed to confirm slot 0 erase: {resp!r}")
+                self._slot_dirty = False
+                return
+            except urllib.error.HTTPError as exc:
+                last_exc = exc
+                if exc.code in (400, 503) and attempt < 4:
+                    time.sleep(0.12 * (attempt + 1))
+                    continue
+                raise
+        if last_exc is not None:
+            raise last_exc
 
     def post(self, path: str, body: dict, *, timeout: Optional[float] = None) -> dict:
         req = urllib.request.Request(self.base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
@@ -87,9 +102,9 @@ class UpstreamLlama:
             raise RuntimeError("upstream response exceeded maximum allowed size")
         return json.loads(raw)
 
-    def tokenize(self, text: str, special: bool = False) -> List[int]:
+    def tokenize(self, text: str, special: bool = False, *, timeout: Optional[float] = None) -> List[int]:
         return [int(t) for t in self.post("/tokenize", {"content": text, "add_special": False,
-                                                        "parse_special": special})["tokens"]]
+                                                        "parse_special": special}, timeout=timeout)["tokens"]]
 
     def detokenize(self, tokens: Sequence[int]) -> str:
         return self.post("/detokenize", {"tokens": [int(t) for t in tokens]})["content"]
@@ -140,27 +155,42 @@ class UpstreamLlama:
             {"Content-Type": "application/json", "Accept": "text/event-stream"},
         )
         saw_slot_0 = False
+        deadline = time.monotonic() + float(self.timeout)
+        total_bytes = 0
         try:
             with _DIRECT_UPSTREAM_OPENER.open(req, timeout=self.timeout) as resp:
-                for raw_line in resp:
+                while True:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("upstream SSE stream exceeded deadline")
+                    raw_line = resp.readline(MAX_SSE_LINE_BYTES + 1)
+                    if not raw_line:
+                        break
+                    if len(raw_line) > MAX_SSE_LINE_BYTES:
+                        raise RuntimeError("upstream SSE line exceeded maximum allowed size")
+                    total_bytes += len(raw_line)
+                    if total_bytes > MAX_UPSTREAM_RESPONSE_BYTES:
+                        raise RuntimeError("upstream SSE stream exceeded maximum total byte budget")
                     if not raw_line.startswith(b"data:"):
                         continue
                     payload = raw_line[5:].strip()
                     if not payload or payload == b"[DONE]":
                         continue
                     ev = json.loads(payload)
-                    if ev.get("stop"):
-                        if self.erase_slot:
-                            if type(ev.get("id_slot")) is not int or ev.get("id_slot") != 0:
-                                raise RuntimeError(f"llama-server streamed on unexpected slot {ev.get('id_slot')!r}")
-                            saw_slot_0 = True
+                    if self.erase_slot and "id_slot" in ev:
+                        slot_v = ev.get("id_slot")
+                        if type(slot_v) is not int or (ev.get("stop") and slot_v != 0) or (not ev.get("stop") and slot_v not in (-1, 0)):
+                            raise RuntimeError(f"llama-server streamed on unexpected slot {slot_v!r}")
+                    if ev.get("stop") and self.erase_slot:
+                        if type(ev.get("id_slot")) is not int or ev.get("id_slot") != 0:
+                            raise RuntimeError(f"llama-server stop event missing id_slot=0: {ev.get('id_slot')!r}")
+                        saw_slot_0 = True
                     steps = ev.get("completion_probabilities") or []
                     content = ev.get("content", "")
                     ev_tokens = ev.get("tokens")
+                    if steps and ev_tokens is not None and [int(t) for t in ev_tokens] != [int(s["id"]) for s in steps]:
+                        raise RuntimeError("upstream streamed tokens and probabilities disagree")
                     for idx_s, s in enumerate(steps):
                         tok = int(s["id"])
-                        if ev_tokens is not None and idx_s < len(ev_tokens) and int(ev_tokens[idx_s]) != tok:
-                            raise RuntimeError("upstream streamed tokens and probabilities disagree")
                         raw_top = [(int(t["id"]), float(t["logprob"])) for t in s["top_logprobs"]]
                         yield tok, raw_top, (content if idx_s == 0 else "")
             if self.erase_slot and not saw_slot_0:
@@ -224,6 +254,9 @@ class VllmUpstream(UpstreamLlama):
         tid = lambda s: int(s.split(":", 1)[1])  # noqa: E731  "token_id:123"
         return ([tid(t) for t in lp["tokens"]],
                 [[(tid(k), float(v)) for k, v in top.items()] for top in lp["top_logprobs"]])
+
+    def complete_stream(self, prompt_ids: Sequence[int], spec: SamplingSpec, max_tokens: int, nonce: str):
+        raise NotImplementedError(f"{type(self).__name__} does not implement complete_stream")
 
 
 class SglangUpstream(VllmUpstream):
@@ -339,6 +372,8 @@ class UpstreamProvider(VerifiableProvider):
                 # an unpatched server, a request option the patch does not cover, or an arithmetic mismatch: never
                 # sign a reply the rule does not reproduce from its own commitments
                 raise RuntimeError(f"upstream reply does not follow the rule at step {step}")
+        if len(tokens) > max_tokens:
+            raise RuntimeError(f"upstream generated {len(tokens)} tokens, exceeding max_tokens={max_tokens}")
         finish = "stop" if tokens and tokens[-1] in self.eos else "length"
         if finish == "length" and len(tokens) != max_tokens:
             # the upstream stopped on a token this front end does not count as end-of-generation; a receipt saying
@@ -360,6 +395,8 @@ class UpstreamProvider(VerifiableProvider):
         for tok, raw_top, content in self.model.complete_stream(prompt_ids, spec, max_tokens, nonce):
             if stopped_eos:
                 raise RuntimeError("upstream generated past an end-of-generation token")
+            if len(tokens) >= max_tokens:
+                raise RuntimeError(f"upstream exceeded max_tokens={max_tokens} during stream")
             if any(lp != lp for _, lp in raw_top):
                 raise RuntimeError("upstream returned a NaN logprob")
             top = round_top(raw_top)

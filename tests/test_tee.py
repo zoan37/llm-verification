@@ -810,9 +810,15 @@ def test_h1_h4_h5_m1_m3_e2ee_replay_eviction_pow2_padding_smuggling_and_eos():
             if line.startswith("data: "):
                 chunks.append(json.loads(line[6:]))
         assert len(chunks) >= 2
-        # Verify sequence binding rejects out-of-order decryption
+        # Verify sequence binding rejects out-of-order decryption & invalid seq bounds
         with pytest.raises(ValueError, match="unexpected stream chunk seq"):
             open_stream_chunk(chunks[1], st_rk, st_aad, 0)
+        with pytest.raises(ValueError, match="uint32"):
+            open_stream_chunk(chunks[0], st_rk, st_aad, -1)
+        # Verify unknown keys in decrypted request rejected fail-closed (R6 M1)
+        unk_env, _, _ = seal_request({"prompt_ids": [1], "ts": now_s, "evil_blob": [1, 2, 3]}, ident.hpke_pub, ident.report_data)
+        with pytest.raises(ValueError, match="unknown keys"):
+            open_request(unk_env, ident.hpke_priv, ident.report_data)
         dec_chunks = [open_stream_chunk(c, st_rk, st_aad, idx) for idx, c in enumerate(chunks)]
         assert all(c["type"] == "delta" for c in dec_chunks[:-1])
         assert dec_chunks[-1]["type"] == "done" and isinstance(dec_chunks[-1]["receipt"], dict)
