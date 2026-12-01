@@ -1,0 +1,1548 @@
+{
+  "audit": "Audit #74 \u2014 Bittensor BasketTrading ('Root Reborn'), Gamma, and Swap (PalSwap/Balancer) Forensics",
+  "timestamp_utc": "2026-12-01T01:30:11Z",
+  "elapsed_seconds": 218.94,
+  "chain_snapshot": {
+    "network": "Finney mainnet",
+    "rpc_endpoint": "https://archive.chain.opentensor.ai:443",
+    "block_number": 9623694,
+    "block_hash": "0xca122432af8ce37836ae2538b7a76cefc6b854931ede4e16f83fd930f76a51ef",
+    "spec_version": 497,
+    "total_networks": 132,
+    "dynamic_subnets": 131,
+    "sudo_key": "5DcSqBNqCmfdJZRGFSwwcRb2dZdJHZuKK8Tb1Gx8gbmF5E8s",
+    "aura_authorities_count": 20,
+    "aura_authorities_total_balance_tao": 6895.8444,
+    "aura_authorities_top5": [
+      {
+        "ss58": "5HRQswovsnCY1uJq5XgPpFb7RSStw1qUyypa3yRUD82hYNL6",
+        "free_rao": 352539024277,
+        "reserved_rao": 0,
+        "frozen_rao": 0,
+        "total_tao": 352.539024
+      },
+      {
+        "ss58": "5FEUurzX5GrqWBb841soC7xs4QP9iA7iDptardEMAMM7vuP3",
+        "free_rao": 351478776096,
+        "reserved_rao": 0,
+        "frozen_rao": 0,
+        "total_tao": 351.478776
+      },
+      {
+        "ss58": "5FFAZPryLb5pf8TJq5CGcNY1ebZnEzg1w8xoHwHudc6NgmLS",
+        "free_rao": 350382000399,
+        "reserved_rao": 0,
+        "frozen_rao": 0,
+        "total_tao": 350.382
+      },
+      {
+        "ss58": "5C7fz6JSzTx1EsyNFpLuafMUnfQghLsWZQPWtC9oq6KENXjM",
+        "free_rao": 349751825070,
+        "reserved_rao": 0,
+        "frozen_rao": 0,
+        "total_tao": 349.751825
+      },
+      {
+        "ss58": "5DFrr3ysTiTGYzDpcFSbWHX2uW3WrvaGAEFemXrgUG1jW7jj",
+        "free_rao": 349683762647,
+        "reserved_rao": 0,
+        "frozen_rao": 0,
+        "total_tao": 349.683763
+      }
+    ],
+    "beta_escrow_account": {
+      "ss58": "5EYCAe5jLQhn6ofDSwHx3AZmsZPVFHnKpstqap4vqwDWtp7s",
+      "free_rao": 0,
+      "reserved_rao": 0,
+      "frozen_rao": 0,
+      "total_tao": 0.0
+    },
+    "swap_protocol_account": {
+      "ss58": "5EYCAe5jXJkWTv6niXygVnxL26GtURKkJCHJbswdhGzDESxH",
+      "free_rao": 0,
+      "reserved_rao": 0,
+      "frozen_rao": 0,
+      "total_tao": 0.0
+    }
+  },
+  "source_code_audit": {
+    "files_verified": 22,
+    "basket_trading": {
+      "sudo_only_admin_calls": {
+        "sudo_set_basket_concentration_cap": {
+          "found": true,
+          "call_index": 105,
+          "ensure_root": true
+        },
+        "sudo_set_basket_trading_enabled": {
+          "found": true,
+          "call_index": 106,
+          "ensure_root": true
+        },
+        "sudo_set_basket_trading_frozen": {
+          "found": true,
+          "call_index": 107,
+          "ensure_root": true
+        },
+        "sudo_set_basket_daily_turnover_cap": {
+          "found": true,
+          "call_index": 108,
+          "ensure_root": true
+        },
+        "sudo_set_basket_liquidity_cap": {
+          "found": true,
+          "call_index": 109,
+          "ensure_root": true
+        },
+        "sudo_set_basket_claim_dust": {
+          "found": true,
+          "call_index": 110,
+          "ensure_root": true
+        },
+        "sudo_set_basket_min_trade_tao": {
+          "found": true,
+          "call_index": 113,
+          "ensure_root": true
+        },
+        "sudo_set_basket_trade_max_slippage_bps": {
+          "found": true,
+          "call_index": 128,
+          "ensure_root": true
+        },
+        "sudo_set_basket_trade_refill_blocks": {
+          "found": true,
+          "call_index": 129,
+          "ensure_root": true
+        },
+        "sudo_set_basket_trade_price_reference": {
+          "found": true,
+          "call_index": 130,
+          "ensure_root": true
+        }
+      },
+      "all_10_basket_admin_calls_require_root": true,
+      "docs_stale_not_on_mainnet_claim": true,
+      "docs_misindexed_admin_calls_122_124_vs_128_130": true,
+      "price_reference_enum_codec_verified_spot0_strictest1": true,
+      "per_row_noncumulative_dust_forfeit_verified": true,
+      "compiled_defaults": {
+        "BasketTradingEnabled": false,
+        "BasketDailyTurnoverCap_u16": 6553,
+        "BasketConcentrationCap_u16": 4096,
+        "BasketLiquidityCap_u16": 6553,
+        "BasketTradeMaxSlippageBps": 200,
+        "BasketTradeRefillBlocks": 7200,
+        "BasketTradePriceReferenceMode": "StrictestEmaAndSpot (codec index 1)",
+        "BasketMinTradeTao_rao": 500000000,
+        "InitialMinStake_rao": 2000000,
+        "BasketClaimRowDustCapTao_rao": 1000000000,
+        "BasketClaimRowDustBps": 10,
+        "BasketClaimSliceDustTao_rao": 100000,
+        "BasketClaimForfeitCapTao_rao": 10000000,
+        "RootClaimableThreshold_root_rao": 500000
+      }
+    },
+    "gamma": {
+      "gamma_deposit_spender_deprecated_tombstones": true,
+      "proxy_type_gamma_spend_hard_disabled_false": true,
+      "emission_whitelist_root_only": true,
+      "tao_usd_oracle_root_only_and_kills_price_on_reset": true,
+      "gamma_emission_credited_to_source_subnet_owner": true,
+      "gamma_spend_hotkey_only": true,
+      "compiled_constants": {
+        "MIN_GAMMA_AMOUNT_raw": 100000000,
+        "MIN_GAMMA_USD": 0.1,
+        "GAMMA_REFILL_BLOCKS": 7200,
+        "GAMMA_EMISSION_MAX_SLIPPAGE_BPS": 200,
+        "MAX_GAMMA_EMISSION_pct": 10.0,
+        "MAX_GAMMA_SHARES": 16,
+        "MAX_GAMMA_DEPOSITS_per_coldkey_subnet": 64,
+        "TAO_USD_PRICE_MAX_AGE_blocks": 300,
+        "TAO_USD_PRICE_MAX_STEP_perbill": 66000
+      }
+    },
+    "swap": {
+      "v3_lp_extrinsics_all_deprecated": {
+        "toggle_user_liquidity": true,
+        "add_liquidity": true,
+        "remove_liquidity": true,
+        "modify_position": true,
+        "disable_lp": true
+      },
+      "all_5_v3_lp_extrinsics_deprecated": true,
+      "100pct_swap_fees_to_aura_block_author": true,
+      "alpha_fee_settled_via_feeless_amm_sellback": true,
+      "set_fee_rate_root_only": true,
+      "balancer_comment_0_1_to_0_9_vs_code_min_weight_0_01_mismatch": true,
+      "scrap_reservoir_alpha_dead_storage_declaration": true,
+      "compiled_constants": {
+        "DefaultFeeRate_u16": 33,
+        "DefaultFeeRate_pct": 0.050355,
+        "SwapMaxFeeRate_u16": 10000,
+        "SwapMaxFeeRate_pct": 15.259,
+        "SwapMinimumReserve_rao": 1000000,
+        "MAX_SWAP_INPUT_RESERVE_MULTIPLIER": 1000,
+        "MIN_WEIGHT": 0.01,
+        "MAX_WEIGHT": 0.99
+      }
+    }
+  },
+  "live_finney_basket_trading": {
+    "parameters": {
+      "BasketTradingEnabled": {
+        "raw_storage": "0x01",
+        "is_sudo_override": true,
+        "compiled_default": false,
+        "effective_value": true
+      },
+      "BasketDailyTurnoverCap": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 6553,
+        "effective_value": 6553
+      },
+      "BasketConcentrationCap": {
+        "raw_storage": "0xb91e",
+        "is_sudo_override": true,
+        "compiled_default": 4096,
+        "effective_value": 7865
+      },
+      "BasketLiquidityCap": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 6553,
+        "effective_value": 6553
+      },
+      "BasketTradeMaxSlippageBps": {
+        "raw_storage": "0xf401",
+        "is_sudo_override": true,
+        "compiled_default": 200,
+        "effective_value": 500
+      },
+      "BasketTradeRefillBlocks": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 7200,
+        "effective_value": 7200
+      },
+      "BasketTradePriceReferenceMode": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": "StrictestEmaAndSpot",
+        "effective_value": "StrictestEmaAndSpot"
+      },
+      "BasketMinTradeTao": {
+        "raw_storage": "0x404b4c0000000000",
+        "is_sudo_override": true,
+        "compiled_default": 500000000,
+        "effective_value": 5000000
+      },
+      "BasketClaimRowDustCapTao": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 1000000000,
+        "effective_value": 1000000000
+      },
+      "BasketClaimRowDustBps": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 10,
+        "effective_value": 10
+      },
+      "BasketClaimSliceDustTao": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 100000,
+        "effective_value": 100000
+      },
+      "BasketClaimForfeitCapTao": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default": 10000000,
+        "effective_value": 10000000
+      },
+      "RootClaimableThreshold_ROOT": {
+        "raw_storage": null,
+        "is_sudo_override": false,
+        "compiled_default_rao": 500000,
+        "effective_value_rao": 500000,
+        "effective_value_tao": 0.0005
+      },
+      "EffectiveMinBasketTradeTao_rao": 5000000
+    },
+    "beta_index_snapshot": {
+      "bag_level": 0.84065108,
+      "stake_level": 1.0139668,
+      "block": 9623538,
+      "blocks_ago": 156
+    },
+    "validator_baskets_census": {
+      "total_returned_baskets": 191,
+      "active_baskets_with_shares": 191,
+      "total_realizable_nav_tao": 42901.8434,
+      "total_spot_nav_tao": 43604.7163,
+      "aggregate_spot_to_realizable_haircut_pct": 1.6119,
+      "total_root_cash_slot_tao": 1370.35,
+      "root_cash_share_of_nav_pct": 3.1942,
+      "lifetime_deposited_tao": 97661.6621,
+      "lifetime_redeemed_tao": 44695.846,
+      "total_holding_rows": 7578,
+      "avg_holdings_per_active_basket": 39.68,
+      "top10_baskets_by_realizable_nav": [
+        {
+          "hotkey": "5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u",
+          "realizable_nav_tao": 10220.9328,
+          "spot_nav_tao": 10702.0329,
+          "haircut_pct": 4.495,
+          "root_cash_tao": 361.303,
+          "deposited_tao": 23963.5022,
+          "redeemed_tao": 11413.9337,
+          "num_holdings": 129,
+          "shares": 30662909191323
+        },
+        {
+          "hotkey": "5GKH9FPPnWSUoeeTJp19wVtd84XqFW4pyK2ijV2GsFbhTrP1",
+          "realizable_nav_tao": 5374.3799,
+          "spot_nav_tao": 5451.7344,
+          "haircut_pct": 1.419,
+          "root_cash_tao": 88.7472,
+          "deposited_tao": 8962.1073,
+          "redeemed_tao": 2304.0967,
+          "num_holdings": 129,
+          "shares": 7568172762761
+        },
+        {
+          "hotkey": "5DXdHixxtCvoa6GHKs2Jgrdzc61882Ftx1zN2sYFQuwgL1S1",
+          "realizable_nav_tao": 5101.8826,
+          "spot_nav_tao": 5143.5366,
+          "haircut_pct": 0.81,
+          "root_cash_tao": 16.0711,
+          "deposited_tao": 13467.5724,
+          "redeemed_tao": 7665.2895,
+          "num_holdings": 129,
+          "shares": 6272074423344
+        },
+        {
+          "hotkey": "5Dd8gaRNdhm1YP7G1hcB1N842ecAUQmbLjCRLqH5ycaTGrWv",
+          "realizable_nav_tao": 2731.4393,
+          "spot_nav_tao": 2751.3084,
+          "haircut_pct": 0.722,
+          "root_cash_tao": 85.7977,
+          "deposited_tao": 4452.2017,
+          "redeemed_tao": 899.0216,
+          "num_holdings": 128,
+          "shares": 3739031902180
+        },
+        {
+          "hotkey": "5HK5tp6t2S59DywmHRWPBVJeJ86T61KjurYqeooqj8sREpeN",
+          "realizable_nav_tao": 2382.212,
+          "spot_nav_tao": 2398.0397,
+          "haircut_pct": 0.66,
+          "root_cash_tao": 59.8059,
+          "deposited_tao": 4216.8331,
+          "redeemed_tao": 1101.7835,
+          "num_holdings": 129,
+          "shares": 10059065095044
+        },
+        {
+          "hotkey": "5G3wMP3g3d775hauwmAZioYFVZYnvw6eY46wkFy8hEWD5KP3",
+          "realizable_nav_tao": 2230.398,
+          "spot_nav_tao": 2241.2138,
+          "haircut_pct": 0.483,
+          "root_cash_tao": 260.6845,
+          "deposited_tao": 3085.5421,
+          "redeemed_tao": 317.2692,
+          "num_holdings": 129,
+          "shares": 4881277970472
+        },
+        {
+          "hotkey": "5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp",
+          "realizable_nav_tao": 2094.5552,
+          "spot_nav_tao": 2111.7689,
+          "haircut_pct": 0.815,
+          "root_cash_tao": 10.5224,
+          "deposited_tao": 2918.3495,
+          "redeemed_tao": 183.0982,
+          "num_holdings": 129,
+          "shares": 5679778965911
+        },
+        {
+          "hotkey": "5CAQAgXxoU3NPo1YG5VQKz4Ackh7goNx3TvPD9A6LoqA7FmJ",
+          "realizable_nav_tao": 2037.1351,
+          "spot_nav_tao": 2050.8842,
+          "haircut_pct": 0.67,
+          "root_cash_tao": 59.3911,
+          "deposited_tao": 3551.784,
+          "redeemed_tao": 798.0481,
+          "num_holdings": 129,
+          "shares": 32187572775841
+        },
+        {
+          "hotkey": "5Ggasr6fQqKZXuovBTT44GvhuoFpxBsXGPY3AUtFr9mWxGTV",
+          "realizable_nav_tao": 1712.7431,
+          "spot_nav_tao": 1720.8343,
+          "haircut_pct": 0.47,
+          "root_cash_tao": 173.8162,
+          "deposited_tao": 2313.8539,
+          "redeemed_tao": 222.483,
+          "num_holdings": 129,
+          "shares": 3924627183105
+        },
+        {
+          "hotkey": "5GTWwu3NCbYmVFzwfrXa1sx8y4UNLR3padWfVZwjNnDmySXP",
+          "realizable_nav_tao": 1507.2692,
+          "spot_nav_tao": 1511.899,
+          "haircut_pct": 0.306,
+          "root_cash_tao": 0.3944,
+          "deposited_tao": 2463.3675,
+          "redeemed_tao": 691.1824,
+          "num_holdings": 129,
+          "shares": 1801630149360
+        }
+      ]
+    },
+    "active_trading_adoption": {
+      "frozen_baskets_count": 0,
+      "validators_ever_executed_swap_basket": 22,
+      "share_of_active_baskets_ever_traded_pct": 11.52,
+      "validators_traded_within_24h": 8,
+      "validators_traded_within_7d": 13,
+      "basket_liquidity_used_entries": 371,
+      "basket_liquidity_used_distinct_hotkeys": 22,
+      "basket_liquidity_used_distinct_subnets": 78,
+      "basket_liquidity_used_active_within_24h": 34,
+      "proxy_basket_trading_delegators": 12,
+      "traders_all": [
+        {
+          "hotkey": "5GP7c3fFazW9GXK8Up3qgu2DJBk8inu4aK9TZy3RuoSWVCMi",
+          "remaining_bucket_tao_at_last_trade": 67.5276,
+          "last_trade_block": 9623667,
+          "blocks_since_last_trade": 27,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 691.0124
+        },
+        {
+          "hotkey": "5H9ABR2Z4hvFkZycn3DuUfWvRYUAQXXu46uHgLFaNZ1ZL9dd",
+          "remaining_bucket_tao_at_last_trade": 0.0427,
+          "last_trade_block": 9623072,
+          "blocks_since_last_trade": 622,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 13.2009
+        },
+        {
+          "hotkey": "5HT9U1J85fyNVudFAHuhYSGajRth8r3kYo7hTvkUXFEEDhQD",
+          "remaining_bucket_tao_at_last_trade": 0.0137,
+          "last_trade_block": 9622085,
+          "blocks_since_last_trade": 1609,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 4.1023
+        },
+        {
+          "hotkey": "5GTWwu3NCbYmVFzwfrXa1sx8y4UNLR3padWfVZwjNnDmySXP",
+          "remaining_bucket_tao_at_last_trade": 122.3295,
+          "last_trade_block": 9620780,
+          "blocks_since_last_trade": 2914,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 1507.2692
+        },
+        {
+          "hotkey": "5G3wMP3g3d775hauwmAZioYFVZYnvw6eY46wkFy8hEWD5KP3",
+          "remaining_bucket_tao_at_last_trade": 54.2356,
+          "last_trade_block": 9620145,
+          "blocks_since_last_trade": 3549,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 2230.398
+        },
+        {
+          "hotkey": "5HK2LZRrvj581VjyxuFxb6ehFZoNi5PqAg3Y2HsmYPhGYYXr",
+          "remaining_bucket_tao_at_last_trade": 10.3198,
+          "last_trade_block": 9619666,
+          "blocks_since_last_trade": 4028,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 214.7172
+        },
+        {
+          "hotkey": "5HK1Ubcg6MBwDGW7Td4RtAvE1FNyvkHvXKfwymW9q1BCRJAK",
+          "remaining_bucket_tao_at_last_trade": 14.7178,
+          "last_trade_block": 9619663,
+          "blocks_since_last_trade": 4031,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 442.8396
+        },
+        {
+          "hotkey": "5Fq5v71D4LX8Db1xsmRSy6udQThcZ8sFDqxQFwnUZ1BuqY5A",
+          "remaining_bucket_tao_at_last_trade": 1.4482,
+          "last_trade_block": 9619305,
+          "blocks_since_last_trade": 4389,
+          "traded_within_24h": true,
+          "traded_within_7d": true,
+          "current_nav_tao": 319.4766
+        },
+        {
+          "hotkey": "5DXdHixxtCvoa6GHKs2Jgrdzc61882Ftx1zN2sYFQuwgL1S1",
+          "remaining_bucket_tao_at_last_trade": 456.4303,
+          "last_trade_block": 9615298,
+          "blocks_since_last_trade": 8396,
+          "traded_within_24h": false,
+          "traded_within_7d": true,
+          "current_nav_tao": 5101.8826
+        },
+        {
+          "hotkey": "5GroGY3XJtrJipxnB9qZcig6rVw69kT8fEbGpxcqekty6gV7",
+          "remaining_bucket_tao_at_last_trade": 6.1826,
+          "last_trade_block": 9614807,
+          "blocks_since_last_trade": 8887,
+          "traded_within_24h": false,
+          "traded_within_7d": true,
+          "current_nav_tao": 65.4753
+        },
+        {
+          "hotkey": "5E4z3h9yVhmQyCFWNbY9BPpwhx4xFiPwq3eeqmBgVF6KULde",
+          "remaining_bucket_tao_at_last_trade": 31.7345,
+          "last_trade_block": 9583318,
+          "blocks_since_last_trade": 40376,
+          "traded_within_24h": false,
+          "traded_within_7d": true,
+          "current_nav_tao": 355.5069
+        },
+        {
+          "hotkey": "5Ggasr6fQqKZXuovBTT44GvhuoFpxBsXGPY3AUtFr9mWxGTV",
+          "remaining_bucket_tao_at_last_trade": 160.3499,
+          "last_trade_block": 9583311,
+          "blocks_since_last_trade": 40383,
+          "traded_within_24h": false,
+          "traded_within_7d": true,
+          "current_nav_tao": 1712.7431
+        },
+        {
+          "hotkey": "5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp",
+          "remaining_bucket_tao_at_last_trade": 171.5673,
+          "last_trade_block": 9582538,
+          "blocks_since_last_trade": 41156,
+          "traded_within_24h": false,
+          "traded_within_7d": true,
+          "current_nav_tao": 2094.5552
+        },
+        {
+          "hotkey": "5G1NjW9YhXLadMWajvTkfcJy6up3yH2q1YzMXDTi6ijanChe",
+          "remaining_bucket_tao_at_last_trade": 72.6403,
+          "last_trade_block": 9568938,
+          "blocks_since_last_trade": 54756,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 772.207
+        },
+        {
+          "hotkey": "5CszMVts9ueMUSKdAwLFSLT7u4oyxN7fUBpo8Z3ETw1ggMUV",
+          "remaining_bucket_tao_at_last_trade": 36.7427,
+          "last_trade_block": 9526155,
+          "blocks_since_last_trade": 97539,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 230.3716
+        },
+        {
+          "hotkey": "5HbScNssaEfioJHXjcXdpyqo1AKnYjymidGF8opcF9rTFZdT",
+          "remaining_bucket_tao_at_last_trade": 64.4884,
+          "last_trade_block": 9520688,
+          "blocks_since_last_trade": 103006,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 689.3759
+        },
+        {
+          "hotkey": "5DkFEQdEwE5ZcJbv2efF4F5nRTxuEdYhLHqd2EfdR3aLM7Fn",
+          "remaining_bucket_tao_at_last_trade": 41.6677,
+          "last_trade_block": 9465126,
+          "blocks_since_last_trade": 158568,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 625.7172
+        },
+        {
+          "hotkey": "5DjtmV76CRvxZqd68fDwWyTmsfqUZ5EUXVJ21FKTBzwLT4Kd",
+          "remaining_bucket_tao_at_last_trade": 0.8076,
+          "last_trade_block": 9383091,
+          "blocks_since_last_trade": 240603,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 21.7125
+        },
+        {
+          "hotkey": "5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u",
+          "remaining_bucket_tao_at_last_trade": 610.6717,
+          "last_trade_block": 9225450,
+          "blocks_since_last_trade": 398244,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 10220.9328
+        },
+        {
+          "hotkey": "5GKH9FPPnWSUoeeTJp19wVtd84XqFW4pyK2ijV2GsFbhTrP1",
+          "remaining_bucket_tao_at_last_trade": 195.083,
+          "last_trade_block": 9201011,
+          "blocks_since_last_trade": 422683,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 5374.3799
+        },
+        {
+          "hotkey": "5GcAZ4SFfghRCYqhSTaeGqmgfosWfRRtSjp5T1YxpVuNHZCV",
+          "remaining_bucket_tao_at_last_trade": 3.9457,
+          "last_trade_block": 9179146,
+          "blocks_since_last_trade": 444548,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 84.3897
+        },
+        {
+          "hotkey": "5F7dvCS7mdzJU4o9bAUx4LPgpF3XeMM1XEz9nVqVNga9r6LW",
+          "remaining_bucket_tao_at_last_trade": 0.0114,
+          "last_trade_block": 9173787,
+          "blocks_since_last_trade": 449907,
+          "traded_within_24h": false,
+          "traded_within_7d": false,
+          "current_nav_tao": 14.9508
+        }
+      ]
+    },
+    "pending_and_deferred_queues": {
+      "pending_basket_deposits_rows": 3647,
+      "pending_basket_deposits_distinct_hotkeys": 61,
+      "pending_basket_deposits_distinct_subnets": 128,
+      "pending_basket_deposits_spot_value_tao": 43.7796,
+      "deferred_basket_rates_rows": 3443,
+      "deferred_basket_debts_rows": 6027,
+      "deferred_basket_conversions_rows": 88694,
+      "deferred_basket_cash_reserve_hotkeys": 50,
+      "deferred_basket_cash_reserve_total_tao": 2.5207
+    }
+  },
+  "live_finney_gamma": {
+    "gamma_enabled": true,
+    "tao_usd_price_oracle": "5G1tkR8SckuTi6r3EVqAkZQ8X5uhjj9vyVFroLyDdQDrhM24",
+    "tao_usd_price_state": {
+      "accepted_raw": 180782932704,
+      "accepted_usd": 180.7829,
+      "feed_raw": 180782932704,
+      "feed_usd": 180.7829,
+      "fed_at_block": 9623667,
+      "age_blocks": 27,
+      "stale_gt_300_blocks": false
+    },
+    "subnet_gamma_enabled_count": 21,
+    "subnet_gamma_enabled": [
+      {
+        "netuid": 19,
+        "name": "blockmachine",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 22,
+        "name": "Desearch",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 23,
+        "name": "Trishool",
+        "emission_whitelisted": false,
+        "has_service": false
+      },
+      {
+        "netuid": 24,
+        "name": "ms.computer",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 25,
+        "name": "UR",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 37,
+        "name": "Aurelius",
+        "emission_whitelisted": false,
+        "has_service": false
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 58,
+        "name": "Attune",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 76,
+        "name": "Ormas",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 80,
+        "name": "OpenRoboto",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 81,
+        "name": "Reliquary",
+        "emission_whitelisted": false,
+        "has_service": false
+      },
+      {
+        "netuid": 91,
+        "name": "cascade",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 94,
+        "name": "Cathedral",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 103,
+        "name": "Terza Inference",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 117,
+        "name": "everyframe.studio",
+        "emission_whitelisted": true,
+        "has_service": true
+      },
+      {
+        "netuid": 118,
+        "name": "Ditto",
+        "emission_whitelisted": false,
+        "has_service": true
+      },
+      {
+        "netuid": 127,
+        "name": "Zils",
+        "emission_whitelisted": false,
+        "has_service": true
+      }
+    ],
+    "subnet_gamma_emission_whitelisted_count": 8,
+    "subnet_gamma_emission_whitelisted": [
+      {
+        "netuid": 19,
+        "name": "blockmachine",
+        "owner": "5FWh37LfVV5LE9dZA91STzbtebh6vxYa3MH71c621sYafo1L",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://blockmachine.io/services.json"
+        ]
+      },
+      {
+        "netuid": 24,
+        "name": "ms.computer",
+        "owner": "5DkBU7R4AHZPapnQgUZ5DTZk8KwsRTctF9eE6RKNgDa4XZXe",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://api.ms.computer/services.json"
+        ]
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "owner": "5CA6rwAytZvvyZhLYEzo79627QEV422Q8kD51DEnTaRQxm45",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://saygm.com/services.json"
+        ]
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "owner": "5FqACMtcegZxxopgu1g7TgyrnyD8skurr9QDPLPhxNQzsThe",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://lium.io/api/gamma/service.json"
+        ]
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "owner": "5H8SFVCxk52ag1YSC5bQw7B84NRNhAtYWAP81jEPfuJ3VL8Q",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://engy.ai/services.json"
+        ]
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius",
+        "owner": "5DAQpczEK4vzBn1waHkC4BZGqGPZ1dwPxKVsj36JDofHAw3a",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://api.hippius.com/api/billing/gamma/service.json"
+        ]
+      },
+      {
+        "netuid": 94,
+        "name": "Cathedral",
+        "owner": "5CnwnkkCxrrNDuhy8Vvptd6j6ebrv9Z6mrTzD479f7uAiYat",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://cathedral.computer/v1/gamma/services.json"
+        ]
+      },
+      {
+        "netuid": 117,
+        "name": "everyframe.studio",
+        "owner": "5FFDV7LGKVsVvyVbzSduzxQDPfBuJYHBM2QJPia5ikDivsXd",
+        "gamma_enabled": true,
+        "service_urls": [
+          "https://app.everyframe.studio/services.json"
+        ]
+      }
+    ],
+    "gamma_enabled_with_service_but_not_whitelisted": [
+      {
+        "netuid": 22,
+        "name": "Desearch",
+        "url": "https://www.desearch.ai/services.json"
+      },
+      {
+        "netuid": 25,
+        "name": "UR",
+        "url": "https://api.bringyour.com/pay/gamma/services.json"
+      },
+      {
+        "netuid": 58,
+        "name": "Attune",
+        "url": "https://api.robotensor.ai/services.json"
+      },
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "url": "https://api.chutes.ai/gamma/services.json"
+      },
+      {
+        "netuid": 76,
+        "name": "Ormas",
+        "url": "https://api.ormas.ai/services.json"
+      },
+      {
+        "netuid": 80,
+        "name": "OpenRoboto",
+        "url": "https://www.openroboto.ai/"
+      },
+      {
+        "netuid": 91,
+        "name": "cascade",
+        "url": "https://api.cascade.industries/services.json"
+      },
+      {
+        "netuid": 103,
+        "name": "Terza Inference",
+        "url": "https://terza.si"
+      },
+      {
+        "netuid": 118,
+        "name": "Ditto",
+        "url": "https://api.heyditto.ai/api/v5/chain-gamma/public/services.json"
+      },
+      {
+        "netuid": 127,
+        "name": "Zils",
+        "url": "https://training.zils.ai/decision/v1/gamma/services.json"
+      }
+    ],
+    "subnet_gamma_emission_diverting_count": 7,
+    "subnet_gamma_emission_routes": [
+      {
+        "source_netuid": 3,
+        "source_name": "Teutonic",
+        "total_diverted_pct": 10.0,
+        "pending_alpha": 7.0,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 10.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 76,
+        "source_name": "Ormas",
+        "total_diverted_pct": 8.0,
+        "pending_alpha": 0.48,
+        "targets": [
+          {
+            "target_netuid": 28,
+            "target_name": "SayGM",
+            "share_pct": 3.0
+          },
+          {
+            "target_netuid": 53,
+            "target_name": "engy",
+            "share_pct": 5.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 81,
+        "source_name": "Reliquary",
+        "total_diverted_pct": 8.0,
+        "pending_alpha": 11.84,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 8.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 91,
+        "source_name": "cascade",
+        "total_diverted_pct": 3.0,
+        "pending_alpha": 4.74,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 3.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 93,
+        "source_name": "Bitcast",
+        "total_diverted_pct": 0.45,
+        "pending_alpha": 0.72,
+        "targets": [
+          {
+            "target_netuid": 28,
+            "target_name": "SayGM",
+            "share_pct": 0.15
+          },
+          {
+            "target_netuid": 53,
+            "target_name": "engy",
+            "share_pct": 0.15
+          },
+          {
+            "target_netuid": 117,
+            "target_name": "everyframe.studio",
+            "share_pct": 0.15
+          }
+        ]
+      },
+      {
+        "source_netuid": 97,
+        "source_name": "Ingot",
+        "total_diverted_pct": 10.0,
+        "pending_alpha": 16.4,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 10.0
+          }
+        ]
+      },
+      {
+        "source_netuid": 120,
+        "source_name": "Affine",
+        "total_diverted_pct": 10.0,
+        "pending_alpha": 18.7,
+        "targets": [
+          {
+            "target_netuid": 51,
+            "target_name": "lium.io",
+            "share_pct": 10.0
+          }
+        ]
+      }
+    ],
+    "unconverted_gamma_emission_rows": 0,
+    "services_count": 18,
+    "services": [
+      {
+        "netuid": 19,
+        "subnet_name": "blockmachine",
+        "service_hotkey": "5CK49hDJcseEk1V7iB1dmmztdw4igafhxLsVN82VtUVAQRfC",
+        "url": "https://blockmachine.io/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 22,
+        "subnet_name": "Desearch",
+        "service_hotkey": "5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP",
+        "url": "https://www.desearch.ai/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 24,
+        "subnet_name": "ms.computer",
+        "service_hotkey": "5ELAvsvXL9kU9CMzkFcRiqFjw3QGVgA7MrvEfcHsicv5WvWX",
+        "url": "https://api.ms.computer/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 25,
+        "subnet_name": "UR",
+        "service_hotkey": "5CyQFykVpfa9xgZVGgBsiNUpjbo1EihBTSkPvDC1FZbL1wxG",
+        "url": "https://api.bringyour.com/pay/gamma/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 28,
+        "subnet_name": "SayGM",
+        "service_hotkey": "5Evgh9QTXJLxYLusVy3tcY5S6Z3GgRSNDb9AzXUchX5dco3P",
+        "url": "https://saygm.com/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 51,
+        "subnet_name": "lium.io",
+        "service_hotkey": "5FTVrwEpjvpNeKwczFtYjs62GHKKLHLCdqCThtj2unZouKg1",
+        "url": "https://lium.io/api/gamma/service.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 53,
+        "subnet_name": "engy",
+        "service_hotkey": "5DXSBCCKH5ENuyHFNaAvtaMfbhEEWpjSJB4rzc4mJfsc1uvJ",
+        "url": "https://engy.ai/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 58,
+        "subnet_name": "Attune",
+        "service_hotkey": "5DsnuvVczKJvrFphbzNnuRhiGhH48co7im1EzzvnWibWBp9S",
+        "url": "https://api.robotensor.ai/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 64,
+        "subnet_name": "Chutes",
+        "service_hotkey": "5CS3g6nVJM6ouns8n9buN9CzFf2C1YDHVcVGRcxoirKs2xbV",
+        "url": "https://api.chutes.ai/gamma/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 75,
+        "subnet_name": "Hippius",
+        "service_hotkey": "5G1Qj93Fy22grpiGKq6BEvqqmS2HVRs3jaEdMhq9absQzs6g",
+        "url": "https://api.hippius.com/api/billing/gamma/service.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 76,
+        "subnet_name": "Ormas",
+        "service_hotkey": "5CqaQ34dznCVTdrpcxoiTKcSTbZ87x3oSjJh5G1rTERmcCWK",
+        "url": "https://api.ormas.ai/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 80,
+        "subnet_name": "OpenRoboto",
+        "service_hotkey": "5HTwtytUfeUhK4p8NRCGppjUZrhJ5ckoRHeVWEQafg2N1Zo6",
+        "url": "https://www.openroboto.ai/",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 91,
+        "subnet_name": "cascade",
+        "service_hotkey": "5FcCsoB2R5M55RdrNrvPQv7xmLJRFzs7R7C73UUSxgUCyfsw",
+        "url": "https://api.cascade.industries/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 94,
+        "subnet_name": "Cathedral",
+        "service_hotkey": "5FQsFkui1UvS7S7Sf3JAqN9FPCR7RmufSEZTGuVPPN5EDmsN",
+        "url": "https://cathedral.computer/v1/gamma/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 103,
+        "subnet_name": "Terza Inference",
+        "service_hotkey": "5FCSL8R69CXweUjewpoGUpDnYFcFg3Q1J4tQbNHj23SbLgUc",
+        "url": "https://terza.si",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 117,
+        "subnet_name": "everyframe.studio",
+        "service_hotkey": "5G9K4zDrdcAE8F1MaaZNxLGXuhMApR5ENZGTs2wAEhiptHEf",
+        "url": "https://app.everyframe.studio/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": true
+      },
+      {
+        "netuid": 118,
+        "subnet_name": "Ditto",
+        "service_hotkey": "5HEouuDaDASnWdqDwYtwQATS5z916W9DyDAtK6WyB2jPRReb",
+        "url": "https://api.heyditto.ai/api/v5/chain-gamma/public/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      },
+      {
+        "netuid": 127,
+        "subnet_name": "Zils",
+        "service_hotkey": "5EKrpcqVNWfVfmKiq8v3LRrgb3E3ENBwYzmAziDhMK58gtb5",
+        "url": "https://training.zils.ai/decision/v1/gamma/services.json",
+        "gamma_enabled": true,
+        "emission_whitelisted": false
+      }
+    ],
+    "deposits_and_spend": {
+      "gamma_deposits_count": 180,
+      "distinct_coldkeys": 66,
+      "distinct_hotkeys": 165,
+      "zero_balance_deposits_count": 45,
+      "capped_deposits_count": 23,
+      "paused_cap_zero_deposits_count": 3,
+      "total_unspent_gamma_usd": 45184.4184,
+      "gamma_spent_records_count": 157,
+      "total_spent_gamma_usd": 91235.388,
+      "total_minted_est_gamma_usd": 136419.8064,
+      "proxy_gamma_spend_delegators": 6,
+      "proxy_type_distribution": {
+        "Staking": 6621,
+        "Any": 1150,
+        "NonTransfer": 535,
+        "Registration": 131,
+        "Transfer": 98,
+        "RootClaim": 55,
+        "ChildKeys": 42,
+        "SmallTransfer": 20,
+        "Owner": 18,
+        "Validate": 18,
+        "BasketTrading": 15,
+        "SwapHotkey": 11,
+        "GammaSpend": 6,
+        "NonFungible": 5,
+        "SudoUncheckedSetCode": 3,
+        "RootWeights": 3,
+        "NonCritical": 2,
+        "Governance": 2,
+        "SubnetLeaseBeneficiary": 1,
+        "Weights": 1
+      },
+      "breakdown_by_subnet": [
+        {
+          "netuid": 51,
+          "subnet_name": "lium.io",
+          "deposits": 18,
+          "unspent_usd": 27049.7621,
+          "spent_usd": 73395.8997,
+          "spend_records": 13,
+          "total_minted_est_usd": 100445.6619,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 80,
+          "subnet_name": "OpenRoboto",
+          "deposits": 72,
+          "unspent_usd": 10788.2371,
+          "spent_usd": 7425.0,
+          "spend_records": 65,
+          "total_minted_est_usd": 18213.2371,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 28,
+          "subnet_name": "SayGM",
+          "deposits": 10,
+          "unspent_usd": 396.7965,
+          "spent_usd": 6396.9957,
+          "spend_records": 9,
+          "total_minted_est_usd": 6793.7922,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 117,
+          "subnet_name": "everyframe.studio",
+          "deposits": 18,
+          "unspent_usd": 3617.9667,
+          "spent_usd": 2517.1672,
+          "spend_records": 14,
+          "total_minted_est_usd": 6135.1339,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 58,
+          "subnet_name": "Attune",
+          "deposits": 1,
+          "unspent_usd": 1784.9389,
+          "spent_usd": 25.0,
+          "spend_records": 1,
+          "total_minted_est_usd": 1809.9389,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 53,
+          "subnet_name": "engy",
+          "deposits": 17,
+          "unspent_usd": 649.4108,
+          "spent_usd": 929.0401,
+          "spend_records": 15,
+          "total_minted_est_usd": 1578.4508,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 75,
+          "subnet_name": "Hippius",
+          "deposits": 9,
+          "unspent_usd": 878.8082,
+          "spent_usd": 465.8069,
+          "spend_records": 9,
+          "total_minted_est_usd": 1344.6151,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 64,
+          "subnet_name": "Chutes",
+          "deposits": 7,
+          "unspent_usd": 0.7465,
+          "spent_usd": 42.8427,
+          "spend_records": 7,
+          "total_minted_est_usd": 43.5892,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 24,
+          "subnet_name": "ms.computer",
+          "deposits": 5,
+          "unspent_usd": 9.0849,
+          "spent_usd": 13.4977,
+          "spend_records": 5,
+          "total_minted_est_usd": 22.5827,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 94,
+          "subnet_name": "Cathedral",
+          "deposits": 11,
+          "unspent_usd": 3.2725,
+          "spent_usd": 17.0534,
+          "spend_records": 11,
+          "total_minted_est_usd": 20.3259,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 19,
+          "subnet_name": "blockmachine",
+          "deposits": 4,
+          "unspent_usd": 0.6768,
+          "spent_usd": 4.6161,
+          "spend_records": 4,
+          "total_minted_est_usd": 5.2929,
+          "emission_whitelisted": true
+        },
+        {
+          "netuid": 91,
+          "subnet_name": "cascade",
+          "deposits": 2,
+          "unspent_usd": 2.6641,
+          "spent_usd": 1.2185,
+          "spend_records": 2,
+          "total_minted_est_usd": 3.8825,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 76,
+          "subnet_name": "Ormas",
+          "deposits": 2,
+          "unspent_usd": 1.8895,
+          "spent_usd": 1.25,
+          "spend_records": 2,
+          "total_minted_est_usd": 3.1395,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 25,
+          "subnet_name": "UR",
+          "deposits": 1,
+          "unspent_usd": 0.1548,
+          "spent_usd": 0.0,
+          "spend_records": 0,
+          "total_minted_est_usd": 0.1548,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 81,
+          "subnet_name": "Reliquary",
+          "deposits": 1,
+          "unspent_usd": 0.0089,
+          "spent_usd": 0.0,
+          "spend_records": 0,
+          "total_minted_est_usd": 0.0089,
+          "emission_whitelisted": false
+        },
+        {
+          "netuid": 103,
+          "subnet_name": "Terza Inference",
+          "deposits": 2,
+          "unspent_usd": 0.0,
+          "spent_usd": 0.0,
+          "spend_records": 0,
+          "total_minted_est_usd": 0.0,
+          "emission_whitelisted": false
+        }
+      ]
+    }
+  },
+  "live_finney_swap": {
+    "palswap_initialized_subnets": 131,
+    "total_dynamic_subnets": 131,
+    "has_migration_run": [
+      "migrate_swap_storage_cleanup_v2"
+    ],
+    "fee_rate": {
+      "compiled_default_u16": 33,
+      "compiled_default_pct": 0.050355,
+      "stored_overrides_count": 1,
+      "stored_overrides": [
+        {
+          "netuid": 104,
+          "rate_u16": 33,
+          "rate_pct": 0.050355,
+          "equals_default_33": true
+        }
+      ],
+      "all_subnets_effectively_at_default_33": true,
+      "fee_recipient": "100% to PoA Aura block author (BlockAuthorFromAura<Aura>)"
+    },
+    "reservoirs": {
+      "balancer_tao_reservoir_nonzero_subnets": 0,
+      "balancer_tao_reservoir_total_tao": 0.0,
+      "balancer_alpha_reservoir_nonzero_subnets": 0,
+      "balancer_alpha_reservoir_total_alpha": 0.0,
+      "scrap_reservoir_alpha_nonzero_subnets": 0,
+      "scrap_reservoir_alpha_total_alpha": 0.0
+    },
+    "balancer_weights": {
+      "stored_subnets_count": 131,
+      "min_w_quote": 0.49999965,
+      "max_w_quote": 0.5,
+      "median_w_quote": 0.49999999,
+      "mean_w_quote": 0.49999997,
+      "subnets_outside_commented_0_1_to_0_9_band": 0,
+      "subnets_within_0_05_of_hard_min_weight_0_01_or_0_99": 0,
+      "top12_most_skewed_balancers": [
+        {
+          "netuid": 80,
+          "subnet_name": "OpenRoboto",
+          "w_quote": 0.49999965,
+          "w_base": 0.50000035,
+          "skew_from_50pct": 3.5e-07,
+          "tao_reserve": 5705.9747,
+          "alpha_in_reserve": 417577.329,
+          "naive_price_tao": 0.01366447,
+          "balancer_spot_price_tao": 0.01366449,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 107,
+          "subnet_name": "Minos",
+          "w_quote": 0.49999977,
+          "w_base": 0.50000023,
+          "skew_from_50pct": 2.3e-07,
+          "tao_reserve": 17768.6172,
+          "alpha_in_reserve": 873259.2791,
+          "naive_price_tao": 0.02034747,
+          "balancer_spot_price_tao": 0.02034749,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 16,
+          "subnet_name": "SN16",
+          "w_quote": 0.49999983,
+          "w_base": 0.50000017,
+          "skew_from_50pct": 1.7e-07,
+          "tao_reserve": 110.2183,
+          "alpha_in_reserve": 113660.4265,
+          "naive_price_tao": 0.00096972,
+          "balancer_spot_price_tao": 0.00096972,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 114,
+          "subnet_name": "Bitts",
+          "w_quote": 0.49999983,
+          "w_base": 0.50000017,
+          "skew_from_50pct": 1.7e-07,
+          "tao_reserve": 9902.2726,
+          "alpha_in_reserve": 613099.1641,
+          "naive_price_tao": 0.01615118,
+          "balancer_spot_price_tao": 0.01615119,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 86,
+          "subnet_name": "OnSale",
+          "w_quote": 0.49999985,
+          "w_base": 0.50000015,
+          "skew_from_50pct": 1.5e-07,
+          "tao_reserve": 208.9693,
+          "alpha_in_reserve": 274804.7062,
+          "naive_price_tao": 0.00076043,
+          "balancer_spot_price_tao": 0.00076043,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 15,
+          "subnet_name": "ORO",
+          "w_quote": 0.49999985,
+          "w_base": 0.50000015,
+          "skew_from_50pct": 1.5e-07,
+          "tao_reserve": 12903.8894,
+          "alpha_in_reserve": 879225.0538,
+          "naive_price_tao": 0.01467644,
+          "balancer_spot_price_tao": 0.01467644,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 97,
+          "subnet_name": "Ingot",
+          "w_quote": 0.49999987,
+          "w_base": 0.50000013,
+          "skew_from_50pct": 1.3e-07,
+          "tao_reserve": 9919.5184,
+          "alpha_in_reserve": 1085424.8279,
+          "naive_price_tao": 0.00913883,
+          "balancer_spot_price_tao": 0.00913884,
+          "price_ratio_bal_over_naive": 1.000001
+        },
+        {
+          "netuid": 38,
+          "subnet_name": "ChronoLLM",
+          "w_quote": 0.49999988,
+          "w_base": 0.50000012,
+          "skew_from_50pct": 1.2e-07,
+          "tao_reserve": 4366.4062,
+          "alpha_in_reserve": 1131687.4069,
+          "naive_price_tao": 0.00385831,
+          "balancer_spot_price_tao": 0.00385832,
+          "price_ratio_bal_over_naive": 1.0
+        },
+        {
+          "netuid": 58,
+          "subnet_name": "Attune",
+          "w_quote": 0.49999989,
+          "w_base": 0.50000011,
+          "skew_from_50pct": 1.1e-07,
+          "tao_reserve": 1779.4602,
+          "alpha_in_reserve": 232403.1247,
+          "naive_price_tao": 0.00765678,
+          "balancer_spot_price_tao": 0.00765679,
+          "price_ratio_bal_over_naive": 1.0
+        },
+        {
+          "netuid": 110,
+          "subnet_name": "Green Compute",
+          "w_quote": 0.4999999,
+          "w_base": 0.5000001,
+          "skew_from_50pct": 1e-07,
+          "tao_reserve": 11837.8827,
+          "alpha_in_reserve": 531795.8489,
+          "naive_price_tao": 0.0222602,
+          "balancer_spot_price_tao": 0.02226021,
+          "price_ratio_bal_over_naive": 1.0
+        },
+        {
+          "netuid": 96,
+          "subnet_name": "Verathos",
+          "w_quote": 0.49999993,
+          "w_base": 0.50000007,
+          "skew_from_50pct": 7e-08,
+          "tao_reserve": 1892.3978,
+          "alpha_in_reserve": 826034.6867,
+          "naive_price_tao": 0.00229094,
+          "balancer_spot_price_tao": 0.00229094,
+          "price_ratio_bal_over_naive": 1.0
+        },
+        {
+          "netuid": 67,
+          "subnet_name": "Harnyx",
+          "w_quote": 0.49999994,
+          "w_base": 0.50000006,
+          "skew_from_50pct": 6e-08,
+          "tao_reserve": 2171.05,
+          "alpha_in_reserve": 973227.8982,
+          "naive_price_tao": 0.00223077,
+          "balancer_spot_price_tao": 0.00223077,
+          "price_ratio_bal_over_naive": 1.0
+        }
+      ]
+    },
+    "legacy_v3_prefix_key_counts": {
+      "Positions": 0,
+      "Ticks": 0,
+      "TickIndexBitmapWords": 0,
+      "EnabledUserLiquidity": 0,
+      "FeeGlobalTao": 0,
+      "FeeGlobalAlpha": 0,
+      "SwapV3Initialized": 0,
+      "CurrentLiquidity": 0,
+      "ScrapReservoirTao": 0
+    },
+    "legacy_v3_completely_clean": true
+  }
+}
