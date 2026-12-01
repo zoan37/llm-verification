@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Zero-Trust E2EE + AMD SEV-SNP Confidential VM Quickstart Blueprint (GCP c3d / Linux 6.7+ configfs-tsm)
-# Usage: inspect and run step-by-step inside a GCP SEV_SNP Confidential VM (e.g. c3d-standard-8, ~$0.25/hr).
+# Zero-Trust E2EE + AMD SEV-SNP Confidential VM Quickstart Blueprint (GCP n2d AMD Milan / Linux 6.7+ configfs-tsm)
+# Usage: inspect and run step-by-step inside a GCP SEV_SNP Confidential VM (e.g. n2d-standard-4 --min-cpu-platform="AMD Milan").
 # Note: TeeEnclaveServer binds 127.0.0.1:8081; front it with an untrusted HTTPS reverse proxy (e.g.,
 #   `caddy reverse-proxy --from https://your-domain.example --to 127.0.0.1:8081`).
 # TLS only protects transport—prompts & responses stay E2EE to the hardware-attested enclave X25519 key.

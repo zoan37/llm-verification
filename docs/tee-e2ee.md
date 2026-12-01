@@ -23,10 +23,12 @@ Before buying dedicated AMD EPYC 7003 (Milan) hardware for a home lab, you can b
 
 ### 1. Launch an AMD SEV-SNP or Intel TDX VM on GCP
 ```bash
-# Option A: AMD SEV-SNP (c3d-standard-8, ~8 vCPUs / 32 GB RAM)
+# Option A: AMD SEV-SNP (n2d-standard-4/8 on AMD EPYC Milan, live-verified end-to-end)
+# Pass --threads-per-core=1 to disable SMT in hardware, or pass --allow-smt on the verifier.
 gcloud compute instances create llmverify-tee-demo \
   --zone=us-central1-a \
-  --machine-type=c3d-standard-8 \
+  --machine-type=n2d-standard-4 \
+  --min-cpu-platform="AMD Milan" \
   --confidential-compute-type=SEV_SNP \
   --maintenance-policy=TERMINATE \
   --image-family=ubuntu-2404-lts-amd64 \
