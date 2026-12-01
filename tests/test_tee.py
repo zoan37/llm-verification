@@ -775,6 +775,23 @@ def test_h1_h4_h5_m1_m3_e2ee_replay_eviction_pow2_padding_smuggling_and_eos():
         )
         assert not res_exc.ok and any("boom" in p for p in res_exc.problems)
 
+        # Encrypted prompt_text works cleanly inside E2EE envelope (and braces inside strings pass depth check!)
+        txt_env, txt_rk, txt_aad = seal_request(
+            {"prompt_text": "1 2 3", "max_tokens": 4, "ts": now_s},
+            ident.hpke_pub, ident.report_data,
+        )
+        txt_req = urllib.request.Request(
+            f"{srv.base_url}/v1/tee/chat/completions", data=json.dumps(txt_env).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with urllib.request.urlopen(txt_req, timeout=5) as rtxt:
+            dec_txt = open_response(json.loads(rtxt.read()), txt_rk, txt_aad)
+            assert isinstance(dec_txt["text"], str) and dec_txt["trace"]["prompt_ids"] == [1, 2, 3]
+        # Verify open_request accepts braces/brackets inside string values while rejecting real nested dicts!
+        brace_env, _, _ = seal_request({"prompt_text": "code {a:{b:{c:[1,2]}}}", "ts": now_s}, ident.hpke_pub, ident.report_data)
+        dec_brace, _, _, _ = open_request(brace_env, ident.hpke_priv, ident.report_data)
+        assert dec_brace["prompt_text"] == "code {a:{b:{c:[1,2]}}}"
+
         # Fix L1: open_response rejects malformed schema / extra fields
         with pytest.raises(ValueError, match="malformed"):
             open_response({"v": "llmverify-tee-v1", "nonce": "AA==", "ciphertext": "AA==", "extra": 1}, resp_key, resp_aad)

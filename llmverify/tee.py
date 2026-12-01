@@ -206,6 +206,20 @@ def seal_request(
     return envelope, resp_key, resp_aad
 
 
+def _check_json_depth(obj, max_depth: int = 2) -> None:
+    """Enforce shallow JSON nesting without falsely rejecting `{`/`[` inside prompt_text strings."""
+    if max_depth < 0:
+        raise ValueError("excessive JSON nesting inside decrypted payload")
+    if isinstance(obj, dict):
+        for v in obj.values():
+            if isinstance(v, (dict, list)):
+                _check_json_depth(v, max_depth - 1)
+    elif isinstance(obj, list):
+        for v in obj:
+            if isinstance(v, (dict, list)):
+                _check_json_depth(v, max_depth - 1)
+
+
 def open_request(
     envelope: dict,
     enclave_hpke_priv: X25519PrivateKey,
@@ -228,12 +242,13 @@ def open_request(
     req_key, resp_key = _derive_session_keys(shared, enclave_hpke_pub, eph_pub)
     req_aad = TEE_PROTOCOL_VERSION.encode("ascii") + report_data + eph_pub
     pt = ChaCha20Poly1305(req_key).decrypt(nonce, ct, req_aad)
-    # Fix H5: guard post-decryption JSON nesting depth (only outer dict + optional sampling dict + prompt_ids list)
-    if pt.count(b"{") > 3 or pt.count(b"[") > 2:
-        raise ValueError("excessive JSON nesting inside decrypted payload")
-    obj = json.loads(pt.decode("utf-8"))
+    try:
+        obj = json.loads(pt.decode("utf-8"))
+    except RecursionError as exc:
+        raise ValueError("excessive JSON nesting inside decrypted payload") from exc
     if not isinstance(obj, dict):
         raise ValueError("decrypted payload must be a JSON object")
+    _check_json_depth(obj, max_depth=2)
     obj.pop("_pad", None)
     resp_aad = req_aad + hashlib.sha256(nonce + ct).digest()
     replay_token = hashlib.sha256(eph_pub + nonce).digest()
@@ -1227,6 +1242,22 @@ class TeeEnclaveServer:
                         return
                     max_tid = server_ref._n_vocab if isinstance(server_ref._n_vocab, int) else (1 << 31)
                     raw_prompt = req.get("prompt_ids")
+                    raw_text = req.get("prompt_text")
+                    if raw_prompt is not None and raw_text is not None:
+                        self._send_json(400, {"error": "bad request"})
+                        return
+                    if raw_prompt is None and isinstance(raw_text, str):
+                        if not (1 <= len(raw_text) <= 16_384):
+                            self._send_json(400, {"error": "bad request"})
+                            return
+                        model_ref = server_ref.provider.model
+                        if not hasattr(model_ref, "tokenize"):
+                            self._send_json(400, {"error": "bad request"})
+                            return
+                        try:
+                            raw_prompt = model_ref.tokenize(raw_text, special=True)
+                        except TypeError:
+                            raw_prompt = model_ref.tokenize(raw_text)
                     if (
                         not isinstance(raw_prompt, list)
                         or not (1 <= len(raw_prompt) <= MAX_PROMPT_TOKENS)
