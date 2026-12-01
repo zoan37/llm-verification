@@ -1834,3 +1834,177 @@ def check_multimodal_image_kv_bleed(
         one_pixel_delta=d_1px,
         problems=problems,
     )
+
+
+def derive_e2ee_cache_salt(
+    *,
+    tenant_id: str,
+    session_id: str,
+    node_epoch_secret: bytes,
+) -> str:
+    """Derive a domain-separated, length-prefixed HMAC-SHA256 KV-cache namespace salt for an E2EE session.
+
+    Prevents cross-tenant KV-cache bleed (including 1-token RadixAttention extraction) while
+    allowing optional single-session multi-turn prefix caching when explicitly opted in.
+    """
+    import hashlib
+    import hmac
+
+    if not tenant_id or not session_id or not node_epoch_secret:
+        raise ValueError("tenant_id, session_id, and node_epoch_secret must all be non-empty")
+    h = hmac.new(node_epoch_secret, b"llmverify.e2ee.cache_salt.v1\0", hashlib.sha256)
+    for part in (tenant_id.encode("utf-8"), session_id.encode("utf-8")):
+        h.update(len(part).to_bytes(8, "big"))
+        h.update(part)
+    return h.hexdigest()
+
+
+@dataclass
+class KvBlockGranularityResult:
+    ok: bool
+    granularity_tokens: Optional[int]
+    risk: str  # "CRITICAL_1TOK_RADIX" | "HIGH_FINE_BLOCK" | "MODERATE_COARSE_BLOCK" | "NO_CACHE"
+    step_deltas: List[int]
+    problems: List[str] = field(default_factory=list)
+
+
+def check_kv_block_granularity(
+    *,
+    step_cached_tokens: Sequence[int],
+    step_deltas: Optional[Sequence[int]] = None,
+    flag_sub_block_radix: bool = True,
+) -> KvBlockGranularityResult:
+    """Classify an endpoint's KV-cache block granularity and flag 1-token RadixAttention extraction risk."""
+    import math
+
+    pos_deltas = [int(d) for d in (step_deltas or ()) if int(d) > 0]
+    nz = [int(c) for c in step_cached_tokens if int(c) >= 256]
+    if pos_deltas and min(pos_deltas) <= 2:
+        gran: Optional[int] = 1
+        risk = "CRITICAL_1TOK_RADIX"
+    elif nz:
+        gran = math.gcd(*nz)
+        risk = "HIGH_FINE_BLOCK" if gran <= 16 else "MODERATE_COARSE_BLOCK"
+    else:
+        gran = None
+        risk = "NO_CACHE"
+
+    problems: List[str] = []
+    if flag_sub_block_radix and gran is not None and gran <= 2:
+        problems.append(
+            f"1-token RadixAttention KV granularity detected (delta={pos_deltas}); "
+            "must enforce cache_prompt=False or per-tenant cache_salt to prevent O(V*L) token extraction"
+        )
+    return KvBlockGranularityResult(
+        ok=not problems,
+        granularity_tokens=gran,
+        risk=risk,
+        step_deltas=pos_deltas,
+        problems=problems,
+    )
+
+
+@dataclass
+class EnginePrivacyAuditResult:
+    ok: bool
+    engine: str
+    log_leak_risks: List[str] = field(default_factory=list)
+    kv_bleed_risks: List[str] = field(default_factory=list)
+    policy_sha256: str = ""
+
+    @property
+    def problems(self) -> List[str]:
+        return list(self.log_leak_risks) + list(self.kv_bleed_risks)
+
+
+def check_engine_privacy_config(
+    engine: str,
+    argv: Sequence[str] = (),
+    env: Optional[Mapping[str, str]] = None,
+    *,
+    cache_prompt: bool = False,
+    multi_tenant: bool = True,
+) -> EnginePrivacyAuditResult:
+    """Audit inference engine CLI flags & environment for silent prompt log-leaks and KV bleed.
+
+    Encodes the empirical findings of the 4-Engine Silent Log-Leak Study (llama.cpp, vLLM,
+    SGLang, Ollama): verifies that prompts/completions cannot leak to stdout/stderr/journald
+    or across tenants via shared KV/radix caches in a confidential TEE deployment.
+    """
+    import hashlib
+    import json
+
+    eng = engine.strip().lower()
+    args = [str(a) for a in argv]
+    arg_set = set(args)
+    env_map = {str(k): str(v) for k, v in (env or {}).items()}
+    log_risks: List[str] = []
+    kv_risks: List[str] = []
+
+    def _flag_value(names: Sequence[str]) -> Optional[str]:
+        for i, tok in enumerate(args):
+            for nm in names:
+                if tok == nm and i + 1 < len(args):
+                    return args[i + 1]
+                if tok.startswith(nm + "="):
+                    return tok.split("=", 1)[1]
+        return None
+
+    if eng in ("llama", "llama-server", "llama.cpp", "lv-engine"):
+        has_log_disable = "--log-disable" in arg_set
+        if not has_log_disable:
+            log_risks.append("llama-server missing --log-disable (stdout/stderr request & timing telemetry enabled)")
+        if "--verbose" in arg_set or "-v" in arg_set or "--verbose-prompt" in arg_set or "--log-verbose" in arg_set:
+            log_risks.append("llama-server verbose prompt/HTTP logging flag set (leaks plaintext prompts)")
+        if _flag_value(("--log-file",)) is not None:
+            log_risks.append("llama-server --log-file writes inference telemetry to disk")
+        if cache_prompt and multi_tenant:
+            kv_risks.append("llama-server cache_prompt=True on multi-tenant confidential node risks cross-tenant KV bleed")
+        if _flag_value(("--slot-save-path",)) is not None and "--slot-prompt-similarity" in arg_set:
+            kv_risks.append("llama-server slot save/similarity enabled (persists KV state across requests)")
+    elif eng == "vllm":
+        if "--enable-log-requests" in arg_set or "--log-requests" in arg_set:
+            log_risks.append("vLLM request logging explicitly enabled (leaks full prompt & sampling params)")
+        if "--no-enable-log-requests" not in arg_set and "--disable-log-requests" not in arg_set:
+            log_risks.append("vLLM missing --disable-log-requests / --no-enable-log-requests (stock vLLM logs prompts by default)")
+        if env_map.get("VLLM_LOGGING_LEVEL", "").upper() == "DEBUG":
+            log_risks.append("VLLM_LOGGING_LEVEL=DEBUG dumps raw prompt payloads to logs")
+        if multi_tenant and ("--enable-prefix-caching" in arg_set) and ("--no-enable-prefix-caching" not in arg_set):
+            kv_risks.append("vLLM --enable-prefix-caching enabled on multi-tenant node without guaranteed per-tenant cache_salt")
+    elif eng == "sglang":
+        lvl = _flag_value(("--log-requests-level",))
+        if "--log-requests" in arg_set or (lvl is not None and lvl != "0"):
+            log_risks.append("SGLang --log-requests / --log-requests-level>0 logs full plaintext prompts and outputs")
+        if env_map.get("SGLANG_LOG_LEVEL", "").upper() == "DEBUG":
+            log_risks.append("SGLANG_LOG_LEVEL=DEBUG leaks inference internals and prompts")
+        if multi_tenant and "--disable-radix-cache" not in arg_set:
+            kv_risks.append("SGLang RadixAttention prefix cache active without --disable-radix-cache (1-token cross-tenant bleed risk)")
+    elif eng == "ollama":
+        dbg = env_map.get("OLLAMA_DEBUG", "").strip().lower()
+        if dbg in ("1", "2", "true", "debug", "info"):
+            log_risks.append(f"OLLAMA_DEBUG={dbg} dumps full raw HTTP request/prompt bodies to journald/stderr")
+        if env_map.get("GIN_MODE", "").strip().lower() != "release":
+            log_risks.append("Ollama GIN_MODE!=release enables verbose HTTP request logging")
+    else:
+        log_risks.append(f"unrecognized engine {engine!r}: cannot attest zero-log-leak configuration")
+
+    canonical = json.dumps(
+        {
+            "engine": eng,
+            "argv": sorted(args),
+            "cache_prompt": bool(cache_prompt),
+            "multi_tenant": bool(multi_tenant),
+            "log_clean": len(log_risks) == 0,
+            "kv_clean": len(kv_risks) == 0,
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+    policy_sha = hashlib.sha256(canonical).hexdigest()
+    return EnginePrivacyAuditResult(
+        ok=(len(log_risks) == 0 and len(kv_risks) == 0),
+        engine=eng,
+        log_leak_risks=log_risks,
+        kv_bleed_risks=kv_risks,
+        policy_sha256=policy_sha,
+    )

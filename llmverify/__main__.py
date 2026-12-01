@@ -8,6 +8,8 @@
   replay    verify a receipt + compact Merkle span proof (JSON or LVM1 binary) offline
   proxy     run a drop-in OpenAI-compatible Verify-Before-Act HTTP guard proxy
   audit     black-box audit of any OpenAI-compatible endpoint against a referee you run
+  xray      zero-oracle offline 4-root Confidential AI hardware attestation X-Ray (SEV-SNP, TDX, GPU SPDM/RIM, Nitro)
+  gauntlet  run the 24-vector adversarial TEE verifier gauntlet across all 4 silicon roots
 """
 
 from __future__ import annotations
@@ -407,6 +409,48 @@ def cmd_demo(_a):
         print(f"Wrote interactive HTML showcase -> {_a.html}")
 
 
+def cmd_xray(a):
+    from .xray import xray_attestation, xray_url
+    rim_xmls = [Path(p).read_bytes() for p in (a.rim or [])]
+    target = a.target
+    if target.startswith(("http://", "https://")):
+        rep = xray_url(
+            target,
+            timeout=a.timeout,
+            allow_debug=a.allow_debug,
+            require_gpu_binding=a.require_gpu_binding,
+            expected_nonce=a.expected_nonce,
+            expected_report_data=a.expected_report_data,
+            rim_xmls=rim_xmls or None,
+        )
+    else:
+        raw = sys.stdin.buffer.read() if target == "-" else Path(target).read_bytes()
+        rep = xray_attestation(
+            raw,
+            source="stdin" if target == "-" else target,
+            allow_debug=a.allow_debug,
+            require_gpu_binding=a.require_gpu_binding,
+            expected_nonce=a.expected_nonce,
+            expected_report_data=a.expected_report_data,
+            rim_xmls=rim_xmls or None,
+        )
+    if a.json:
+        print(json.dumps(rep.to_dict(), indent=2))
+    else:
+        print(rep.format_passport())
+    sys.exit(0 if rep.ok else 1)
+
+
+def cmd_gauntlet(a):
+    from .gauntlet import run_gauntlet
+    rep = run_gauntlet(Path(a.fixtures) if a.fixtures else None)
+    if a.json:
+        print(json.dumps(rep.to_dict(), indent=2))
+    else:
+        print(rep.summary())
+    sys.exit(0 if rep.ok else 1)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="llmverify")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -478,6 +522,21 @@ def main():
     au.add_argument("--out", default="audit-out")
     au.add_argument("--html", help="optional path to write a standalone interactive HTML audit scorecard")
     au.set_defaults(fn=cmd_audit)
+    xr = sub.add_parser("xray", help="zero-oracle offline 4-root TEE attestation X-Ray (file, '-' for stdin, or https:// URL)")
+    xr.add_argument("target", help="path to attestation blob/JSON, '-' for stdin, or live https:// attestation URL")
+    xr.add_argument("--expected-nonce", help="expected GPU/Nitro challenge nonce (hex)")
+    xr.add_argument("--expected-report-data", help="expected 64-byte CPU TEE report_data (hex)")
+    xr.add_argument("--rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
+    xr.add_argument("--allow-debug", action="store_true", help="allow DEBUG enclaves (default: fail closed)")
+    xr.add_argument("--require-gpu-binding", action="store_true",
+                    help="fail closed on dual CPU+GPU reports unless CPU report_data binds the GPU SPDM nonce")
+    xr.add_argument("--timeout", type=float, default=12.0, help="HTTP fetch timeout in seconds for URL targets")
+    xr.add_argument("--json", action="store_true", help="emit machine-readable JSON passport")
+    xr.set_defaults(fn=cmd_xray)
+    gt = sub.add_parser("gauntlet", help="run the 24-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
+    gt.add_argument("--fixtures", help="optional path to hardware fixture directory")
+    gt.add_argument("--json", action="store_true", help="emit machine-readable JSON gauntlet report")
+    gt.set_defaults(fn=cmd_gauntlet)
     a = ap.parse_args()
     a.fn(a)
 

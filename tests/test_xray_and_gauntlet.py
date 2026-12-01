@@ -58,3 +58,74 @@ def test_xray_auto_detects_all_4_silicon_roots():
     assert r_dual.detected_roots == ["intel_tdx", "nvidia_gpu"]
     assert "[PASS] intel_tdx" in r_dual.format_passport()
     assert "[PASS] nvidia_gpu" in r_dual.format_passport()
+    # Unbound CPU+GPU fixture triggers GPU-splice warning and fails when require_gpu_binding=True
+    assert r_dual.gpu_cpu_bound is False
+    assert any("GPU-splice" in w for w in r_dual.warnings)
+    r_strict = xray_attestation(combined, require_gpu_binding=True)
+    assert not r_strict.ok
+    assert any("GPU-splice" in e for e in r_strict.errors)
+
+
+def test_cli_xray_and_gauntlet_json_roundtrip():
+    import subprocess
+    import sys
+
+    res_g = subprocess.run(
+        [sys.executable, "-m", "llmverify", "gauntlet", "--json"],
+        capture_output=True, text=True, check=True,
+    )
+    gd = json.loads(res_g.stdout)
+    assert gd["ok"] is True
+    assert gd["passed"] == 24 and gd["total"] == 24
+
+    res_x = subprocess.run(
+        [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v5_tdx15.dat"), "--json"],
+        capture_output=True, text=True, check=True,
+    )
+    xd = json.loads(res_x.stdout)
+    assert xd["ok"] is True
+    assert xd["detected_roots"] == ["intel_tdx"]
+
+    # Debug TDX quote returns exit code 1
+    res_dbg = subprocess.run(
+        [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v4_debug.dat"), "--json"],
+        capture_output=True, text=True,
+    )
+    assert res_dbg.returncode == 1
+    assert json.loads(res_dbg.stdout)["ok"] is False
+
+
+def test_engine_privacy_config_and_kv_forensics():
+    from llmverify.forensics import (
+        check_engine_privacy_config,
+        check_kv_block_granularity,
+        derive_e2ee_cache_salt,
+    )
+
+    # 1. llama-server clean vs leaky
+    assert check_engine_privacy_config("llama-server", ["--log-disable"], cache_prompt=False).ok
+    bad_llama = check_engine_privacy_config("llama-server", ["--verbose-prompt"], cache_prompt=True)
+    assert not bad_llama.ok
+    assert bad_llama.log_leak_risks and bad_llama.kv_bleed_risks
+
+    # 2. vLLM clean vs leaky
+    assert check_engine_privacy_config("vllm", ["--disable-log-requests"]).ok
+    assert not check_engine_privacy_config("vllm", ["--enable-prefix-caching"]).ok
+
+    # 3. SGLang clean vs radix/log leak
+    assert check_engine_privacy_config("sglang", ["--disable-radix-cache"]).ok
+    bad_sg = check_engine_privacy_config("sglang", ["--log-requests"])
+    assert not bad_sg.ok and bad_sg.log_leak_risks and bad_sg.kv_bleed_risks
+
+    # 4. Ollama clean vs OLLAMA_DEBUG=1
+    assert check_engine_privacy_config("ollama", env={"GIN_MODE": "release", "OLLAMA_DEBUG": "0"}).ok
+    assert not check_engine_privacy_config("ollama", env={"OLLAMA_DEBUG": "1"}).ok
+
+    # 5. E2EE cache salt & 1-token RadixAttention granularity
+    s1 = derive_e2ee_cache_salt(tenant_id="alice", session_id="s1", node_epoch_secret=b"k" * 32)
+    s2 = derive_e2ee_cache_salt(tenant_id="bob", session_id="s1", node_epoch_secret=b"k" * 32)
+    assert len(s1) == 64 and s1 != s2
+    rad = check_kv_block_granularity(step_cached_tokens=[512, 513], step_deltas=[1])
+    assert not rad.ok and rad.risk == "CRITICAL_1TOK_RADIX"
+    blk = check_kv_block_granularity(step_cached_tokens=[512, 576], step_deltas=[64])
+    assert blk.ok and blk.granularity_tokens == 64

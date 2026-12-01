@@ -24,18 +24,19 @@ def test_rotating_prompts_commit_reveal_and_uniqueness(tmp_path: Path):
     assert verify_revealed_seed(s2, comm) is False
 
     # CLI commit + verify roundtrip
+    gen_script = str(Path(__file__).resolve().parents[1] / "prompts" / "generate.py")
     cpath = tmp_path / "commit.json"
     subprocess.run(
-        [sys.executable, "prompts/generate.py", "--seed", s1, "--n", "16", "--commit-out", str(cpath)],
+        [sys.executable, gen_script, "--seed", s1, "--n", "16", "--commit-out", str(cpath)],
         capture_output=True, text=True, check=True,
     )
     ok = subprocess.run(
-        [sys.executable, "prompts/generate.py", "--seed", s1, "--verify-commit", str(cpath)],
+        [sys.executable, gen_script, "--seed", s1, "--verify-commit", str(cpath)],
         capture_output=True, text=True, check=True,
     )
     assert json.loads(ok.stdout)["verified"] is True
     bad = subprocess.run(
-        [sys.executable, "prompts/generate.py", "--seed", s2, "--verify-commit", str(cpath)],
+        [sys.executable, gen_script, "--seed", s2, "--verify-commit", str(cpath)],
         capture_output=True, text=True,
     )
     assert bad.returncode == 1

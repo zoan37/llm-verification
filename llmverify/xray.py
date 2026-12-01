@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import datetime
+import hashlib
 import json
 import struct
 import urllib.request
@@ -48,7 +49,29 @@ class XrayReport:
     detected_roots: list[str] = field(default_factory=list)
     checks: list[SiliconCheck] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    gpu_cpu_bound: Optional[bool] = None
     source: str = "bytes"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "ok": self.ok,
+            "source": self.source,
+            "detected_roots": list(self.detected_roots),
+            "gpu_cpu_bound": self.gpu_cpu_bound,
+            "checks": [
+                {
+                    "silicon": c.silicon,
+                    "ok": c.ok,
+                    "summary": c.summary,
+                    "measurements": dict(c.measurements),
+                    "errors": list(c.errors),
+                }
+                for c in self.checks
+            ],
+            "warnings": list(self.warnings),
+            "errors": list(self.errors),
+        }
 
     def format_passport(self) -> str:
         status = "PASS" if self.ok else "FAIL"
@@ -57,6 +80,9 @@ class XrayReport:
             f"Source: {self.source}",
             f"Detected silicon roots: {', '.join(self.detected_roots) or 'none'}",
         ]
+        if self.gpu_cpu_bound is not None:
+            bind_tag = "BOUND" if self.gpu_cpu_bound else "UNBOUND (GPU-splice risk)"
+            lines.append(f"CPU<->GPU cross-root binding: {bind_tag}")
         for chk in self.checks:
             tag = "PASS" if chk.ok else "FAIL"
             lines.append(f"  [{tag}] {chk.silicon}: {chk.summary}")
@@ -65,9 +91,29 @@ class XrayReport:
                 lines.append(f"         {k}={short}")
             for err in chk.errors:
                 lines.append(f"         ERR: {err}")
+        for warn in self.warnings:
+            lines.append(f"  WARN: {warn}")
         for err in self.errors:
             lines.append(f"  ERR: {err}")
         return "\n".join(lines)
+
+
+def _check_cpu_gpu_binding(cpu_report_data_hex: str, gpu_nonce_hex: str) -> bool:
+    """Return True if CPU TEE report_data cryptographically commits to the GPU SPDM nonce."""
+    try:
+        rd = bytes.fromhex(cpu_report_data_hex.removeprefix("0x"))
+        gn = bytes.fromhex(gpu_nonce_hex.removeprefix("0x"))
+    except ValueError:
+        return False
+    if not rd or not gn:
+        return False
+    gn_sha = hashlib.sha256(gn).digest()
+    if gn in rd or gn_sha in rd:
+        return True
+    # Also check ASCII hex substring binding (used by some dstack/Cvm wrappers)
+    if gpu_nonce_hex.lower().encode("ascii") in rd:
+        return True
+    return False
 
 
 def _try_decode_bytes(raw_input: Union[bytes, bytearray, str]) -> Optional[bytes]:
@@ -119,6 +165,7 @@ def xray_attestation(
     expected_pcrs: Optional[Mapping[int, str]] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
     allow_debug: bool = False,
+    require_gpu_binding: bool = False,
     now_utc: Optional[datetime.datetime] = None,
 ) -> XrayReport:
     """Auto-detect all silicon roots in an attestation payload and verify offline."""
@@ -225,6 +272,7 @@ def xray_attestation(
                 meas["vbios"] = gpus[0].vbios_version or ""
                 meas["arch"] = gpus[0].arch or ""
                 meas["registers"] = str(gpus[0].num_measurements)
+                meas["request_nonce"] = gpus[0].request_nonce_hex or ""
             rep.checks.append(
                 SiliconCheck(
                     silicon="nvidia_gpu",
@@ -253,6 +301,7 @@ def xray_attestation(
                 "driver": g.driver_version or "",
                 "vbios": g.vbios_version or "",
                 "registers": str(g.num_measurements),
+                "request_nonce": g.request_nonce_hex or "",
             }
             rep.checks.append(
                 SiliconCheck(
@@ -301,6 +350,22 @@ def xray_attestation(
         if not rep.detected_roots:
             rep.errors.append("JSON payload did not match any known SEV-SNP, TDX, GPU SPDM, or AWS Nitro schema")
             return rep
+        # Cross-root CPU<->GPU binding audit (detects GPU-splice / replay attacks)
+        cpu_checks = [c for c in rep.checks if c.silicon in ("intel_tdx", "amd_sev_snp")]
+        gpu_checks = [c for c in rep.checks if c.silicon == "nvidia_gpu"]
+        if cpu_checks and gpu_checks:
+            cpu_rd = cpu_checks[0].measurements.get("report_data", "")
+            gpu_nonce = gpu_checks[0].measurements.get("request_nonce", "")
+            bound = _check_cpu_gpu_binding(cpu_rd, gpu_nonce) if (cpu_rd and gpu_nonce) else False
+            rep.gpu_cpu_bound = bound
+            if not bound:
+                msg = (
+                    "CPU TEE report_data does not cryptographically commit to GPU SPDM challenge nonce "
+                    "(cross-root GPU-splice risk)"
+                )
+                rep.warnings.append(msg)
+                if require_gpu_binding:
+                    rep.errors.append(msg)
         rep.ok = all(c.ok for c in rep.checks) and len(rep.errors) == 0
         return rep
 
@@ -381,7 +446,16 @@ def xray_attestation(
     return rep
 
 
-def xray_url(url: str, *, timeout: float = 12.0, allow_debug: bool = False) -> XrayReport:
+def xray_url(
+    url: str,
+    *,
+    timeout: float = 12.0,
+    allow_debug: bool = False,
+    require_gpu_binding: bool = False,
+    expected_nonce: Optional[Union[bytes, str]] = None,
+    expected_report_data: Optional[Union[bytes, str]] = None,
+    rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
+) -> XrayReport:
     """Perform a $0.00 read-only GET of a public attestation endpoint and X-Ray it offline."""
     req = urllib.request.Request(url, headers={"User-Agent": "llmverify-xray/1.0"})
     try:
@@ -389,4 +463,12 @@ def xray_url(url: str, *, timeout: float = 12.0, allow_debug: bool = False) -> X
             body = resp.read(2_000_000)
     except Exception as e:
         return XrayReport(ok=False, source=url, errors=[f"HTTP fetch failed: {e}"])
-    return xray_attestation(body, source=url, allow_debug=allow_debug)
+    return xray_attestation(
+        body,
+        source=url,
+        allow_debug=allow_debug,
+        require_gpu_binding=require_gpu_binding,
+        expected_nonce=expected_nonce,
+        expected_report_data=expected_report_data,
+        rim_xmls=rim_xmls,
+    )

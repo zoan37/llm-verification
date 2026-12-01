@@ -70,6 +70,26 @@ class GauntletReport:
     def ok(self) -> bool:
         return self.total_count > 0 and self.passed_count == self.total_count
 
+    def to_dict(self) -> dict:
+        return {
+            "ok": self.ok,
+            "passed": self.passed_count,
+            "total": self.total_count,
+            "results": [
+                {
+                    "vector_id": r.vector_id,
+                    "silicon": r.silicon,
+                    "title": r.title,
+                    "inspired_by": r.inspired_by,
+                    "expect_ok": r.expect_ok,
+                    "actual_ok": r.actual_ok,
+                    "passed": r.passed,
+                    "detail": r.detail,
+                }
+                for r in self.results
+            ],
+        }
+
     def summary(self) -> str:
         lines = [f"TEE Verifier Gauntlet: {self.passed_count}/{self.total_count} vectors passed"]
         for r in self.results:
