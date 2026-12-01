@@ -25,7 +25,10 @@ Two modes, the second with a stricter exact tier:
 
 [What this can and cannot prove](docs/soundness.md) is the most important document here. Results so far:
 [experiments/README.md](experiments/README.md), and as a website at
-[zoan.space/llm-verification](https://zoan.space/llm-verification/).
+[zoan.space/llm-verification](https://zoan.space/llm-verification/) — including our
+[20-Provider + Big Tech (Apple PCC & Google Oak) Confidential AI Scorecard](https://zoan.space/llm-verification/confidential-ai.html),
+[4-Engine Silent Log-Leak Study](https://zoan.space/llm-verification/engine-leaks.html) (SGLang, vLLM, `llama.cpp`, Ollama), and
+[4-of-4 Offline Browser WebCrypto TEE Verifier](https://zoan.space/llm-verification/tee-demo.html) (AMD SEV-SNP + Intel TDX DCAP v4/v5 + NVIDIA Hopper/Blackwell SPDM/RIMs + AWS Nitro COSE_Sign1).
 
 Guides: [black-box method](docs/black-box.md), [cooperative mode](docs/cooperative.md),
 [receipt spec](docs/receipt-spec.md), [vLLM integration](docs/vllm.md), [SGLang integration](docs/sglang.md),
@@ -50,6 +53,7 @@ and referee run batch-invariant kernels on GPUs of one group, the numbers agree 
 | `llmverify/metrics.py`, `stats.py`, `power.py` | per-token metrics; bootstrap CIs, PIT/likelihood tests, anytime-valid e-process triad (`EProcess`, `ChangepointEProcess`, `TailSpikeEProcess`, `CombinedEProcess`), power & audit-cost calculator |
 | `llmverify/receipt.py`, `provider.py`, `server.py`, `client.py` | cooperative mode: signed receipts, generation, OpenAI-compatible server, verifying client |
 | `llmverify/merkle.py`, `guard.py` | compact binary Merkle span proofs (`LVM1+zlib`) and `VerifyBeforeActGuard` (`RiskPolicy`) for pre-execution tool-call verification |
+| `llmverify/tee.py`, `gpu_attest.py`, `tdx_attest.py`, `nitro_attest.py` | zero-KMS ephemeral E2EE SEV-SNP demo server + **4-of-4 offline zero-oracle silicon verifiers**: AMD SEV-SNP, Intel TDX DCAP v4/v5 (TDX 1.5), NVIDIA Hopper/Blackwell SPDM + XML-DSig CoRIM/SWID RIMs, and AWS Nitro Enclaves CBOR/COSE_Sign1 P-384 |
 | `llmverify/vllm_rule.py`, `sglang_rule.py`, `mlx_rule.py`, `upstream.py` | the sampling rule for vLLM, SGLang (`CustomLogitProcessor`), and Apple Silicon MLX (`MlxRuleSampler` + `MlxEngine`); signing front end for vLLM, SGLang, llama-server, or MLX |
 | `llmverify/audit.py` | challenges, referee audits, multi-referee corroboration, honeypots, per-provider evidence ledger |
 | `llmverify/attacks.py` | cheating providers (swap, laundering, confident draft, KV/context truncation, sampler skew, lossy vs lossless speculative decoding, multi-turn tool-history tamper, prompt injection, grinding, tie steering, covert channel, part-time) |
