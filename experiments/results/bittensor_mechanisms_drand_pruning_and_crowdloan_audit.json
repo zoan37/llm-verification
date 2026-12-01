@@ -1,0 +1,3003 @@
+{
+  "audit_id": 77,
+  "title": "Bittensor L1 Multi-Mechanism Emissions, Pallet-Drand / Timelocked Commit-Reveal, Subnet Pruning, and Pallet-Crowdloan Forensic Audit",
+  "source_verification": {
+    "repository": "opentensor/subtensor",
+    "commit_sha": "24e1fc7b12ea7ce9d390925dac602ba961997824",
+    "finney_finalized_block": 9624096,
+    "finney_block_hash": "0xae6c0f3a06573f5a6a7bc4185237012318a5ae1142ca356b0e7edecc66ef8e16",
+    "finney_block_timestamp_utc": "2026-12-01T02:47:00+00:00",
+    "runtime_spec_version": 497,
+    "rpc_calls_executed": 54,
+    "elapsed_sec": 36.41
+  },
+  "pillar_1_multi_mechanism_emissions": {
+    "rust_source_refs": {
+      "storage_defs": "pallets/subtensor/src/lib.rs:3239,3249,4011,4042,4047",
+      "indexing_and_split_math": "pallets/subtensor/src/subnets/mechanism.rs:28,32,451-456,740-799",
+      "yuma_emission_double_weighting_bug": "pallets/subtensor/src/subnets/mechanism.rs:886-982 + pallets/subtensor/src/epoch/run_epoch.rs:1173-1192"
+    },
+    "max_mechanism_count_global": 8,
+    "active_non_root_subnets_scanned": 131,
+    "epoch_consensus_distribution": {
+      "Yuma": 124,
+      "Null": 7
+    },
+    "mechanism_count_distribution": {
+      "1": 122,
+      "2": 9
+    },
+    "multi_mechanism_subnet_count": 9,
+    "multi_mechanism_total_tao_per_day": 544.8556,
+    "stale_split_on_single_mech_subnets": [],
+    "orphan_mech1_incentive_on_single_mech_subnets": [],
+    "single_mech_emission_storage_controls": [
+      {
+        "netuid": 1,
+        "name": "Apex",
+        "epoch_consensus": "Yuma",
+        "emission_storage_sum_rao": 81180452905,
+        "expected_epoch_rao_approx": 81180000000,
+        "stored_emission_over_expected_ratio": 1.0
+      },
+      {
+        "netuid": 4,
+        "name": "Targon",
+        "epoch_consensus": "Yuma",
+        "emission_storage_sum_rao": 295201646751,
+        "expected_epoch_rao_approx": 295200000000,
+        "stored_emission_over_expected_ratio": 1.0
+      },
+      {
+        "netuid": 8,
+        "name": "Vanta",
+        "epoch_consensus": "Yuma",
+        "emission_storage_sum_rao": 359999998387,
+        "expected_epoch_rao_approx": 295200000000,
+        "stored_emission_over_expected_ratio": 1.2195
+      },
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "epoch_consensus": "Yuma",
+        "emission_storage_sum_rao": 295201646384,
+        "expected_epoch_rao_approx": 295200000000,
+        "stored_emission_over_expected_ratio": 1.0
+      }
+    ],
+    "multi_mechanism_subnets": [
+      {
+        "netuid": 120,
+        "name": "Affine",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          58982,
+          6553
+        ],
+        "epoch_consensus": "Null",
+        "subnetwork_n": 1000,
+        "tempo": 360,
+        "subnet_owner": "5EfNFhH2s9hJoVuK8qkQRx8bkpNncRifhbCHBFKs6qKqknak",
+        "subnet_owner_hotkey": "5HmYnmUYT6qe3yFMg1Ad8WLLqDvnwtjYakXBpDvoRW1Qqzb8",
+        "tao_emission_per_day": 181.8256,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.000399,
+        "reg_burn_tao": 0.610951,
+        "split_mode": "explicit",
+        "split_pcts": [
+          90.001,
+          9.999
+        ],
+        "active_uids": 35,
+        "emission_storage_sum_rao": 277200823274,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 0.82,
+        "stored_emission_over_expected_ratio": 0.939,
+        "secondary_mechs_total_split_pct": 9.999,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 120,
+            "split_u16": 58982,
+            "split_pct": 90.001,
+            "vec_len": 1000,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 239,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 90.0,
+                "hotkey": "5GYGmDSjcPREbsMKnDiJj7RZoTNPVRdsoSfSV5jkWwmUmVV4",
+                "coldkey": "5H6wQmWhCJp4PTo7gN8PnpDSMzJ5Gn5PAvnLVqANeJ6CEDA7",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4216,
+            "split_u16": 6553,
+            "split_pct": 9.999,
+            "vec_len": 1000,
+            "paid_uids": 443,
+            "sum_incentive_u16": 65325,
+            "top1_share_pct": 0.8,
+            "top3_share_pct": 2.4,
+            "hhi": 0.0035,
+            "top_recipients": [
+              {
+                "uid": 504,
+                "incentive_u16": 523,
+                "share_of_mech_pct": 0.8,
+                "share_of_subnet_miner_pct": 0.08,
+                "hotkey": "5FXdYR199i5mkpbAScsLRU4tA4Az6pY9eibyMQ7nf3xE3EjZ",
+                "coldkey": "5H6wQmWhCJp4PTo7gN8PnpDSMzJ5Gn5PAvnLVqANeJ6CEDA7",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 228,
+                "incentive_u16": 523,
+                "share_of_mech_pct": 0.8,
+                "share_of_subnet_miner_pct": 0.08,
+                "hotkey": "5C4hxTU86kfL6cgidyC3VUP72RCuMPXm7FaY4y7n8nXE44Ne",
+                "coldkey": "5Dr3Q8fBtrYKE5LUySjGWFau59s4m1wrsixBZgp92Ubf4Fa5",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 134,
+                "incentive_u16": 523,
+                "share_of_mech_pct": 0.8,
+                "share_of_subnet_miner_pct": 0.08,
+                "hotkey": "5FkSXQCQLJhsPFKEfj1CwUCog6f42KfKR41cg4URJCB8PyAJ",
+                "coldkey": "5E5KbZnD3kVs8VESDnzx5B1Mt4zMkYsCMLqeKaxqQ7jLSEyo",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 983,
+                "incentive_u16": 457,
+                "share_of_mech_pct": 0.7,
+                "share_of_subnet_miner_pct": 0.07,
+                "hotkey": "5HRtMYR7GbQr28ZYQbRDwz8WBuioH7hK84sxd2acT5Ykp57g",
+                "coldkey": "5D9zGbfATiS2rRk1Cs1SZRWee7CdKkKK9Lh3veyDPfgoatSX",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 324,
+                "incentive_u16": 457,
+                "share_of_mech_pct": 0.7,
+                "share_of_subnet_miner_pct": 0.07,
+                "hotkey": "5C4i5SwSk2RBFRMV4SuSe3sUptK6eomtHV8qGQpe4r7WrwrB",
+                "coldkey": "5FcLx4gW5NCKBXsinjghcTX1dmVNCnKefFLVSFkQp8FiK7ax",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 44,
+        "name": "Score",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          0,
+          65535
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 256,
+        "tempo": 360,
+        "subnet_owner": "5CaCekuxb9pKQyLoxh3jbkEXig8fxjkeS4AQ6UmZa12xfQ9H",
+        "subnet_owner_hotkey": "5FsREvyUXSZWYRqVyQLDdpYmZZPnkhZyW6HjooozKP1nQkwu",
+        "tao_emission_per_day": 124.0506,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.0,
+        "reg_burn_tao": 0.05,
+        "split_mode": "explicit",
+        "split_pcts": [
+          0.0,
+          100.0
+        ],
+        "active_uids": 37,
+        "emission_storage_sum_rao": 316799998510,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 1.0,
+        "stored_emission_over_expected_ratio": 1.0732,
+        "secondary_mechs_total_split_pct": 100.0,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 44,
+            "split_u16": 0,
+            "split_pct": 0.0,
+            "vec_len": 256,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 6,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 0.0,
+                "hotkey": "5FsREvyUXSZWYRqVyQLDdpYmZZPnkhZyW6HjooozKP1nQkwu",
+                "coldkey": "5CaCekuxb9pKQyLoxh3jbkEXig8fxjkeS4AQ6UmZa12xfQ9H",
+                "is_subnet_owner_hotkey": true,
+                "is_subnet_owner_coldkey": true
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4140,
+            "split_u16": 65535,
+            "split_pct": 100.0,
+            "vec_len": 256,
+            "paid_uids": 12,
+            "sum_incentive_u16": 65532,
+            "top1_share_pct": 38.97,
+            "top3_share_pct": 61.28,
+            "hhi": 0.1987,
+            "top_recipients": [
+              {
+                "uid": 36,
+                "incentive_u16": 25538,
+                "share_of_mech_pct": 38.97,
+                "share_of_subnet_miner_pct": 38.97,
+                "hotkey": "5C4hsejPqBuE9cspGuvJZui5XU45JNHZzqkFdr9FNZ5p7gbf",
+                "coldkey": "5GTrzASYaPgT3m5x6hYgpFBSYyDpZwhtoTkLwndkVJ7esJ4b",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 117,
+                "incentive_u16": 9833,
+                "share_of_mech_pct": 15.0,
+                "share_of_subnet_miner_pct": 15.0,
+                "hotkey": "5Cm368mHhVGwNHpbEGkVc59jyZRE7j2RBXXFHcYsDLLT6Hfq",
+                "coldkey": "5FhiWSnXusenazfxbTERZWrbP3UKExr2YexC6fLoVVhmdWZK",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 219,
+                "incentive_u16": 4788,
+                "share_of_mech_pct": 7.31,
+                "share_of_subnet_miner_pct": 7.31,
+                "hotkey": "5C4hrhCK3N7CBHiQTwZsLHDkAJZd6KfHsApCDs8QoKtJpEua",
+                "coldkey": "5GTrzASYaPgT3m5x6hYgpFBSYyDpZwhtoTkLwndkVJ7esJ4b",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 201,
+                "incentive_u16": 3547,
+                "share_of_mech_pct": 5.41,
+                "share_of_subnet_miner_pct": 5.41,
+                "hotkey": "5G9kwnzC7kDbw5K7SZ3WbJmhC7zCWvjD9taw27m3uuAczezC",
+                "coldkey": "5FcS16WrbVnwV7nj4nuLzawWnJBNcSz2kzPSVtUAFWYqBYmF",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 191,
+                "incentive_u16": 3547,
+                "share_of_mech_pct": 5.41,
+                "share_of_subnet_miner_pct": 5.41,
+                "hotkey": "5DHgckWyhoiE4XQNtv3rUkQkc9FGqSVVYJmNxrm8QVtGi3tr",
+                "coldkey": "5CDXid47cEA8FbX4TD755FWJuMnRYXfUCZjPAeSFzkZBLbKd",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 107,
+        "name": "Minos",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          58981,
+          6554
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 100,
+        "tempo": 360,
+        "subnet_owner": "5DA2vLrSXZxnT9G4Yrywx1Fpi4RXwMH1Ah7r8DTTWS7UZZBM",
+        "subnet_owner_hotkey": "5E4WJ2tAZVDTRVvSFtR1jJqAX4CokgCt9JYmPzJMWDmUT3Ju",
+        "tao_emission_per_day": 95.6025,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.0,
+        "reg_burn_tao": 0.99,
+        "split_mode": "explicit",
+        "split_pcts": [
+          89.999,
+          10.001
+        ],
+        "active_uids": 9,
+        "emission_storage_sum_rao": 242061746647,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 0.82,
+        "stored_emission_over_expected_ratio": 0.82,
+        "secondary_mechs_total_split_pct": 10.001,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 107,
+            "split_u16": 58981,
+            "split_pct": 89.999,
+            "vec_len": 100,
+            "paid_uids": 20,
+            "sum_incentive_u16": 65524,
+            "top1_share_pct": 80.0,
+            "top3_share_pct": 84.39,
+            "hhi": 0.6427,
+            "top_recipients": [
+              {
+                "uid": 26,
+                "incentive_u16": 52416,
+                "share_of_mech_pct": 80.0,
+                "share_of_subnet_miner_pct": 71.99,
+                "hotkey": "5Ef2pY5s4ME7dAjfu8vy1zr6YZgZESdV3gfy5JCSE3KsVYo6",
+                "coldkey": "5GWzTK3AUuif8bgVgTbT1jwZDF1LsHxUXQ75jQzXLAmJU3C6",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 73,
+                "incentive_u16": 1516,
+                "share_of_mech_pct": 2.31,
+                "share_of_subnet_miner_pct": 2.08,
+                "hotkey": "5EnNf4aKjZqC97xAUqnCmYxvHum493rRrdVKuoKfW2oTqJVn",
+                "coldkey": "5CG6SsBRTJSMFq5ejaycLxwkLSGcM5uSv6omkDQxpziR2GwB",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 71,
+                "incentive_u16": 1364,
+                "share_of_mech_pct": 2.08,
+                "share_of_subnet_miner_pct": 1.87,
+                "hotkey": "5DnfcLyN273qvBpyYS8DNRnqrjx12uCJHqDnRnPRVDx9JewV",
+                "coldkey": "5HKtp9UYB3o31msKuxza5QqiXdbu7kcFpwfzBrMqPQnEGi9r",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 18,
+                "incentive_u16": 1228,
+                "share_of_mech_pct": 1.87,
+                "share_of_subnet_miner_pct": 1.69,
+                "hotkey": "5EqcDPEpXPHGGS1wymCzFiNJCS7kSL3WA9PLpjD81iY8Kp69",
+                "coldkey": "5G1A6Gs1iJFVzX4oQ7B68PPHGVpL9z96ecT7oJs27sWrhiEi",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 87,
+                "incentive_u16": 1106,
+                "share_of_mech_pct": 1.69,
+                "share_of_subnet_miner_pct": 1.52,
+                "hotkey": "5CY6QdEkixLyDFti8SdA79RFtsiJGhjASNaK1B5qg4zMhVF3",
+                "coldkey": "5CK2z9BocmkYb1oXKoYQg8GPuFYLN15tPhra8g1NoX8fdLLn",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4203,
+            "split_u16": 6554,
+            "split_pct": 10.001,
+            "vec_len": 100,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 21,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 10.0,
+                "hotkey": "5HNbdVqdpaNLnN8ee7btMR1dgvUSPN8nTTMAPLUZVEQwJY7c",
+                "coldkey": "5EZZSBWqy1PFrLHke32S9evfZ362mKf5ABiUpEWrGAmFn5vb",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 68,
+        "name": "NOVA",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          46812,
+          18723
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 64,
+        "tempo": 360,
+        "subnet_owner": "5EcdJLAeYoxM3Tsf5VZ3NQPenPku218gqnjSoo3iJNy4V12V",
+        "subnet_owner_hotkey": "5CBBYzuB3CSLXAjzUmMhukpMEh27cwwzbo23cVnNgdfiDYQE",
+        "tao_emission_per_day": 68.0346,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.0,
+        "reg_burn_tao": 0.03284,
+        "split_mode": "explicit",
+        "split_pcts": [
+          71.431,
+          28.569
+        ],
+        "active_uids": 54,
+        "emission_storage_sum_rao": 157669785599,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 0.5919,
+        "stored_emission_over_expected_ratio": 0.5341,
+        "secondary_mechs_total_split_pct": 28.569,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 68,
+            "split_u16": 46812,
+            "split_pct": 71.431,
+            "vec_len": 64,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 42,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 71.43,
+                "hotkey": "5H5utpAehULcrHBAPYBizYq7VRqzbND4p8D1VEV3roudsDkQ",
+                "coldkey": "5HaoapEjjW5j4TsUJmXToWS2Xx75cPqXKU3DAF5nRrdNCTNP",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4164,
+            "split_u16": 18723,
+            "split_pct": 28.569,
+            "vec_len": 64,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 56,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 28.57,
+                "hotkey": "5HTYtxyuawDUYEYJTQDLCcFvaUuwy5phRW4eghYarLQQshxV",
+                "coldkey": "5F4UvYmYRWsx4K4a12Jbpz1QRhkwZz2McBGx1ZrzMwUGJfEV",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 93,
+        "name": "Bitcast",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          1311,
+          64224
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 256,
+        "tempo": 360,
+        "subnet_owner": "5EbY1SebUuz189w1G96JN4mmHnShAECA6JefCRYhSLqyYg2c",
+        "subnet_owner_hotkey": "5DAoDtMxVqtMu2Nd5E7QhPEGXDMgrySvE1b3rRT5ARDhfNNK",
+        "tao_emission_per_day": 63.0143,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.020005,
+        "reg_burn_tao": 0.005,
+        "split_mode": "explicit",
+        "split_pcts": [
+          2.0,
+          98.0
+        ],
+        "active_uids": 10,
+        "emission_storage_sum_rao": 282070666173,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 0.9608,
+        "stored_emission_over_expected_ratio": 0.9555,
+        "secondary_mechs_total_split_pct": 98.0,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 93,
+            "split_u16": 1311,
+            "split_pct": 2.0,
+            "vec_len": 256,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 0,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 2.0,
+                "hotkey": "5DAoDtMxVqtMu2Nd5E7QhPEGXDMgrySvE1b3rRT5ARDhfNNK",
+                "coldkey": "5EbY1SebUuz189w1G96JN4mmHnShAECA6JefCRYhSLqyYg2c",
+                "is_subnet_owner_hotkey": true,
+                "is_subnet_owner_coldkey": true
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4189,
+            "split_u16": 64224,
+            "split_pct": 98.0,
+            "vec_len": 256,
+            "paid_uids": 2,
+            "sum_incentive_u16": 65534,
+            "top1_share_pct": 99.63,
+            "top3_share_pct": 100.0,
+            "hhi": 0.9926,
+            "top_recipients": [
+              {
+                "uid": 157,
+                "incentive_u16": 65291,
+                "share_of_mech_pct": 99.63,
+                "share_of_subnet_miner_pct": 97.64,
+                "hotkey": "5E9nKcbR1t1fGSzR7dWsjgziTZbjQv4GTm6FcuFDS7XXfYFi",
+                "coldkey": "5D2pcUKn8mcCh55BZn5JA4mzFLo418sjBq9SDjSPapVBY7Bp",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 158,
+                "incentive_u16": 243,
+                "share_of_mech_pct": 0.37,
+                "share_of_subnet_miner_pct": 0.36,
+                "hotkey": "5HVydkt4MPHgMZW2tqew646Nxxo1RvrC4aUzAsMmmyKvVPYD",
+                "coldkey": "5D2nUNRQHs4vyNMusUeo8knEUwtszbFVvd5Hbd3S7oop2Rz9",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 104,
+        "name": "TAOstatus",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          3277,
+          62258
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 64,
+        "tempo": 360,
+        "subnet_owner": "5HBb3F1bmDzdwQ5WTweXUvnKETTzu6aWNAH811vrLkvSdQAn",
+        "subnet_owner_hotkey": "5CoeuhimLNpjegk9zDBLmp9EBEy6X44Ad6naf2dCupkWYG6y",
+        "tao_emission_per_day": 10.1749,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.0,
+        "reg_burn_tao": 0.5,
+        "split_mode": "explicit",
+        "split_pcts": [
+          5.0,
+          95.0
+        ],
+        "active_uids": 2,
+        "emission_storage_sum_rao": 267155463734,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 0.905,
+        "stored_emission_over_expected_ratio": 0.905,
+        "secondary_mechs_total_split_pct": 95.0,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 104,
+            "split_u16": 3277,
+            "split_pct": 5.0,
+            "vec_len": 64,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 11,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 5.0,
+                "hotkey": "5CFsbSfXW44gJkC5Y8vi5dXkPQzsDLCLX6Nbv5jeh8Zb4kNC",
+                "coldkey": "5H12QV5mVkgXyoyP22Fs2BZAJASXiXmQmdeJJTrKVEfaRJSU",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4200,
+            "split_u16": 62258,
+            "split_pct": 95.0,
+            "vec_len": 64,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 11,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 95.0,
+                "hotkey": "5CFsbSfXW44gJkC5Y8vi5dXkPQzsDLCLX6Nbv5jeh8Zb4kNC",
+                "coldkey": "5H12QV5mVkgXyoyP22Fs2BZAJASXiXmQmdeJJTrKVEfaRJSU",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 89,
+        "name": "InfiniteQuant",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          52428,
+          13107
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 256,
+        "tempo": 360,
+        "subnet_owner": "5Dc5NmEUptDeMLrxDSvg8kfCToxJkiF47apAYSVTycAVvDN4",
+        "subnet_owner_hotkey": "5FCN4P1KqFtsgBk29ABeDZuAnhrcHP2iTN2fG1kBefJBhBLd",
+        "tao_emission_per_day": 2.1531,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.0,
+        "reg_burn_tao": 0.025,
+        "split_mode": "explicit",
+        "split_pcts": [
+          80.0,
+          20.0
+        ],
+        "active_uids": 14,
+        "emission_storage_sum_rao": 200737119431,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 0.68,
+        "stored_emission_over_expected_ratio": 0.68,
+        "secondary_mechs_total_split_pct": 20.0,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 89,
+            "split_u16": 52428,
+            "split_pct": 80.0,
+            "vec_len": 256,
+            "paid_uids": 32,
+            "sum_incentive_u16": 65519,
+            "top1_share_pct": 78.22,
+            "top3_share_pct": 81.86,
+            "hhi": 0.6146,
+            "top_recipients": [
+              {
+                "uid": 39,
+                "incentive_u16": 51252,
+                "share_of_mech_pct": 78.22,
+                "share_of_subnet_miner_pct": 62.58,
+                "hotkey": "5Hdvy1Msc9Su6U7kcJQRFnc39NNVumAcPnqFLoHqZ4Uix6g3",
+                "coldkey": "5HCC5ENqaQa38uuVWxeqdpMP9dYbgebjVGtJdSShSKv4mGZH",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 23,
+                "incentive_u16": 1264,
+                "share_of_mech_pct": 1.93,
+                "share_of_subnet_miner_pct": 1.54,
+                "hotkey": "5FL8SVi4nkgHEv94rzMqmvPsEwg7GpJw4HkidMZEqhZSY6Pj",
+                "coldkey": "5EjxjwrNp31cwZRtbGtiCBeSjRx6WVrwdGhcXhufL5UipGot",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 129,
+                "incentive_u16": 1119,
+                "share_of_mech_pct": 1.71,
+                "share_of_subnet_miner_pct": 1.37,
+                "hotkey": "5Ew1bYNUArnqSKSkdLsp74rtRKtB4TjP5zEefwYTSTFMP58V",
+                "coldkey": "5Co4i5zWWhyGNLycbvD51kVTsKkDhqHEMjdGek4VP2qhZ7GJ",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 46,
+                "incentive_u16": 1116,
+                "share_of_mech_pct": 1.7,
+                "share_of_subnet_miner_pct": 1.36,
+                "hotkey": "5CQDs4apWavTHqvDRTikPKsSRT2jynBjdZsFnbhe9PW9RDM5",
+                "coldkey": "5G3oVFjLJXCz9me5vRCq6QMMuyVL23JrGKkbz3fHGfK6HpDm",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 136,
+                "incentive_u16": 1071,
+                "share_of_mech_pct": 1.63,
+                "share_of_subnet_miner_pct": 1.31,
+                "hotkey": "5EL8uGeonSc3qzzRFScL4wZFt3zj3HPo5d2LQ2p8tkrV7A65",
+                "coldkey": "5CvdRLYMTrchfcUYAKosXWxyQbWjdr6bP3p1XgUUuDzPWQ4s",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4185,
+            "split_u16": 13107,
+            "split_pct": 20.0,
+            "vec_len": 256,
+            "paid_uids": 14,
+            "sum_incentive_u16": 65528,
+            "top1_share_pct": 28.33,
+            "top3_share_pct": 56.45,
+            "hhi": 0.1491,
+            "top_recipients": [
+              {
+                "uid": 39,
+                "incentive_u16": 18563,
+                "share_of_mech_pct": 28.33,
+                "share_of_subnet_miner_pct": 5.67,
+                "hotkey": "5Hdvy1Msc9Su6U7kcJQRFnc39NNVumAcPnqFLoHqZ4Uix6g3",
+                "coldkey": "5HCC5ENqaQa38uuVWxeqdpMP9dYbgebjVGtJdSShSKv4mGZH",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 143,
+                "incentive_u16": 11237,
+                "share_of_mech_pct": 17.15,
+                "share_of_subnet_miner_pct": 3.43,
+                "hotkey": "5CoLWokp2i2nMqFzFYHCwfVVHE96r4PK5AgHcCQRczWdR8wp",
+                "coldkey": "5CwEDyDy9fTh5JpKaeLYSz8Rdkc1KZMbLM25t2ddpuLY6atn",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 205,
+                "incentive_u16": 7188,
+                "share_of_mech_pct": 10.97,
+                "share_of_subnet_miner_pct": 2.19,
+                "hotkey": "5GHn7PwCq1UxsDk5R5L3ZD6hNL9Dha4rJZ7fbFpqViVeDuNk",
+                "coldkey": "5Djs8dU3TssFvunfbhXdQ8Wc3cXtPypJTWChnBAhhWX7f3KV",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 168,
+                "incentive_u16": 6819,
+                "share_of_mech_pct": 10.41,
+                "share_of_subnet_miner_pct": 2.08,
+                "hotkey": "5FUD7HrY5pkJug5oeUnDFhY12f5z1VX72rYfSwxkYrYDC64j",
+                "coldkey": "5FsVngkTQvx5AzKAcEby458rJyBktCYy5aJN7KQTebjV2nZ2",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 120,
+                "incentive_u16": 4073,
+                "share_of_mech_pct": 6.22,
+                "share_of_subnet_miner_pct": 1.24,
+                "hotkey": "5CQ2g7vCgdShWGMpnckEVPi2w7LHPyQLW9VedeuHtDVXrvuX",
+                "coldkey": "5DyPn97uDf7ovuyacdwnAiVGff8UvxguKW7EVYrRabSBJLGa",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 12,
+        "name": "Compute Horde",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          65535,
+          0
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 64,
+        "tempo": 360,
+        "subnet_owner": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+        "subnet_owner_hotkey": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+        "tao_emission_per_day": 0.0,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 0.993758,
+        "reg_burn_tao": 0.0005,
+        "split_mode": "explicit",
+        "split_pcts": [
+          100.0,
+          0.0
+        ],
+        "active_uids": 7,
+        "emission_storage_sum_rao": 295201646739,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 1.0,
+        "stored_emission_over_expected_ratio": 1.0,
+        "secondary_mechs_total_split_pct": 0.0,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 0.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 0.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 12,
+            "split_u16": 65535,
+            "split_pct": 100.0,
+            "vec_len": 64,
+            "paid_uids": 9,
+            "sum_incentive_u16": 65531,
+            "top1_share_pct": 96.9,
+            "top3_share_pct": 97.89,
+            "hhi": 0.9391,
+            "top_recipients": [
+              {
+                "uid": 21,
+                "incentive_u16": 63498,
+                "share_of_mech_pct": 96.9,
+                "share_of_subnet_miner_pct": 96.9,
+                "hotkey": "5Ey26RZ3PU2vYyyTnEi1RUVpjzSZMD5X7Ktn3bMQmKdvkbj5",
+                "coldkey": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": true
+              },
+              {
+                "uid": 61,
+                "incentive_u16": 325,
+                "share_of_mech_pct": 0.5,
+                "share_of_subnet_miner_pct": 0.5,
+                "hotkey": "5Eym5ZrFCQERszCTn13vbA2J9cfQbY7rk44yxVDN5hb7d4AU",
+                "coldkey": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": true
+              },
+              {
+                "uid": 60,
+                "incentive_u16": 325,
+                "share_of_mech_pct": 0.5,
+                "share_of_subnet_miner_pct": 0.5,
+                "hotkey": "5EbhSyVZ32awHNAhRQrZA5wsmzZJJuM2EggSy9VdBMo1WzFv",
+                "coldkey": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": true
+              },
+              {
+                "uid": 55,
+                "incentive_u16": 325,
+                "share_of_mech_pct": 0.5,
+                "share_of_subnet_miner_pct": 0.5,
+                "hotkey": "5Eqo5UkgycQcVt9Pe8Y6pSExw9Br3znWnqMXnd8cAGRHoYUK",
+                "coldkey": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": true
+              },
+              {
+                "uid": 53,
+                "incentive_u16": 325,
+                "share_of_mech_pct": 0.5,
+                "share_of_subnet_miner_pct": 0.5,
+                "hotkey": "5G3iqUhDEx7fsitZGsYaqtHyC4qiQAU8MK6YGfsHFvw5tUbx",
+                "coldkey": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": true
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4108,
+            "split_u16": 0,
+            "split_pct": 0.0,
+            "vec_len": 64,
+            "paid_uids": 2,
+            "sum_incentive_u16": 65534,
+            "top1_share_pct": 90.0,
+            "top3_share_pct": 100.0,
+            "hhi": 0.82,
+            "top_recipients": [
+              {
+                "uid": 56,
+                "incentive_u16": 58981,
+                "share_of_mech_pct": 90.0,
+                "share_of_subnet_miner_pct": 0.0,
+                "hotkey": "5EHcd8JpgizE4MTVnC43zBPMKa2TXDW88URv7ZYYzbwuB3XY",
+                "coldkey": "5DRgdM9CWox94rm6fVRJGmTU9wNKfdZ9rcQuRz4XSaWQD8rd",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              },
+              {
+                "uid": 58,
+                "incentive_u16": 6553,
+                "share_of_mech_pct": 10.0,
+                "share_of_subnet_miner_pct": 0.0,
+                "hotkey": "5Hdt5YNbQQdgoZybeP7kGSHqeDZGAEsrWnY8ekneqvy4XAwo",
+                "coldkey": "5DRgdM9CWox94rm6fVRJGmTU9wNKfdZ9rcQuRz4XSaWQD8rd",
+                "is_subnet_owner_hotkey": false,
+                "is_subnet_owner_coldkey": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "netuid": 87,
+        "name": "Provenonce",
+        "mechanism_count": 2,
+        "mechanism_emission_split_raw": [
+          0,
+          65535
+        ],
+        "epoch_consensus": "Yuma",
+        "subnetwork_n": 256,
+        "tempo": 360,
+        "subnet_owner": "5HartH15eyQoKJk98jTMwhY9nW4JRfWEznqLRD1oQJuwdBHV",
+        "subnet_owner_hotkey": "5Do9743TzawQr4TKapjkxEnvNeaZC6Ldk1GephdJai7cQsN5",
+        "tao_emission_per_day": 0.0,
+        "alpha_out_emission_per_block_rao": 1000000000,
+        "miner_burned_frac": 1.0,
+        "reg_burn_tao": 0.001,
+        "split_mode": "explicit",
+        "split_pcts": [
+          0.0,
+          100.0
+        ],
+        "active_uids": 11,
+        "emission_storage_sum_rao": 295199998997,
+        "expected_epoch_rao_approx": 295200000000,
+        "sum_split_weights_squared": 1.0,
+        "stored_emission_over_expected_ratio": 1.0,
+        "secondary_mechs_total_split_pct": 100.0,
+        "secondary_mechs_owner_hotkey_pct_of_subnet": 100.0,
+        "secondary_mechs_owner_coldkey_pct_of_subnet": 100.0,
+        "mechanisms": [
+          {
+            "mecid": 0,
+            "storage_index": 87,
+            "split_u16": 0,
+            "split_pct": 0.0,
+            "vec_len": 256,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 0,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 0.0,
+                "hotkey": "5Do9743TzawQr4TKapjkxEnvNeaZC6Ldk1GephdJai7cQsN5",
+                "coldkey": "5HartH15eyQoKJk98jTMwhY9nW4JRfWEznqLRD1oQJuwdBHV",
+                "is_subnet_owner_hotkey": true,
+                "is_subnet_owner_coldkey": true
+              }
+            ]
+          },
+          {
+            "mecid": 1,
+            "storage_index": 4183,
+            "split_u16": 65535,
+            "split_pct": 100.0,
+            "vec_len": 256,
+            "paid_uids": 1,
+            "sum_incentive_u16": 65535,
+            "top1_share_pct": 100.0,
+            "top3_share_pct": 100.0,
+            "hhi": 1.0,
+            "top_recipients": [
+              {
+                "uid": 0,
+                "incentive_u16": 65535,
+                "share_of_mech_pct": 100.0,
+                "share_of_subnet_miner_pct": 100.0,
+                "hotkey": "5Do9743TzawQr4TKapjkxEnvNeaZC6Ldk1GephdJai7cQsN5",
+                "coldkey": "5HartH15eyQoKJk98jTMwhY9nW4JRfWEznqLRD1oQJuwdBHV",
+                "is_subnet_owner_hotkey": true,
+                "is_subnet_owner_coldkey": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pillar_2_drand_and_timelocked_commit_reveal": {
+    "rust_source_refs": {
+      "drand_pallet": "pallets/drand/src/lib.rs:82-99,185-245,301-443,456-530,645-743",
+      "drand_verifier": "pallets/drand/src/verifier.rs:64-110",
+      "runtime_wiring": "runtime/src/lib.rs:134-140,1785",
+      "commit_admission": "pallets/subtensor/src/subnets/weights.rs:526-772",
+      "reveal_and_expiry": "pallets/subtensor/src/coinbase/reveal_commits.rs:39-211",
+      "block_step_hook": "pallets/subtensor/src/coinbase/block_step.rs:18,99-117",
+      "constants": "pallets/subtensor/src/lib.rs:91-98,1526-1534"
+    },
+    "drand_live_state": {
+      "beacon_config": {
+        "stored_on_chain": false,
+        "uses_default_quicknet_config": true
+      },
+      "last_stored_round": 34429935,
+      "oldest_stored_round": 34213936,
+      "stored_round_span": 216000,
+      "max_kept_pulses_constant": 216000,
+      "next_unsigned_at_block": 9624093,
+      "expected_quicknet_round_at_block_ts": 34429952,
+      "round_lag_behind_quicknet": 17,
+      "lag_seconds": 51,
+      "pulse_below_oldest_pruned": true,
+      "pulse_above_last_absent": true,
+      "strided_in_window_present": "20/20",
+      "strided_in_window_sha256_verified": "20/20",
+      "latest_pulse": {
+        "round": 34429935,
+        "randomness_len": 32,
+        "signature_len": 48,
+        "sha256_sig_matches_randomness": true,
+        "randomness_hex": "9126a2440930f9d0f6014ac333773064622abc2e4922ad830de493cf3bb2d35b"
+      },
+      "oldest_pulse": {
+        "round": 34213936,
+        "randomness_len": 32,
+        "signature_len": 48,
+        "sha256_sig_matches_randomness": true,
+        "randomness_hex": "9a1b06db4729ba81e619106fc69e037be5eb94a10048a251ce6c6c408c6ea4c8"
+      },
+      "aura_authorities_count": 20,
+      "active_drand_aura_author_indices": [
+        0,
+        2,
+        4,
+        8,
+        12,
+        16
+      ],
+      "trailing_rotation_blocks_with_write_pulse": "6/20",
+      "trailing_rotation_total_write_pulse_extrinsics": 80,
+      "trailing_rotation_avg_pulses_per_block": 4.0,
+      "trailing_rotation_cadence": [
+        {
+          "block": 9624077,
+          "aura_slot": 149674416,
+          "aura_author_index": 16,
+          "write_pulse_extrinsics": 16
+        },
+        {
+          "block": 9624078,
+          "aura_slot": 149674417,
+          "aura_author_index": 17,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624079,
+          "aura_slot": 149674418,
+          "aura_author_index": 18,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624080,
+          "aura_slot": 149674419,
+          "aura_author_index": 19,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624081,
+          "aura_slot": 149674420,
+          "aura_author_index": 0,
+          "write_pulse_extrinsics": 16
+        },
+        {
+          "block": 9624082,
+          "aura_slot": 149674421,
+          "aura_author_index": 1,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624083,
+          "aura_slot": 149674422,
+          "aura_author_index": 2,
+          "write_pulse_extrinsics": 8
+        },
+        {
+          "block": 9624084,
+          "aura_slot": 149674423,
+          "aura_author_index": 3,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624085,
+          "aura_slot": 149674424,
+          "aura_author_index": 4,
+          "write_pulse_extrinsics": 8
+        },
+        {
+          "block": 9624086,
+          "aura_slot": 149674425,
+          "aura_author_index": 5,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624087,
+          "aura_slot": 149674426,
+          "aura_author_index": 6,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624088,
+          "aura_slot": 149674427,
+          "aura_author_index": 7,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624089,
+          "aura_slot": 149674428,
+          "aura_author_index": 8,
+          "write_pulse_extrinsics": 16
+        },
+        {
+          "block": 9624090,
+          "aura_slot": 149674429,
+          "aura_author_index": 9,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624091,
+          "aura_slot": 149674430,
+          "aura_author_index": 10,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624092,
+          "aura_slot": 149674431,
+          "aura_author_index": 11,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624093,
+          "aura_slot": 149674432,
+          "aura_author_index": 12,
+          "write_pulse_extrinsics": 16
+        },
+        {
+          "block": 9624094,
+          "aura_slot": 149674433,
+          "aura_author_index": 13,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624095,
+          "aura_slot": 149674434,
+          "aura_author_index": 14,
+          "write_pulse_extrinsics": 0
+        },
+        {
+          "block": 9624096,
+          "aura_slot": 149674435,
+          "aura_author_index": 15,
+          "write_pulse_extrinsics": 0
+        }
+      ]
+    },
+    "commit_reveal_live_state": {
+      "commit_reveal_weights_version": 4,
+      "subnets_cr_enabled_count": 95,
+      "subnets_cr_disabled_count": 36,
+      "subnets_cr_disabled": [
+        {
+          "netuid": 9,
+          "name": "iota"
+        },
+        {
+          "netuid": 10,
+          "name": "Pareton"
+        },
+        {
+          "netuid": 19,
+          "name": "blockmachine"
+        },
+        {
+          "netuid": 23,
+          "name": "Trishool"
+        },
+        {
+          "netuid": 24,
+          "name": "ms.computer"
+        },
+        {
+          "netuid": 30,
+          "name": "Endure Network"
+        },
+        {
+          "netuid": 31,
+          "name": "rec4ll"
+        },
+        {
+          "netuid": 33,
+          "name": "ReadyAI"
+        },
+        {
+          "netuid": 38,
+          "name": "ChronoLLM"
+        },
+        {
+          "netuid": 39,
+          "name": "Kokoah"
+        },
+        {
+          "netuid": 40,
+          "name": "Ralph"
+        },
+        {
+          "netuid": 42,
+          "name": "CADmind"
+        },
+        {
+          "netuid": 44,
+          "name": "Score"
+        },
+        {
+          "netuid": 45,
+          "name": "AlphaRidge.ai"
+        },
+        {
+          "netuid": 50,
+          "name": "Synth"
+        },
+        {
+          "netuid": 52,
+          "name": "Dojo"
+        },
+        {
+          "netuid": 55,
+          "name": "NIOME"
+        },
+        {
+          "netuid": 56,
+          "name": "Gradients"
+        },
+        {
+          "netuid": 57,
+          "name": "Roa"
+        },
+        {
+          "netuid": 58,
+          "name": "Attune"
+        },
+        {
+          "netuid": 62,
+          "name": "Ridges"
+        },
+        {
+          "netuid": 64,
+          "name": "Chutes"
+        },
+        {
+          "netuid": 66,
+          "name": "conjectures"
+        },
+        {
+          "netuid": 75,
+          "name": "Hippius"
+        },
+        {
+          "netuid": 77,
+          "name": "Liquidity"
+        },
+        {
+          "netuid": 82,
+          "name": "Noah"
+        },
+        {
+          "netuid": 83,
+          "name": "CliqueAI"
+        },
+        {
+          "netuid": 90,
+          "name": "KubeTEE"
+        },
+        {
+          "netuid": 97,
+          "name": "Ingot"
+        },
+        {
+          "netuid": 102,
+          "name": "ConnitoAI"
+        },
+        {
+          "netuid": 110,
+          "name": "Green Compute"
+        },
+        {
+          "netuid": 113,
+          "name": "Elo"
+        },
+        {
+          "netuid": 114,
+          "name": "Bitts"
+        },
+        {
+          "netuid": 121,
+          "name": "sundae_bar"
+        },
+        {
+          "netuid": 127,
+          "name": "Zils"
+        },
+        {
+          "netuid": 128,
+          "name": "ByteLeap"
+        }
+      ],
+      "reveal_period_epochs_distribution": {
+        "1": 116,
+        "2": 7,
+        "3": 3,
+        "4": 1,
+        "5": 1,
+        "11": 1,
+        "15": 1,
+        "20": 1
+      },
+      "max_timelocked_commits_per_hotkey_distribution": {
+        "10": 131
+      },
+      "timelocked_weight_commits_queue_count": 123,
+      "timelocked_weight_commits_capped": false,
+      "timelocked_weight_commits_total_entries": 538,
+      "timelocked_weight_commits_total_ciphertext_bytes": 230716,
+      "timelocked_weight_commits_unique_hotkeys": 294,
+      "timelocked_weight_commits_max_queue": {
+        "netuid": 74,
+        "mecid": 0,
+        "commit_epoch": 26667,
+        "entries": 18,
+        "ciphertext_bytes": 5238
+      },
+      "timelocked_commits_round_below_oldest_pruned": 0,
+      "timelocked_commits_round_already_stored": 6,
+      "timelocked_commits_round_future": 532,
+      "stale_epoch_queues_past_reveal_window": [],
+      "legacy_weight_commits_v2_keys": 32,
+      "legacy_crv3_weight_commits_keys": 0,
+      "legacy_crv3_weight_commits_v2_keys": 0,
+      "top_20_subnets_by_queued_timelocked_commits": [
+        {
+          "netuid": 54,
+          "name": "Yanez",
+          "queues": 5,
+          "entries": 35,
+          "ciphertext_bytes": 21395,
+          "epochs": [
+            26664,
+            26665,
+            26666,
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430751,
+          "max_reveal_round": 34436514
+        },
+        {
+          "netuid": 48,
+          "name": "Quantum Compute",
+          "queues": 3,
+          "entries": 30,
+          "ciphertext_bytes": 9328,
+          "epochs": [
+            26666,
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430389,
+          "max_reveal_round": 34433658
+        },
+        {
+          "netuid": 74,
+          "name": "Gittensor",
+          "queues": 3,
+          "entries": 27,
+          "ciphertext_bytes": 7857,
+          "epochs": [
+            26666,
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34429107,
+          "max_reveal_round": 34432114
+        },
+        {
+          "netuid": 27,
+          "name": "Komms",
+          "queues": 2,
+          "entries": 15,
+          "ciphertext_bytes": 4369,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430859,
+          "max_reveal_round": 34432300
+        },
+        {
+          "netuid": 107,
+          "name": "Minos",
+          "queues": 2,
+          "entries": 14,
+          "ciphertext_bytes": 4682,
+          "epochs": [
+            26668
+          ],
+          "mechs": [
+            0,
+            1
+          ],
+          "min_reveal_round": 34430187,
+          "max_reveal_round": 34431133
+        },
+        {
+          "netuid": 61,
+          "name": "RedTeam",
+          "queues": 2,
+          "entries": 14,
+          "ciphertext_bytes": 4354,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430372,
+          "max_reveal_round": 34430726
+        },
+        {
+          "netuid": 108,
+          "name": "ChipForge",
+          "queues": 1,
+          "entries": 13,
+          "ciphertext_bytes": 3783,
+          "epochs": [
+            1424
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430099,
+          "max_reveal_round": 34430163
+        },
+        {
+          "netuid": 117,
+          "name": "everyframe.studio",
+          "queues": 2,
+          "entries": 13,
+          "ciphertext_bytes": 4951,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430499,
+          "max_reveal_round": 34431943
+        },
+        {
+          "netuid": 67,
+          "name": "Harnyx",
+          "queues": 2,
+          "entries": 12,
+          "ciphertext_bytes": 7740,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430348,
+          "max_reveal_round": 34430703
+        },
+        {
+          "netuid": 93,
+          "name": "Bitcast",
+          "queues": 2,
+          "entries": 12,
+          "ciphertext_bytes": 3520,
+          "epochs": [
+            26668
+          ],
+          "mechs": [
+            0,
+            1
+          ],
+          "min_reveal_round": 34430527,
+          "max_reveal_round": 34430598
+        },
+        {
+          "netuid": 3,
+          "name": "Teutonic",
+          "queues": 4,
+          "entries": 12,
+          "ciphertext_bytes": 3636,
+          "epochs": [
+            26665,
+            26666,
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430956,
+          "max_reveal_round": 34435276
+        },
+        {
+          "netuid": 88,
+          "name": "Investing",
+          "queues": 2,
+          "entries": 12,
+          "ciphertext_bytes": 6684,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430264,
+          "max_reveal_round": 34430616
+        },
+        {
+          "netuid": 63,
+          "name": "Enigma",
+          "queues": 2,
+          "entries": 11,
+          "ciphertext_bytes": 3612,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34427823,
+          "max_reveal_round": 34432156
+        },
+        {
+          "netuid": 124,
+          "name": "Swarm",
+          "queues": 1,
+          "entries": 11,
+          "ciphertext_bytes": 3509,
+          "epochs": [
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430407,
+          "max_reveal_round": 34430475
+        },
+        {
+          "netuid": 12,
+          "name": "Compute Horde",
+          "queues": 4,
+          "entries": 10,
+          "ciphertext_bytes": 3126,
+          "epochs": [
+            26665,
+            26666,
+            26667
+          ],
+          "mechs": [
+            0,
+            1
+          ],
+          "min_reveal_round": 34430068,
+          "max_reveal_round": 34432956
+        },
+        {
+          "netuid": 8,
+          "name": "Vanta",
+          "queues": 2,
+          "entries": 10,
+          "ciphertext_bytes": 6640,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430583,
+          "max_reveal_round": 34430938
+        },
+        {
+          "netuid": 115,
+          "name": "MoirAI",
+          "queues": 1,
+          "entries": 10,
+          "ciphertext_bytes": 2910,
+          "epochs": [
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430505,
+          "max_reveal_round": 34430519
+        },
+        {
+          "netuid": 13,
+          "name": "Data Universe",
+          "queues": 2,
+          "entries": 9,
+          "ciphertext_bytes": 9377,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430564,
+          "max_reveal_round": 34430916
+        },
+        {
+          "netuid": 53,
+          "name": "engy",
+          "queues": 1,
+          "entries": 9,
+          "ciphertext_bytes": 2871,
+          "epochs": [
+            26668
+          ],
+          "mechs": [
+            0
+          ],
+          "min_reveal_round": 34430695,
+          "max_reveal_round": 34430758
+        },
+        {
+          "netuid": 89,
+          "name": "InfiniteQuant",
+          "queues": 3,
+          "entries": 9,
+          "ciphertext_bytes": 3519,
+          "epochs": [
+            26667,
+            26668
+          ],
+          "mechs": [
+            0,
+            1
+          ],
+          "min_reveal_round": 34430259,
+          "max_reveal_round": 34430619
+        }
+      ]
+    }
+  },
+  "pillar_3_pruning_and_crowdloan": {
+    "subnet_pruning": {
+      "rust_source_refs": {
+        "registration_and_limit_check": "pallets/subtensor/src/subnets/subnet.rs:260-352",
+        "prune_selector": "pallets/subtensor/src/coinbase/root.rs:394-426",
+        "moving_price_helper": "pallets/subtensor/src/staking/stake_utils.rs:40-59",
+        "dissolution": "pallets/subtensor/src/subnets/dissolution.rs:160-208"
+      },
+      "total_networks_storage": 132,
+      "active_non_root_subnets": 131,
+      "subnet_limit": 160,
+      "dissolve_cleanup_queue": [],
+      "network_registration_queue_len": 0,
+      "empty_non_root_slots": 29,
+      "pruning_currently_dormant": true,
+      "network_immunity_period_blocks": 432000,
+      "network_immunity_period_days": 60.0,
+      "start_call_delay_blocks": 0,
+      "network_min_lock_cost_tao": 1.0,
+      "network_last_lock_cost_tao": 131.3618,
+      "network_lock_reduction_interval_blocks": 28800,
+      "network_rate_limit_blocks": 10800,
+      "immune_subnets_count": 20,
+      "non_immune_eligible_for_pruning_count": 111,
+      "unstarted_subnets_count": 3,
+      "unstarted_subnets": [
+        {
+          "netuid": 57,
+          "name": "Roa",
+          "registered_at_block": 9557519,
+          "age_days": 9.25,
+          "immunity_expires_block": 9989519,
+          "is_immune": true,
+          "first_emission_block": null,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0,
+          "effective_prune_price": 0.0,
+          "spot_price_tao_per_alpha": 0.00461381,
+          "subnet_tao_reserve": 219.0859,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 109,
+          "name": "",
+          "registered_at_block": 9535926,
+          "age_days": 12.25,
+          "immunity_expires_block": 9967926,
+          "is_immune": true,
+          "first_emission_block": null,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0,
+          "effective_prune_price": 0.0,
+          "spot_price_tao_per_alpha": 0.00424576,
+          "subnet_tao_reserve": 134.6868,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 131,
+          "name": "Unidroid",
+          "registered_at_block": 9619721,
+          "age_days": 0.61,
+          "immunity_expires_block": 10051721,
+          "is_immune": true,
+          "first_emission_block": null,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0,
+          "effective_prune_price": 0.0,
+          "spot_price_tao_per_alpha": 0.00420829,
+          "subnet_tao_reserve": 132.3613,
+          "tao_emission_per_day": 0.0
+        }
+      ],
+      "stable_mechanism_subnets": [],
+      "emission_disabled_subnets_count": 2,
+      "emission_disabled_subnets": [
+        {
+          "netuid": 82,
+          "name": "Noah",
+          "registered_at_block": 9155260,
+          "age_days": 65.12,
+          "immunity_expires_block": 9587260,
+          "is_immune": false,
+          "first_emission_block": 9271406,
+          "subnet_mechanism": 1,
+          "emission_enabled": false,
+          "moving_price_i96f32": 0.0163603,
+          "effective_prune_price": 0.0163603,
+          "spot_price_tao_per_alpha": 0.01569542,
+          "subnet_tao_reserve": 1563.5815,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 110,
+          "name": "Green Compute",
+          "registered_at_block": 5606062,
+          "age_days": 558.06,
+          "immunity_expires_block": 6038062,
+          "is_immune": false,
+          "first_emission_block": 6506585,
+          "subnet_mechanism": 1,
+          "emission_enabled": false,
+          "moving_price_i96f32": 0.02136797,
+          "effective_prune_price": 0.02136797,
+          "spot_price_tao_per_alpha": 0.02220183,
+          "subnet_tao_reserve": 11822.3514,
+          "tao_emission_per_day": 0.0
+        }
+      ],
+      "immune_subnets": [
+        {
+          "netuid": 131,
+          "name": "Unidroid",
+          "registered_at_block": 9619721,
+          "age_days": 0.61,
+          "immunity_expires_block": 10051721,
+          "is_immune": true,
+          "first_emission_block": null,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0,
+          "effective_prune_price": 0.0,
+          "spot_price_tao_per_alpha": 0.00420829,
+          "subnet_tao_reserve": 132.3613,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 130,
+          "name": "",
+          "registered_at_block": 9602979,
+          "age_days": 2.93,
+          "immunity_expires_block": 10034979,
+          "is_immune": true,
+          "first_emission_block": 9606312,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00122145,
+          "effective_prune_price": 0.00122145,
+          "spot_price_tao_per_alpha": 0.0045493,
+          "subnet_tao_reserve": 163.3865,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 129,
+          "name": "Microtensor",
+          "registered_at_block": 9588339,
+          "age_days": 4.97,
+          "immunity_expires_block": 10020339,
+          "is_immune": true,
+          "first_emission_block": 9590542,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00505713,
+          "effective_prune_price": 0.00505713,
+          "spot_price_tao_per_alpha": 0.00742476,
+          "subnet_tao_reserve": 211.2368,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 7,
+          "name": "Tensorader",
+          "registered_at_block": 9568319,
+          "age_days": 7.75,
+          "immunity_expires_block": 10000319,
+          "is_immune": true,
+          "first_emission_block": 9588620,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00638981,
+          "effective_prune_price": 0.00638981,
+          "spot_price_tao_per_alpha": 0.00791391,
+          "subnet_tao_reserve": 379.9955,
+          "tao_emission_per_day": 22.3701
+        },
+        {
+          "netuid": 57,
+          "name": "Roa",
+          "registered_at_block": 9557519,
+          "age_days": 9.25,
+          "immunity_expires_block": 9989519,
+          "is_immune": true,
+          "first_emission_block": null,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0,
+          "effective_prune_price": 0.0,
+          "spot_price_tao_per_alpha": 0.00461381,
+          "subnet_tao_reserve": 219.0859,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 84,
+          "name": "",
+          "registered_at_block": 9546723,
+          "age_days": 10.75,
+          "immunity_expires_block": 9978723,
+          "is_immune": true,
+          "first_emission_block": 9561462,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00346769,
+          "effective_prune_price": 0.00346769,
+          "spot_price_tao_per_alpha": 0.00428061,
+          "subnet_tao_reserve": 168.1105,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 109,
+          "name": "",
+          "registered_at_block": 9535926,
+          "age_days": 12.25,
+          "immunity_expires_block": 9967926,
+          "is_immune": true,
+          "first_emission_block": null,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0,
+          "effective_prune_price": 0.0,
+          "spot_price_tao_per_alpha": 0.00424576,
+          "subnet_tao_reserve": 134.6868,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 113,
+          "name": "Elo",
+          "registered_at_block": 9525122,
+          "age_days": 13.75,
+          "immunity_expires_block": 9957122,
+          "is_immune": true,
+          "first_emission_block": 9533889,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00814192,
+          "effective_prune_price": 0.00814192,
+          "spot_price_tao_per_alpha": 0.00785648,
+          "subnet_tao_reserve": 233.9409,
+          "tao_emission_per_day": 32.9319
+        },
+        {
+          "netuid": 26,
+          "name": "Pocket",
+          "registered_at_block": 9514325,
+          "age_days": 15.25,
+          "immunity_expires_block": 9946325,
+          "is_immune": true,
+          "first_emission_block": 9519730,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.01191349,
+          "effective_prune_price": 0.01191349,
+          "spot_price_tao_per_alpha": 0.01105743,
+          "subnet_tao_reserve": 530.6282,
+          "tao_emission_per_day": 53.4777
+        },
+        {
+          "netuid": 47,
+          "name": "Optia",
+          "registered_at_block": 9499920,
+          "age_days": 17.25,
+          "immunity_expires_block": 9931920,
+          "is_immune": true,
+          "first_emission_block": 9499923,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00626005,
+          "effective_prune_price": 0.00626005,
+          "spot_price_tao_per_alpha": 0.00533183,
+          "subnet_tao_reserve": 99.2583,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 35,
+          "name": "TTedu",
+          "registered_at_block": 9485521,
+          "age_days": 19.25,
+          "immunity_expires_block": 9917521,
+          "is_immune": true,
+          "first_emission_block": 9490775,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.02109133,
+          "effective_prune_price": 0.02109133,
+          "spot_price_tao_per_alpha": 0.01653179,
+          "subnet_tao_reserve": 229.4698,
+          "tao_emission_per_day": 21.9817
+        },
+        {
+          "netuid": 78,
+          "name": "",
+          "registered_at_block": 9471124,
+          "age_days": 21.25,
+          "immunity_expires_block": 9903124,
+          "is_immune": true,
+          "first_emission_block": 9621415,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 8.232e-05,
+          "effective_prune_price": 8.232e-05,
+          "spot_price_tao_per_alpha": 0.01471467,
+          "subnet_tao_reserve": 161.9162,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 99,
+          "name": "Axonry",
+          "registered_at_block": 9447220,
+          "age_days": 24.57,
+          "immunity_expires_block": 9879220,
+          "is_immune": true,
+          "first_emission_block": 9483300,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.01017997,
+          "effective_prune_price": 0.01017997,
+          "spot_price_tao_per_alpha": 0.009974,
+          "subnet_tao_reserve": 926.7296,
+          "tao_emission_per_day": 14.2038
+        },
+        {
+          "netuid": 36,
+          "name": "Weir",
+          "registered_at_block": 9420559,
+          "age_days": 28.27,
+          "immunity_expires_block": 9852559,
+          "is_immune": true,
+          "first_emission_block": 9432923,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00739481,
+          "effective_prune_price": 0.00739481,
+          "spot_price_tao_per_alpha": 0.00715725,
+          "subnet_tao_reserve": 938.1713,
+          "tao_emission_per_day": 28.5227
+        },
+        {
+          "netuid": 16,
+          "name": "",
+          "registered_at_block": 9392863,
+          "age_days": 32.12,
+          "immunity_expires_block": 9824863,
+          "is_immune": true,
+          "first_emission_block": 9426162,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00100017,
+          "effective_prune_price": 0.00100017,
+          "spot_price_tao_per_alpha": 0.00096936,
+          "subnet_tao_reserve": 110.2008,
+          "tao_emission_per_day": 0.051
+        },
+        {
+          "netuid": 70,
+          "name": "Fugal",
+          "registered_at_block": 9364303,
+          "age_days": 36.08,
+          "immunity_expires_block": 9796303,
+          "is_immune": true,
+          "first_emission_block": 9426443,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00195925,
+          "effective_prune_price": 0.00195925,
+          "spot_price_tao_per_alpha": 0.00178122,
+          "subnet_tao_reserve": 237.075,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 103,
+          "name": "Terza Inference",
+          "registered_at_block": 9321589,
+          "age_days": 42.01,
+          "immunity_expires_block": 9753589,
+          "is_immune": true,
+          "first_emission_block": 9331789,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00147382,
+          "effective_prune_price": 0.00147382,
+          "spot_price_tao_per_alpha": 0.00146843,
+          "subnet_tao_reserve": 320.479,
+          "tao_emission_per_day": 0.2351
+        },
+        {
+          "netuid": 86,
+          "name": "OnSale",
+          "registered_at_block": 9289319,
+          "age_days": 46.5,
+          "immunity_expires_block": 9721319,
+          "is_immune": true,
+          "first_emission_block": 9290066,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00076972,
+          "effective_prune_price": 0.00076972,
+          "spot_price_tao_per_alpha": 0.00076024,
+          "subnet_tao_reserve": 208.9445,
+          "tao_emission_per_day": 0.018
+        },
+        {
+          "netuid": 92,
+          "name": "REAX",
+          "registered_at_block": 9247819,
+          "age_days": 52.26,
+          "immunity_expires_block": 9679819,
+          "is_immune": true,
+          "first_emission_block": 9280309,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0186216,
+          "effective_prune_price": 0.0186216,
+          "spot_price_tao_per_alpha": 0.01849332,
+          "subnet_tao_reserve": 4429.0038,
+          "tao_emission_per_day": 86.7998
+        },
+        {
+          "netuid": 116,
+          "name": "Carbon",
+          "registered_at_block": 9210632,
+          "age_days": 57.43,
+          "immunity_expires_block": 9642632,
+          "is_immune": true,
+          "first_emission_block": 9211242,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.0113762,
+          "effective_prune_price": 0.0113762,
+          "spot_price_tao_per_alpha": 0.0114559,
+          "subnet_tao_reserve": 1416.1172,
+          "tao_emission_per_day": 50.678
+        }
+      ],
+      "bottom_15_pruning_queue_if_limit_reached": [
+        {
+          "netuid": 40,
+          "name": "Ralph",
+          "registered_at_block": 8409860,
+          "age_days": 168.64,
+          "immunity_expires_block": 8841860,
+          "is_immune": false,
+          "first_emission_block": 8409868,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00143715,
+          "effective_prune_price": 0.00143715,
+          "spot_price_tao_per_alpha": 0.00139715,
+          "subnet_tao_reserve": 1090.716,
+          "tao_emission_per_day": 0.2131
+        },
+        {
+          "netuid": 98,
+          "name": "NeverPlayAlone",
+          "registered_at_block": 5445992,
+          "age_days": 580.29,
+          "immunity_expires_block": 5877992,
+          "is_immune": false,
+          "first_emission_block": 5671515,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00146499,
+          "effective_prune_price": 0.00146499,
+          "spot_price_tao_per_alpha": 0.00145692,
+          "subnet_tao_reserve": 3767.4252,
+          "tao_emission_per_day": 0.2297
+        },
+        {
+          "netuid": 72,
+          "name": "StreetVision by NATIX",
+          "registered_at_block": 5064327,
+          "age_days": 633.3,
+          "immunity_expires_block": 5496327,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00154562,
+          "effective_prune_price": 0.00154562,
+          "spot_price_tao_per_alpha": 0.00153278,
+          "subnet_tao_reserve": 5250.6662,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 123,
+          "name": "MANTIS",
+          "registered_at_block": 5794330,
+          "age_days": 531.91,
+          "immunity_expires_block": 6226330,
+          "is_immune": false,
+          "first_emission_block": 5844743,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00159809,
+          "effective_prune_price": 0.00159809,
+          "spot_price_tao_per_alpha": 0.00157234,
+          "subnet_tao_reserve": 4658.8167,
+          "tao_emission_per_day": 0.0157
+        },
+        {
+          "netuid": 55,
+          "name": "NIOME",
+          "registered_at_block": 4703386,
+          "age_days": 683.43,
+          "immunity_expires_block": 5135386,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00166643,
+          "effective_prune_price": 0.00166643,
+          "spot_price_tao_per_alpha": 0.00166463,
+          "subnet_tao_reserve": 5190.9131,
+          "tao_emission_per_day": 0.3786
+        },
+        {
+          "netuid": 106,
+          "name": "Nodexo",
+          "registered_at_block": 5558480,
+          "age_days": 564.67,
+          "immunity_expires_block": 5990480,
+          "is_immune": false,
+          "first_emission_block": 5621327,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00166906,
+          "effective_prune_price": 0.00166906,
+          "spot_price_tao_per_alpha": 0.00166116,
+          "subnet_tao_reserve": 4981.0129,
+          "tao_emission_per_day": 0.3809
+        },
+        {
+          "netuid": 27,
+          "name": "Komms",
+          "registered_at_block": 1727132,
+          "age_days": 1096.8,
+          "immunity_expires_block": 2159132,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00167461,
+          "effective_prune_price": 0.00167461,
+          "spot_price_tao_per_alpha": 0.00169377,
+          "subnet_tao_reserve": 5307.2996,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 20,
+          "name": "Witness",
+          "registered_at_block": 1970929,
+          "age_days": 1062.94,
+          "immunity_expires_block": 2402929,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00171164,
+          "effective_prune_price": 0.00171164,
+          "spot_price_tao_per_alpha": 0.00169666,
+          "subnet_tao_reserve": 5529.1132,
+          "tao_emission_per_day": 0.4197
+        },
+        {
+          "netuid": 45,
+          "name": "AlphaRidge.ai",
+          "registered_at_block": 3633154,
+          "age_days": 832.08,
+          "immunity_expires_block": 4065154,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00172689,
+          "effective_prune_price": 0.00172689,
+          "spot_price_tao_per_alpha": 0.00172223,
+          "subnet_tao_reserve": 5259.3964,
+          "tao_emission_per_day": 0.0072
+        },
+        {
+          "netuid": 125,
+          "name": "Refinery",
+          "registered_at_block": 5834408,
+          "age_days": 526.35,
+          "immunity_expires_block": 6266408,
+          "is_immune": false,
+          "first_emission_block": 5947053,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00172838,
+          "effective_prune_price": 0.00172838,
+          "spot_price_tao_per_alpha": 0.00172619,
+          "subnet_tao_reserve": 4319.8013,
+          "tao_emission_per_day": 0.0001
+        },
+        {
+          "netuid": 119,
+          "name": "CapabilityForge Next",
+          "registered_at_block": 5740660,
+          "age_days": 539.37,
+          "immunity_expires_block": 6172660,
+          "is_immune": false,
+          "first_emission_block": 6706748,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00178459,
+          "effective_prune_price": 0.00178459,
+          "spot_price_tao_per_alpha": 0.00177925,
+          "subnet_tao_reserve": 2723.9507,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 115,
+          "name": "MoirAI",
+          "registered_at_block": 5683635,
+          "age_days": 547.29,
+          "immunity_expires_block": 6115635,
+          "is_immune": false,
+          "first_emission_block": 6627081,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00183352,
+          "effective_prune_price": 0.00183352,
+          "spot_price_tao_per_alpha": 0.00183236,
+          "subnet_tao_reserve": 2976.2863,
+          "tao_emission_per_day": 0.0
+        },
+        {
+          "netuid": 66,
+          "name": "conjectures",
+          "registered_at_block": 4958013,
+          "age_days": 648.07,
+          "immunity_expires_block": 5390013,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00185273,
+          "effective_prune_price": 0.00185273,
+          "spot_price_tao_per_alpha": 0.0018022,
+          "subnet_tao_reserve": 5241.8209,
+          "tao_emission_per_day": 0.5683
+        },
+        {
+          "netuid": 6,
+          "name": "Numinous",
+          "registered_at_block": 3219949,
+          "age_days": 889.46,
+          "immunity_expires_block": 3651949,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00188849,
+          "effective_prune_price": 0.00188849,
+          "spot_price_tao_per_alpha": 0.00188364,
+          "subnet_tao_reserve": 6761.5716,
+          "tao_emission_per_day": 0.6111
+        },
+        {
+          "netuid": 73,
+          "name": "Elenost",
+          "registered_at_block": 5160047,
+          "age_days": 620.01,
+          "immunity_expires_block": 5592047,
+          "is_immune": false,
+          "first_emission_block": 5228683,
+          "subnet_mechanism": 1,
+          "emission_enabled": true,
+          "moving_price_i96f32": 0.00190797,
+          "effective_prune_price": 0.00190797,
+          "spot_price_tao_per_alpha": 0.00189507,
+          "subnet_tao_reserve": 5366.6398,
+          "tao_emission_per_day": 0.6353
+        }
+      ]
+    },
+    "crowdloan": {
+      "rust_source_refs": {
+        "pallet_source": "pallets/crowdloan/src/lib.rs:58-83,333-427,440-538,548-594,613-692,704-768,779-823,914-941",
+        "runtime_config": "runtime/src/lib.rs:1510-1535",
+        "weights_finalize_bug": "pallets/crowdloan/src/weights.rs:109-117"
+      },
+      "next_crowdloan_id": 17,
+      "current_crowdloan_id": null,
+      "stored_crowdloans_count": 16,
+      "dissolved_crowdloans_count": 1,
+      "status_counts": {
+        "finalized": 16,
+        "dissolved": 1
+      },
+      "total_tao_locked_in_unfinalized_crowdloans": 0.0,
+      "total_tao_locked_in_active_unexpired_crowdloans": 0.0,
+      "total_tao_locked_in_expired_unfinalized_crowdloans": 0.0,
+      "total_tao_leftover_in_finalized_funds_accounts": 0.0,
+      "total_tao_leftover_in_dissolved_funds_accounts": 0.0,
+      "all_funds_account_derivations_verified": true,
+      "all_contributions_sums_match_raised": true,
+      "unfinalized_crowdloans_with_non_creator_tao_exposed_to_update_cap_finalize": [],
+      "dissolved_crowdloans": [
+        {
+          "id": 16,
+          "funds_account": "5EYCAe5fvncWtwXjyNEyfd29wQg3V5oeL6jz2dj26iWoReYK",
+          "funds_account_free_tao": 0.0,
+          "funds_account_providers": 0,
+          "orphan_contributions_entries": 0
+        }
+      ],
+      "crowdloans": [
+        {
+          "id": 0,
+          "creator": "5Djzes6pNgiUmnmXhrwv3Usf9Ws2yJYvp88mgEGYz88f6Td8",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 100000000,
+          "min_contribution_tao": 0.1,
+          "end_block": 6989100,
+          "expired": true,
+          "blocks_remaining": -2634996,
+          "cap_rao": 30000000000,
+          "cap_tao": 30.0,
+          "raised_rao": 30000000000,
+          "raised_tao": 30.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNAdoCJk9VrtAEBeZMhqDYjehWX97cWb",
+          "funds_account_derivation_verified": true,
+          "target_address": "5GduHCQq6CBhDEnR8AWpEXDwTXNrQCYo7D5T172vXsP9UdBY",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 3,
+          "max_contribution_tao": null,
+          "contributions_map_count": 3,
+          "contributions_map_sum_tao": 30.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 2,
+          "non_creator_contributions_tao": 20.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 1,
+          "creator": "5Ehvi5h7FWvsE1xVWQWryp4JpLtZwjzwwmgzdBCfGuH25qCv",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 100000000,
+          "min_contribution_tao": 0.1,
+          "end_block": 6967388,
+          "expired": true,
+          "blocks_remaining": -2656708,
+          "cap_rao": 10700000000,
+          "cap_tao": 10.7,
+          "raised_rao": 10700000000,
+          "raised_tao": 10.7,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNAuYDrLFzY5cnHXJ2eLmVRVALPsPEsv",
+          "funds_account_derivation_verified": true,
+          "target_address": "5H8UN8M1wXggwVdTMZbDPk5S96Kk7AYwkWUJdGynNBvtpMjJ",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 6,
+          "max_contribution_tao": null,
+          "contributions_map_count": 6,
+          "contributions_map_sum_tao": 10.7,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 5,
+          "non_creator_contributions_tao": 0.6,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 2,
+          "creator": "5H8UN8M1wXggwVdTMZbDPk5S96Kk7AYwkWUJdGynNBvtpMjJ",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 100000000,
+          "min_contribution_tao": 0.1,
+          "end_block": 6982655,
+          "expired": true,
+          "blocks_remaining": -2641441,
+          "cap_rao": 440000000000,
+          "cap_tao": 440.0,
+          "raised_rao": 440000000000,
+          "raised_tao": 440.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNBBHFPvNVDH5LPQ2harKS7KdAGbezkb",
+          "funds_account_derivation_verified": true,
+          "target_address": "5E9oJhMQd7qagGD4HNMbRQzaQVDvLjVr76U5wvg4Poxv5pvj",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 104,
+          "max_contribution_tao": null,
+          "contributions_map_count": 104,
+          "contributions_map_sum_tao": 440.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 103,
+          "non_creator_contributions_tao": 429.99908,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 3,
+          "creator": "5GEmPHdaoWEAzSuoCuTYc3kiBj8FPaDKQBtiBTkWx9Ep8RUw",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7263694,
+          "expired": true,
+          "blocks_remaining": -2360402,
+          "cap_rao": 199991000000,
+          "cap_tao": 199.991,
+          "raised_rao": 199991000000,
+          "raised_tao": 199.991,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNBT2GwWUytUXtVGmNXMsNoA5z9KvPdt",
+          "funds_account_derivation_verified": true,
+          "target_address": "5GQk5tx57nAEE41bs98XQGqKqe7S6AscUZbWp4edoxjrbyw6",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 31,
+          "max_contribution_tao": null,
+          "contributions_map_count": 31,
+          "contributions_map_sum_tao": 199.991,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 30,
+          "non_creator_contributions_tao": 189.991,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 4,
+          "creator": "5GEmPHdaoWEAzSuoCuTYc3kiBj8FPaDKQBtiBTkWx9Ep8RUw",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7263694,
+          "expired": true,
+          "blocks_remaining": -2360402,
+          "cap_rao": 200000000000,
+          "cap_tao": 200.0,
+          "raised_rao": 200000000000,
+          "raised_tao": 200.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNBimJV6bUZfzSb9W3TsRKUzYp24C7WN",
+          "funds_account_derivation_verified": true,
+          "target_address": "5GQk5tx57nAEE41bs98XQGqKqe7S6AscUZbWp4edoxjrbyw6",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 35,
+          "max_contribution_tao": null,
+          "contributions_map_count": 35,
+          "contributions_map_sum_tao": 200.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 34,
+          "non_creator_contributions_tao": 190.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 5,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7429806,
+          "expired": true,
+          "blocks_remaining": -2194290,
+          "cap_rao": 200000000000,
+          "cap_tao": 200.0,
+          "raised_rao": 200000000000,
+          "raised_tao": 200.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNBzWL2ghyEsSzh2EiQNyGAq1dtnTp1v",
+          "funds_account_derivation_verified": true,
+          "target_address": "5H6q2yWiM3ZJoZw5r7HAgdSb4QJD2W1BtRXwoNKxGgRRi2Aj",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 7,
+          "max_contribution_tao": null,
+          "contributions_map_count": 7,
+          "contributions_map_sum_tao": 200.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 6,
+          "non_creator_contributions_tao": 190.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 6,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7429814,
+          "expired": true,
+          "blocks_remaining": -2194282,
+          "cap_rao": 199999000000,
+          "cap_tao": 199.999,
+          "raised_rao": 199999000000,
+          "raised_tao": 199.999,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNCGFMaGpTv4uYntyPLtXCrfUTmWjP6a",
+          "funds_account_derivation_verified": true,
+          "target_address": "5H6q2yWiM3ZJoZw5r7HAgdSb4QJD2W1BtRXwoNKxGgRRi2Aj",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 15,
+          "max_contribution_tao": null,
+          "contributions_map_count": 15,
+          "contributions_map_sum_tao": 199.999,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 14,
+          "non_creator_contributions_tao": 189.999,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 7,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7429820,
+          "expired": true,
+          "blocks_remaining": -2194276,
+          "cap_rao": 200000000000,
+          "cap_tao": 200.0,
+          "raised_rao": 200000000000,
+          "raised_tao": 200.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNCXzP7rvxbGN6tmi4HQ59YVwHeF15Kz",
+          "funds_account_derivation_verified": true,
+          "target_address": "5H6q2yWiM3ZJoZw5r7HAgdSb4QJD2W1BtRXwoNKxGgRRi2Aj",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 13,
+          "max_contribution_tao": null,
+          "contributions_map_count": 13,
+          "contributions_map_sum_tao": 200.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 12,
+          "non_creator_contributions_tao": 190.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 8,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 500000000,
+          "min_contribution_tao": 0.5,
+          "end_block": 7579571,
+          "expired": true,
+          "blocks_remaining": -2044525,
+          "cap_rao": 110000000000,
+          "cap_tao": 110.0,
+          "raised_rao": 110000000000,
+          "raised_tao": 110.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNCojQfT3TGTpezeSjDud6ELQ7WyGeca",
+          "funds_account_derivation_verified": true,
+          "target_address": "5HNTytK3ThQFVQzveLtpTisFcwsUscczArFe6S71G38d9qzJ",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 6,
+          "max_contribution_tao": null,
+          "contributions_map_count": 6,
+          "contributions_map_sum_tao": 110.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 5,
+          "non_creator_contributions_tao": 100.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 9,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 500000000,
+          "min_contribution_tao": 0.5,
+          "end_block": 7579578,
+          "expired": true,
+          "blocks_remaining": -2044518,
+          "cap_rao": 110000000000,
+          "cap_tao": 110.0,
+          "raised_rao": 110000000000,
+          "raised_tao": 110.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyND5USD39wwfHD6XBQARB2vArwPhYDUF",
+          "funds_account_derivation_verified": true,
+          "target_address": "5HNTytK3ThQFVQzveLtpTisFcwsUscczArFe6S71G38d9qzJ",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 7,
+          "max_contribution_tao": null,
+          "contributions_map_count": 7,
+          "contributions_map_sum_tao": 110.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 6,
+          "non_creator_contributions_tao": 100.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 10,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7837536,
+          "expired": true,
+          "blocks_remaining": -1786560,
+          "cap_rao": 150000000000,
+          "cap_tao": 150.0,
+          "raised_rao": 150000000000,
+          "raised_tao": 150.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNDMDTkdGScrjmCPv56viyc1KmGRotmE",
+          "funds_account_derivation_verified": true,
+          "target_address": "5C6Hyca2P87CLbdtNbiHySLkdWanr7iwZY6di3TGD2jhFGzd",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 6,
+          "max_contribution_tao": null,
+          "contributions_map_count": 6,
+          "contributions_map_sum_tao": 150.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 5,
+          "non_creator_contributions_tao": 140.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 11,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7837548,
+          "expired": true,
+          "blocks_remaining": -1786548,
+          "cap_rao": 150000000000,
+          "cap_tao": 150.0,
+          "raised_rao": 150000000000,
+          "raised_tao": 150.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNDcxVJDNwJ4CKJGek3SGvHqnb9A5QZw",
+          "funds_account_derivation_verified": true,
+          "target_address": "5C6Hyca2P87CLbdtNbiHySLkdWanr7iwZY6di3TGD2jhFGzd",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 4,
+          "max_contribution_tao": null,
+          "contributions_map_count": 4,
+          "contributions_map_sum_tao": 150.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 3,
+          "non_creator_contributions_tao": 140.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 12,
+          "creator": "5GnGfXbYDnQNKpjRYAx8oAF8qFp8vHsWR7eEN9J1E6e9ZtQA",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 7837553,
+          "expired": true,
+          "blocks_remaining": -1786543,
+          "cap_rao": 100000000000,
+          "cap_tao": 100.0,
+          "raised_rao": 100000000000,
+          "raised_tao": 100.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNDthWqoVRyFesQ9PQywprygFR1tMHMT",
+          "funds_account_derivation_verified": true,
+          "target_address": "5C6Hyca2P87CLbdtNbiHySLkdWanr7iwZY6di3TGD2jhFGzd",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 8,
+          "max_contribution_tao": null,
+          "contributions_map_count": 8,
+          "contributions_map_sum_tao": 100.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 7,
+          "non_creator_contributions_tao": 90.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 13,
+          "creator": "5GNXVk48HHM1JZxoDgRkKE926chzrPKRFwt8YjxXZMkVXXXr",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 8375216,
+          "expired": true,
+          "blocks_remaining": -1248880,
+          "cap_rao": 525000000000,
+          "cap_tao": 525.0,
+          "raised_rao": 525000000000,
+          "raised_tao": 525.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNEASYPPbveT7RW285vTNofWiEtccpV5",
+          "funds_account_derivation_verified": true,
+          "target_address": "5Fbh2h9hZ3qP23mFCwvTVLBwtHMBVMsSf7vLRyCLn2of8vib",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 47,
+          "max_contribution_tao": null,
+          "contributions_map_count": 47,
+          "contributions_map_sum_tao": 525.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 46,
+          "non_creator_contributions_tao": 515.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 14,
+          "creator": "5GNXVk48HHM1JZxoDgRkKE926chzrPKRFwt8YjxXZMkVXXXr",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 8491000,
+          "expired": true,
+          "blocks_remaining": -1133096,
+          "cap_rao": 300000000000,
+          "cap_tao": 300.0,
+          "raised_rao": 300000000000,
+          "raised_tao": 300.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNESBZvyiRKeZybtrkrxvkMMB4mLtRzq",
+          "funds_account_derivation_verified": true,
+          "target_address": "5Fbh2h9hZ3qP23mFCwvTVLBwtHMBVMsSf7vLRyCLn2of8vib",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 28,
+          "max_contribution_tao": null,
+          "contributions_map_count": 28,
+          "contributions_map_sum_tao": 300.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 27,
+          "non_creator_contributions_tao": 290.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        },
+        {
+          "id": 15,
+          "creator": "5Fbh2h9hZ3qP23mFCwvTVLBwtHMBVMsSf7vLRyCLn2of8vib",
+          "deposit_rao": 10000000000,
+          "deposit_tao": 10.0,
+          "min_contribution_rao": 300000000,
+          "min_contribution_tao": 0.3,
+          "end_block": 9225114,
+          "expired": true,
+          "blocks_remaining": -398982,
+          "cap_rao": 500000000000,
+          "cap_tao": 500.0,
+          "raised_rao": 500000000000,
+          "raised_tao": 500.0,
+          "raised_pct_of_cap": 100.0,
+          "funds_account": "5EYCAe5fvncWtwXjyNEhvbUZpuzr2XhmbRoUUh3Bdte59ynq",
+          "funds_account_derivation_verified": true,
+          "target_address": "5Fbh2h9hZ3qP23mFCwvTVLBwtHMBVMsSf7vLRyCLn2of8vib",
+          "call": null,
+          "finalized": true,
+          "contributors_count": 24,
+          "max_contribution_tao": null,
+          "contributions_map_count": 24,
+          "contributions_map_sum_tao": 500.0,
+          "contributions_sum_matches_raised": true,
+          "non_creator_contributors_count": 23,
+          "non_creator_contributions_tao": 490.0,
+          "funds_account_free_rao": 0,
+          "funds_account_free_tao": 0.0,
+          "funds_account_reserved_tao": 0.0,
+          "funds_account_providers": 1,
+          "lifecycle_status": "finalized",
+          "unsolicited_or_excess_tao": 0.0
+        }
+      ]
+    }
+  }
+}
