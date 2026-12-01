@@ -28,7 +28,10 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable, Optional, Sequence
 
+from cryptography import x509
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, padding as asym_padding, rsa, utils as asym_utils
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -182,6 +185,87 @@ def parse_sev_snp_report(raw: bytes) -> ParsedSnpReport:
         chip_id=chip_id,
         signature_algo=sig_algo,
     )
+
+
+AMD_HWID_OID = x509.ObjectIdentifier("1.3.6.1.4.1.3704.1.4")
+
+
+def _verify_x509_issued_by(child: x509.Certificate, issuer: x509.Certificate) -> None:
+    pub = issuer.public_key()
+    algo = child.signature_hash_algorithm
+    if isinstance(pub, rsa.RSAPublicKey):
+        try:
+            pub.verify(
+                child.signature,
+                child.tbs_certificate_bytes,
+                asym_padding.PSS(mgf=asym_padding.MGF1(algo), salt_length=algo.digest_size),
+                algo,
+            )
+            return
+        except InvalidSignature:
+            pub.verify(child.signature, child.tbs_certificate_bytes, asym_padding.PKCS1v15(), algo)
+    elif isinstance(pub, ec.EllipticCurvePublicKey):
+        pub.verify(child.signature, child.tbs_certificate_bytes, ec.ECDSA(algo))
+    else:
+        raise ValueError(f"unsupported issuer key type: {type(pub).__name__}")
+
+
+def verify_sev_snp_cert_chain_and_signature(
+    raw_report: bytes,
+    vcek_pem: bytes,
+    ask_pem: bytes,
+    ark_pem: bytes,
+    *,
+    expected_ark_sha256: Optional[str] = None,
+    check_hwid: bool = True,
+) -> Optional[str]:
+    """Verify AMD SEV-SNP ARK -> ASK -> VCEK X.509 chain and ECDSA-P384 report signature.
+
+    Returns None on success or an error string on failure (compatible with signature_verifier).
+    """
+    try:
+        rep = parse_sev_snp_report(raw_report)
+        if rep.signature_algo != 1:
+            return f"unsupported SEV-SNP signature_algo={rep.signature_algo} (expected 1 = ECDSA-P384-SHA384)"
+
+        ark = x509.load_pem_x509_certificate(ark_pem)
+        ask = x509.load_pem_x509_certificate(ask_pem)
+        vcek = x509.load_pem_x509_certificate(vcek_pem)
+
+        if expected_ark_sha256 is not None:
+            got_fp = ark.fingerprint(hashes.SHA256()).hex()
+            if got_fp != expected_ark_sha256.lower():
+                return f"untrusted ARK root fingerprint: got {got_fp}, expected {expected_ark_sha256.lower()}"
+
+        # 1. Verify ARK self-signature, ARK -> ASK, and ASK -> VCEK
+        _verify_x509_issued_by(ark, ark)
+        _verify_x509_issued_by(ask, ark)
+        _verify_x509_issued_by(vcek, ask)
+
+        # 2. Verify optional AMD hwID extension matches report.chip_id (64 bytes)
+        if check_hwid:
+            try:
+                ext = vcek.extensions.get_extension_for_oid(AMD_HWID_OID)
+                ext_val = ext.value.value
+                # AMD encodes hwID as raw 64B OCTET STRING (sometimes wrapped with 0x04 0x40 tag)
+                hwid_bytes = ext_val[-64:] if len(ext_val) >= 64 else ext_val
+                if hwid_bytes != rep.chip_id:
+                    return "VCEK hwID extension does not match SEV-SNP report chip_id"
+            except x509.ExtensionNotFound:
+                return "VCEK certificate missing AMD hwID extension (1.3.6.1.4.1.3704.1.4)"
+
+        # 3. Verify VCEK ECDSA-P384-SHA384 signature over raw_report[0x000:0x2A0]
+        # AMD ABI stores r at 0x2A0..0x2E8 and s at 0x2E8..0x330 as little-endian integers
+        r_int = int.from_bytes(raw_report[0x2A0:0x2E8], "little")
+        s_int = int.from_bytes(raw_report[0x2E8:0x330], "little")
+        der_sig = asym_utils.encode_dss_signature(r_int, s_int)
+        vcek_pub = vcek.public_key()
+        if not isinstance(vcek_pub, ec.EllipticCurvePublicKey):
+            return "VCEK public key is not ECDSA"
+        vcek_pub.verify(der_sig, raw_report[0x000:0x2A0], ec.ECDSA(hashes.SHA384()))
+        return None
+    except Exception as exc:  # noqa: BLE001
+        return str(exc)
 
 
 @dataclass

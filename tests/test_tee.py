@@ -189,3 +189,98 @@ def test_sev_snp_debug_and_measurement_rejection():
 
     parsed_tdx = parse_tdx_quote(_build_synthetic_tdx_quote_v4(ident.report_data, meas, meas, debug=False))
     assert parsed_tdx.mrtd == meas and parsed_tdx.rtmr3 == meas and not parsed_tdx.debug_allowed
+
+
+def test_sev_snp_full_ark_ask_vcek_chain_and_ecdsa_p384_signature():
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec, padding as asym_padding, rsa, utils as asym_utils
+    from cryptography.x509.oid import NameOID
+    from llmverify.tee import AMD_HWID_OID, verify_sev_snp_cert_chain_and_signature
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    # Build realistic ARK (RSA-2048 for fast test) -> ASK -> VCEK (ECDSA P-384 + hwID)
+    ark_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    ask_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    vcek_key = ec.generate_private_key(ec.SECP384R1())
+
+    def _name(cn: str) -> x509.Name:
+        return x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn)])
+
+    pss = asym_padding.PSS(mgf=asym_padding.MGF1(hashes.SHA384()), salt_length=hashes.SHA384().digest_size)
+    ark = (
+        x509.CertificateBuilder()
+        .subject_name(_name("AMD-ARK-TEST"))
+        .issuer_name(_name("AMD-ARK-TEST"))
+        .public_key(ark_key.public_key())
+        .serial_number(1)
+        .not_valid_before(now - datetime.timedelta(days=1))
+        .not_valid_after(now + datetime.timedelta(days=30))
+        .sign(ark_key, hashes.SHA384(), rsa_padding=pss)
+    )
+    ask = (
+        x509.CertificateBuilder()
+        .subject_name(_name("AMD-ASK-TEST"))
+        .issuer_name(ark.subject)
+        .public_key(ask_key.public_key())
+        .serial_number(2)
+        .not_valid_before(now - datetime.timedelta(days=1))
+        .not_valid_after(now + datetime.timedelta(days=30))
+        .sign(ark_key, hashes.SHA384(), rsa_padding=pss)
+    )
+    chip_id = bytes(range(64))
+    vcek = (
+        x509.CertificateBuilder()
+        .subject_name(_name("SEV-VCEK-TEST"))
+        .issuer_name(ask.subject)
+        .public_key(vcek_key.public_key())
+        .serial_number(3)
+        .not_valid_before(now - datetime.timedelta(days=1))
+        .not_valid_after(now + datetime.timedelta(days=30))
+        .add_extension(x509.UnrecognizedExtension(AMD_HWID_OID, chip_id), critical=False)
+        .sign(ask_key, hashes.SHA384(), rsa_padding=pss)
+    )
+
+    ark_pem = ark.public_bytes(serialization.Encoding.PEM)
+    ask_pem = ask.public_bytes(serialization.Encoding.PEM)
+    vcek_pem = vcek.public_bytes(serialization.Encoding.PEM)
+    ark_fp = ark.fingerprint(hashes.SHA256()).hex()
+
+    # Build a signed 1,184-byte SNP_REPORT with matching chip_id and ECDSA-P384 little-endian r/s
+    rd = hashlib.sha512(b"test-rd").digest()
+    meas = bytes.fromhex("cd" * 48)
+    raw = bytearray(_build_synthetic_snp_report(rd, meas, debug=False))
+    raw[0x1A0:0x1E0] = chip_id
+    der_sig = vcek_key.sign(bytes(raw[0x000:0x2A0]), ec.ECDSA(hashes.SHA384()))
+    r_int, s_int = asym_utils.decode_dss_signature(der_sig)
+    raw[0x2A0:0x2E8] = r_int.to_bytes(72, "little")
+    raw[0x2E8:0x330] = s_int.to_bytes(72, "little")
+    signed_report = bytes(raw)
+
+    # 1. Valid chain + signature + hwID passes
+    assert verify_sev_snp_cert_chain_and_signature(
+        signed_report, vcek_pem, ask_pem, ark_pem, expected_ark_sha256=ark_fp
+    ) is None
+
+    # 2. Tampering 1 byte of report_data fails ECDSA verification
+    tampered = bytearray(signed_report)
+    tampered[0x50] ^= 0x01
+    err_tamp = verify_sev_snp_cert_chain_and_signature(
+        bytes(tampered), vcek_pem, ask_pem, ark_pem, expected_ark_sha256=ark_fp
+    )
+    assert err_tamp is not None
+
+    # 3. Wrong pinned ARK fingerprint fails
+    err_ark = verify_sev_snp_cert_chain_and_signature(
+        signed_report, vcek_pem, ask_pem, ark_pem, expected_ark_sha256=("00" * 32)
+    )
+    assert err_ark is not None and "untrusted ARK" in err_ark
+
+    # 4. Mismatched chip_id fails hwID check
+    wrong_chip = bytearray(signed_report)
+    wrong_chip[0x1A0] ^= 0xFF
+    err_hw = verify_sev_snp_cert_chain_and_signature(
+        bytes(wrong_chip), vcek_pem, ask_pem, ark_pem, expected_ark_sha256=ark_fp
+    )
+    assert err_hw is not None and "hwID" in err_hw

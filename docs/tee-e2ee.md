@@ -75,3 +75,31 @@ assert result["receipt_check"].ok
 ```
 
 *(For full silicon root-of-trust certificate chain validation in production, pass a `signature_verifier` callback validating AMD's ARK → ASK → VCEK ECDSA-P384 signature or Intel's DCAP PCK/TCB collateral against `raw_quote` and `aux_certs`.)*
+
+---
+
+## Remaining Production Steps (Documented Blueprint)
+
+To take this from a working protocol & local/cloud prototype to a **publicly auditable, zero-trust production deployment** that strangers can verify end-to-end without trusting the operator, two production components complete the chain:
+
+### Piece 1 — Hardware Silicon Root-of-Trust Signature Verification
+- **AMD SEV-SNP (implemented in `llmverify.tee.verify_sev_snp_cert_chain_and_signature`):**
+  1. Fetch AMD's official certificate chain (`ARK` + `ASK`) for your CPU family (`Milan`, `Genoa`, or `Turin`) from AMD KDS:
+     `GET https://kdsintf.amd.com/vcek/v1/{product}/cert_chain`
+  2. Fetch the chip-specific `VCEK` certificate for the report's `chip_id` and `tcb_version`:
+     `GET https://kdsintf.amd.com/vcek/v1/{product}/{chip_id_hex}?blSPL=...&teeSPL=...&snpSPL=...&ucodeSPL=...`
+  3. Pass `verify_sev_snp_cert_chain_and_signature(raw_quote, vcek_pem, ask_pem, ark_pem, expected_ark_sha256=...)` as the `signature_verifier` callback in `TeeVerifyingClient`. It checks:
+     - Pinned AMD `ARK` root SHA-256 fingerprint
+     - `ARK` → `ASK` → `VCEK` RSA-PSS-SHA384 X.509 signatures
+     - `VCEK` AMD `hwID` extension (`1.3.6.1.4.1.3704.1.4`) matches `report.chip_id`
+     - `VCEK` ECDSA-P384-SHA384 signature over `raw_report[0x000:0x2A0]`
+- **Intel TDX (DCAP Quote v4/v5):**
+  - Use Intel's DCAP Quote Verification Library (`dcap-qvl` Rust/WASM or `intel-sgx-dcap` / `tappd`) as the `signature_verifier` callback to validate the Quote's ECDSA-P256 attestation key signature, QE Report, PCK certificate chain rooted in Intel's SGX Root CA, and TCB Info / CRL freshness.
+
+### Piece 2 — Reproducible Enclave OS Image & Independent Measurement Verification
+Without a reproducible image build, a pinned `MEASUREMENT` / `MRTD + RTMR3` hash only proves *the code didn't change*, not *what the code is*. To make the measurement independently reproducible by anyone on GitHub:
+1. **Build a minimal, deterministic read-only guest image** containing only the pinned Linux kernel, initrd (with `llama-server` + `llmverify/tee.py`), and `systemd` unit (no SSH daemon, no writable rootfs, no runtime package/key fetches)—using **`mkosi`** (with `SOURCE_DATE_EPOCH` pinned) or **NixOS** (`nixos-generators` / `dstack` reproducible guest profile).
+2. **Compute the expected hardware measurement offline from source:**
+   - **AMD SEV-SNP:** Run `sev-snp-measure --mode snp --vcpus=8 --vcpu-type=EPYC-v4 --ovmf=OVMF.fd --kernel=vmlinuz --initrd=initrd.img --append="console=ttyS0 ..."` to obtain the exact 48-byte `expected_snp_measurement_hex`.
+   - **Intel TDX:** Rebuild `OVMF.inteltdx.fd` deterministically (`edk2` pinned commit) to obtain the exact 48-byte `MRTD`, and hash the pinned kernel/initrd/dm-verity root hash into `expected_tdx_rtmr3_hex`.
+3. **Publish the build recipe + measurement hashes** in GitHub Releases so any user's browser or CLI client can verify that the live enclave's silicon-signed quote matches the exact audited open-source code.
