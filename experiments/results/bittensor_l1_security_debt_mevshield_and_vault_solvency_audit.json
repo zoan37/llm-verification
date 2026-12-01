@@ -1,0 +1,268 @@
+{
+  "audit_name": "Bittensor L1 Security Debt (57 Suppressed RUSTSEC Advisories), MevShield 1-of-1 PoA Trust Boundary, All-132 Vault Solvency & $63.5M SubnetProtocolAlpha Audit",
+  "audit_number": 73,
+  "generated_utc": "2026-12-01T01:03:36Z",
+  "elapsed_seconds": 6.46,
+  "finney_head_block": 9623576,
+  "spec_version": 497,
+  "tao_usd_oracle": 180.7926,
+  "l1_dependency_security_debt": {
+    "polkadot_sdk_fork_repo": "RaoFoundation/polkadot-sdk",
+    "polkadot_sdk_fork_rev": "cacb4310f20c7cac83eb3ccd8ed5a5ad4212608a",
+    "wasmtime_pinned_version": "8.0.1 (2023; upstream fixes require >=24.0.13)",
+    "suppressed_rustsec_in_audit_toml_count": 13,
+    "suppressed_rustsec_in_cargo_audit_yml_count": 50,
+    "total_unique_suppressed_rustsec_advisories": 57,
+    "suppressed_rustsec_ids": [
+      "RUSTSEC-2023-0091",
+      "RUSTSEC-2024-0438",
+      "RUSTSEC-2025-0009",
+      "RUSTSEC-2025-0020",
+      "RUSTSEC-2025-0055",
+      "RUSTSEC-2025-0073",
+      "RUSTSEC-2025-0118",
+      "RUSTSEC-2025-0137",
+      "RUSTSEC-2026-0020",
+      "RUSTSEC-2026-0021",
+      "RUSTSEC-2026-0085",
+      "RUSTSEC-2026-0086",
+      "RUSTSEC-2026-0087",
+      "RUSTSEC-2026-0088",
+      "RUSTSEC-2026-0089",
+      "RUSTSEC-2026-0091",
+      "RUSTSEC-2026-0092",
+      "RUSTSEC-2026-0093",
+      "RUSTSEC-2026-0094",
+      "RUSTSEC-2026-0095",
+      "RUSTSEC-2026-0096",
+      "RUSTSEC-2026-0098",
+      "RUSTSEC-2026-0099",
+      "RUSTSEC-2026-0104",
+      "RUSTSEC-2026-0118",
+      "RUSTSEC-2026-0119",
+      "RUSTSEC-2026-0177",
+      "RUSTSEC-2026-0204",
+      "RUSTSEC-2026-0220",
+      "RUSTSEC-2026-0222",
+      "RUSTSEC-2026-0235",
+      "RUSTSEC-2026-0258",
+      "RUSTSEC-2026-0269",
+      "RUSTSEC-2026-0316",
+      "RUSTSEC-2026-0344",
+      "RUSTSEC-2026-0363",
+      "RUSTSEC-2026-0379",
+      "RUSTSEC-2026-0380",
+      "RUSTSEC-2026-0381",
+      "RUSTSEC-2026-0382",
+      "RUSTSEC-2026-0383",
+      "RUSTSEC-2026-0387",
+      "RUSTSEC-2026-0403",
+      "RUSTSEC-2026-0418",
+      "RUSTSEC-2026-0424",
+      "RUSTSEC-2026-0459",
+      "RUSTSEC-2026-0487",
+      "RUSTSEC-2026-0491",
+      "RUSTSEC-2026-0504",
+      "RUSTSEC-2026-0514",
+      "RUSTSEC-2026-0523",
+      "RUSTSEC-2026-0525",
+      "RUSTSEC-2026-0538",
+      "RUSTSEC-2026-0544",
+      "RUSTSEC-2026-0566",
+      "RUSTSEC-2026-0569",
+      "RUSTSEC-2026-0571"
+    ],
+    "explicitly_accepted_reachable_dos": {
+      "advisory": "RUSTSEC-2026-0119",
+      "file": ".github/workflows/cargo-audit.yml:70-71",
+      "quote": "accepted residual CPU-DoS risk in DNS message encoding for both litep2p (default) and opt-in libp2p. This is not unreachable"
+    },
+    "vendored_cargo_audit_blind_spot": {
+      "file": ".github/workflows/cargo-audit.yml:79",
+      "quote": "cargo audit matches only crates.io packages, so it CANNOT SEE them"
+    }
+  },
+  "mev_shield_trust_boundary": {
+    "source_file": "pallets/shield/src/lib.rs",
+    "encryption_scheme": "ML-KEM-768 + XChaCha20-Poly1305",
+    "threshold_decryption": false,
+    "recipient_key_model": "1-of-1 single N+2 Aura PoA block author (NextKey = AuthorKeys[find_next_next_author()])",
+    "on_chain_execution_enforcement": false,
+    "poa_author_slashable_stake_tao": 0,
+    "live_next_key_bytes": 1186,
+    "live_current_key_bytes": 1186,
+    "live_author_keys_count": 40,
+    "live_aura_authorities_count": 20,
+    "stale_author_keys_count": 20
+  },
+  "sudo_governance_and_defaults_check": {
+    "sudo_signatories_file": ".github/scripts/deploy/sudo-signatories.json",
+    "sudo_threshold": 2,
+    "sudo_signatories": [
+      "5E7RCRrPVS8TckCDjr92B5ciGziwz2kfvxe4URy3L7AgirGJ",
+      "5FevFjov8435t5XC2MUSRpFYxtthE8pZy1toHpgAAia3ZphG",
+      "5GRCukV2rZmSVfJhAXoLjcrU1pMVCf2Ra1ydbiCFZdaQXDXo"
+    ],
+    "deployment_ci_key": "5FW3gUUAnWZFTG3QWijcGV9ji3iySsuCj12TQi2eDtgGvxej",
+    "mainnet_toml_root_param_sections_count": 48,
+    "live_subnet_limit": 160,
+    "live_emission_bar_rank": 48,
+    "live_basket_trading_enabled": true,
+    "audit_65_honest_correction": {
+      "AdminFreezeWindow_raw_storage": null,
+      "AdminFreezeWindow_compiled_default_per_mainnet_toml": 10,
+      "OwnerHyperparamRateLimit_raw_storage": null,
+      "OwnerHyperparamRateLimit_compiled_default_per_mainnet_toml": 2,
+      "note": "Both keys are None in raw storage, so Substrate returns their compiled ValueQuery defaults (10 blocks and 2 epochs), not 0."
+    }
+  },
+  "physical_vault_solvency_all_132_subnets": {
+    "pallet_id": "subtensr",
+    "subnets_checked": 132,
+    "root_sn0": {
+      "vault_address": "5EYCAe5jLQhn6ofDSvqF6iY53erXNkwhyE1aCEgvi1NNs91F",
+      "physical_balance_tao": 5597513.717355,
+      "accounting_subnet_tao": 5597513.717355,
+      "diff_tao": 0.0
+    },
+    "sum_physical_vault_tao": 7505096.4486,
+    "sum_accounting_subnet_tao": 7489125.0811,
+    "sum_subnet_locked_tao": 25835.6141,
+    "total_stake_tao": 7489125.081,
+    "subtensor_total_issuance_tao": 11781039.8656,
+    "balances_total_issuance_tao": 11781039.8656,
+    "undercollateralized_vs_amm_count": 0,
+    "undercollateralized_vs_amm": [],
+    "post_burn_subnets_with_burned_lock_cost_count": 27,
+    "sum_phys_minus_stao_plus_lock_tao": -9864.2466,
+    "note_on_subnet_locked": "Post-burn registrations burn lock cost rather than holding it in the subnet vault; dissolution.rs / remove_stake.rs:617 sets should_refund_owner=false for subnets registered after NetworkRegistrationStartBlock."
+  },
+  "subnet_protocol_alpha_census": {
+    "nonzero_subnets_count": 98,
+    "total_spot_value_tao": 351924.12,
+    "total_spot_value_usd": 63625266.0,
+    "dissolution_liquidation_behavior": "remove_stake.rs:647-652 computes protocol_tao_share = pot * SubnetProtocolAlpha / total_alpha, reducing external stakers' pro-rata dissolution claim.",
+    "top_15_subnets": [
+      {
+        "netuid": 51,
+        "protocol_alpha": 587934.86,
+        "spot_value_tao": 67690.12,
+        "spot_value_usd": 12237870.0,
+        "pool_tao": 188418.54,
+        "share_of_total_alpha_pct": 8.27
+      },
+      {
+        "netuid": 64,
+        "protocol_alpha": 607433.84,
+        "spot_value_tao": 35889.05,
+        "spot_value_usd": 6488474.0,
+        "pool_tao": 189439.58,
+        "share_of_total_alpha_pct": 8.18
+      },
+      {
+        "netuid": 4,
+        "protocol_alpha": 582268.98,
+        "spot_value_tao": 30272.88,
+        "spot_value_usd": 5473112.0,
+        "pool_tao": 136626.26,
+        "share_of_total_alpha_pct": 7.85
+      },
+      {
+        "netuid": 120,
+        "protocol_alpha": 544421.49,
+        "spot_value_tao": 20815.76,
+        "spot_value_usd": 3763335.0,
+        "pool_tao": 72917.1,
+        "share_of_total_alpha_pct": 10.11
+      },
+      {
+        "netuid": 8,
+        "protocol_alpha": 462613.58,
+        "spot_value_tao": 17666.8,
+        "spot_value_usd": 3194027.0,
+        "pool_tao": 95419.83,
+        "share_of_total_alpha_pct": 6.49
+      },
+      {
+        "netuid": 53,
+        "protocol_alpha": 511980.78,
+        "spot_value_tao": 15034.77,
+        "spot_value_usd": 2718174.0,
+        "pool_tao": 37010.06,
+        "share_of_total_alpha_pct": 7.19
+      },
+      {
+        "netuid": 44,
+        "protocol_alpha": 552294.48,
+        "spot_value_tao": 14520.58,
+        "spot_value_usd": 2625213.0,
+        "pool_tao": 58358.21,
+        "share_of_total_alpha_pct": 7.74
+      },
+      {
+        "netuid": 9,
+        "protocol_alpha": 495516.27,
+        "spot_value_tao": 11951.34,
+        "spot_value_usd": 2160713.0,
+        "pool_tao": 54253.57,
+        "share_of_total_alpha_pct": 6.89
+      },
+      {
+        "netuid": 28,
+        "protocol_alpha": 500505.46,
+        "spot_value_tao": 11073.23,
+        "spot_value_usd": 2001958.0,
+        "pool_tao": 24585.75,
+        "share_of_total_alpha_pct": 6.94
+      },
+      {
+        "netuid": 107,
+        "protocol_alpha": 534448.92,
+        "spot_value_tao": 10874.06,
+        "spot_value_usd": 1965950.0,
+        "pool_tao": 17767.47,
+        "share_of_total_alpha_pct": 16.27
+      },
+      {
+        "netuid": 3,
+        "protocol_alpha": 585468.64,
+        "spot_value_tao": 10112.0,
+        "spot_value_usd": 1828175.0,
+        "pool_tao": 63408.83,
+        "share_of_total_alpha_pct": 8.09
+      },
+      {
+        "netuid": 68,
+        "protocol_alpha": 568713.4,
+        "spot_value_tao": 8366.71,
+        "spot_value_usd": 1512638.0,
+        "pool_tao": 37764.31,
+        "share_of_total_alpha_pct": 8.18
+      },
+      {
+        "netuid": 110,
+        "protocol_alpha": 360351.97,
+        "spot_value_tao": 8023.4,
+        "spot_value_usd": 1450572.0,
+        "pool_tao": 11839.28,
+        "share_of_total_alpha_pct": 7.95
+      },
+      {
+        "netuid": 114,
+        "protocol_alpha": 449291.75,
+        "spot_value_tao": 7223.29,
+        "spot_value_usd": 1305918.0,
+        "pool_tao": 9879.03,
+        "share_of_total_alpha_pct": 13.54
+      },
+      {
+        "netuid": 15,
+        "protocol_alpha": 480669.64,
+        "spot_value_tao": 7056.31,
+        "spot_value_usd": 1275728.0,
+        "pool_tao": 12905.06,
+        "share_of_total_alpha_pct": 14.98
+      }
+    ]
+  }
+}
