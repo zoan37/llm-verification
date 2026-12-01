@@ -666,7 +666,13 @@ AMD_ARK_SHA256: dict[str, str] = {
 
 def _kds_https_get(url: str, *, timeout: float = 15.0) -> bytes:
     parsed = urllib.parse.urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname != "kdsintf.amd.com":
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "kdsintf.amd.com"
+        or parsed.port not in (None, 443)
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
         raise ValueError(f"refusing non-AMD KDS URL: {url!r}")
     req = urllib.request.Request(url, headers={"User-Agent": f"llmverify/{TEE_PROTOCOL_VERSION}"})
     with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
@@ -674,6 +680,35 @@ def _kds_https_get(url: str, *, timeout: float = 15.0) -> bytes:
     if len(data) > MAX_AMD_KDS_BYTES:
         raise ValueError(f"AMD KDS response exceeded {MAX_AMD_KDS_BYTES} bytes")
     return data
+
+
+def _preflight_snp_report_for_kds(rep: ParsedSnpReport, product: str, min_tcb: Optional[SnpTcbVersion]) -> Optional[str]:
+    """Validate cheap local report invariants BEFORE hitting AMD KDS (prevents 429 rate-limit exhaustion; R5)."""
+    if rep.is_turin != (product == "Turin"):
+        return f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}"
+    if rep.signature_algo != 1:
+        return f"unsupported SEV-SNP signature_algo={rep.signature_algo} (expected 1 = ECDSA-P384-SHA384)"
+    if rep.signing_key_type != 0:
+        return f"unexpected SEV-SNP signing_key_type={rep.signing_key_type} (expected 0 = VCEK)"
+    if rep.mask_chip_key:
+        return "SEV-SNP KEY_INFO has MASK_CHIP_KEY=1"
+    if rep.author_key_en:
+        return "SEV-SNP KEY_INFO has AUTHOR_KEY_EN=1 (unpinned author key)"
+    if rep.is_turin:
+        if rep.chip_id[:8] == b"\x00" * 8 or rep.chip_id[8:] != b"\x00" * 56:
+            return "SEV-SNP Turin report chip_id is masked or has non-zero trailing bytes"
+    elif rep.chip_id == b"\x00" * 64:
+        return "SEV-SNP report chip_id is all-zero (masked)"
+    if min_tcb is not None:
+        for tcb_name, tcb_obj in (
+            ("reported_tcb", rep.reported_tcb),
+            ("current_tcb", rep.current_tcb),
+            ("committed_tcb", rep.committed_tcb),
+            ("launch_tcb", rep.launch_tcb),
+        ):
+            if not tcb_obj.meets_floor(min_tcb):
+                return f"SEV-SNP {tcb_name} ({tcb_obj}) is below required min_tcb ({min_tcb})"
+    return None
 
 
 def amd_kds_vcek_url(rep: ParsedSnpReport, product: str) -> str:
@@ -698,21 +733,20 @@ def fetch_amd_kds_bundle(
     product: str,
     aux_certs: bytes = b"",
     timeout: float = 15.0,
-    fetcher: Callable[[str], bytes] = _kds_https_get,
+    fetcher: Optional[Callable[[str], bytes]] = None,
 ) -> tuple[bytes, bytes, bytes, bytes]:
-    """Fetch `(vcek_bytes, ask_bytes, ark_bytes, crl_bytes)` for a SEV-SNP report (using auxblob VCEK if present)."""
+    """Fetch `(vcek_bytes, ask_bytes, ark_bytes, crl_bytes)` from AMD KDS (reusing auxblob VCEK only; R5)."""
     if product not in AMD_ARK_SHA256:
         raise ValueError(f"unsupported AMD SEV-SNP product: {product!r}")
     rep = parse_sev_snp_report(raw_report)
     if rep.is_turin != (product == "Turin"):
         raise ValueError(f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}")
+    _fetch = fetcher or (lambda u: _kds_https_get(u, timeout=timeout))
     aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
-    if "ask" in aux and "ark" in aux:
-        ask_bytes, ark_bytes = aux["ask"], aux["ark"]
-    else:
-        ask_bytes, ark_bytes = parse_amd_cert_chain(fetcher(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
-    crl_bytes = fetcher(f"{AMD_KDS_BASE_URL}/{product}/crl")
-    vcek_bytes = aux["vcek"] if "vcek" in aux else fetcher(amd_kds_vcek_url(rep, product))
+    # Always fetch fresh ASK+ARK cert_chain + CRL from KDS (avoids stale/revoked hypervisor auxblob ASK on Genoa)
+    ask_bytes, ark_bytes = parse_amd_cert_chain(_fetch(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
+    crl_bytes = _fetch(f"{AMD_KDS_BASE_URL}/{product}/crl")
+    vcek_bytes = aux["vcek"] if "vcek" in aux else _fetch(amd_kds_vcek_url(rep, product))
     return vcek_bytes, ask_bytes, ark_bytes, crl_bytes
 
 
@@ -726,13 +760,20 @@ def make_amd_sev_snp_verifier(
     min_rsa_bits: int = 4096,
     fetcher: Optional[Callable[[str], bytes]] = None,
 ) -> Callable[[str, bytes, bytes], Optional[str]]:
-    """Return a ready-to-use `signature_verifier` callback backed by AMD KDS with pinned ARK & bounded TTL cache."""
+    """Return a ready-to-use `signature_verifier` callback backed by AMD KDS (lock-free I/O + CRL expiry aware; R5)."""
     if product not in AMD_ARK_SHA256:
         raise ValueError(f"unsupported AMD SEV-SNP product: {product!r}")
-    pinned_ark = (expected_ark_sha256 or AMD_ARK_SHA256[product]).lower()
+    if expected_ark_sha256 is None:
+        pinned_ark = AMD_ARK_SHA256[product]
+    else:
+        if not isinstance(expected_ark_sha256, str) or len(expected_ark_sha256) != 64:
+            raise ValueError("expected_ark_sha256 must be a 64-char hex SHA-256 fingerprint")
+        bytes.fromhex(expected_ark_sha256)
+        pinned_ark = expected_ark_sha256.lower()
     _fetch = fetcher or (lambda u: _kds_https_get(u, timeout=timeout))
     lock = threading.Lock()
-    chain_cache: dict[str, tuple[float, bytes, bytes, bytes]] = {}
+    # chain_cache[product] = (fetched_mono, crl_next_update_utc, ask_b, ark_b, crl_b)
+    chain_cache: dict[str, tuple[float, datetime.datetime, bytes, bytes, bytes]] = {}
     vcek_cache: dict[tuple[bytes, SnpTcbVersion], tuple[float, bytes]] = {}
     max_vcek_entries = 64
 
@@ -741,31 +782,46 @@ def make_amd_sev_snp_verifier(
             return f"AMD SEV-SNP verifier cannot verify tee_type={tee_type!r}"
         try:
             rep = parse_sev_snp_report(raw_quote)
-            if rep.is_turin != (product == "Turin"):
-                return f"SEV-SNP report CPU family (is_turin={rep.is_turin}) does not match product={product!r}"
-            now_mono = time.monotonic()
+            pre_err = _preflight_snp_report_for_kds(rep, product, min_tcb)
+            if pre_err is not None:
+                return pre_err
             aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
+
+            # 1. Check cert_chain + CRL cache under lock; NEVER hold lock across blocking network I/O (R5 H1/H2)
+            now_mono = time.monotonic()
+            now_utc = datetime.datetime.now(datetime.timezone.utc)
+            ask_b = ark_b = crl_b = None
             with lock:
                 cached = chain_cache.get(product)
-                if cached is None or (now_mono - cached[0]) >= cache_ttl_s:
-                    ask_b, ark_b = parse_amd_cert_chain(_fetch(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
-                    crl_b = _fetch(f"{AMD_KDS_BASE_URL}/{product}/crl")
-                    chain_cache[product] = (now_mono, ask_b, ark_b, crl_b)
-                else:
-                    _, ask_b, ark_b, crl_b = cached
+                if cached is not None and (now_mono - cached[0]) < cache_ttl_s and now_utc < cached[1]:
+                    _, _, ask_b, ark_b, crl_b = cached
+            if ask_b is None:
+                ask_b, ark_b = parse_amd_cert_chain(_fetch(f"{AMD_KDS_BASE_URL}/{product}/cert_chain"))
+                crl_b = _fetch(f"{AMD_KDS_BASE_URL}/{product}/crl")
+                crl_obj = _load_x509_crl(crl_b)
+                if crl_obj.next_update_utc is None:
+                    return "AMD KDS CRL missing nextUpdate"
+                with lock:
+                    chain_cache[product] = (time.monotonic(), crl_obj.next_update_utc, ask_b, ark_b, crl_b)
 
-                if "vcek" in aux:
-                    vcek_b = aux["vcek"]
-                else:
-                    vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
+            # 2. Check VCEK cache (or auxblob) without holding lock across network I/O
+            if "vcek" in aux:
+                vcek_b = aux["vcek"]
+            else:
+                vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
+                vcek_b = None
+                now_mono = time.monotonic()
+                with lock:
                     vc = vcek_cache.get(vkey)
-                    if vc is None or (now_mono - vc[0]) >= cache_ttl_s:
-                        vcek_b = _fetch(amd_kds_vcek_url(rep, product))
+                    if vc is not None and (now_mono - vc[0]) < cache_ttl_s:
+                        vcek_b = vc[1]
+                if vcek_b is None:
+                    vcek_b = _fetch(amd_kds_vcek_url(rep, product))
+                    with lock:
+                        vcek_cache.pop(vkey, None)
                         if len(vcek_cache) >= max_vcek_entries:
                             vcek_cache.pop(next(iter(vcek_cache)))
-                        vcek_cache[vkey] = (now_mono, vcek_b)
-                    else:
-                        vcek_b = vc[1]
+                        vcek_cache[vkey] = (time.monotonic(), vcek_b)
 
             return verify_sev_snp_cert_chain_and_signature(
                 raw_quote,

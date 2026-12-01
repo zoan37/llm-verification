@@ -902,4 +902,33 @@ def test_amd_kds_url_bundle_and_cached_verifier():
     assert len(calls) == 3
     assert "cannot verify" in (verifier("intel-tdx", rep_milan, b"") or "")
 
+    # Round-5: bad local report invariants (MASK_CHIP_KEY=1) fail BEFORE hitting AMD KDS (0 extra fetches!)
+    bad_rep = _build_signed_snp_report(rd, meas, vcek_key, reported_tcb=good_tcb, mask_chip_key=True)
+    calls.clear()
+    err_pre = verifier("sev-snp", bad_rep, b"")
+    assert err_pre is not None and "MASK_CHIP_KEY" in err_pre and len(calls) == 0
+
+    # Round-5: expired CRL nextUpdate forces immediate cache refresh even before cache_ttl_s!
+    _, v_exp, a_exp, r_exp, fp_exp, _, expired_ark_crl = _make_snp_chain(tcb=good_tcb, expired_crl=True)
+    calls.clear()
+
+    def expiring_fetch(url: str) -> bytes:
+        calls.append(url)
+        if url.endswith("/cert_chain"):
+            return a_exp + r_exp
+        if url.endswith("/crl"):
+            return expired_ark_crl
+        return v_exp
+
+    v_exp_cb = make_amd_sev_snp_verifier(
+        product="Milan", min_tcb=good_tcb, expected_ark_sha256=fp_exp,
+        cache_ttl_s=3600.0, min_rsa_bits=2048, fetcher=expiring_fetch,
+    )
+    assert "expired" in (v_exp_cb("sev-snp", rep_milan, b"") or "")
+    first_n = len(calls)
+    assert "expired" in (v_exp_cb("sev-snp", rep_milan, b"") or "")
+    # Because CRL nextUpdate is already in the past, second call MUST re-fetch CRL rather than serving stale cache!
+    assert len(calls) > first_n
+
+
 
