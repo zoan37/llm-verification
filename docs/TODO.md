@@ -111,3 +111,16 @@ Open work, roughly in priority order. Each item says what it would establish.
       hits `29.2%` exact (`3.21x` self) on `qwen3.6-35b-a3b`.
 - [x] Venice / DeepInfra: probable on Gemma-4-26B/31B, Qwen3.6, MiniMax M3 (top_k limit, image tokens, reasoning
       cap); not on Qwen3.5/3.8. A decisive test would need a timing side channel or a request feature only DeepInfra has.
+
+## TEE & Confidential Inference (Future)
+- [ ] **Reproducible UKI / `LAUNCH_DIGEST` pinning (`sev-snp-measure`):** Build a deterministic minimal Linux UKI +
+      `llama-server` + `llmverify` image (and `dm-verity` weights mount) so anyone can recompute the exact AMD SEV-SNP
+      `measurement` from GitHub source instead of trusting the cloud VM image.
+- [ ] **Client-side NVIDIA GPU CC (SPDM / RIM / NRAS) verification in `llmverify` & `tee-demo.html`:** Bind signed GPU
+      attestation evidence into the CPU quote's `report_data` and verify it locally in Python and in-browser WebCrypto
+      (a gap currently open across 10/10 audited commercial confidential-AI stacks).
+- [ ] **Zero-identity payment rails (deferred until payments are needed):** Evaluate **x402** (HTTP 402 USDC on
+      Base/Solana for zero-account pay-per-call) and pairing x402 or Lightning with **RFC 9474 blind-signed tokens
+      (`RSABSSA-SHA384-PSS-Randomized`) / Cashu ecash** so paid confidential inference stays unlinkable to any
+      credit card, account, or on-chain wallet address while avoiding per-request gas.
+
