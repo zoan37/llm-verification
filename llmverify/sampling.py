@@ -53,8 +53,8 @@ class SamplingSpec:
             object.__setattr__(self, name, float(v))
         if self.mode not in ("greedy", "gumbel"):
             raise ValueError(f"unknown mode {self.mode!r}")
-        if self.mode == "gumbel" and not self.temperature > 0:
-            raise ValueError("gumbel sampling needs temperature > 0")
+        if self.mode == "gumbel" and not self.temperature >= 1e-4:
+            raise ValueError("gumbel sampling needs temperature >= 1e-4 (use temperature=0 for greedy)")
         if self.mode == "greedy" and self.temperature != 0:
             raise ValueError("greedy decoding records temperature 0")
         if not 1 <= self.top_k <= COMMIT_K:

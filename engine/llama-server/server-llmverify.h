@@ -126,9 +126,10 @@ static int rule_choose(const std::vector<Cand> & top, const Spec & sp, const std
     }
     int best = -1;
     double bv = -INFINITY;
+    bool has_best = false;
     for (auto & cp : kept) {
         const double v = cp.first.lp / t + gumbel_noise(sp.seed, key, step, cp.first.id);
-        if (v > bv || (v == bv && cp.first.id < best)) { bv = v; best = cp.first.id; }
+        if (!has_best || v > bv || (v == bv && cp.first.id < best)) { bv = v; best = cp.first.id; has_best = true; }
     }
     return best;
 }
@@ -153,7 +154,7 @@ static verify_params parse_verify(const nlohmann::json & j) {
     v.spec.top_k = j.value("top_k", COMMIT_K);
     v.spec.top_p = j.value("top_p", 1.0);
     v.spec.min_p = j.value("min_p", 0.0);
-    if (!std::isfinite(v.spec.temperature) || v.spec.temperature < 0) throw std::invalid_argument("bad temperature");
+    if (!std::isfinite(v.spec.temperature) || v.spec.temperature < 0 || (!v.spec.greedy && v.spec.temperature < 1e-4)) throw std::invalid_argument("bad temperature");
     if (v.spec.top_k < 1 || v.spec.top_k > COMMIT_K) throw std::invalid_argument("top_k must be in [1, 20]");
     if (!(v.spec.top_p > 0.0 && v.spec.top_p <= 1.0)) throw std::invalid_argument("top_p must be in (0, 1]");
     if (!(v.spec.min_p >= 0.0 && v.spec.min_p < 1.0)) throw std::invalid_argument("min_p must be in [0, 1)");

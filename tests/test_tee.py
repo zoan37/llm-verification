@@ -979,4 +979,105 @@ def test_amd_kds_url_bundle_and_cached_verifier():
     assert len(calls) > first_n
 
 
+def test_round7_hardening():
+    """Round-7 fixes: H3 tiny-temp floor, H1 bounded HTTP/headers/431, M1 KDS cache poison & aux fallback, M2 model_name, L1/L2/L6."""
+    import socket
+    from llmverify.tee import STREAM_DELTA_PAD_BYTES, AMD_CERT_GUID_VCEK_LE
+    from llmverify.tee_cli import _drop_privileges
+
+    # 1. R7 H3: extreme tiny temperature (1e-320) rejected before lp/t can overflow to -inf
+    with pytest.raises(ValueError, match="temperature >= 1e-4"):
+        SamplingSpec(mode="gumbel", temperature=1e-320)
+    with pytest.raises(ValueError, match="temperature >= 1e-4"):
+        SamplingSpec.from_request({"temperature": 1e-320})
+    assert SamplingSpec.from_request({"temperature": 1e-4}).mode == "gumbel"
+    assert SamplingSpec.from_request({"temperature": 0.0}).mode == "greedy"
+
+    # 2. R7 L3: streaming delta bucket raised to 1024B
+    assert STREAM_DELTA_PAD_BYTES == 1024
+
+    # 3. R7 H2: _drop_privileges rejects root (uid=0)
+    with pytest.raises(ValueError, match="non-root"):
+        _drop_privileges("root")
+
+    # 4. R7 L6: TeeVerifyingClient rejects embedded URL credentials
+    with pytest.raises(ValueError, match="credentials"):
+        TeeVerifyingClient("https://user:pass@example.com")
+
+    # 5. R7 M2: model_name committed in policy_sha256 -> report_data; spoofing doc.model.name fails!
+    model = ToyLM(weights_seed=3)
+    msha = hashlib.sha256(b"toy-r7").hexdigest()
+    ident = EnclaveIdentity({"name": "real-model-4b"}, msha, eos_ids=model.eos_ids, n_vocab=model.n_vocab, allow_unattested_dev=True)
+    doc = ident.attestation_document()
+    assert doc["policy"]["model_name"] == "real-model-4b"
+    spoofed = dict(doc)
+    spoofed["model"] = {"name": "Fake-Frontier-405B", "sha256": msha}
+    res_spoof = verify_attestation_document(spoofed, expected_model_sha256=msha, allow_unattested_dev=True)
+    assert not res_spoof.ok and any("model_name" in p for p in res_spoof.problems)
+
+    # 6. R7 H1/L1: Server header, Cache-Control, HEAD, 431 header bomb, strict Content-Length
+    srv = TeeEnclaveServer(VerifiableProvider(model, ident.signer, ident.model_info), ident, cors_origin="https://zoan.space").start_background()
+    try:
+        req = urllib.request.Request(f"{srv.base_url}/v1/tee/attestation", method="HEAD")
+        with urllib.request.urlopen(req, timeout=5) as r:
+            assert r.status == 200
+            assert r.headers.get("Server") == "llmverify-tee"
+            assert r.headers.get("Cache-Control") == "no-store"
+            assert r.headers.get("X-Content-Type-Options") == "nosniff"
+            assert r.headers.get("Vary") == "Origin"
+
+        # Header bomb (> 8 KiB) returns 431
+        with socket.create_connection((srv.host, srv.port), timeout=5) as sock:
+            sock.sendall(b"GET /v1/tee/attestation HTTP/1.1\r\nHost: x\r\nX-Junk: " + (b"A" * 9000) + b"\r\n\r\n")
+            resp_raw = sock.recv(4096)
+            assert b"431" in resp_raw
+
+        # Malformed Content-Length (+10 or 1_00) rejected with 400
+        for bad_cl in (b"+10", b"1_00"):
+            with socket.create_connection((srv.host, srv.port), timeout=5) as sock:
+                sock.sendall(
+                    b"POST /v1/tee/chat/completions HTTP/1.1\r\nHost: x\r\nContent-Length: "
+                    + bad_cl + b"\r\n\r\n" + b"0" * 10
+                )
+                resp_raw = sock.recv(4096)
+                assert b"400" in resp_raw
+    finally:
+        srv.close()
+
+    # 7. R7 M1: unverified KDS response MUST NOT poison cache, AND stale/corrupt auxblob VCEK falls back to KDS!
+    good_tcb = SnpTcbVersion(bl_spl=3, tee_spl=0, snp_spl=14, ucode_spl=115)
+    vcek_key, vcek_der, ask_pem, ark_pem, ark_fp, _, ark_crl = _make_snp_chain(tcb=good_tcb)
+    _, _, bad_ask_pem, bad_ark_pem, _, _, _ = _make_snp_chain(tcb=good_tcb)
+    rd = hashlib.sha512(b"r7-kds").digest()
+    meas = bytes.fromhex("77" * 48)
+    rep_milan = _build_signed_snp_report(rd, meas, vcek_key, reported_tcb=good_tcb)
+
+    poison_once = {"poison": True}
+
+    def flaky_kds(url: str) -> bytes:
+        if url.endswith("/cert_chain"):
+            if poison_once["poison"]:
+                poison_once["poison"] = False
+                return bad_ask_pem + bad_ark_pem
+            return ask_pem + ark_pem
+        if url.endswith("/crl"):
+            return ark_crl
+        return vcek_der
+
+    ver = make_amd_sev_snp_verifier(
+        product="Milan", min_tcb=good_tcb, expected_ark_sha256=ark_fp,
+        cache_ttl_s=3600.0, min_rsa_bits=2048, fetcher=flaky_kds,
+    )
+    # First call gets poisoned ARK -> fails, MUST NOT cache!
+    assert "untrusted ARK" in (ver("sev-snp", rep_milan, b"") or "")
+    # Second call gets real ARK -> succeeds immediately!
+    assert ver("sev-snp", rep_milan, b"") is None
+
+    # Corrupt auxblob VCEK falls back to KDS and succeeds!
+    corrupt_vcek = b"\x30\x03\x02\x01\x00"
+    aux_hdr = AMD_CERT_GUID_VCEK_LE + struct.pack("<II", 48, len(corrupt_vcek)) + (b"\x00" * 24)
+    assert ver("sev-snp", rep_milan, aux_hdr + corrupt_vcek) is None
+
+
+
 

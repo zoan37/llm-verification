@@ -23,12 +23,15 @@ Hardened across three full adversarial red-team rounds:
 from __future__ import annotations
 
 import base64
+import contextlib
 import datetime
+import email.parser
 import hashlib
 import heapq
 import json
 import os
 import pathlib
+import re
 import secrets
 import struct
 import threading
@@ -73,10 +76,18 @@ REQUEST_REPLAY_WINDOW_S = 60
 MAX_RECEIPT_CLOCK_SKEW_S = 300
 MIN_POW2_PAD_BYTES = 4096
 DEFAULT_MAX_CONCURRENT_REQUESTS = 16
+HEADER_READ_DEADLINE_S = 5.0
+MAX_HTTP_HEADERS = 32
+MAX_HTTP_HEADER_BYTES = 8192
 REQUEST_READ_DEADLINE_S = 10.0
+RESPONSE_WRITE_DEADLINE_S = 10.0
 STREAM_WRITE_TIMEOUT_S = 2.0
 STREAM_MAX_WRITE_STALL_S = 10.0
 ALLOWED_REQUEST_KEYS = frozenset({"prompt_ids", "prompt_text", "sampling", "max_tokens", "client_nonce", "stream", "ts", "_pad"})
+
+
+def _reject_json_constant(val: str) -> None:
+    raise ValueError(f"non-standard JSON constant disallowed: {val!r}")
 
 # AMD SEV-SNP VCEK X.509 extension OIDs (AMD VCEK Certificate & KDS Spec #57230)
 AMD_BL_SPL_OID = x509.ObjectIdentifier("1.3.6.1.4.1.3704.1.3.1")
@@ -257,7 +268,7 @@ def open_request(
     req_aad = TEE_PROTOCOL_VERSION.encode("ascii") + report_data + eph_pub
     pt = ChaCha20Poly1305(req_key).decrypt(nonce, ct, req_aad)
     try:
-        obj = json.loads(pt.decode("utf-8"))
+        obj = json.loads(pt.decode("utf-8"), parse_constant=_reject_json_constant)
     except RecursionError as exc:
         raise ValueError("excessive JSON nesting inside decrypted payload") from exc
     if not isinstance(obj, dict):
@@ -283,7 +294,7 @@ def seal_response(plaintext_obj: dict, resp_key: bytes, resp_aad: bytes) -> dict
 
 
 def open_response(envelope: dict, resp_key: bytes, resp_aad: bytes) -> dict:
-    # Fix L1: strict schema & type checks mirroring open_request
+    # Fix L1 / R7 L2: strict schema, depth, & parse_constant checks mirroring open_request
     if not isinstance(envelope, dict) or set(envelope.keys()) != {"v", "nonce", "ciphertext"}:
         raise ValueError("malformed response envelope schema")
     if envelope.get("v") != TEE_PROTOCOL_VERSION:
@@ -296,16 +307,17 @@ def open_response(envelope: dict, resp_key: bytes, resp_aad: bytes) -> dict:
         raise ValueError("invalid response nonce or ciphertext length")
     pt = ChaCha20Poly1305(resp_key).decrypt(nonce, ct, resp_aad)
     try:
-        obj = json.loads(pt.decode("utf-8"))
+        obj = json.loads(pt.decode("utf-8"), parse_constant=_reject_json_constant)
     except RecursionError as exc:
         raise ValueError("excessive JSON nesting in decrypted response") from exc
     if not isinstance(obj, dict):
         raise ValueError("decrypted response payload must be a JSON object")
+    _check_json_depth(obj, max_depth=5, max_items=500_000)
     obj.pop("_pad", None)
     return obj
 
 
-STREAM_DELTA_PAD_BYTES = 512
+STREAM_DELTA_PAD_BYTES = 1024
 
 
 def seal_stream_chunk(
@@ -350,7 +362,7 @@ def open_stream_chunk(envelope: dict, resp_key: bytes, resp_aad: bytes, expected
     chunk_aad = resp_aad + struct.pack("<I", expected_seq)
     pt = ChaCha20Poly1305(resp_key).decrypt(nonce, ct, chunk_aad)
     try:
-        obj = json.loads(pt.decode("utf-8"))
+        obj = json.loads(pt.decode("utf-8"), parse_constant=_reject_json_constant)
     except RecursionError as exc:
         raise ValueError("excessive JSON nesting in decrypted stream chunk") from exc
     if not isinstance(obj, dict):
@@ -663,6 +675,11 @@ def verify_sev_snp_cert_chain_and_signature(
                     return "AMD KDS CRL missing nextUpdate"
                 if check_now < crl.last_update_utc or check_now > crl.next_update_utc:
                     return "AMD KDS CRL expired or not yet valid"
+                for ext in crl.extensions:
+                    if isinstance(ext.value, (x509.DeltaCRLIndicator, x509.IssuingDistributionPoint)):
+                        return f"unsupported scoped/delta CRL extension: {ext.oid.dotted_string}"
+                if crl.signature_algorithm_oid != SignatureAlgorithmOID.RSASSA_PSS:
+                    return f"unexpected CRL signature algorithm OID: {crl.signature_algorithm_oid.dotted_string}"
                 if crl.issuer == ark.subject:
                     issuer_cert, scope_label, target_serial = ark, "ARK", ask.serial_number
                 elif crl.issuer == ask.subject:
@@ -874,9 +891,12 @@ def make_amd_sev_snp_verifier(
             aux = parse_amd_auxblob_certs(aux_certs) if aux_certs else {}
 
             # 1. Check cert_chain + CRL cache under lock; NEVER hold lock across blocking network I/O (R5 H1/H2)
+            #    AND NEVER cache unverified KDS artifacts (R7 M1: prevents 1-hour cache-poisoning DoS)
             now_mono = time.monotonic()
             now_utc = datetime.datetime.now(datetime.timezone.utc)
             ask_b = ark_b = crl_b = None
+            fetched_chain = False
+            crl_next_update: Optional[datetime.datetime] = None
             with lock:
                 cached = chain_cache.get(product)
                 if cached is not None and (now_mono - cached[0]) < cache_ttl_s and now_utc < cached[1]:
@@ -887,14 +907,16 @@ def make_amd_sev_snp_verifier(
                 crl_obj = _load_x509_crl(crl_b)
                 if crl_obj.next_update_utc is None:
                     return "AMD KDS CRL missing nextUpdate"
-                with lock:
-                    chain_cache[product] = (time.monotonic(), crl_obj.next_update_utc, ask_b, ark_b, crl_b)
+                crl_next_update = crl_obj.next_update_utc
+                fetched_chain = True
 
-            # 2. Check VCEK cache (or auxblob) without holding lock across network I/O
-            if "vcek" in aux:
+            # 2. Try auxblob VCEK first when present, with automatic KDS fallback on stale/corrupt aux VCEK (R7 M1)
+            vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
+            used_aux_vcek = "vcek" in aux
+            fetched_vcek = False
+            if used_aux_vcek:
                 vcek_b = aux["vcek"]
             else:
-                vkey = (rep.chip_id[:8] if rep.is_turin else rep.chip_id, rep.reported_tcb)
                 vcek_b = None
                 now_mono = time.monotonic()
                 with lock:
@@ -903,13 +925,9 @@ def make_amd_sev_snp_verifier(
                         vcek_b = vc[1]
                 if vcek_b is None:
                     vcek_b = _fetch(amd_kds_vcek_url(rep, product))
-                    with lock:
-                        vcek_cache.pop(vkey, None)
-                        if len(vcek_cache) >= max_vcek_entries:
-                            vcek_cache.pop(next(iter(vcek_cache)))
-                        vcek_cache[vkey] = (time.monotonic(), vcek_b)
+                    fetched_vcek = True
 
-            return verify_sev_snp_cert_chain_and_signature(
+            err = verify_sev_snp_cert_chain_and_signature(
                 raw_quote,
                 vcek_b,
                 ask_b,
@@ -919,6 +937,40 @@ def make_amd_sev_snp_verifier(
                 crls=[crl_b],
                 min_rsa_bits=min_rsa_bits,
             )
+            if err is not None and used_aux_vcek:
+                # Fallback once to AMD KDS in case untrusted hypervisor auxblob VCEK is stale or tampered
+                kds_vcek_b = None
+                now_mono = time.monotonic()
+                with lock:
+                    vc = vcek_cache.get(vkey)
+                    if vc is not None and (now_mono - vc[0]) < cache_ttl_s:
+                        kds_vcek_b = vc[1]
+                if kds_vcek_b is None:
+                    kds_vcek_b = _fetch(amd_kds_vcek_url(rep, product))
+                    fetched_vcek = True
+                vcek_b = kds_vcek_b
+                err = verify_sev_snp_cert_chain_and_signature(
+                    raw_quote,
+                    vcek_b,
+                    ask_b,
+                    ark_b,
+                    expected_ark_sha256=pinned_ark,
+                    min_tcb=min_tcb,
+                    crls=[crl_b],
+                    min_rsa_bits=min_rsa_bits,
+                )
+            if err is None:
+                # Populate caches ONLY after full cryptographic verification succeeds (R7 M1)
+                if fetched_chain and crl_next_update is not None:
+                    with lock:
+                        chain_cache[product] = (time.monotonic(), crl_next_update, ask_b, ark_b, crl_b)
+                if fetched_vcek:
+                    with lock:
+                        vcek_cache.pop(vkey, None)
+                        if len(vcek_cache) >= max_vcek_entries:
+                            vcek_cache.pop(next(iter(vcek_cache)))
+                        vcek_cache[vkey] = (time.monotonic(), vcek_b)
+            return err
         except Exception as exc:  # noqa: BLE001
             return str(exc)
 
@@ -1106,6 +1158,9 @@ class EnclaveIdentity:
             "receipt_version": "llmverify-receipt-v2",
             "boot_time": self.boot_time,
         }
+        if isinstance(self.model_info.get("name"), str) and self.model_info["name"]:
+            # R7 M2: commit model_name into policy_sha256 -> report_data so MITM proxies cannot spoof display name
+            self.policy["model_name"] = self.model_info["name"]
         if eos_ids is not None:
             self.policy["eos_ids"] = sorted(int(x) for x in eos_ids)
         if n_vocab is not None:
@@ -1167,6 +1222,71 @@ def _check_provider_ephemeral_kv(provider: VerifiableProvider) -> None:
             )
 
 
+class _PrefixedReader:
+    """Prepends bytes already consumed during wall-clock header parsing ahead of rfile.read1()."""
+
+    def __init__(self, prefix: bytes, rfile):
+        self._buf = memoryview(prefix)
+        self._rfile = rfile
+
+    def read1(self, size: int = -1) -> bytes:
+        if len(self._buf) > 0:
+            if size < 0 or size >= len(self._buf):
+                out = self._buf.tobytes()
+                self._buf = memoryview(b"")
+                return out
+            out = self._buf[:size].tobytes()
+            self._buf = self._buf[size:]
+            return out
+        return self._rfile.read1(size)
+
+
+class _BoundedTeeHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer bounded BEFORE thread creation (R7 H1) with clean shutdown and suppressed tracebacks."""
+
+    daemon_threads = True
+    block_on_close = False
+    request_queue_size = 64
+
+    def __init__(self, server_address, RequestHandlerClass, *, max_total_connections: int):
+        self._total_conn_sem = threading.BoundedSemaphore(max(2, int(max_total_connections)))
+        super().__init__(server_address, RequestHandlerClass)
+
+    def process_request(self, request, client_address):
+        if not self._total_conn_sem.acquire(blocking=False):
+            # Saturated: refuse immediately WITHOUT spawning a thread (defeats thread/FD exhaustion DoS; R7 H1)
+            try:
+                request.settimeout(0.5)
+                request.sendall(
+                    b"HTTP/1.1 503 Service Unavailable\r\n"
+                    b"Content-Type: application/json\r\n"
+                    b"Content-Length: 16\r\n"
+                    b"Cache-Control: no-store\r\n"
+                    b"Connection: close\r\n\r\n"
+                    b'{"error":"busy"}'
+                )
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._total_conn_sem.release()
+            self.shutdown_request(request)
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._total_conn_sem.release()
+
+    def handle_error(self, request, client_address):
+        # R7 L1: never dump internal stack traces/paths to stderr on client socket errors
+        pass
+
+
 class TeeEnclaveServer:
     """Minimal E2EE + hardware-attested HTTP front end wrapping VerifiableProvider."""
 
@@ -1197,8 +1317,11 @@ class TeeEnclaveServer:
         self._replay_lock = threading.Lock()
         self._replay_heap: list[tuple[int, bytes]] = []
         self._seen_replays: set[bytes] = set()
-        self.httpd = ThreadingHTTPServer((host, port), self._make_handler())
-        self.httpd.daemon_threads = True
+        self.httpd = _BoundedTeeHTTPServer(
+            (host, port),
+            self._make_handler(),
+            max_total_connections=max(2, int(max_concurrent_requests)) * 2,
+        )
         self.host, self.port = self.httpd.server_address[:2]
         self._thread: Optional[threading.Thread] = None
 
@@ -1230,7 +1353,11 @@ class TeeEnclaveServer:
         server_ref = self
 
         class Handler(BaseHTTPRequestHandler):
-            timeout = REQUEST_READ_DEADLINE_S
+            timeout = HEADER_READ_DEADLINE_S
+            protocol_version = "HTTP/1.1"
+
+            def version_string(self):
+                return "llmverify-tee"
 
             def log_message(self, fmt, *args):  # noqa: A002
                 pass
@@ -1238,17 +1365,48 @@ class TeeEnclaveServer:
             def _send_cors(self):
                 if server_ref.cors_origin is not None:
                     self.send_header("Access-Control-Allow-Origin", server_ref.cors_origin)
-                    self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                    self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
                     self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                    if server_ref.cors_origin != "*":
+                        self.send_header("Vary", "Origin")
 
-            def _send_json(self, code: int, obj: dict):
+            def _write_all_with_deadline(self, data: bytes, deadline_s: float = RESPONSE_WRITE_DEADLINE_S) -> None:
+                """Hard wall-clock write deadline defeating non-streaming slow-reader DoS (R7 H4)."""
+                deadline = time.monotonic() + deadline_s
+                view = memoryview(data)
+                sent = 0
+                total = len(view)
+                try:
+                    while sent < total:
+                        left_s = deadline - time.monotonic()
+                        if left_s <= 0:
+                            raise TimeoutError("response write exceeded wall-clock deadline")
+                        self.connection.settimeout(left_s)
+                        n = self.connection.send(view[sent : min(sent + 32768, total)])
+                        if n <= 0:
+                            raise OSError("socket closed during write")
+                        sent += n
+                finally:
+                    self.connection.settimeout(REQUEST_READ_DEADLINE_S)
+
+            def _send_json(self, code: int, obj: dict, *, head_only: bool = False):
                 body = canonical(obj)
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Connection", "close")
                 self._send_cors()
                 self.end_headers()
-                self.wfile.write(body)
+                if not head_only:
+                    self._write_all_with_deadline(body)
+
+            def _safe_send_json(self, code: int, obj: dict):
+                try:
+                    self._send_json(code, obj)
+                except OSError:
+                    pass
 
             def _read_exact_with_deadline(self, length: int) -> bytes:
                 """Hard wall-clock deadline read defeating 1-byte-every-9s Slowloris trickle (Fix H5/R4 H1/R6 C2)."""
@@ -1272,10 +1430,94 @@ class TeeEnclaveServer:
                     # R6 C2: always restore socket timeout so slow uploads never poison subsequent writes
                     self.connection.settimeout(REQUEST_READ_DEADLINE_S)
 
+            def handle_one_request(self):
+                """Enforce hard wall-clock header deadline & byte/count caps before dispatch (R7 H1)."""
+                self.close_connection = True
+                self.requestline = ""
+                self.request_version = "HTTP/1.1"
+                deadline = time.monotonic() + HEADER_READ_DEADLINE_S
+                buf = bytearray()
+                header_end = -1
+                sep_len = 4
+                try:
+                    while header_end < 0:
+                        left_s = deadline - time.monotonic()
+                        if left_s <= 0:
+                            return
+                        self.connection.settimeout(left_s)
+                        chunk = self.rfile.read1(min(4096, MAX_HTTP_HEADER_BYTES + 16 - len(buf)))
+                        if not chunk:
+                            return
+                        buf.extend(chunk)
+                        idx = buf.find(b"\r\n\r\n")
+                        if idx >= 0:
+                            header_end, sep_len = idx, 4
+                            break
+                        idx = buf.find(b"\n\n")
+                        if idx >= 0:
+                            header_end, sep_len = idx, 2
+                            break
+                        if len(buf) > MAX_HTTP_HEADER_BYTES:
+                            self._safe_send_json(431, {"error": "request header fields too large"})
+                            return
+                except OSError:
+                    return
+                finally:
+                    try:
+                        self.connection.settimeout(REQUEST_READ_DEADLINE_S)
+                    except OSError:
+                        pass
+
+                if header_end > MAX_HTTP_HEADER_BYTES:
+                    self._safe_send_json(431, {"error": "request header fields too large"})
+                    return
+                raw_hdr = bytes(buf[:header_end])
+                body_prefix = bytes(buf[header_end + sep_len :])
+                lines = raw_hdr.splitlines()
+                if not lines or len(lines) - 1 > MAX_HTTP_HEADERS:
+                    self._safe_send_json(400, {"error": "bad request"})
+                    return
+                try:
+                    req_line = lines[0].decode("iso-8859-1")
+                except UnicodeDecodeError:
+                    self._safe_send_json(400, {"error": "bad request"})
+                    return
+                words = req_line.split()
+                if len(words) != 3:
+                    self._safe_send_json(400, {"error": "bad request"})
+                    return
+                command, path, version = words
+                if not version.startswith("HTTP/1."):
+                    self._safe_send_json(505, {"error": "unsupported http version"})
+                    return
+                hdr_bytes = b"\r\n".join(lines[1:]) + b"\r\n"
+                self.requestline = req_line
+                self.command = command
+                self.path = path
+                self.request_version = version
+                self.headers = email.parser.BytesParser(_class=self.MessageClass).parsebytes(hdr_bytes)
+                if body_prefix:
+                    self.rfile = _PrefixedReader(body_prefix, self.rfile)
+                mname = "do_" + self.command
+                method = getattr(self, mname, None)
+                if method is None:
+                    self._safe_send_json(405, {"error": "method not allowed"})
+                    return
+                method()
+
             def do_OPTIONS(self):
                 self.send_response(204)
+                self.send_header("Content-Length", "0")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")
                 self._send_cors()
                 self.end_headers()
+
+            def do_HEAD(self):
+                if self.path == "/v1/tee/attestation":
+                    self._send_json(200, server_ref.identity.attestation_document(), head_only=True)
+                else:
+                    self._send_json(404, {"error": "not found"}, head_only=True)
 
             def do_GET(self):
                 if self.path == "/v1/tee/attestation":
@@ -1285,104 +1527,125 @@ class TeeEnclaveServer:
 
             def do_POST(self):
                 if self.path != "/v1/tee/chat/completions":
-                    self._send_json(404, {"error": "not found"})
+                    self._safe_send_json(404, {"error": "not found"})
                     return
                 if not server_ref._conn_sem.acquire(blocking=False):
-                    self._send_json(503, {"error": "busy"})
+                    self._safe_send_json(503, {"error": "busy"})
                     return
                 headers_sent = False
                 try:
-                    # Fix H5: reject Transfer-Encoding or duplicate Content-Length (smuggling defense)
+                    # Fix H5: reject Transfer-Encoding or duplicate/malformed Content-Length (smuggling defense)
                     if self.headers.get("Transfer-Encoding") is not None:
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     cl_vals = self.headers.get_all("Content-Length") or []
-                    if len(cl_vals) != 1:
-                        self._send_json(400, {"error": "bad request"})
+                    if len(cl_vals) != 1 or not re.fullmatch(r"[0-9]+", cl_vals[0].strip()):
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
-                    length = int(cl_vals[0])
+                    length = int(cl_vals[0].strip())
                     if length <= 0 or length > MAX_REQUEST_BYTES:
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     raw_body = self._read_exact_with_deadline(length)
                     if raw_body.count(b"{") > 2 or raw_body.count(b"[") > 0:
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
-                    envelope = json.loads(raw_body.decode("utf-8"))
+                    envelope = json.loads(raw_body.decode("utf-8"), parse_constant=_reject_json_constant)
                     req, resp_key, resp_aad, replay_tok = open_request(
                         envelope,
                         server_ref.identity.hpke_priv,
                         server_ref.identity.report_data,
                     )
-                    # Validate ALL cheap scalar/schema fields BEFORE any upstream tokenize() call or replay insert (R6 H6)
+                    # Validate ALL cheap scalar/schema fields BEFORE acquiring _lock, tokenizing, or recording replay (R6 H6 / R7 H5, M3)
                     req_ts = req.get("ts")
                     now_s = int(time.time())
                     if type(req_ts) is not int or abs(now_s - req_ts) > REQUEST_REPLAY_WINDOW_S:
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     max_tokens = req.get("max_tokens", 64)
                     if type(max_tokens) is not int or not (1 <= max_tokens <= MAX_OUTPUT_TOKENS):
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     raw_nonce = req.get("client_nonce")
                     if raw_nonce is None:
                         nonce = new_nonce()
                     else:
                         if not isinstance(raw_nonce, str):
-                            self._send_json(400, {"error": "bad request"})
+                            self._safe_send_json(400, {"error": "bad request"})
                             return
                         nonce = check_nonce(raw_nonce)
                     raw_sampling = req.get("sampling")
                     if raw_sampling is not None and not isinstance(raw_sampling, dict):
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     spec = SamplingSpec.from_request(raw_sampling or {})
                     want_stream = req.get("stream", False)
                     if type(want_stream) is not bool:
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     if server_ref._is_replay_seen(replay_tok):
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     max_tid = server_ref._n_vocab if isinstance(server_ref._n_vocab, int) else (1 << 31)
                     raw_prompt = req.get("prompt_ids")
                     raw_text = req.get("prompt_text")
                     if (raw_prompt is not None) == (raw_text is not None):
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                         return
                     if raw_prompt is None:
                         if not isinstance(raw_text, str) or not (1 <= len(raw_text) <= 16_384):
-                            self._send_json(400, {"error": "bad request"})
+                            self._safe_send_json(400, {"error": "bad request"})
                             return
-                        model_ref = server_ref.provider.model
-                        if not hasattr(model_ref, "tokenize"):
-                            self._send_json(400, {"error": "bad request"})
+                        if not hasattr(server_ref.provider.model, "tokenize"):
+                            self._safe_send_json(400, {"error": "bad request"})
                             return
-                        try:
-                            raw_prompt = model_ref.tokenize(raw_text, special=True, timeout=5.0)
-                        except TypeError:
-                            raw_prompt = model_ref.tokenize(raw_text)
-                    if (
-                        not isinstance(raw_prompt, list)
-                        or not (1 <= len(raw_prompt) <= MAX_PROMPT_TOKENS)
-                        or any(type(x) is not int or not (0 <= x < max_tid) for x in raw_prompt)
-                    ):
-                        self._send_json(400, {"error": "bad request"})
-                        return
-                    if not server_ref._record_replay_token(replay_tok, req_ts, now_s):
-                        self._send_json(400, {"error": "bad request"})
-                        return
+                    else:
+                        if (
+                            not isinstance(raw_prompt, list)
+                            or not (1 <= len(raw_prompt) <= MAX_PROMPT_TOKENS)
+                            or any(type(x) is not int or not (0 <= x < max_tid) for x in raw_prompt)
+                        ):
+                            self._safe_send_json(400, {"error": "bad request"})
+                            return
+
+                    def _prepare_prompt_and_record_replay() -> Optional[list[int]]:
+                        """Run inside _lock: tokenize (if needed) and record replay token atomically (R7 H5/M3)."""
+                        nonlocal raw_prompt
+                        now_locked = int(time.time())
+                        if raw_prompt is None:
+                            model_ref = server_ref.provider.model
+                            try:
+                                tok_ids = model_ref.tokenize(raw_text, special=True, timeout=5.0)
+                            except TypeError:
+                                tok_ids = model_ref.tokenize(raw_text)
+                            if (
+                                not isinstance(tok_ids, list)
+                                or not (1 <= len(tok_ids) <= MAX_PROMPT_TOKENS)
+                                or any(type(x) is not int or not (0 <= x < max_tid) for x in tok_ids)
+                            ):
+                                return None
+                            raw_prompt = tok_ids
+                        if not server_ref._record_replay_token(replay_tok, req_ts, now_locked):
+                            return None
+                        return raw_prompt
+
                     if want_stream:
-                        self.connection.settimeout(STREAM_WRITE_TIMEOUT_S)
-                        self.send_response(200)
-                        self.send_header("Content-Type", "text/event-stream")
-                        self.send_header("Cache-Control", "no-cache")
-                        self.send_header("X-Accel-Buffering", "no")
-                        self.send_header("Connection", "close")
-                        self._send_cors()
-                        self.end_headers()
-                        headers_sent = True
                         write_stall_s = 0.0
+
+                        def _begin_sse_headers() -> None:
+                            nonlocal headers_sent, write_stall_s
+                            self.connection.settimeout(STREAM_WRITE_TIMEOUT_S)
+                            wt0 = time.monotonic()
+                            self.send_response(200)
+                            self.send_header("Content-Type", "text/event-stream")
+                            self.send_header("Cache-Control", "no-store")
+                            self.send_header("X-Content-Type-Options", "nosniff")
+                            self.send_header("X-Accel-Buffering", "no")
+                            self.send_header("Connection", "close")
+                            self._send_cors()
+                            self.end_headers()
+                            write_stall_s += (time.monotonic() - wt0)
+                            headers_sent = True
 
                         def _write_sse(chunk_obj: dict) -> None:
                             nonlocal write_stall_s
@@ -1396,25 +1659,38 @@ class TeeEnclaveServer:
                         seq = 0
                         if hasattr(server_ref.provider, "generate_stream"):
                             with server_ref._lock:
-                                for ev in server_ref.provider.generate_stream(raw_prompt, spec, max_tokens, nonce):
-                                    if ev[0] == "delta":
-                                        _, step_i, tok_i, top_i, delta_txt = ev
-                                        chunk = seal_stream_chunk(
-                                            {"type": "delta", "step": step_i, "token_id": tok_i, "top": top_i, "text": delta_txt},
-                                            resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
-                                        )
-                                    else:
-                                        gen = ev[1]
-                                        chunk = seal_stream_chunk(
-                                            {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
-                                            resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
-                                        )
-                                    _write_sse(chunk)
-                                    seq += 1
+                                prompt_ids = _prepare_prompt_and_record_replay()
+                                if prompt_ids is None:
+                                    self._safe_send_json(400, {"error": "bad request"})
+                                    return
+                                _begin_sse_headers()
+                                with contextlib.closing(
+                                    server_ref.provider.generate_stream(prompt_ids, spec, max_tokens, nonce)
+                                ) as gen_stream:
+                                    for ev in gen_stream:
+                                        if ev[0] == "delta":
+                                            _, step_i, tok_i, top_i, delta_txt = ev
+                                            chunk = seal_stream_chunk(
+                                                {"type": "delta", "step": step_i, "token_id": tok_i, "top": top_i, "text": delta_txt},
+                                                resp_key, resp_aad, seq, min_bytes=STREAM_DELTA_PAD_BYTES,
+                                            )
+                                        else:
+                                            gen = ev[1]
+                                            chunk = seal_stream_chunk(
+                                                {"type": "done", "text": gen.text, "receipt": gen.receipt.to_dict(), "trace": gen.trace.to_dict()},
+                                                resp_key, resp_aad, seq, min_bytes=MIN_POW2_PAD_BYTES,
+                                            )
+                                        _write_sse(chunk)
+                                        seq += 1
                         else:
                             # R6 C2: release _lock immediately after generate() before writing to client socket!
                             with server_ref._lock:
-                                gen = server_ref.provider.generate(raw_prompt, spec, max_tokens, nonce)
+                                prompt_ids = _prepare_prompt_and_record_replay()
+                                if prompt_ids is None:
+                                    self._safe_send_json(400, {"error": "bad request"})
+                                    return
+                                gen = server_ref.provider.generate(prompt_ids, spec, max_tokens, nonce)
+                            _begin_sse_headers()
                             for step_i, (tok_i, top_i) in enumerate(zip(gen.trace.tokens, gen.trace.tops)):
                                 d_txt = "" if tok_i in server_ref.provider.eos else server_ref.provider.model.detokenize([tok_i])
                                 chunk = seal_stream_chunk(
@@ -1429,8 +1705,13 @@ class TeeEnclaveServer:
                             )
                             _write_sse(done_chunk)
                         return
+
                     with server_ref._lock:
-                        gen = server_ref.provider.generate(raw_prompt, spec, max_tokens, nonce)
+                        prompt_ids = _prepare_prompt_and_record_replay()
+                        if prompt_ids is None:
+                            self._safe_send_json(400, {"error": "bad request"})
+                            return
+                        gen = server_ref.provider.generate(prompt_ids, spec, max_tokens, nonce)
                     reply_plain = {
                         "text": gen.text,
                         "receipt": gen.receipt.to_dict(),
@@ -1440,7 +1721,7 @@ class TeeEnclaveServer:
                     self._send_json(200, sealed)
                 except Exception:  # noqa: BLE001
                     if not headers_sent:
-                        self._send_json(400, {"error": "bad request"})
+                        self._safe_send_json(400, {"error": "bad request"})
                 finally:
                     server_ref._conn_sem.release()
 
@@ -1589,6 +1870,12 @@ def verify_attestation_document(
         elif n_vocab != int(expected_vocab):
             problems.append("policy.n_vocab does not match expected_vocab")
 
+    pol_model_name = policy.get("model_name")
+    if pol_model_name is not None:
+        doc_model = doc.get("model")
+        if not isinstance(pol_model_name, str) or not isinstance(doc_model, dict) or doc_model.get("name") != pol_model_name:
+            problems.append("doc.model.name does not match quote-committed policy.model_name")
+
     if expected_model_sha256 is None and not allow_unattested_dev:
         problems.append("expected_model_sha256 must be pinned in fail-closed mode")
     elif expected_model_sha256 is not None and model_sha.hex() != expected_model_sha256.lower():
@@ -1621,6 +1908,8 @@ def verify_attestation_document(
                 problems.append("SEV-SNP KEY_INFO has AUTHOR_KEY_EN=1")
             if rep.signing_key_type != 0:
                 problems.append(f"SEV-SNP signing_key_type={rep.signing_key_type}, expected 0 (VCEK)")
+            if rep.signature_algo != 1:
+                problems.append(f"SEV-SNP signature_algo={rep.signature_algo}, expected 1 (ECDSA-P384-SHA384)")
             if rep.report_data != recomputed_rd:
                 problems.append("SEV-SNP hardware quote report_data mismatch (possible MITM key swap)")
             if expected_snp_measurement_hex is None:
@@ -1737,6 +2026,8 @@ class TeeVerifyingClient:
         parsed = urllib.parse.urlparse(base_url)
         if parsed.scheme not in ("http", "https"):
             raise ValueError(f"unsupported URL scheme: {parsed.scheme!r}")
+        if parsed.username or parsed.password:
+            raise ValueError("embedded URL credentials disallowed")
         if parsed.scheme == "http":
             is_loopback = parsed.hostname in ("127.0.0.1", "::1", "localhost")
             if not is_loopback or not (allow_unattested_dev or allow_http_local):
@@ -1772,7 +2063,7 @@ class TeeVerifyingClient:
         if len(raw) > MAX_CLIENT_RESPONSE_BYTES:
             raise ValueError("response exceeded maximum allowed size")
         try:
-            obj = json.loads(raw.decode("utf-8"))
+            obj = json.loads(raw.decode("utf-8"), parse_constant=_reject_json_constant)
         except RecursionError as exc:
             raise ValueError("excessive JSON nesting in server response") from exc
         if not isinstance(obj, dict):

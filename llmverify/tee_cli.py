@@ -17,10 +17,12 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import os
 import pwd
+import resource
 import signal
 import sys
 import threading
@@ -73,15 +75,46 @@ def _build_tcb(parts: tuple[int, ...], product: str) -> SnpTcbVersion:
     return SnpTcbVersion(bl_spl=parts[0], tee_spl=parts[1], snp_spl=parts[2], ucode_spl=parts[3])
 
 
+def _harden_process(*, no_new_privs: bool = False) -> None:
+    """Disable core dumps, mark process non-dumpable (PR_SET_DUMPABLE=0), and restrict umask (R7 H2)."""
+    os.umask(0o077)
+    try:
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    except (ValueError, OSError):
+        pass
+    if sys.platform.startswith("linux"):
+        try:
+            libc = ctypes.CDLL(None, use_errno=True)
+            # PR_SET_DUMPABLE = 4 -> 0 prevents ptrace/coredump key leaks even under fs.suid_dumpable=2
+            if libc.prctl(4, 0, 0, 0, 0) != 0:
+                raise OSError(ctypes.get_errno(), "prctl(PR_SET_DUMPABLE, 0) failed")
+            if no_new_privs:
+                # PR_SET_NO_NEW_PRIVS = 38 -> 1 blocks setuid/file-cap re-escalation
+                if libc.prctl(38, 1, 0, 0, 0) != 0:
+                    raise OSError(ctypes.get_errno(), "prctl(PR_SET_NO_NEW_PRIVS, 1) failed")
+        except OSError:
+            raise
+
+
 def _drop_privileges(username: str) -> None:
-    """Drop root privileges immediately after one-time boot attestation from /sys/kernel/config/tsm/report (R5)."""
+    """Drop root privileges immediately after one-time boot attestation from /sys/kernel/config/tsm/report (R5 / R7 H2)."""
     pw = pwd.getpwnam(username)
+    if pw.pw_uid == 0 or pw.pw_gid == 0:
+        raise ValueError(f"--drop-privs-user must be a non-root user/group (got uid={pw.pw_uid}, gid={pw.pw_gid})")
     os.initgroups(pw.pw_name, pw.pw_gid)
-    os.setgid(pw.pw_gid)
-    os.setuid(pw.pw_uid)
+    if hasattr(os, "setresgid") and hasattr(os, "setresuid"):
+        os.setresgid(pw.pw_gid, pw.pw_gid, pw.pw_gid)
+        os.setresuid(pw.pw_uid, pw.pw_uid, pw.pw_uid)
+    else:
+        os.setgid(pw.pw_gid)
+        os.setuid(pw.pw_uid)
+    if os.getuid() != pw.pw_uid or os.geteuid() != pw.pw_uid or os.getgid() != pw.pw_gid or os.getegid() != pw.pw_gid:
+        raise RuntimeError("privilege drop verification failed")
+    _harden_process(no_new_privs=True)
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
+    _harden_process(no_new_privs=not bool(args.drop_privs_user))
     if args.toy:
         model = ToyLM(weights_seed=args.toy_seed)
         model_sha = hashlib.sha256(f"toy-lm-seed-{args.toy_seed}".encode("ascii")).hexdigest()

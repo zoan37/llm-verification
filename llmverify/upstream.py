@@ -9,6 +9,7 @@ front end (receipts, deferred traces, info) in front of it, so a provider runs l
 
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 import urllib.error
@@ -69,9 +70,11 @@ class UpstreamLlama:
         )
 
     def _erase_slot_0(self) -> None:
-        # Bounded retry on transient 400/503 ("slot is processing" right after mid-stream client disconnect; R6 H5)
+        # Bounded retry on transient 400/503 ("slot is processing" right after mid-stream client disconnect; R6 H5 / R7 M2)
         last_exc: Optional[Exception] = None
-        for attempt in range(5):
+        deadline = time.monotonic() + 10.0
+        delay = 0.12
+        for attempt in range(16):
             try:
                 resp = self.post("/slots/0?action=erase", {}, timeout=min(self.timeout, 10.0))
                 if not isinstance(resp, dict) or type(resp.get("id_slot")) is not int or resp.get("id_slot") != 0:
@@ -80,8 +83,10 @@ class UpstreamLlama:
                 return
             except urllib.error.HTTPError as exc:
                 last_exc = exc
-                if exc.code in (400, 503) and attempt < 4:
-                    time.sleep(0.12 * (attempt + 1))
+                remaining = deadline - time.monotonic()
+                if exc.code in (400, 503) and attempt < 15 and remaining > 0.05:
+                    time.sleep(min(delay, remaining))
+                    delay = min(delay * 1.6, 1.5)
                     continue
                 raise
         if last_exc is not None:
@@ -392,26 +397,27 @@ class UpstreamProvider(VerifiableProvider):
         tokens: List[int] = []
         tops = []
         stopped_eos = False
-        for tok, raw_top, content in self.model.complete_stream(prompt_ids, spec, max_tokens, nonce):
-            if stopped_eos:
-                raise RuntimeError("upstream generated past an end-of-generation token")
-            if len(tokens) >= max_tokens:
-                raise RuntimeError(f"upstream exceeded max_tokens={max_tokens} during stream")
-            if any(lp != lp for _, lp in raw_top):
-                raise RuntimeError("upstream returned a NaN logprob")
-            top = round_top(raw_top)
-            bad = top_problem(top)
-            if bad:
-                raise RuntimeError(f"upstream top list at step {len(tokens)} is malformed: {bad}")
-            step = len(tokens)
-            if choose(top, spec, nonce, step) != tok:
-                raise RuntimeError(f"upstream reply does not follow the rule at step {step}")
-            tokens.append(tok)
-            tops.append(top)
-            is_eos = tok in self.eos
-            if is_eos:
-                stopped_eos = True
-            yield ("delta", step, tok, [[i, lp] for i, lp in top], "" if is_eos else content)
+        with contextlib.closing(self.model.complete_stream(prompt_ids, spec, max_tokens, nonce)) as stream_it:
+            for tok, raw_top, content in stream_it:
+                if stopped_eos:
+                    raise RuntimeError("upstream generated past an end-of-generation token")
+                if len(tokens) >= max_tokens:
+                    raise RuntimeError(f"upstream exceeded max_tokens={max_tokens} during stream")
+                if any(lp != lp for _, lp in raw_top):
+                    raise RuntimeError("upstream returned a NaN logprob")
+                top = round_top(raw_top)
+                bad = top_problem(top)
+                if bad:
+                    raise RuntimeError(f"upstream top list at step {len(tokens)} is malformed: {bad}")
+                step = len(tokens)
+                if choose(top, spec, nonce, step) != tok:
+                    raise RuntimeError(f"upstream reply does not follow the rule at step {step}")
+                tokens.append(tok)
+                tops.append(top)
+                is_eos = tok in self.eos
+                if is_eos:
+                    stopped_eos = True
+                yield ("delta", step, tok, [[i, lp] for i, lp in top], "" if is_eos else content)
         finish = "stop" if tokens and tokens[-1] in self.eos else "length"
         if finish == "length" and len(tokens) != max_tokens:
             raise RuntimeError(f"upstream stopped after {len(tokens)} of {max_tokens} tokens on token "
