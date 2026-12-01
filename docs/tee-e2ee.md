@@ -92,13 +92,13 @@ assert result["receipt_check"].ok
 To take this from a working protocol & local/cloud prototype to a **publicly auditable, zero-trust production deployment** that strangers can verify end-to-end without trusting the operator, two production components complete the chain:
 
 ### Piece 1 — Hardware Silicon Root-of-Trust Signature Verification
-- **AMD SEV-SNP (implemented in `llmverify.tee.verify_sev_snp_cert_chain_and_signature` + `parse_amd_auxblob_certs`):**
-  1. Fetch AMD's official certificate chain (`ARK` + `ASK`) and CRL for your CPU family (`Milan`, `Genoa`, or `Turin`) from AMD KDS (or extract VCEK/ASK/ARK directly from `configfs-tsm` `auxblob` via `parse_amd_auxblob_certs`):
+- **AMD SEV-SNP (implemented in `llmverify.tee.verify_sev_snp_cert_chain_and_signature` + `parse_amd_cert_chain` + `parse_amd_auxblob_certs`):**
+  1. Fetch AMD's official certificate chain (`ASK` + `ARK` concatenated PEM — split via `parse_amd_cert_chain(chain_pem)`) and DER CRL for your CPU family (`Milan`, `Genoa`, or `Turin`) from AMD KDS (or extract VCEK/ASK/ARK directly from `configfs-tsm` `auxblob` via `parse_amd_auxblob_certs`):
      - `GET https://kdsintf.amd.com/vcek/v1/{product}/cert_chain`
      - `GET https://kdsintf.amd.com/vcek/v1/{product}/crl`
   2. Fetch the chip-specific `VCEK` certificate (DER) for the report's `chip_id` and `reported_tcb`:
-     `GET https://kdsintf.amd.com/vcek/v1/{product}/{chip_id_hex}?blSPL=...&teeSPL=...&snpSPL=...&ucodeSPL=...` (plus `&fmcSPL=...` on Turin)
-  3. Pass `verify_sev_snp_cert_chain_and_signature(raw_quote, vcek_bytes, ask_bytes, ark_bytes, expected_ark_sha256=..., min_tcb=..., crls=[crl_bytes])` as the `signature_verifier` callback in `TeeVerifyingClient`. Both PEM and raw DER bytes are supported natively. It verifies:
+     `GET https://kdsintf.amd.com/vcek/v1/{product}/{chip_id_hex}?blSPL=...&teeSPL=...&snpSPL=...&ucodeSPL=...` (plus `&fmcSPL=...` on Turin; Turin uses an 8-byte `hwID` in `chip_id[:8]`)
+  3. Pass `verify_sev_snp_cert_chain_and_signature(raw_quote, vcek_bytes, ask_bytes, ark_bytes, expected_ark_sha256=..., min_tcb=..., crls=[crl_bytes])` as the `signature_verifier` callback in `TeeVerifyingClient`. Both PEM and raw DER bytes are supported natively, and verified directly against live `kdsintf.amd.com` Milan/Genoa/Turin PKI chains & CRLs. It verifies:
      - Pinned AMD `ARK` root SHA-256 fingerprint & 4096-bit RSA key sizes
      - `ARK` → `ASK` → `VCEK` RSASSA-PSS-SHA384 X.509 signatures, validity windows, `BasicConstraints`, and `KeyUsage`
      - Issuer-scoped CRL freshness (`lastUpdate <= now <= nextUpdate`), `crl_sign` usage, and non-revocation of `ASK`/`VCEK`

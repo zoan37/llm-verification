@@ -10,6 +10,7 @@ front end (receipts, deferred traces, info) in front of it, so a provider runs l
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from typing import List, Optional, Sequence
@@ -17,6 +18,16 @@ from typing import List, Optional, Sequence
 from .provider import Generation, VerifiableProvider
 from .receipt import Signer, Trace, make_receipt, new_nonce, round_top, top_problem
 from .sampling import COMMIT_K, SamplingSpec, choose
+
+
+class _NoRedirectUpstreamHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"upstream HTTP redirects disabled ({code} -> {newurl})", headers, fp)
+
+
+# Dedicated direct opener: ignores HTTP_PROXY/HTTPS_PROXY and blocks 30x redirects off loopback (R4 H4)
+_DIRECT_UPSTREAM_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectUpstreamHandler())
+MAX_UPSTREAM_RESPONSE_BYTES = 16_000_000
 
 
 class UpstreamLlama:
@@ -32,9 +43,9 @@ class UpstreamLlama:
         props = self.get("/props")
         self._total_slots = props.get("total_slots")
         if self.erase_slot:
-            if self.cache_prompt or parallel != 1:
+            if self.cache_prompt or type(parallel) is not int or parallel != 1:
                 raise ValueError("erase_slot=True requires cache_prompt=False and parallel=1")
-            if self._total_slots != 1:
+            if type(self._total_slots) is not int or self._total_slots != 1:
                 raise ValueError(f"erase_slot=True requires llama-server total_slots=1, got {self._total_slots!r}")
             self._erase_slot_0()
         self.meta = {"chat_template": props.get("chat_template", ""), "add_bos": False, "bos": -1}
@@ -48,22 +59,33 @@ class UpstreamLlama:
 
     @property
     def ephemeral_kv_enforced(self) -> bool:
-        return (not self.cache_prompt) and self.erase_slot and (self.native_generate == 1) and (self._total_slots == 1)
+        return (
+            (not self.cache_prompt)
+            and self.erase_slot
+            and (type(self.native_generate) is int and self.native_generate == 1)
+            and (type(self._total_slots) is int and self._total_slots == 1)
+        )
 
     def _erase_slot_0(self) -> None:
-        resp = self.post("/slots/0?action=erase", {})
-        if not isinstance(resp, dict) or resp.get("id_slot") != 0:
+        resp = self.post("/slots/0?action=erase", {}, timeout=min(self.timeout, 10.0))
+        if not isinstance(resp, dict) or type(resp.get("id_slot")) is not int or resp.get("id_slot") != 0:
             raise RuntimeError(f"llama-server failed to confirm slot 0 erase: {resp!r}")
         self._slot_dirty = False
 
-    def post(self, path: str, body: dict) -> dict:
+    def post(self, path: str, body: dict, *, timeout: Optional[float] = None) -> dict:
         req = urllib.request.Request(self.base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.loads(r.read())
+        with _DIRECT_UPSTREAM_OPENER.open(req, timeout=self.timeout if timeout is None else timeout) as r:
+            raw = r.read(MAX_UPSTREAM_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_UPSTREAM_RESPONSE_BYTES:
+            raise RuntimeError("upstream response exceeded maximum allowed size")
+        return json.loads(raw)
 
-    def get(self, path: str) -> dict:
-        with urllib.request.urlopen(self.base + path, timeout=self.timeout) as r:
-            return json.loads(r.read())
+    def get(self, path: str, *, timeout: Optional[float] = None) -> dict:
+        with _DIRECT_UPSTREAM_OPENER.open(self.base + path, timeout=self.timeout if timeout is None else timeout) as r:
+            raw = r.read(MAX_UPSTREAM_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_UPSTREAM_RESPONSE_BYTES:
+            raise RuntimeError("upstream response exceeded maximum allowed size")
+        return json.loads(raw)
 
     def tokenize(self, text: str, special: bool = False) -> List[int]:
         return [int(t) for t in self.post("/tokenize", {"content": text, "add_special": False,
@@ -88,8 +110,8 @@ class UpstreamLlama:
             self._slot_dirty = True
         try:
             r = self.post("/completion", body)
-            if self.erase_slot and r.get("id_slot", 0) != 0:
-                raise RuntimeError(f"llama-server used unexpected slot {r.get('id_slot')!r} instead of 0")
+            if self.erase_slot and (type(r.get("id_slot")) is not int or r.get("id_slot") != 0):
+                raise RuntimeError(f"llama-server used unexpected or missing slot {r.get('id_slot')!r} instead of 0")
         finally:
             if self.erase_slot:
                 self._erase_slot_0()
@@ -123,6 +145,9 @@ class VllmUpstream(UpstreamLlama):
         from transformers import AutoTokenizer
         self.base, self.timeout, self.model_name = base_url.rstrip("/"), timeout, model
         self.native_generate = parallel
+        self.cache_prompt = True
+        self.erase_slot = False
+        self._total_slots = None
         self.tok = AutoTokenizer.from_pretrained(tokenizer)
         self.meta = {"chat_template": self.tok.chat_template or "", "add_bos": False, "bos": -1}
         # Templates render with an empty bos_token (templates.render_chat), so a model whose tokenizer adds BOS

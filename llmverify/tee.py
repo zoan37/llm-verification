@@ -25,6 +25,7 @@ from __future__ import annotations
 import base64
 import datetime
 import hashlib
+import heapq
 import json
 import os
 import pathlib
@@ -36,7 +37,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from collections import OrderedDict
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable, Optional, Sequence
@@ -116,6 +116,21 @@ def _load_x509_crl(blob: bytes) -> x509.CertificateRevocationList:
     if blob.lstrip().startswith(b"-----BEGIN "):
         return x509.load_pem_x509_crl(blob)
     return x509.load_der_x509_crl(blob)
+
+
+def parse_amd_cert_chain(chain_pem: bytes) -> tuple[bytes, bytes]:
+    """Split AMD KDS `/vcek/v1/{product}/cert_chain` concatenated PEM bundle into `(ask_pem, ark_pem)`."""
+    certs = x509.load_pem_x509_certificates(chain_pem)
+    if len(certs) != 2:
+        raise ValueError(f"expected exactly 2 certificates (ASK, ARK) in AMD cert_chain, got {len(certs)}")
+    c0, c1 = certs
+    if c0.subject == c0.issuer and c1.issuer == c0.subject:
+        ark, ask = c0, c1
+    elif c1.subject == c1.issuer and c0.issuer == c1.subject:
+        ask, ark = c0, c1
+    else:
+        raise ValueError("AMD cert_chain does not form a self-signed ARK -> ASK pair")
+    return ask.public_bytes(Encoding.PEM), ark.public_bytes(Encoding.PEM)
 
 
 def compute_policy_sha256(policy: dict) -> bytes:
@@ -249,7 +264,10 @@ def open_response(envelope: dict, resp_key: bytes, resp_aad: bytes) -> dict:
     if len(nonce) != 12 or len(ct) < 16:
         raise ValueError("invalid response nonce or ciphertext length")
     pt = ChaCha20Poly1305(resp_key).decrypt(nonce, ct, resp_aad)
-    obj = json.loads(pt.decode("utf-8"))
+    try:
+        obj = json.loads(pt.decode("utf-8"))
+    except RecursionError as exc:
+        raise ValueError("excessive JSON nesting in decrypted response") from exc
     if not isinstance(obj, dict):
         raise ValueError("decrypted response payload must be a JSON object")
     obj.pop("_pad", None)
@@ -418,13 +436,14 @@ def _decode_der_uint8_ext(cert: x509.Certificate, oid: x509.ObjectIdentifier) ->
     raise ValueError(f"malformed DER uint8 extension for {oid.dotted_string}")
 
 
-def _decode_amd_hwid_ext(cert: x509.Certificate) -> bytes:
+def _decode_amd_hwid_ext(cert: x509.Certificate, *, expected_len: int = 64) -> bytes:
+    """Decode AMD VCEK hwID extension (64B on Milan/Genoa Family 0x19; 8B on Turin Family 0x1A; R4 C2)."""
     raw = cert.extensions.get_extension_for_oid(AMD_HWID_OID).value.value
-    if len(raw) == 64:
+    if len(raw) == expected_len:
         return raw
-    if len(raw) == 66 and raw[0] == 0x04 and raw[1] == 0x40:
+    if len(raw) == expected_len + 2 and raw[0] == 0x04 and raw[1] == expected_len:
         return raw[2:]
-    raise ValueError(f"malformed VCEK hwID extension length: {len(raw)}")
+    raise ValueError(f"malformed VCEK hwID extension length: got {len(raw)}, expected {expected_len}")
 
 
 def _check_cert_validity(cert: x509.Certificate, now: datetime.datetime, label: str) -> None:
@@ -541,9 +560,10 @@ def verify_sev_snp_cert_chain_and_signature(
         try:
             vcek_ku = vcek.extensions.get_extension_for_class(x509.KeyUsage).value
         except x509.ExtensionNotFound:
-            return "VCEK missing KeyUsage extension"
-        if not vcek_ku.digital_signature or vcek_ku.key_cert_sign:
-            return "VCEK KeyUsage must allow digital_signature and forbid key_cert_sign"
+            # Live AMD KDS VCEKs (Milan, Genoa, Turin) omit KeyUsage and BasicConstraints (R4 C1)
+            vcek_ku = None
+        if vcek_ku is not None and (not vcek_ku.digital_signature or vcek_ku.key_cert_sign or vcek_ku.crl_sign):
+            return "VCEK KeyUsage must allow digital_signature and forbid key_cert_sign/crl_sign"
 
         _verify_amd_rsa_pss_sha384(ark, ark, "ARK", min_rsa_bits=min_rsa_bits)
         _verify_amd_rsa_pss_sha384(ask, ark, "ASK", min_rsa_bits=min_rsa_bits)
@@ -577,11 +597,19 @@ def verify_sev_snp_cert_chain_and_signature(
                     return f"{'ASK' if scope_label == 'ARK' else 'VCEK'} certificate is revoked in {scope_label} CRL"
 
         if check_hwid:
-            if rep.chip_id == b"\x00" * 64:
-                return "SEV-SNP report chip_id is all-zero (masked)"
-            hwid_bytes = _decode_amd_hwid_ext(vcek)
-            if hwid_bytes != rep.chip_id:
-                return "VCEK hwID extension does not match SEV-SNP report chip_id"
+            if rep.is_turin:
+                # AMD Turin (Family 0x1A): 8-byte hwID in chip_id[:8] + 56 zero pad bytes (R4 C2)
+                if rep.chip_id[:8] == b"\x00" * 8 or rep.chip_id[8:] != b"\x00" * 56:
+                    return "SEV-SNP Turin report chip_id is masked or has non-zero trailing bytes"
+                hwid_bytes = _decode_amd_hwid_ext(vcek, expected_len=8)
+                if hwid_bytes != rep.chip_id[:8]:
+                    return "Turin VCEK 8-byte hwID extension does not match SEV-SNP report chip_id[:8]"
+            else:
+                if rep.chip_id == b"\x00" * 64:
+                    return "SEV-SNP report chip_id is all-zero (masked)"
+                hwid_bytes = _decode_amd_hwid_ext(vcek, expected_len=64)
+                if hwid_bytes != rep.chip_id:
+                    return "VCEK hwID extension does not match SEV-SNP report chip_id"
 
         if check_tcb:
             tcb_checks = [
@@ -861,8 +889,8 @@ def _check_provider_ephemeral_kv(provider: VerifiableProvider) -> None:
         )
     base = getattr(model, "base", None)
     if isinstance(base, str):
-        host = urllib.parse.urlparse(base).hostname
-        if host not in ("127.0.0.1", "::1", "localhost"):
+        parsed_base = urllib.parse.urlparse(base)
+        if parsed_base.scheme not in ("http", "https") or parsed_base.hostname not in ("127.0.0.1", "::1", "localhost"):
             raise ValueError(
                 f"Refusing non-loopback upstream {base!r}: decrypted prompts must stay inside enclave loopback"
             )
@@ -896,8 +924,8 @@ class TeeEnclaveServer:
         self._lock = threading.Lock()
         self._conn_sem = threading.BoundedSemaphore(max(1, int(max_concurrent_requests)))
         self._replay_lock = threading.Lock()
-        self._seen_replays: OrderedDict[bytes, int] = OrderedDict()
-        self._min_accepted_ts: int = 0
+        self._replay_heap: list[tuple[int, bytes]] = []
+        self._seen_replays: set[bytes] = set()
         self.httpd = ThreadingHTTPServer((host, port), self._make_handler())
         self.httpd.daemon_threads = True
         self.host, self.port = self.httpd.server_address[:2]
@@ -908,24 +936,19 @@ class TeeEnclaveServer:
         return f"http://{self.host}:{self.port}"
 
     def _record_replay_token(self, token: bytes, req_ts: int, now_s: int) -> bool:
-        """Timestamp-windowed replay check called ONLY after payload validation (Fix H1)."""
+        """Min-heap expiration replay check called ONLY after payload validation (R4 H2: zero HoL blocking)."""
         with self._replay_lock:
-            if req_ts < self._min_accepted_ts or abs(now_s - req_ts) > REQUEST_REPLAY_WINDOW_S:
+            if abs(now_s - req_ts) > REQUEST_REPLAY_WINDOW_S:
                 return False
-            # Prune expired entries first
-            cutoff = now_s - REQUEST_REPLAY_WINDOW_S
-            while self._seen_replays:
-                oldest_k, oldest_ts = next(iter(self._seen_replays.items()))
-                if oldest_ts < cutoff:
-                    self._seen_replays.popitem(last=False)
-                else:
-                    break
+            while self._replay_heap and self._replay_heap[0][0] < now_s:
+                _, exp_tok = heapq.heappop(self._replay_heap)
+                self._seen_replays.discard(exp_tok)
             if token in self._seen_replays:
                 return False
             if len(self._seen_replays) >= MAX_REPLAY_CACHE:
-                # Fail closed on unexpired saturation instead of silently evicting active replay tokens
                 return False
-            self._seen_replays[token] = req_ts
+            self._seen_replays.add(token)
+            heapq.heappush(self._replay_heap, (req_ts + REQUEST_REPLAY_WINDOW_S, token))
             return True
 
     def _make_handler(self):
@@ -962,7 +985,8 @@ class TeeEnclaveServer:
                     if left_s <= 0:
                         raise TimeoutError("request body read exceeded wall-clock deadline")
                     self.connection.settimeout(left_s)
-                    chunk = self.rfile.read(min(remaining, 65536))
+                    # R4 H1: read1() executes at most ONE recv() so wall-clock deadline cannot be reset per byte
+                    chunk = self.rfile.read1(min(remaining, 65536))
                     if not chunk:
                         raise ValueError("unexpected EOF reading request body")
                     chunks.append(chunk)
@@ -1063,7 +1087,9 @@ class TeeEnclaveServer:
         return self
 
     def close(self):
-        self.httpd.shutdown()
+        if self._thread is not None:
+            self.httpd.shutdown()
+            self._thread = None
         self.httpd.server_close()
 
 
@@ -1179,8 +1205,11 @@ def verify_attestation_document(
             problems.append("policy.eos_ids must be a non-empty list of non-negative integers")
         else:
             eos_ids = sorted(eos_raw)
-    if expected_eos_ids is not None and eos_ids is not None and eos_ids != sorted(int(x) for x in expected_eos_ids):
-        problems.append("policy.eos_ids does not match expected_eos_ids")
+    if expected_eos_ids is not None:
+        if eos_ids is None:
+            problems.append("attestation policy missing required eos_ids")
+        elif eos_ids != sorted(int(x) for x in expected_eos_ids):
+            problems.append("policy.eos_ids does not match expected_eos_ids")
 
     n_vocab: Optional[int] = None
     nv_raw = policy.get("n_vocab")
@@ -1189,8 +1218,11 @@ def verify_attestation_document(
             problems.append("policy.n_vocab must be a positive integer")
         else:
             n_vocab = nv_raw
-    if expected_vocab is not None and n_vocab is not None and n_vocab != int(expected_vocab):
-        problems.append("policy.n_vocab does not match expected_vocab")
+    if expected_vocab is not None:
+        if n_vocab is None:
+            problems.append("attestation policy missing required n_vocab")
+        elif n_vocab != int(expected_vocab):
+            problems.append("policy.n_vocab does not match expected_vocab")
 
     if expected_model_sha256 is None and not allow_unattested_dev:
         problems.append("expected_model_sha256 must be pinned in fail-closed mode")
@@ -1256,16 +1288,16 @@ def verify_attestation_document(
                 problems.append("expected_tdx_mrtd_hex must be pinned for Intel TDX verification")
             elif q.mrtd.hex() != expected_tdx_mrtd_hex.lower():
                 problems.append(f"Intel TDX MRTD mismatch: got {q.mrtd.hex()}")
-            if not allow_direct_mrtd_only:
-                for name, got, exp in (
-                    ("RTMR0", q.rtmr0, expected_tdx_rtmr0_hex),
-                    ("RTMR1", q.rtmr1, expected_tdx_rtmr1_hex),
-                    ("RTMR2", q.rtmr2, expected_tdx_rtmr2_hex),
-                ):
-                    if exp is None:
+            for name, got, exp in (
+                ("RTMR0", q.rtmr0, expected_tdx_rtmr0_hex),
+                ("RTMR1", q.rtmr1, expected_tdx_rtmr1_hex),
+                ("RTMR2", q.rtmr2, expected_tdx_rtmr2_hex),
+            ):
+                if exp is None:
+                    if not allow_direct_mrtd_only:
                         problems.append(f"Intel TDX {name} must be pinned (OVMF MRTD alone does not measure kernel/initrd)")
-                    elif got.hex() != exp.lower():
-                        problems.append(f"Intel TDX {name} mismatch: got {got.hex()}")
+                elif got.hex() != exp.lower():
+                    problems.append(f"Intel TDX {name} mismatch: got {got.hex()}")
             if expected_tdx_rtmr3_hex is not None and q.rtmr3.hex() != expected_tdx_rtmr3_hex.lower():
                 problems.append(f"Intel TDX RTMR3 mismatch: got {q.rtmr3.hex()}")
             if expected_tdx_mrconfigid_hex is not None and q.mrconfigid.hex() != expected_tdx_mrconfigid_hex.lower():
@@ -1340,8 +1372,12 @@ class TeeVerifyingClient:
         parsed = urllib.parse.urlparse(base_url)
         if parsed.scheme not in ("http", "https"):
             raise ValueError(f"unsupported URL scheme: {parsed.scheme!r}")
-        if parsed.scheme == "http" and not (allow_unattested_dev or allow_http_local):
-            raise ValueError("plaintext http:// rejected by default; use https:// or pass allow_http_local=True")
+        if parsed.scheme == "http":
+            is_loopback = parsed.hostname in ("127.0.0.1", "::1", "localhost")
+            if not is_loopback or not (allow_unattested_dev or allow_http_local):
+                raise ValueError(
+                    "plaintext http:// rejected by default (and allow_http_local permits loopback only); use https://"
+                )
         self.base_url = base_url.rstrip("/")
         self.expected_model_sha256 = expected_model_sha256
         self.expected_snp_measurement_hex = expected_snp_measurement_hex
@@ -1370,7 +1406,13 @@ class TeeVerifyingClient:
             raw = resp.read(MAX_CLIENT_RESPONSE_BYTES + 1)
         if len(raw) > MAX_CLIENT_RESPONSE_BYTES:
             raise ValueError("response exceeded maximum allowed size")
-        return json.loads(raw.decode("utf-8"))
+        try:
+            obj = json.loads(raw.decode("utf-8"))
+        except RecursionError as exc:
+            raise ValueError("excessive JSON nesting in server response") from exc
+        if not isinstance(obj, dict):
+            raise ValueError("server response must be a JSON object")
+        return obj
 
     def _get_fresh_attestation(self) -> AttestationVerification:
         if (
@@ -1439,6 +1481,8 @@ class TeeVerifyingClient:
         )
         sealed_resp = self._read_bounded_json(raw_req, timeout=60)
         plain = open_response(sealed_resp, resp_key, resp_aad)
+        if not isinstance(plain.get("text"), str) or not isinstance(plain.get("receipt"), dict) or not isinstance(plain.get("trace"), dict):
+            raise ValueError("decrypted response missing required string 'text' or object 'receipt'/'trace' (R4 M3)")
 
         receipt = Receipt.from_dict(plain["receipt"])
         trace = Trace.from_dict(plain["trace"])

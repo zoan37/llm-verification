@@ -41,6 +41,7 @@ from llmverify.tee import (
     open_request,
     open_response,
     parse_amd_auxblob_certs,
+    parse_amd_cert_chain,
     parse_sev_snp_report,
     parse_tdx_quote,
     seal_request,
@@ -58,7 +59,7 @@ def _der_uint8(val: int) -> bytes:
 
 def _make_snp_chain(
     *,
-    chip_id: bytes = bytes(range(64)),
+    chip_id: bytes | None = None,
     tcb: SnpTcbVersion = SnpTcbVersion(bl_spl=3, tee_spl=0, snp_spl=14, ucode_spl=115),
     is_turin: bool = False,
     ask_is_ca: bool = True,
@@ -66,11 +67,14 @@ def _make_snp_chain(
     expired_vcek: bool = False,
     use_pkcs1v15_on_vcek: bool = False,
     vcek_curve=None,
+    omit_vcek_key_usage: bool = True,
     revoke_vcek: bool = False,
     revoke_ask: bool = False,
     expired_crl: bool = False,
     encoding: serialization.Encoding = serialization.Encoding.PEM,
 ):
+    if chip_id is None:
+        chip_id = bytes(range(1, 9)) if is_turin else bytes(range(64))
     now = datetime.datetime.now(datetime.timezone.utc)
     ark_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     ask_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -99,7 +103,7 @@ def _make_snp_chain(
         .serial_number(1)
         .not_valid_before(now - datetime.timedelta(days=1))
         .not_valid_after(now + datetime.timedelta(days=30))
-        .add_extension(x509.BasicConstraints(ca=True, path_length=1), critical=True)
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
         .add_extension(ca_ku, critical=True)
         .sign(ark_key, hashes.SHA384(), rsa_padding=pss)
     )
@@ -125,14 +129,17 @@ def _make_snp_chain(
         .serial_number(3)
         .not_valid_before(nvb)
         .not_valid_after(nva)
-        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
-        .add_extension(leaf_ku, critical=True)
         .add_extension(x509.UnrecognizedExtension(AMD_HWID_OID, chip_id), critical=False)
         .add_extension(x509.UnrecognizedExtension(AMD_BL_SPL_OID, _der_uint8(tcb.bl_spl)), critical=False)
         .add_extension(x509.UnrecognizedExtension(AMD_TEE_SPL_OID, _der_uint8(tcb.tee_spl)), critical=False)
         .add_extension(x509.UnrecognizedExtension(AMD_SNP_SPL_OID, _der_uint8(tcb.snp_spl)), critical=False)
         .add_extension(x509.UnrecognizedExtension(AMD_UCODE_SPL_OID, _der_uint8(tcb.ucode_spl)), critical=False)
     )
+    if not omit_vcek_key_usage:
+        vb = (
+            vb.add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(leaf_ku, critical=True)
+        )
     if is_turin:
         vb = vb.add_extension(x509.UnrecognizedExtension(AMD_FMC_SPL_OID, _der_uint8(tcb.fmc_spl)), critical=False)
     vcek = vb.sign(ask_key, hashes.SHA384(), rsa_padding=asym_padding.PKCS1v15() if use_pkcs1v15_on_vcek else pss)
@@ -192,7 +199,7 @@ def _build_signed_snp_report(
     measurement: bytes,
     vcek_key,
     *,
-    chip_id: bytes = bytes(range(64)),
+    chip_id: bytes | None = None,
     reported_tcb: SnpTcbVersion = SnpTcbVersion(3, 0, 14, 115),
     current_tcb: SnpTcbVersion | None = None,
     committed_tcb: SnpTcbVersion | None = None,
@@ -209,6 +216,8 @@ def _build_signed_snp_report(
     author_key_en: bool = False,
     mask_chip_key: bool = False,
 ) -> bytes:
+    if chip_id is None:
+        chip_id = (bytes(range(1, 9)) + b"\x00" * 56) if is_turin else bytes(range(64))
     buf = bytearray(SNP_REPORT_MIN_LEN)
     rep_ver = version if version is not None else (3 if is_turin else 2)
     struct.pack_into("<II", buf, 0x00, rep_ver, 1)
@@ -767,3 +776,76 @@ def test_h1_h4_h5_m1_m3_e2ee_replay_eviction_pow2_padding_smuggling_and_eos():
             open_response({"v": "llmverify-tee-v1", "nonce": "AA==", "ciphertext": "AA==", "extra": 1}, resp_key, resp_aad)
     finally:
         srv.close()
+
+
+def test_r4_amd_kds_compat_turin_8b_hwid_heap_replay_eos_pin_and_loopback():
+    """Round-4 fixes: live AMD KDS VCEK without KeyUsage, Turin 8B hwID, cert_chain split, min-heap replay, strict pins."""
+    # 1. R4 C1 + C2 + Interop-1: Real AMD KDS omits KeyUsage on VCEK, uses 8B hwID on Turin, concatenates ASK+ARK PEM
+    turin_tcb = SnpTcbVersion(bl_spl=2, tee_spl=1, snp_spl=5, ucode_spl=42, fmc_spl=7)
+    tk, tv, ta, tr, tfp, _, tark_crl = _make_snp_chain(tcb=turin_tcb, is_turin=True, omit_vcek_key_usage=True)
+    ask_split, ark_split = parse_amd_cert_chain(ta + tr)
+    rd = hashlib.sha512(b"turin-r4").digest()
+    meas = bytes.fromhex("ef" * 48)
+    rep_turin = _build_signed_snp_report(rd, meas, tk, reported_tcb=turin_tcb, is_turin=True)
+    assert verify_sev_snp_cert_chain_and_signature(
+        rep_turin, tv, ask_split, ark_split, expected_ark_sha256=tfp,
+        min_tcb=turin_tcb, crls=[tark_crl], min_rsa_bits=2048,
+    ) is None
+    # Non-zero trailing bytes in Turin 64B chip_id rejected
+    bad_turin_rep = _build_signed_snp_report(
+        rd, meas, tk, chip_id=bytes(range(1, 9)) + b"\x01" + b"\x00" * 55, reported_tcb=turin_tcb, is_turin=True
+    )
+    assert "trailing" in (verify_sev_snp_cert_chain_and_signature(
+        bad_turin_rep, tv, ask_split, ark_split, expected_ark_sha256=tfp,
+        min_tcb=turin_tcb, crls=[tark_crl], min_rsa_bits=2048,
+    ) or "")
+
+    # 2. R4 H2: Replay min-heap has ZERO head-of-line blocking when req_ts arrives out-of-order
+    model = ToyLM(weights_seed=3)
+    msha = hashlib.sha256(b"toy-r4").hexdigest()
+    ident = EnclaveIdentity({"name": "toy"}, msha, eos_ids=model.eos_ids, n_vocab=model.n_vocab, allow_unattested_dev=True)
+    srv = TeeEnclaveServer(VerifiableProvider(model, ident.signer, ident.model_info), ident)
+    try:
+        t0 = 1_800_000_000
+        assert srv._record_replay_token(b"future-head", t0 + 60, t0) is True
+        assert srv._record_replay_token(b"older-entry", t0 - 50, t0) is True
+        # At t0 + 20, older-entry (expires at t0 + 10) MUST be pruned even though future-head (expires t0+120) was first!
+        assert srv._record_replay_token(b"fresh-entry", t0 + 20, t0 + 20) is True
+        assert b"older-entry" not in srv._seen_replays and b"future-head" in srv._seen_replays
+    finally:
+        # R4 Low-2: close() without start_background() must NOT deadlock!
+        srv.close()
+
+    # 3. R4 H3: expected_eos_ids / expected_vocab MUST fail closed when omitted from attestation policy
+    ident_no_eos = EnclaveIdentity({"name": "toy"}, msha, allow_unattested_dev=True)
+    res_omitted = verify_attestation_document(
+        ident_no_eos.attestation_document(),
+        expected_model_sha256=msha,
+        expected_eos_ids=[0],
+        expected_vocab=64,
+        allow_unattested_dev=True,
+    )
+    assert not res_omitted.ok
+    assert any("missing required eos_ids" in p for p in res_omitted.problems)
+    assert any("missing required n_vocab" in p for p in res_omitted.problems)
+
+    # 4. R4 M1: allow_http_local=True MUST still reject non-loopback http:// URLs!
+    with pytest.raises(ValueError, match="loopback only"):
+        TeeVerifyingClient("http://remote-attacker.example.com:8080", allow_http_local=True)
+
+    # 5. R4 M2: allow_direct_mrtd_only=True MUST still enforce explicitly pinned RTMR0!
+    mrtd, r0, r1, r2, r3 = [bytes.fromhex(h * 48) for h in ("26", "a0", "b1", "c2", "d3")]
+    tdx_ident = EnclaveIdentity(
+        {"name": "m"}, msha, eos_ids=[0],
+        quote_provider=lambda d: ("intel-tdx", _build_synthetic_tdx_quote(d, mrtd, r0, r1, r2, r3), b""),
+    )
+    res_rtmr = verify_attestation_document(
+        tdx_ident.attestation_document(),
+        expected_model_sha256=msha,
+        expected_tdx_mrtd_hex=mrtd.hex(),
+        expected_tdx_rtmr0_hex="ff" * 48,
+        allow_direct_mrtd_only=True,
+        allow_unverified_quote_signature=True,
+    )
+    assert not res_rtmr.ok and any("RTMR0 mismatch" in p for p in res_rtmr.problems)
+
