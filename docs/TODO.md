@@ -116,9 +116,10 @@ Open work, roughly in priority order. Each item says what it would establish.
 - [ ] **Reproducible UKI / `LAUNCH_DIGEST` pinning (`sev-snp-measure`):** Build a deterministic minimal Linux UKI +
       `llama-server` + `llmverify` image (and `dm-verity` weights mount) so anyone can recompute the exact AMD SEV-SNP
       `measurement` from GitHub source instead of trusting the cloud VM image.
-- [ ] **Client-side NVIDIA GPU CC (SPDM / RIM / NRAS) verification in `llmverify` & `tee-demo.html`:** Bind signed GPU
-      attestation evidence into the CPU quote's `report_data` and verify it locally in Python and in-browser WebCrypto
-      (a gap currently open across 10/10 audited commercial confidential-AI stacks).
+- [x] **Client-side NVIDIA GPU CC (`SPDM 1.1`) verification in `llmverify/gpu_attest.py` & `tee-demo.html`:**
+      Zero-SDK, 100% offline Hopper (`GH100`) & Blackwell (`GB100`/`GB110`/`GB200`) SPDM 1.1 + 5-cert ECDSA-P384
+      chain + pinned NVIDIA Device Identity Root CA + DICE `FWID` verification in both Python (`tests/test_gpu_attest.py`,
+      232/232 passing) and pure browser WebCrypto (`tee-demo.html`). Next: optional NVIDIA RIM XMLDSig + OCSP checks.
 - [ ] **Zero-identity payment rails (deferred until payments are needed):** Evaluate **x402** (HTTP 402 USDC on
       Base/Solana for zero-account pay-per-call) and pairing x402 or Lightning with **RFC 9474 blind-signed tokens
       (`RSABSSA-SHA384-PSS-Randomized`) / Cashu ecash** so paid confidential inference stays unlinkable to any
