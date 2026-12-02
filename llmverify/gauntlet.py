@@ -1,8 +1,8 @@
-"""The 32-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
+"""The 34-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
 Encodes the real-world cryptographic, cross-root splice, replay, & silent log-leak
 verification failures discovered across our 20 commercial + 2 Big Tech confidential-AI
-audits into a repeatable 32-vector test suite spanning:
+audits into a repeatable 34-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
@@ -200,7 +200,7 @@ def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
 
 
 def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
-    """Execute all 32 adversarial & baseline vectors across all 4 silicon roots."""
+    """Execute all 34 adversarial & baseline vectors across all 4 silicon roots."""
     fx = fixtures_dir or (Path(__file__).resolve().parent.parent / "tests" / "fixtures")
     rep = GauntletReport()
 
@@ -316,6 +316,17 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
                    expected_nonce_hex=hopper["nonce"], expected_root_ca_sha256="22" * 32, now_utc=gpu_now
                )
            ))
+    from llmverify.gpu_attest import verify_nvidia_payload
+    record("GPU-06", "nvidia_gpu", "Multi-GPU duplicate leaf certificate clone ([GPU0, GPU0]) rejected", "Multi-GPU clone", False,
+           lambda: (lambda ok, _g, errs: (ok, "; ".join(errs)))(
+               *verify_nvidia_payload(
+                   {"evidence_list": [
+                       {"evidence": hopper["ev0"]["evidence"], "certificate": hopper["ev0"]["certificate"]},
+                       {"evidence": hopper["ev0"]["evidence"], "certificate": hopper["ev0"]["certificate"]},
+                   ]},
+                   now_utc=gpu_now,
+               )
+           ))
 
     # ── 4. AMD SEV-SNP Policy Gates (4 vectors) ──────────────────────────────
     def _check_snp_policy(policy: int, vmpl: int = 0) -> tuple[bool, str]:
@@ -391,6 +402,17 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            "Nitro user_data splice", False,
            lambda: (lambda r: (r.ok, "; ".join(e for c in r.checks for e in c.errors) or "; ".join(r.errors)))(
                xray_attestation(unbound_tesseract_nitro)
+           ))
+    record("XROOT-06", "cross_root", "Multi-GPU mixed-nonce splice (Hopper + Blackwell distinct nonces) rejected",
+           "Multi-GPU nonce splice", False,
+           lambda: (lambda r: (r.ok, "; ".join(e for c in r.checks for e in c.errors) or "; ".join(r.errors)))(
+               xray_attestation(
+                   {"nvidia_payload": {"evidence_list": [
+                       {"evidence": hopper["ev0"]["evidence"], "certificate": hopper["ev0"]["certificate"]},
+                       {"evidence": blackwell["ev0"]["evidence"], "certificate": blackwell["ev0"]["certificate"]},
+                   ]}},
+                   now_utc=gpu_now,
+               )
            ))
 
     record("PRIV-01", "privacy_policy", "Stock 4-engine silent log-leak / RadixAttention KV bleed configs rejected",

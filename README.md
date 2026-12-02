@@ -54,7 +54,7 @@ and referee run batch-invariant kernels on GPUs of one group, the numbers agree 
 | `llmverify/receipt.py`, `provider.py`, `server.py`, `client.py` | cooperative mode: signed receipts, generation, OpenAI-compatible server, verifying client |
 | `llmverify/merkle.py`, `guard.py` | compact binary Merkle span proofs (`LVM1+zlib`) and `VerifyBeforeActGuard` (`RiskPolicy`) for pre-execution tool-call verification |
 | `llmverify/tee.py`, `gpu_attest.py`, `tdx_attest.py`, `nitro_attest.py` | zero-KMS ephemeral E2EE SEV-SNP demo server + **4-of-4 offline zero-oracle silicon verifiers**: AMD SEV-SNP, Intel TDX DCAP v4/v5 (TDX 1.5), NVIDIA Hopper/Blackwell SPDM + XML-DSig CoRIM/SWID RIMs, and AWS Nitro Enclaves CBOR/COSE_Sign1 P-384 |
-| `llmverify/xray.py`, `gauntlet.py` | **Universal 4-Root Confidential AI X-Ray** (`llmverify xray`, auto-detecting all 4 silicon roots + CPU↔GPU splice binding check + fresh-nonce replay defense + HTML passport) + **32-Vector TEE Verifier Gauntlet** (`llmverify gauntlet`) encoding real-world audit failure modes across SEV-SNP, TDX, GPU SPDM/RIMs, AWS Nitro, cross-root splicing, quote replay, E2EE key-swap MITM & 4-engine silent log-leaks |
+| `llmverify/xray.py`, `gauntlet.py` | **Universal 4-Root Confidential AI X-Ray** (`llmverify xray`, auto-detecting all 4 silicon roots + CPU↔GPU splice binding check + fresh-nonce replay defense + HTML passport) + **34-Vector TEE Verifier Gauntlet** (`llmverify gauntlet`) encoding real-world audit failure modes across SEV-SNP, TDX, GPU SPDM/RIMs, AWS Nitro, cross-root splicing, multi-GPU clone/splice, quote replay, E2EE key-swap MITM & 4-engine silent log-leaks |
 | `llmverify/vllm_rule.py`, `sglang_rule.py`, `mlx_rule.py`, `upstream.py` | the sampling rule for vLLM, SGLang (`CustomLogitProcessor`), and Apple Silicon MLX (`MlxRuleSampler` + `MlxEngine`); signing front end for vLLM, SGLang, llama-server, or MLX |
 | `llmverify/audit.py` | challenges, referee audits, multi-referee corroboration, honeypots, per-provider evidence ledger |
 | `llmverify/attacks.py` | cheating providers (swap, laundering, confident draft, KV/context truncation, sampler skew, lossy vs lossless speculative decoding, multi-turn tool-history tamper, prompt injection, grinding, tie steering, covert channel, part-time) |
@@ -98,7 +98,7 @@ llmverify proxy --upstream https://host/v1 --referee http://127.0.0.1:8080 --por
 # blocks unattested/DEBUG/GPU-spliced upstreams pre-forward (HTTP 503) & hijacked tool calls (HTTP 409)
 
 llmverify xray https://host/v1/attestation/report --require-gpu-binding --html passport.html  # 4-root offline hardware X-Ray
-llmverify gauntlet --html gauntlet.html                                                        # 32-vector adversarial TEE verifier gauntlet
+llmverify gauntlet --html gauntlet.html                                                        # 34-vector adversarial TEE verifier gauntlet
 ```
 
 **Using a coding agent (Claude Code, Codex, Cursor, etc.)?** Point it at this repo — [AGENTS.md](AGENTS.md) gives it the exact setup, auditing, and `VerifyBeforeActGuard` recipes.

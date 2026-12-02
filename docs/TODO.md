@@ -117,11 +117,11 @@ Open work, roughly in priority order. Each item says what it would establish.
       100% offline cryptographic verification in `llmverify/tee.py`, `tdx_attest.py`, `gpu_attest.py`, `nitro_attest.py`,
       and pure browser WebCrypto (`tee-demo.html` & Tesseract `web/src/tee.ts`) with pinned silicon root CAs and zero
       vendor cloud-oracle calls.
-- [x] **Universal 4-Root X-Ray & 32-Vector TEE Verifier Gauntlet (`llmverify xray`, `llmverify gauntlet`):**
+- [x] **Universal 4-Root X-Ray & 34-Vector TEE Verifier Gauntlet (`llmverify xray`, `llmverify gauntlet`):**
       Auto-detects any silicon root or Tesseract `node_public` JSON, enforces CPU↔GPU cross-root splice binding
       (`--require-gpu-binding`), fresh-nonce quote replay defense (`--fresh-nonce-param`), 4-engine silent log-leak /
-      KV-bleed audits (`check_engine_privacy_config`), standalone dark-mode HTML passports (`--html`), and 32 real-hardware
-      + adversarial regression vectors (TDX, Nitro, GPU SPDM/RIMs, SEV-SNP, cross-root splice/replay/MITM, privacy).
+      KV-bleed audits (`check_engine_privacy_config`), standalone dark-mode HTML passports (`--html`), and 34 real-hardware
+      + adversarial regression vectors (TDX, Nitro, GPU SPDM/RIMs, SEV-SNP, multi-GPU clone/splice, replay/MITM, privacy).
 - [x] **Zero-KMS E2EE TEE Proxy & Tesseract Confidential-Exact Bridge (`llmverify proxy --tee-e2ee / --tesseract-tee`):**
       Pre-forward fail-closed hardware TEE gating (HTTP 503 on DEBUG/spliced/unbound upstreams before any prompt leaves),
       streaming SSE + non-streaming X25519/ChaCha20-Poly1305 E2EE tunnels, `GET /v1/llmverify/receipts` audit ring buffer,
