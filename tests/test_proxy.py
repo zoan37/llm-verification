@@ -282,6 +282,20 @@ def test_proxy_zero_kms_tee_e2ee_tunnel_end_to_end():
         assert snap["tee"]["e2ee_tunnel"] is True
         assert snap["stats"]["tee_e2ee_requests"] == 1
 
+        # Streaming SSE (`stream: true`) over zero-KMS E2EE tunnel also verifies receipt + VBA!
+        code_st, frames_st, err_st, hdrs_st = proxy.handle_chat_stream({
+            "model": "toy-enclave",
+            "stream": True,
+            "max_tokens": 12,
+            "temperature": 0.0,
+            "messages": [{"role": "user", "content": "5 12 23"}],
+        })
+        assert code_st == 200 and err_st is None and frames_st is not None
+        assert hdrs_st["X-LLMVerify-E2EE"] == "ChaCha20-Poly1305"
+        assert hdrs_st["X-LLMVerify-Receipt-Sig"] == "VERIFIED"
+        assert hdrs_st["X-LLMVerify-Status"] == "VERIFIED"
+        assert b"data: [DONE]" in b"".join(frames_st)
+
         # Wrong pinned model SHA-256 -> fails closed with HTTP 503 BEFORE sealing prompt!
         bad_client = TeeVerifyingClient(
             enclave.base_url,

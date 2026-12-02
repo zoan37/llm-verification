@@ -457,11 +457,31 @@ class VerifyProxyEngine:
                 }
             }, {"X-LLMVerify-Status": "TEE_BLOCKED", **self._tee_headers(tee_rep)}
 
-        status, frames, resp = self._forward_upstream_stream("/chat/completions", body, hdrs)
-        if status >= 400:
-            with self._lock:
-                self.stats["upstream_errors"] += 1
-            return status, None, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR", **self._tee_headers(tee_rep)}
+        e2ee_hdrs: Dict[str, str] = {}
+        if self.tee_e2ee_client is not None:
+            status, resp, e2ee_hdrs = self._forward_tee_e2ee(body)
+            if status >= 400:
+                return status, None, resp, e2ee_hdrs
+            ch = (resp.get("choices") or [{}])[0]
+            msg = ch.get("message") or {}
+            chunk = {
+                "id": resp.get("id", "chatcmpl-tee"),
+                "object": "chat.completion.chunk",
+                "created": resp.get("created", int(time.time())),
+                "model": resp.get("model", body.get("model", "")),
+                "choices": [{
+                    "index": 0,
+                    "delta": {"role": "assistant", "content": msg.get("content") or ""},
+                    "finish_reason": ch.get("finish_reason", "stop"),
+                }],
+            }
+            frames = [f"data: {json.dumps(chunk)}\n\n".encode("utf-8"), b"data: [DONE]\n\n"]
+        else:
+            status, frames, resp = self._forward_upstream_stream("/chat/completions", body, hdrs)
+            if status >= 400:
+                with self._lock:
+                    self.stats["upstream_errors"] += 1
+                return status, None, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR", **self._tee_headers(tee_rep)}
 
         reply_text, has_tools = _extract_reply_text_and_tools(resp)
         messages = body.get("messages") or []
@@ -473,7 +493,7 @@ class VerifyProxyEngine:
                 "ts": round(time.time(), 2), "mode": "deferred_stream", "action": "ALLOWED",
                 "value_at_risk_usd": var_usd, "has_tools": has_tools,
             })
-            return status, frames, None, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0", **self._tee_headers(tee_rep)}
+            return status, frames, None, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0", **self._tee_headers(tee_rep), **e2ee_hdrs}
 
         audit = self._score_reply(messages, reply_text)
         with self._lock:
@@ -519,6 +539,7 @@ class VerifyProxyEngine:
             "X-LLMVerify-Max-Regret": f"{audit['max_regret']:.4f}",
             "X-LLMVerify-Latency-Ms": f"{audit['latency_ms']:.1f}",
             **self._tee_headers(tee_rep),
+            **e2ee_hdrs,
         }
 
     def handle_chat(
