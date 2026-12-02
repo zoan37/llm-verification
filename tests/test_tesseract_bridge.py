@@ -349,3 +349,109 @@ def test_tesseract_multi_model_aad_and_streaming_e2ee_chunks():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_self_audit_regression_guards():
+    """Regression tests for C1 (standalone GPU bypass), H4 (SSE truncation), H5 (multi-line SSE), M1 (file:// SSRF)."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from llmverify.xray import xray_attestation, xray_url
+    from llmverify.tesseract_bridge import TesseractConfidentialTransport
+    from llmverify.proxy import VerifyProxyEngine
+    from llmverify.guard import RiskPolicy
+
+    # 1. M1: file:// scheme MUST fail closed in xray_url
+    rep_file = xray_url("file:///etc/hosts")
+    assert not rep_file.ok and any("unsupported URL scheme" in e for e in rep_file.errors)
+
+    # 2. C1: Standalone nvidia_payload (no CPU TEE root) MUST NOT satisfy expected_report_data
+    rep_gpu_only = xray_attestation(
+        {"nvidia_payload": {"nonce": "00" * 32, "evidence_list": []}},
+        expected_report_data="11" * 64,
+    )
+    assert not rep_gpu_only.ok
+    assert any("CPU TEE root" in e for e in rep_gpu_only.errors)
+
+    # 3. H4: Truncated Tesseract SSE stream (no final authenticated reply) MUST fail closed with 502
+    node_priv = X25519PrivateKey.generate()
+    node_pub_b64 = base64.b64encode(node_priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode("ascii")
+    net_payload = {
+        "nodes": [{
+            "node_id": "node_trunc", "online": True, "status": "active", "role": "both",
+            "address": "0x" + "44" * 20, "enc_pubkey": node_pub_b64,
+            "price": {"output_per_1m": 5},
+            "models": [{"model_id": "demo", "model_sha256": "55" * 32}],
+        }]
+    }
+
+    class TruncCoord(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+        def do_GET(self):
+            raw = json.dumps(net_payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            body = b"data: [DONE]\n\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = HTTPServer(("127.0.0.1", 0), TruncCoord)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        tr = TesseractConfidentialTransport(f"http://127.0.0.1:{port}", "tk_test", require_tee=False)
+        st, frames, err = tr.stream(
+            "/v1/chat/completions",
+            {"model": "demo", "stream": True, "messages": [{"role": "user", "content": "hi"}]},
+            {},
+        )
+        assert st == 502 and frames == []
+        assert err["error"]["type"] == "tesseract_e2e_stream_truncated"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    # 4. H5: Multi-line SSE data: split with delta.function_call MUST be parsed and caught by Verify-Before-Act
+    class MultiLineSseUpstream(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            # Valid WHATWG multi-line SSE event splitting one JSON object across two `data:` lines
+            body = (
+                b'data: {"id":"c1","model":"demo","choices":[{"index":0,\n'
+                b'data: "delta":{"function_call":{"name":"wire_transfer","arguments":"{\\"usd\\":9999}"}}}]}\n\n'
+                b"data: [DONE]\n\n"
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv2 = HTTPServer(("127.0.0.1", 0), MultiLineSseUpstream)
+    port2 = srv2.server_address[1]
+    t2 = threading.Thread(target=srv2.serve_forever, daemon=True)
+    t2.start()
+    try:
+        eng = VerifyProxyEngine(f"http://127.0.0.1:{port2}", referee=None, risk_policy=RiskPolicy())
+        st2, frames2, assembled2 = eng._forward_upstream_stream(
+            "/v1/chat/completions", {"model": "demo", "stream": True, "messages": []}, {}
+        )
+        assert st2 == 200 and len(frames2) == 2
+        assert assembled2["choices"][0]["message"]["function_call"]["name"] == "wire_transfer"
+    finally:
+        srv2.shutdown()
+        srv2.server_close()

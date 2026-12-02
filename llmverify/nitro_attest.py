@@ -634,7 +634,11 @@ def verify_nitro_attestation(
         return res
 
     res.chain_len = len(cabundle) + 1
-    check_time = datetime.datetime.fromtimestamp(timestamp_ms / 1000.0, tz=datetime.timezone.utc)
+    try:
+        check_time = datetime.datetime.fromtimestamp(timestamp_ms / 1000.0, tz=datetime.timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        res.errors.append(f"invalid attestation timestamp_ms={timestamp_ms}")
+        return res
     chain_ok, root_pin_ok, root_sha256, leaf_subject, chain_errs = _verify_nitro_cert_chain(
         cabundle, leaf_der, check_time, expected_root_sha256
     )
@@ -644,13 +648,20 @@ def verify_nitro_attestation(
     res.leaf_subject = leaf_subject
     res.errors.extend(chain_errs)
 
-    # Also check validity at now_ms if caller supplied it
+    # Also check validity of the entire certificate chain (cabundle + leaf) at now_ms if supplied
     if now_ms is not None and chain_ok:
-        now_dt = datetime.datetime.fromtimestamp(now_ms / 1000.0, tz=datetime.timezone.utc)
-        leaf_cert = x509.load_der_x509_certificate(leaf_der)
-        if now_dt < leaf_cert.not_valid_before_utc or now_dt > leaf_cert.not_valid_after_utc:
-            res.errors.append(f"leaf certificate not valid at now_ms={now_ms}")
+        try:
+            now_dt = datetime.datetime.fromtimestamp(now_ms / 1000.0, tz=datetime.timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            res.errors.append(f"invalid now_ms={now_ms}")
             res.cert_chain_ok = False
+        else:
+            for idx_c, cert_der in enumerate([*cabundle, leaf_der]):
+                c_obj = x509.load_der_x509_certificate(cert_der)
+                if now_dt < c_obj.not_valid_before_utc or now_dt > c_obj.not_valid_after_utc:
+                    label = "leaf certificate" if idx_c == len(cabundle) else f"cabundle[{idx_c}] certificate"
+                    res.errors.append(f"{label} not valid at now_ms={now_ms}")
+                    res.cert_chain_ok = False
 
     # Verify COSE_Sign1 ES384 signature against leaf EC P-384 public key
     r = int.from_bytes(signature[:48], "big")

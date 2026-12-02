@@ -584,6 +584,9 @@ def verify_tdx_quote(
     expected_rtmr3: Optional[str] = None,
     expected_fmspc: Optional[str] = None,
     allow_debug: bool = False,
+    require_sept_ve_disable: bool = False,
+    require_zero_mrservicetd: bool = False,
+    reject_trailing_bytes: bool = False,
     expected_root_sha256: str = INTEL_SGX_ROOT_CA_SHA256,
     now: Optional[datetime.datetime] = None,
 ) -> IntelTdxVerificationResult:
@@ -607,10 +610,45 @@ def verify_tdx_quote(
     if not td_debug_ok:
         errors.append("TD_ATTRIBUTES.DEBUG bit is set (debuggable TD rejected)")
 
+    migratable = bool(q.tdattributes & (1 << 29))
+    mig_ok = (not migratable) or allow_debug
+    checks["td_migratable_disabled"] = mig_ok
+    if not mig_ok:
+        errors.append("TD_ATTRIBUTES.MIGRATABLE (bit 29) is set (migratable TD rejected)")
+
+    perfmon = bool(q.tdattributes & (1 << 63))
+    perfmon_ok = (not perfmon) or allow_debug
+    checks["td_perfmon_disabled"] = perfmon_ok
+    if not perfmon_ok:
+        errors.append("TD_ATTRIBUTES.PERFMON (bit 63) is set")
+
+    if require_sept_ve_disable:
+        sept_ok = q.sept_ve_disable or allow_debug
+        checks["sept_ve_disable_set"] = sept_ok
+        if not sept_ok:
+            errors.append("TD_ATTRIBUTES.SEPT_VE_DISABLE (bit 28) is not set")
+
     seam_ok = q.seamattributes == 0
     checks["seam_attributes_zero"] = seam_ok
     if not seam_ok:
         errors.append(f"Nonzero SEAMATTRIBUTES: 0x{q.seamattributes:016x}")
+
+    mrsignerseam_ok = q.mrsignerseam_hex == ("00" * 48)
+    checks["mrsignerseam_zero"] = mrsignerseam_ok
+    if not mrsignerseam_ok:
+        errors.append(f"Nonzero MRSIGNERSEAM: {q.mrsignerseam_hex[:16]}...")
+
+    if require_zero_mrservicetd and q.mrservicetd_hex is not None:
+        servtd_ok = q.mrservicetd_hex == ("00" * 48)
+        checks["mrservicetd_zero"] = servtd_ok
+        if not servtd_ok:
+            errors.append(f"Nonzero MRSERVICETD (service/migratable TD): {q.mrservicetd_hex[:16]}...")
+
+    if reject_trailing_bytes:
+        trailing_ok = q.trailing_bytes_len == 0
+        checks["no_trailing_bytes"] = trailing_ok
+        if not trailing_ok:
+            errors.append(f"Unexpected trailing bytes after TDX quote: {q.trailing_bytes_len} bytes")
 
     qe_debug_ok = not q.qe_debug
     checks["qe_debug_disabled"] = qe_debug_ok

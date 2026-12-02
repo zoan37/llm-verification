@@ -14,6 +14,7 @@ import datetime
 import json
 import os
 import secrets
+import urllib.parse
 import urllib.request
 from typing import Any, Dict, Mapping, Optional, Tuple
 
@@ -23,10 +24,12 @@ from cryptography.hazmat.primitives.hashes import SHA256
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
+from .tee import _NO_REDIRECT_OPENER
 from .xray import XrayReport, xray_attestation
 
 TESSERACT_E2E_VERSION = 1
 TESSERACT_E2E_INFO = b"tesseract-e2e-v1"
+_MAX_TESSERACT_STREAM_BYTES = 16 * 1024 * 1024
 
 
 def _b64e(raw: bytes) -> str:
@@ -109,8 +112,11 @@ def open_tesseract_e2e_chunk(
     if env.get("v") != TESSERACT_E2E_VERSION:
         raise ValueError("unsupported tesseract chunk envelope version")
     seq = int(env["seq"])
+    nonce = _b64d(str(env["nonce"]))
+    if len(nonce) != 12:
+        raise ValueError("invalid chunk nonce length")
     return AESGCM(rep_key).decrypt(
-        _b64d(str(env["nonce"])),
+        nonce,
         _b64d(str(env["ct"])),
         _e2e_chunk_aad(request_id, node_id, model_sha256, seq),
     )
@@ -158,13 +164,30 @@ def pick_tesseract_tee_node(
         )
     )
 
-    for node, _sha in candidates:
+    eff_now = now_utc if now_utc is not None else datetime.datetime.now(datetime.timezone.utc)
+    for node, matched_sha in candidates:
         if require_tee:
-            rep = xray_attestation(node, source=f"tesseract:{node.get('node_id')}", require_gpu_binding=require_gpu_binding, now_utc=now_utc)
+            rep = xray_attestation(
+                node,
+                source=f"tesseract:{node.get('node_id')}",
+                expected_model_sha256=matched_sha,
+                require_gpu_binding=require_gpu_binding,
+                now_utc=eff_now,
+            )
             if not rep.ok:
                 continue
             return node, rep
-        rep = xray_attestation(node, source=f"tesseract:{node.get('node_id')}", require_gpu_binding=require_gpu_binding, now_utc=now_utc) if node.get("tee_attestation") else None
+        rep = (
+            xray_attestation(
+                node,
+                source=f"tesseract:{node.get('node_id')}",
+                expected_model_sha256=matched_sha,
+                require_gpu_binding=require_gpu_binding,
+                now_utc=eff_now,
+            )
+            if node.get("tee_attestation")
+            else None
+        )
         return node, (rep if (rep and rep.ok) else None)
 
     raise ValueError(
@@ -209,12 +232,16 @@ class TesseractConfidentialTransport:
         self.last_xray: Optional[XrayReport] = None
 
     def _http_json(self, path: str, payload: Optional[dict] = None) -> dict:
+        full_url = self.coordinator_url + path
+        parsed = urllib.parse.urlsplit(full_url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError(f"unsupported coordinator URL scheme: {parsed.scheme!r}")
         data = None if payload is None else json.dumps(payload).encode("utf-8")
         headers = {"Authorization": f"Bearer {self.api_key}", "User-Agent": "llmverify-tesseract-bridge/1.0"}
         if data is not None:
             headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(self.coordinator_url + path, data=data, headers=headers, method="POST" if data else "GET")
-        with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+        req = urllib.request.Request(full_url, data=data, headers=headers, method="POST" if data else "GET")
+        with _NO_REDIRECT_OPENER.open(req, timeout=self.timeout_s) as resp:
             return json.loads(resp.read(4_000_000).decode("utf-8"))
 
     def _prepare_sealed_call(
@@ -277,17 +304,29 @@ class TesseractConfidentialTransport:
             "Accept": "text/event-stream",
             "User-Agent": "llmverify-tesseract-bridge/1.0",
         }
-        req = urllib.request.Request(
-            self.coordinator_url + "/v1/chat/completions", data=data, headers=headers, method="POST"
-        )
+        stream_url = self.coordinator_url + "/v1/chat/completions"
+        parsed_u = urllib.parse.urlsplit(stream_url)
+        if parsed_u.scheme not in ("http", "https") or not parsed_u.netloc:
+            return 502, [], {"error": {"type": "tesseract_invalid_url", "message": f"unsupported scheme {parsed_u.scheme!r}"}}
+        req = urllib.request.Request(stream_url, data=data, headers=headers, method="POST")
         frames: list[bytes] = []
         parts: list[str] = []
+        seen_nonces: set[bytes] = set()
         expected_seq = 0
+        total_bytes = 0
         last_meta: dict[str, Any] = {"id": f"chatcmpl-{req_id}", "model": call_body["model"]}
         final_verified: Optional[str] = None
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+            with _NO_REDIRECT_OPENER.open(req, timeout=self.timeout_s) as resp:
                 for raw_line in resp:
+                    total_bytes += len(raw_line)
+                    if total_bytes > _MAX_TESSERACT_STREAM_BYTES:
+                        return 502, [], {
+                            "error": {
+                                "type": "tesseract_e2e_stream_too_large",
+                                "message": "encrypted SSE stream exceeded maximum size limit",
+                            }
+                        }
                     line = raw_line.decode("utf-8", errors="replace").strip()
                     if not line.startswith("data:"):
                         continue
@@ -295,6 +334,8 @@ class TesseractConfidentialTransport:
                     if not payload or payload == "[DONE]":
                         continue
                     ev = json.loads(payload)
+                    if not isinstance(ev, Mapping):
+                        return 502, [], {"error": {"type": "tesseract_e2e_stream_error", "message": "non-object SSE event"}}
                     if ev.get("id"):
                         last_meta["id"] = ev["id"]
                     if ev.get("model"):
@@ -310,6 +351,15 @@ class TesseractConfidentialTransport:
                                     "message": f"out-of-order or missing E2EE chunk seq={seq} (expected {expected_seq})",
                                 }
                             }
+                        chk_nonce = _b64d(str(chk["nonce"]))
+                        if len(chk_nonce) != 12 or chk_nonce in seen_nonces:
+                            return 502, [], {
+                                "error": {
+                                    "type": "tesseract_e2e_nonce_reuse",
+                                    "message": "duplicate or invalid 12-byte chunk nonce",
+                                }
+                            }
+                        seen_nonces.add(chk_nonce)
                         expected_seq += 1
                         pt = open_tesseract_e2e_chunk(rep_key, chk, req_id, node["node_id"], model_sha).decode("utf-8")
                         parts.append(pt)
@@ -321,6 +371,15 @@ class TesseractConfidentialTransport:
                         }
                         frames.append(f"data: {json.dumps(out_chunk)}\n\n".encode("utf-8"))
                     elif isinstance(t.get("reply"), Mapping):
+                        rep_nonce = _b64d(str(t["reply"]["nonce"]))
+                        if len(rep_nonce) != 12 or rep_nonce in seen_nonces:
+                            return 502, [], {
+                                "error": {
+                                    "type": "tesseract_e2e_nonce_reuse",
+                                    "message": "duplicate or invalid 12-byte reply nonce",
+                                }
+                            }
+                        seen_nonces.add(rep_nonce)
                         trace = json.loads(
                             open_tesseract_e2e_reply(rep_key, t["reply"], req_id, node["node_id"], model_sha).decode("utf-8")
                         )
@@ -328,21 +387,27 @@ class TesseractConfidentialTransport:
         except Exception as exc:
             return 502, [], {"error": {"type": "tesseract_e2e_stream_error", "message": str(exc)}}
 
-        streamed_text = "".join(parts)
-        if final_verified is not None:
-            if not final_verified.startswith(streamed_text):
-                return 502, [], {
-                    "error": {
-                        "type": "tesseract_e2e_stream_mismatch",
-                        "message": "decrypted stream chunks do not match final signed E2EE reply",
-                    }
+        if final_verified is None:
+            return 502, [], {
+                "error": {
+                    "type": "tesseract_e2e_stream_truncated",
+                    "message": "encrypted SSE stream ended before final authenticated E2EE reply envelope",
                 }
-            tail = final_verified[len(streamed_text):]
-            if tail:
-                parts.append(tail)
-                frames.append(
-                    f"data: {json.dumps({'id': last_meta['id'], 'object': 'chat.completion.chunk', 'model': last_meta['model'], 'choices': [{'index': 0, 'delta': {'content': tail}, 'finish_reason': None}]})}\n\n".encode("utf-8")
-                )
+            }
+        streamed_text = "".join(parts)
+        if not final_verified.startswith(streamed_text):
+            return 502, [], {
+                "error": {
+                    "type": "tesseract_e2e_stream_mismatch",
+                    "message": "decrypted stream chunks do not match final signed E2EE reply",
+                }
+            }
+        tail = final_verified[len(streamed_text):]
+        if tail:
+            parts.append(tail)
+            frames.append(
+                f"data: {json.dumps({'id': last_meta['id'], 'object': 'chat.completion.chunk', 'model': last_meta['model'], 'choices': [{'index': 0, 'delta': {'content': tail}, 'finish_reason': None}]})}\n\n".encode("utf-8")
+            )
         full_text = "".join(parts)
         frames.append(
             f"data: {json.dumps({'id': last_meta['id'], 'object': 'chat.completion.chunk', 'model': last_meta['model'], 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n".encode("utf-8")

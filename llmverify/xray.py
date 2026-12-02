@@ -165,6 +165,7 @@ def xray_attestation(
     source: str = "input",
     expected_nonce: Optional[Union[bytes, str]] = None,
     expected_report_data: Optional[Union[bytes, str]] = None,
+    expected_model_sha256: Optional[str] = None,
     expected_pcrs: Optional[Mapping[int, str]] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
     allow_debug: bool = False,
@@ -211,8 +212,27 @@ def xray_attestation(
             else:
                 rep.errors.append("tesseract tee_attestation missing privacy_policy")
             models_list = obj.get("models") or []
-            primary_sha = str(models_list[0].get("model_sha256") or "") if (isinstance(models_list, list) and models_list and isinstance(models_list[0], Mapping)) else ""
+            primary_sha = (
+                str(expected_model_sha256)
+                if expected_model_sha256
+                else (
+                    str(models_list[0].get("model_sha256") or "")
+                    if (isinstance(models_list, list) and models_list and isinstance(models_list[0], Mapping))
+                    else ""
+                )
+            )
             ch_nonce = str(inner.get("challenge_nonce") or "").strip().lower().removeprefix("0x")
+            if expected_nonce is not None:
+                exp_n_hex = (
+                    expected_nonce.hex()
+                    if isinstance(expected_nonce, (bytes, bytearray))
+                    else str(expected_nonce).strip().lower().removeprefix("0x")
+                )
+                if ch_nonce != exp_n_hex:
+                    rep.errors.append(
+                        f"tesseract challenge_nonce mismatch: got {ch_nonce[:16]!r}, expected {exp_n_hex[:16]!r}"
+                    )
+                    return rep
             try:
                 addr_b = bytes.fromhex(str(obj["address"]).strip().lower().removeprefix("0x"))
                 enc_b = base64.b64decode(str(obj["enc_pubkey"]).strip(), validate=True)
@@ -240,7 +260,11 @@ def xray_attestation(
                 snp_errs = list(v.problems)
                 got_rd = v.report_data.hex().lower() if isinstance(v.report_data, bytes) else ""
                 if expected_report_data is not None:
-                    exp_rd = expected_report_data.strip().lower().removeprefix("0x")
+                    exp_rd = (
+                        expected_report_data.hex().lower()
+                        if isinstance(expected_report_data, (bytes, bytearray))
+                        else str(expected_report_data).strip().lower().removeprefix("0x")
+                    )
                     if got_rd != exp_rd:
                         snp_errs.append(
                             f"AMD SEV-SNP report_data mismatch: got {got_rd[:16]}..., expected {exp_rd[:16]}..."
@@ -285,9 +309,19 @@ def xray_attestation(
                     snp_errs.append("AMD SEV-SNP policy has MIGRATE_MA=1")
                 if parsed_snp.smt_allowed and not allow_debug:
                     snp_errs.append("AMD SEV-SNP policy has SMT=1")
+                if getattr(parsed_snp, "cxl_allowed", False):
+                    snp_errs.append("AMD SEV-SNP policy has CXL_ALLOW=1")
+                if getattr(parsed_snp, "platform_smt_en", False) and not allow_debug:
+                    snp_errs.append("AMD SEV-SNP platform_info has SMT_EN=1")
+                if not getattr(parsed_snp, "reserved_must_be_1", True):
+                    snp_errs.append("AMD SEV-SNP policy missing reserved_must_be_1 (bit 17)")
                 got_rd = parsed_snp.report_data.hex().lower()
                 if expected_report_data is not None:
-                    exp_rd = expected_report_data.strip().lower().removeprefix("0x")
+                    exp_rd = (
+                        expected_report_data.hex().lower()
+                        if isinstance(expected_report_data, (bytes, bytearray))
+                        else str(expected_report_data).strip().lower().removeprefix("0x")
+                    )
                     if got_rd != exp_rd:
                         snp_errs.append(
                             f"AMD SEV-SNP report_data mismatch: got {got_rd[:16]}..., expected {exp_rd[:16]}..."
@@ -445,6 +479,7 @@ def xray_attestation(
             )
 
         # 1d. AWS Nitro COSE_Sign1 wrapper
+        nitro_now_ms = int(now_utc.timestamp() * 1000) if now_utc is not None else None
         for k in ("attestation_document", "attestation_doc", "document", "cose"):
             if isinstance(obj.get(k), str) and obj[k].strip():
                 rep.detected_roots.append("aws_nitro")
@@ -454,6 +489,7 @@ def xray_attestation(
                     expected_pcrs=expected_pcrs,
                     expected_user_data=expected_report_data,
                     allow_debug=allow_debug,
+                    now_ms=nitro_now_ms,
                 )
                 nitro_meas = {
                     f"pcr{i}": nr.pcrs[i]
@@ -484,7 +520,13 @@ def xray_attestation(
             return rep
         # Cross-root CPU<->GPU binding audit (detects GPU-splice / replay attacks)
         cpu_checks = [c for c in rep.checks if c.silicon in ("intel_tdx", "amd_sev_snp")]
+        cpu_tee_roots = [c for c in rep.checks if c.silicon in ("intel_tdx", "amd_sev_snp", "aws_nitro")]
         gpu_checks = [c for c in rep.checks if c.silicon == "nvidia_gpu"]
+        if expected_report_data is not None and not cpu_tee_roots:
+            rep.errors.append(
+                "CPU TEE root (intel_tdx, amd_sev_snp, or aws_nitro) required to verify expected_report_data "
+                "(standalone nvidia_gpu cannot bind node identity/enc_pubkey)"
+            )
         if expected_nonce is not None and cpu_checks and not gpu_checks and expected_report_data is None:
             exp_n_hex = expected_nonce.hex() if isinstance(expected_nonce, bytes) else str(expected_nonce).strip().removeprefix("0x")
             cpu_rd = cpu_checks[0].measurements.get("report_data", "")
@@ -548,6 +590,7 @@ def xray_attestation(
             expected_pcrs=expected_pcrs,
             expected_user_data=expected_report_data,
             allow_debug=allow_debug,
+            now_ms=int(now_utc.timestamp() * 1000) if now_utc is not None else None,
         )
         nitro_meas = {f"pcr{i}": nr.pcrs[i] for i in (0, 1, 2) if i in nr.pcrs}
         if nr.user_data_hex:
@@ -608,6 +651,9 @@ def xray_url(
     challenge nonce, appends it as a query parameter, and enforces that the returned
     hardware attestation commits to that exact nonce (defeating stale/replayed quotes).
     """
+    parts0 = urllib.parse.urlsplit(url)
+    if parts0.scheme not in ("http", "https") or not parts0.netloc:
+        return XrayReport(ok=False, source=url, errors=[f"unsupported URL scheme: {parts0.scheme!r}"])
     fetch_url = url
     eff_nonce = expected_nonce
     if fresh_nonce_param:
@@ -619,9 +665,11 @@ def xray_url(
         fetch_url = urllib.parse.urlunsplit(
             (parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(q), parts.fragment)
         )
+    from .tee import _NO_REDIRECT_OPENER
+
     req = urllib.request.Request(fetch_url, headers={"User-Agent": "llmverify-xray/1.0"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
             body = resp.read(2_000_000)
     except Exception as e:
         return XrayReport(ok=False, source=fetch_url, errors=[f"HTTP fetch failed: {e}"])
@@ -633,4 +681,5 @@ def xray_url(
         expected_nonce=eff_nonce,
         expected_report_data=expected_report_data,
         rim_xmls=rim_xmls,
+        now_utc=datetime.datetime.now(datetime.timezone.utc),
     )

@@ -22,15 +22,34 @@ import random
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from .audit import Ledger
 from .blackbox import ChatFormat
 from .guard import DEFAULT_ACTION_RE, RiskPolicy
 from .metrics import TokenScore
+from .tee import _NO_REDIRECT_OPENER
 from .xray import XrayReport, xray_attestation, xray_url
+
+_MAX_PROXY_REQ_BYTES = 16 * 1024 * 1024
+_MAX_PROXY_RESP_BYTES = 32 * 1024 * 1024
+
+
+def _get_header_ci(headers: Mapping[str, str], name: str) -> Optional[str]:
+    low = name.lower()
+    for k, v in headers.items():
+        if k.lower() == low:
+            return v
+    return None
+
+
+def _validate_http_url(url: str) -> None:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"unsupported upstream URL scheme: {parsed.scheme!r}")
 
 
 def _extract_reply_text_and_tools(resp: Dict[str, Any]) -> Tuple[str, bool]:
@@ -292,16 +311,20 @@ class VerifyProxyEngine:
         if self.upstream_transport is not None:
             return self.upstream_transport(path, body, headers)
         url = f"{self.upstream_base}{path}"
+        _validate_http_url(url)
         fwd_headers = {"Content-Type": "application/json"}
-        auth = headers.get("Authorization") or (f"Bearer {self.api_key}" if self.api_key else None)
+        auth = _get_header_ci(headers, "Authorization") or (f"Bearer {self.api_key}" if self.api_key else None)
         if auth:
             fwd_headers["Authorization"] = auth
         req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=fwd_headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=180) as resp:
-                return resp.status, json.loads(resp.read().decode("utf-8"))
+            with _NO_REDIRECT_OPENER.open(req, timeout=180) as resp:
+                raw = resp.read(_MAX_PROXY_RESP_BYTES + 1)
+                if len(raw) > _MAX_PROXY_RESP_BYTES:
+                    return 502, {"error": {"message": "upstream response exceeded maximum size limit"}}
+                return resp.status, json.loads(raw.decode("utf-8"))
         except urllib.error.HTTPError as e:
-            raw = e.read().decode("utf-8", errors="replace")
+            raw = e.read(_MAX_PROXY_RESP_BYTES).decode("utf-8", errors="replace")
             try:
                 return e.code, json.loads(raw)
             except Exception:
@@ -377,52 +400,98 @@ class VerifyProxyEngine:
             return st, frames, resp
 
         url = f"{self.upstream_base}{path}"
+        _validate_http_url(url)
         fwd_headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
-        auth = headers.get("Authorization") or (f"Bearer {self.api_key}" if self.api_key else None)
+        auth = _get_header_ci(headers, "Authorization") or (f"Bearer {self.api_key}" if self.api_key else None)
         if auth:
             fwd_headers["Authorization"] = auth
         req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=fwd_headers, method="POST")
         frames: List[bytes] = []
         content_parts: List[str] = []
         tool_calls_by_idx: Dict[int, Dict[str, Any]] = {}
+        function_call_acc: Dict[str, str] = {"name": "", "arguments": ""}
+        has_function_call = False
         last_meta: Dict[str, Any] = {"id": "chatcmpl-proxy", "model": body.get("model", "")}
-        try:
-            with urllib.request.urlopen(req, timeout=180) as resp:
-                status = resp.status
-                for raw_line in resp:
-                    frames.append(raw_line)
-                    line = raw_line.decode("utf-8", errors="replace").strip()
-                    if not line.startswith("data:"):
+        total_bytes = 0
+
+        def _consume_sse_event(data_lines: List[str]) -> Optional[Tuple[int, List[bytes], Dict[str, Any]]]:
+            nonlocal has_function_call
+            if not data_lines:
+                return None
+            payload = "\n".join(data_lines).strip()
+            if not payload or payload == "[DONE]":
+                frames.append(b"data: [DONE]\n\n" if payload == "[DONE]" else b"")
+                return None
+            try:
+                ev = json.loads(payload)
+            except Exception:
+                return (502, [], {"error": {"type": "llmverify_malformed_sse", "message": "malformed upstream SSE data event (fail-closed)"}})
+            if not isinstance(ev, dict):
+                return (502, [], {"error": {"type": "llmverify_malformed_sse", "message": "non-object upstream SSE event (fail-closed)"}})
+            # Re-emit canonical single-line SSE frame strictly from the inspected JSON object
+            frames.append(f"data: {json.dumps(ev)}\n\n".encode("utf-8"))
+            if ev.get("id"):
+                last_meta["id"] = ev["id"]
+            if ev.get("model"):
+                last_meta["model"] = ev["model"]
+            for ch in ev.get("choices") or []:
+                if not isinstance(ch, dict):
+                    continue
+                delta = ch.get("delta") or {}
+                if not isinstance(delta, dict):
+                    continue
+                if delta.get("content"):
+                    content_parts.append(str(delta["content"]))
+                if isinstance(delta.get("function_call"), dict):
+                    has_function_call = True
+                    fc = delta["function_call"]
+                    if fc.get("name"):
+                        function_call_acc["name"] += str(fc["name"])
+                    if fc.get("arguments"):
+                        function_call_acc["arguments"] += str(fc["arguments"])
+                for tc in delta.get("tool_calls") or []:
+                    if not isinstance(tc, dict):
                         continue
-                    payload = line[5:].strip()
-                    if not payload or payload == "[DONE]":
-                        continue
-                    try:
-                        ev = json.loads(payload)
-                    except Exception:
-                        continue
-                    if ev.get("id"):
-                        last_meta["id"] = ev["id"]
-                    if ev.get("model"):
-                        last_meta["model"] = ev["model"]
-                    ch = (ev.get("choices") or [{}])[0]
-                    delta = ch.get("delta") or {}
-                    if delta.get("content"):
-                        content_parts.append(str(delta["content"]))
-                    for tc in delta.get("tool_calls") or []:
-                        idx = int(tc.get("index", 0))
-                        entry = tool_calls_by_idx.setdefault(
-                            idx, {"id": tc.get("id", ""), "type": "function", "function": {"name": "", "arguments": ""}}
-                        )
-                        if tc.get("id"):
-                            entry["id"] = tc["id"]
-                        fn = tc.get("function") or {}
+                    idx = int(tc.get("index", 0))
+                    entry = tool_calls_by_idx.setdefault(
+                        idx, {"id": tc.get("id", ""), "type": "function", "function": {"name": "", "arguments": ""}}
+                    )
+                    if tc.get("id"):
+                        entry["id"] = tc["id"]
+                    fn = tc.get("function") or {}
+                    if isinstance(fn, dict):
                         if fn.get("name"):
                             entry["function"]["name"] += str(fn["name"])
                         if fn.get("arguments"):
                             entry["function"]["arguments"] += str(fn["arguments"])
+            return None
+
+        try:
+            with _NO_REDIRECT_OPENER.open(req, timeout=180) as resp:
+                status = resp.status
+                cur_data_lines: List[str] = []
+                for raw_line in resp:
+                    total_bytes += len(raw_line)
+                    if total_bytes > _MAX_PROXY_RESP_BYTES:
+                        return 502, [], {"error": {"type": "llmverify_stream_too_large", "message": "upstream SSE stream exceeded maximum size limit"}}
+                    line = raw_line.decode("utf-8", errors="replace").rstrip("\r\n")
+                    if line == "":
+                        err = _consume_sse_event(cur_data_lines)
+                        cur_data_lines = []
+                        if err is not None:
+                            return err
+                        continue
+                    if line.startswith("data:"):
+                        val = line[5:]
+                        if val.startswith(" "):
+                            val = val[1:]
+                        cur_data_lines.append(val)
+                if cur_data_lines:
+                    err = _consume_sse_event(cur_data_lines)
+                    if err is not None:
+                        return err
         except urllib.error.HTTPError as e:
-            raw = e.read().decode("utf-8", errors="replace")
+            raw = e.read(_MAX_PROXY_RESP_BYTES).decode("utf-8", errors="replace")
             try:
                 return e.code, [], json.loads(raw)
             except Exception:
@@ -431,6 +500,8 @@ class VerifyProxyEngine:
         assembled_msg: Dict[str, Any] = {"role": "assistant", "content": "".join(content_parts)}
         if tool_calls_by_idx:
             assembled_msg["tool_calls"] = [tool_calls_by_idx[i] for i in sorted(tool_calls_by_idx)]
+        if has_function_call:
+            assembled_msg["function_call"] = function_call_acc
         assembled = {
             **last_meta,
             "choices": [{"index": 0, "message": assembled_msg, "finish_reason": "stop"}],
@@ -748,7 +819,14 @@ def make_proxy_server(engine: VerifyProxyEngine, host: str = "127.0.0.1", port: 
             if self.path not in ("/v1/chat/completions", "/chat/completions"):
                 self._send_json(404, {"error": {"message": f"unsupported route {self.path}"}})
                 return
-            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                self._send_json(400, {"error": {"message": "invalid Content-Length"}})
+                return
+            if length < 0 or length > _MAX_PROXY_REQ_BYTES:
+                self._send_json(413, {"error": {"message": "request body exceeds maximum allowed size"}})
+                return
             raw = self.rfile.read(length) if length > 0 else b"{}"
             try:
                 body = json.loads(raw.decode("utf-8"))
