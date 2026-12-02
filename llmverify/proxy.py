@@ -97,6 +97,7 @@ class VerifyProxyEngine:
         tee_nonce_param: Optional[str] = None,
         tee_rim_xmls: Optional[Sequence[bytes]] = None,
         tee_ttl_s: float = 300.0,
+        tee_e2ee_client: Optional[Any] = None,
     ):
         self.upstream_base = upstream_base.rstrip("/")
         self.referee = referee
@@ -110,6 +111,7 @@ class VerifyProxyEngine:
         self.upstream_transport = upstream_transport
         self.tee_attestation_url = tee_attestation_url
         self.tee_attestation_provider = tee_attestation_provider
+        self.tee_e2ee_client = tee_e2ee_client
         self.require_tee = bool(require_tee or tee_attestation_url or tee_attestation_provider)
         self.require_gpu_binding = bool(require_gpu_binding)
         self.tee_expected_report_data = tee_expected_report_data
@@ -133,6 +135,7 @@ class VerifyProxyEngine:
             "verified_allowed": 0,
             "verified_blocked": 0,
             "tee_blocked": 0,
+            "tee_e2ee_requests": 0,
             "background_audited": 0,
             "upstream_errors": 0,
         }
@@ -205,6 +208,67 @@ class VerifyProxyEngine:
         if has_tools:
             return True
         return bool(DEFAULT_ACTION_RE.search(text or ""))
+
+    def _forward_tee_e2ee(self, body: Dict[str, Any]) -> Tuple[int, Dict[str, Any], Dict[str, str]]:
+        """Tunnel a standard OpenAI chat request through a zero-KMS E2EE `TeeClient` enclave."""
+        from .sampling import SamplingSpec
+
+        messages = body.get("messages") or []
+        prompt_text = _render_messages(messages, self.chat_format)
+        prompt_ids = self.referee.tokenize(prompt_text, special=True)
+        temp = float(body.get("temperature") or 0.0)
+        spec = SamplingSpec(
+            mode="gumbel" if temp > 0 else "greedy",
+            temperature=temp if temp > 0 else 0.0,
+            seed=int(body.get("seed") or 0),
+        )
+        max_tokens = int(body.get("max_tokens") or body.get("max_completion_tokens") or 64)
+        try:
+            res = self.tee_e2ee_client.chat_completion(prompt_ids, spec=spec, max_tokens=max_tokens)
+        except Exception as exc:
+            with self._lock:
+                self.stats["tee_blocked"] += 1
+            return 503, {
+                "error": {
+                    "type": "llmverify_tee_e2ee_failed",
+                    "message": f"Zero-KMS E2EE TEE tunnel failed: {exc}",
+                }
+            }, {"X-LLMVerify-Status": "TEE_BLOCKED", "X-LLMVerify-TEE-Status": "FAIL", "X-LLMVerify-E2EE": "ChaCha20-Poly1305"}
+
+        att = res["attestation"]
+        rec = res["receipt"]
+        with self._lock:
+            self.stats["tee_e2ee_requests"] += 1
+        resp = {
+            "id": f"chatcmpl-tee-{rec.created}",
+            "object": "chat.completion",
+            "created": int(rec.created),
+            "model": att.model_name or str(body.get("model") or "tee-enclave"),
+            "choices": [{
+                "index": 0,
+                "message": {"role": "assistant", "content": res["text"]},
+                "finish_reason": "stop",
+            }],
+            "usage": {
+                "prompt_tokens": len(prompt_ids),
+                "completion_tokens": len(res["trace"].tokens),
+                "total_tokens": len(prompt_ids) + len(res["trace"].tokens),
+            },
+            "llmverify_tee": {
+                "e2ee": "X25519+ChaCha20-Poly1305",
+                "tee_type": att.tee_type,
+                "hardware_attested": att.hardware_attested,
+                "model_sha256": att.model_sha256,
+                "receipt_verified": bool(res["receipt_check"].ok),
+            },
+        }
+        extra_hdrs = {
+            "X-LLMVerify-E2EE": "ChaCha20-Poly1305",
+            "X-LLMVerify-Receipt-Sig": "VERIFIED",
+            "X-LLMVerify-TEE-Status": "PASS",
+            "X-LLMVerify-TEE-Type": str(att.tee_type),
+        }
+        return 200, resp, extra_hdrs
 
     def _forward_upstream(self, path: str, body: Dict[str, Any], headers: Dict[str, str]) -> Tuple[int, Dict[str, Any]]:
         if self.upstream_transport is not None:
@@ -495,11 +559,17 @@ class VerifyProxyEngine:
                 }
             }, {"X-LLMVerify-Status": "TEE_BLOCKED", **self._tee_headers(tee_rep)}
 
-        status, resp = self._forward_upstream("/chat/completions", body, hdrs)
-        if status >= 400:
-            with self._lock:
-                self.stats["upstream_errors"] += 1
-            return status, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR", **self._tee_headers(tee_rep)}
+        e2ee_hdrs: Dict[str, str] = {}
+        if self.tee_e2ee_client is not None:
+            status, resp, e2ee_hdrs = self._forward_tee_e2ee(body)
+            if status >= 400:
+                return status, resp, e2ee_hdrs
+        else:
+            status, resp = self._forward_upstream("/chat/completions", body, hdrs)
+            if status >= 400:
+                with self._lock:
+                    self.stats["upstream_errors"] += 1
+                return status, resp, {"X-LLMVerify-Status": "UPSTREAM_ERROR", **self._tee_headers(tee_rep)}
 
         reply_text, has_tools = _extract_reply_text_and_tools(resp)
         messages = body.get("messages") or []
@@ -523,7 +593,7 @@ class VerifyProxyEngine:
                 "ts": round(time.time(), 2), "mode": "deferred", "action": "ALLOWED",
                 "value_at_risk_usd": var_usd, "has_tools": has_tools,
             })
-            return status, resp, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0", **self._tee_headers(tee_rep)}
+            return status, resp, {"X-LLMVerify-Status": "DEFERRED", "X-LLMVerify-Latency-Ms": "0.0", **self._tee_headers(tee_rep), **e2ee_hdrs}
 
         audit = self._score_reply(messages, reply_text)
         with self._lock:
@@ -570,13 +640,15 @@ class VerifyProxyEngine:
             "X-LLMVerify-Max-Regret": f"{audit['max_regret']:.4f}",
             "X-LLMVerify-Latency-Ms": f"{audit['latency_ms']:.1f}",
             **self._tee_headers(tee_rep),
+            **e2ee_hdrs,
         }
 
     def status_snapshot(self) -> Dict[str, Any]:
         with self._lock:
             v = self.ledger.verdict()
             tee_snap = {
-                "enabled": self.require_tee,
+                "enabled": self.require_tee or (self.tee_e2ee_client is not None),
+                "e2ee_tunnel": self.tee_e2ee_client is not None,
                 "require_gpu_binding": self.require_gpu_binding,
                 "attestation_url": self.tee_attestation_url,
                 "checked_at": round(self._tee_checked_at, 2) if self._tee_checked_at else None,

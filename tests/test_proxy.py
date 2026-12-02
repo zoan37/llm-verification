@@ -233,3 +233,68 @@ def test_proxy_pre_forward_tee_xray_gate_blocks_debug_and_gpu_splice():
     assert code_sp == 503
     assert hdrs_sp["X-LLMVerify-TEE-GPU-Bound"] == "false"
     assert forwarded["count"] == 1  # still 1 — never forwarded to spliced GPU host!
+
+
+def test_proxy_zero_kms_tee_e2ee_tunnel_end_to_end():
+    """Spin up a real TeeEnclaveServer + TeeVerifyingClient behind VerifyProxyEngine and verify E2EE + VBA."""
+    from llmverify.provider import VerifiableProvider
+    from llmverify.tee import EnclaveIdentity, TeeEnclaveServer, TeeVerifyingClient
+
+    eng_lm = ToyLM(vocab=128)
+    model_sha = "ab" * 32
+    ident = EnclaveIdentity(
+        {"name": "toy-enclave"},
+        model_sha,
+        eos_ids=list(eng_lm.eos_ids),
+        n_vocab=eng_lm.vocab,
+        allow_unattested_dev=True,
+    )
+    enclave = TeeEnclaveServer(VerifiableProvider(eng_lm, ident.signer, ident.model_info), ident).start_background()
+    try:
+        client = TeeVerifyingClient(
+            enclave.base_url,
+            expected_model_sha256=model_sha,
+            allow_unattested_dev=True,
+        )
+        from llmverify.blackbox import ChatFormat
+        fmt = ChatFormat(kind="jinja", template="{{ messages[-1].content }}")
+        proxy = VerifyProxyEngine(
+            enclave.base_url,
+            ToyLM(vocab=128),  # honest local referee with same ToyLM weights
+            chat_format=fmt,
+            tee_e2ee_client=client,
+            always_verify=True,
+        )
+        code, resp, hdrs = proxy.handle_chat({
+            "model": "toy-enclave",
+            "max_tokens": 12,
+            "temperature": 0.0,
+            "messages": [{"role": "user", "content": "5 12 23"}],
+        })
+        assert code == 200, resp
+        assert hdrs["X-LLMVerify-E2EE"] == "ChaCha20-Poly1305"
+        assert hdrs["X-LLMVerify-Receipt-Sig"] == "VERIFIED"
+        assert hdrs["X-LLMVerify-TEE-Status"] == "PASS"
+        assert hdrs["X-LLMVerify-Status"] == "VERIFIED"
+        assert resp["llmverify_tee"]["receipt_verified"] is True
+        assert resp["llmverify_tee"]["model_sha256"] == model_sha
+        snap = proxy.status_snapshot()
+        assert snap["tee"]["e2ee_tunnel"] is True
+        assert snap["stats"]["tee_e2ee_requests"] == 1
+
+        # Wrong pinned model SHA-256 -> fails closed with HTTP 503 BEFORE sealing prompt!
+        bad_client = TeeVerifyingClient(
+            enclave.base_url,
+            expected_model_sha256="ff" * 32,
+            allow_unattested_dev=True,
+        )
+        bad_proxy = VerifyProxyEngine(enclave.base_url, ToyLM(vocab=128), chat_format=fmt, tee_e2ee_client=bad_client)
+        code_bad, resp_bad, hdrs_bad = bad_proxy.handle_chat({
+            "model": "toy-enclave",
+            "messages": [{"role": "user", "content": "5 12 23"}],
+        })
+        assert code_bad == 503
+        assert hdrs_bad["X-LLMVerify-Status"] == "TEE_BLOCKED"
+        assert resp_bad["error"]["type"] == "llmverify_tee_e2ee_failed"
+    finally:
+        enclave.close()

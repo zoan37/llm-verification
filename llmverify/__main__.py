@@ -262,6 +262,13 @@ def cmd_proxy(a):
         always_verify_action_patterns=not a.value_only,
     )
     tee_rims = [Path(p).read_bytes() for p in (getattr(a, "tee_rim", None) or [])]
+    e2ee_client = None
+    if getattr(a, "tee_e2ee", False):
+        from .tee import TeeVerifyingClient
+        e2ee_client = TeeVerifyingClient(
+            a.upstream.rstrip("/").removesuffix("/v1"),
+            expected_model_sha256=getattr(a, "tee_model_sha256", None),
+        )
     eng = VerifyProxyEngine(
         a.upstream,
         ref,
@@ -278,6 +285,7 @@ def cmd_proxy(a):
         tee_nonce_param=getattr(a, "tee_nonce_param", None),
         tee_rim_xmls=tee_rims or None,
         tee_ttl_s=float(getattr(a, "tee_ttl", 300.0)),
+        tee_e2ee_client=e2ee_client,
     )
     srv = make_proxy_server(eng, host=a.host, port=a.port)
     print(
@@ -537,6 +545,9 @@ def main():
     px.add_argument("--tee-nonce-param", help="query param name for fresh 32B challenge nonce (e.g. 'nonce') to defeat quote replay")
     px.add_argument("--tee-rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
     px.add_argument("--tee-ttl", type=float, default=300.0, help="seconds to cache a passing TEE X-Ray result")
+    px.add_argument("--tee-e2ee", action="store_true",
+                    help="tunnel OpenAI requests over X25519+ChaCha20-Poly1305 E2EE to a zero-KMS llmverify TEE enclave")
+    px.add_argument("--tee-model-sha256", help="with --tee-e2ee: pin expected GGUF model SHA-256 in hardware report_data")
     px.add_argument("--template-kwargs", default="{}")
     px.set_defaults(fn=cmd_proxy)
     au = sub.add_parser("audit")
