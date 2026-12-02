@@ -342,3 +342,98 @@ def render_demo_html(
   </table>
 </div></body></html>
 """
+
+
+def render_xray_html(report: Any) -> str:
+    """Render a standalone dark-mode Hardware X-Ray Passport HTML from an `XrayReport`."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    d = report.to_dict() if hasattr(report, "to_dict") else dict(report)
+    ok = bool(d.get("ok"))
+    roots = d.get("detected_roots") or []
+    gpu_bound = d.get("gpu_cpu_bound")
+    bind_text = "N/A (single root)" if gpu_bound is None else ("BOUND" if gpu_bound else "UNBOUND (GPU-splice risk)")
+    bind_cls = "muted" if gpu_bound is None else ("ok" if gpu_bound else "warn")
+
+    rows = []
+    for chk in d.get("checks") or []:
+        c_ok = bool(chk.get("ok"))
+        meas_html = "<br>".join(
+            f"<code>{_esc(k)}={_esc(v if len(str(v)) <= 44 else str(v)[:20] + '...' + str(v)[-12:])}</code>"
+            for k, v in (chk.get("measurements") or {}).items()
+        ) or '<span class="muted">—</span>'
+        errs_html = "<br>".join(f'<span style="color:#fca5a5">{_esc(e)}</span>' for e in (chk.get("errors") or []))
+        rows.append(
+            f"<tr><td><strong>{_esc(chk.get('silicon'))}</strong></td>"
+            f'<td><span class="pill {"ok" if c_ok else "bad"}">{"PASS" if c_ok else "FAIL"}</span></td>'
+            f"<td>{_esc(chk.get('summary'))}{('<br>' + errs_html) if errs_html else ''}</td>"
+            f"<td style=\"font-size:12px\">{meas_html}</td></tr>"
+        )
+    alerts = []
+    for w in d.get("warnings") or []:
+        alerts.append(f'<div class="card" style="border-color:#92400e;margin-top:12px"><span class="pill warn">WARNING</span> {_esc(w)}</div>')
+    for e in d.get("errors") or []:
+        alerts.append(f'<div class="card" style="border-color:#7f1d1d;margin-top:12px"><span class="pill bad">ERROR</span> {_esc(e)}</div>')
+
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>llmverify Confidential AI Hardware X-Ray Passport</title><style>{_CSS}</style></head>
+<body><div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>Confidential AI Hardware X-Ray Passport</h1>
+      <div class="sub">Source: {_esc(d.get("source") or "input")} · Zero-oracle offline cryptographic check · {_esc(now)}</div>
+    </div>
+    <div><span class="pill {"ok" if ok else "bad"}">{"HARDWARE VERIFIED" if ok else "FAIL-CLOSED REJECTED"}</span></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="k">Detected Silicon Roots</div><div class="v">{len(roots)}</div><div class="ci">{_esc(", ".join(roots) or "none")}</div></div>
+    <div class="card"><div class="k">CPU↔GPU Splice Binding</div><div class="v" style="font-size:18px"><span class="pill {bind_cls}">{_esc(bind_text)}</span></div><div class="ci">Cross-root nonce commitment</div></div>
+    <div class="card"><div class="k">Errors / Warnings</div><div class="v">{len(d.get("errors") or [])} / {len(d.get("warnings") or [])}</div><div class="ci">Zero external attestation oracles</div></div>
+  </div>
+  {"".join(alerts)}
+  <h2>Silicon Verification Breakdown</h2>
+  <table>
+    <thead><tr><th>Silicon Root</th><th>Status</th><th>Summary & Diagnostics</th><th>Pinned Measurements</th></tr></thead>
+    <tbody>{"".join(rows) or '<tr><td colspan="4" class="muted">No silicon roots detected.</td></tr>'}</tbody>
+  </table>
+</div></body></html>
+"""
+
+
+def render_gauntlet_html(report: Any) -> str:
+    """Render a standalone dark-mode HTML scorecard for the 28-Vector TEE Verifier Gauntlet."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    d = report.to_dict() if hasattr(report, "to_dict") else dict(report)
+    passed = int(d.get("passed") or 0)
+    total = int(d.get("total") or 0)
+    ok = bool(d.get("ok"))
+    rows = []
+    for r in d.get("results") or []:
+        p = bool(r.get("passed"))
+        exp = "ACCEPT" if r.get("expect_ok") else "REJECT"
+        act = "ACCEPT" if r.get("actual_ok") else "REJECT"
+        rows.append(
+            f"<tr><td><code>{_esc(r.get('vector_id'))}</code></td>"
+            f"<td>{_esc(r.get('silicon'))}</td>"
+            f"<td>{_esc(r.get('title'))}</td>"
+            f"<td class=\"muted\">{_esc(r.get('inspired_by'))}</td>"
+            f"<td>{_esc(exp)} / {_esc(act)}</td>"
+            f'<td><span class="pill {"ok" if p else "bad"}">{"PASS" if p else "FAIL"}</span></td></tr>'
+        )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>llmverify {total}-Vector TEE Verifier Gauntlet</title><style>{_CSS}</style></head>
+<body><div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>{total}-Vector TEE Verifier Gauntlet</h1>
+      <div class="sub">All 4 Silicon Roots (TDX, Nitro, NVIDIA GPU SPDM/RIM, SEV-SNP) + Cross-Root Splice & 4-Engine Privacy Gates · {_esc(now)}</div>
+    </div>
+    <div><span class="pill {"ok" if ok else "bad"}">{passed}/{total} VECTORS PASSED</span></div>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Category</th><th>Adversarial / Baseline Vector</th><th>Real-World Audit Basis</th><th>Expected / Actual</th><th>Result</th></tr></thead>
+    <tbody>{"".join(rows)}</tbody>
+  </table>
+</div></body></html>
+"""

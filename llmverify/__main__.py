@@ -275,6 +275,7 @@ def cmd_proxy(a):
         tee_attestation_url=getattr(a, "tee_attestation_url", None),
         require_gpu_binding=bool(getattr(a, "require_gpu_binding", False)),
         tee_expected_report_data=getattr(a, "tee_expected_report_data", None),
+        tee_nonce_param=getattr(a, "tee_nonce_param", None),
         tee_rim_xmls=tee_rims or None,
         tee_ttl_s=float(getattr(a, "tee_ttl", 300.0)),
     )
@@ -426,6 +427,7 @@ def cmd_xray(a):
             allow_debug=a.allow_debug,
             require_gpu_binding=a.require_gpu_binding,
             expected_nonce=a.expected_nonce,
+            fresh_nonce_param=getattr(a, "fresh_nonce_param", None),
             expected_report_data=a.expected_report_data,
             rim_xmls=rim_xmls or None,
         )
@@ -440,20 +442,30 @@ def cmd_xray(a):
             expected_report_data=a.expected_report_data,
             rim_xmls=rim_xmls or None,
         )
+    if getattr(a, "html", None):
+        from .html_report import render_xray_html
+        Path(a.html).write_text(render_xray_html(rep), encoding="utf-8")
     if a.json:
         print(json.dumps(rep.to_dict(), indent=2))
     else:
         print(rep.format_passport())
+        if getattr(a, "html", None):
+            print(f"Wrote interactive Hardware X-Ray Passport -> {a.html}")
     sys.exit(0 if rep.ok else 1)
 
 
 def cmd_gauntlet(a):
     from .gauntlet import run_gauntlet
     rep = run_gauntlet(Path(a.fixtures) if a.fixtures else None)
+    if getattr(a, "html", None):
+        from .html_report import render_gauntlet_html
+        Path(a.html).write_text(render_gauntlet_html(rep), encoding="utf-8")
     if a.json:
         print(json.dumps(rep.to_dict(), indent=2))
     else:
         print(rep.summary())
+        if getattr(a, "html", None):
+            print(f"Wrote interactive Gauntlet Scorecard -> {a.html}")
     sys.exit(0 if rep.ok else 1)
 
 
@@ -515,6 +527,7 @@ def main():
     px.add_argument("--require-gpu-binding", action="store_true",
                     help="fail closed (HTTP 503) if dual CPU+GPU upstream fails CPU<->GPU nonce binding")
     px.add_argument("--tee-expected-report-data", help="expected 64-byte hex CPU TEE report_data pin")
+    px.add_argument("--tee-nonce-param", help="query param name for fresh 32B challenge nonce (e.g. 'nonce') to defeat quote replay")
     px.add_argument("--tee-rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
     px.add_argument("--tee-ttl", type=float, default=300.0, help="seconds to cache a passing TEE X-Ray result")
     px.add_argument("--template-kwargs", default="{}")
@@ -537,16 +550,19 @@ def main():
     xr = sub.add_parser("xray", help="zero-oracle offline 4-root TEE attestation X-Ray (file, '-' for stdin, or https:// URL)")
     xr.add_argument("target", help="path to attestation blob/JSON, '-' for stdin, or live https:// attestation URL")
     xr.add_argument("--expected-nonce", help="expected GPU/Nitro challenge nonce (hex)")
+    xr.add_argument("--fresh-nonce-param", help="for URL targets: append ?PARAM=<fresh_32B_hex> and enforce freshness")
     xr.add_argument("--expected-report-data", help="expected 64-byte CPU TEE report_data (hex)")
     xr.add_argument("--rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
     xr.add_argument("--allow-debug", action="store_true", help="allow DEBUG enclaves (default: fail closed)")
     xr.add_argument("--require-gpu-binding", action="store_true",
                     help="fail closed on dual CPU+GPU reports unless CPU report_data binds the GPU SPDM nonce")
     xr.add_argument("--timeout", type=float, default=12.0, help="HTTP fetch timeout in seconds for URL targets")
+    xr.add_argument("--html", help="optional path to write a standalone interactive HTML Hardware X-Ray Passport")
     xr.add_argument("--json", action="store_true", help="emit machine-readable JSON passport")
     xr.set_defaults(fn=cmd_xray)
-    gt = sub.add_parser("gauntlet", help="run the 24-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
+    gt = sub.add_parser("gauntlet", help="run the 28-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
     gt.add_argument("--fixtures", help="optional path to hardware fixture directory")
+    gt.add_argument("--html", help="optional path to write a standalone interactive HTML Gauntlet Scorecard")
     gt.add_argument("--json", action="store_true", help="emit machine-readable JSON gauntlet report")
     gt.set_defaults(fn=cmd_gauntlet)
     a = ap.parse_args()

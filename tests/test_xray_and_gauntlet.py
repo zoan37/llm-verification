@@ -129,3 +129,60 @@ def test_engine_privacy_config_and_kv_forensics():
     assert not rad.ok and rad.risk == "CRITICAL_1TOK_RADIX"
     blk = check_kv_block_granularity(step_cached_tokens=[512, 576], step_deltas=[64])
     assert blk.ok and blk.granularity_tokens == 64
+
+
+def test_xray_and_gauntlet_html_export_and_fresh_nonce_replay_defense(tmp_path: Path):
+    import subprocess
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from llmverify.xray import xray_url
+
+    # 1. CLI --html export for both xray and gauntlet
+    xray_html = tmp_path / "passport.html"
+    gaunt_html = tmp_path / "gauntlet.html"
+    subprocess.run(
+        [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v5_tdx15.dat"), "--html", str(xray_html)],
+        capture_output=True, text=True, check=True,
+    )
+    subprocess.run(
+        [sys.executable, "-m", "llmverify", "gauntlet", "--html", str(gaunt_html)],
+        capture_output=True, text=True, check=True,
+    )
+    xh = xray_html.read_text(encoding="utf-8")
+    gh = gaunt_html.read_text(encoding="utf-8")
+    assert "Confidential AI Hardware X-Ray Passport" in xh and "HARDWARE VERIFIED" in xh and "intel_tdx" in xh
+    assert "28/28 VECTORS PASSED" in gh and "XROOT-01" in gh and "PRIV-02" in gh
+
+    # 2. Fresh-nonce replay defense over real loopback HTTP server:
+    #    Server returns a cached static real TDX v5 quote ignoring ?nonce=<fresh> -> MUST FAIL CLOSED!
+    static_tdx_json = json.dumps({"intel_quote": (FIXTURES / "tdx_quote_v5_tdx15.dat").read_bytes().hex()}).encode("utf-8")
+    seen_queries: list[str] = []
+
+    class ReplayHandler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+        def do_GET(self):
+            seen_queries.append(self.path)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(static_tdx_json)))
+            self.end_headers()
+            self.wfile.write(static_tdx_json)
+
+    srv = HTTPServer(("127.0.0.1", 0), ReplayHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        # Without fresh_nonce_param: static real TDX quote passes
+        rep_static = xray_url(f"http://127.0.0.1:{port}/v1/attestation/report")
+        assert rep_static.ok
+        # With fresh_nonce_param="nonce": stale cached quote ignores fresh challenge nonce -> REJECTED!
+        rep_fresh = xray_url(f"http://127.0.0.1:{port}/v1/attestation/report", fresh_nonce_param="nonce")
+        assert not rep_fresh.ok
+        assert any("replay" in e.lower() for e in rep_fresh.errors)
+        assert any("?nonce=" in q for q in seen_queries)
+    finally:
+        srv.shutdown()
+        srv.server_close()

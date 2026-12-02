@@ -15,7 +15,9 @@ import base64
 import datetime
 import hashlib
 import json
+import secrets
 import struct
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Optional, Sequence, Union
@@ -353,6 +355,13 @@ def xray_attestation(
         # Cross-root CPU<->GPU binding audit (detects GPU-splice / replay attacks)
         cpu_checks = [c for c in rep.checks if c.silicon in ("intel_tdx", "amd_sev_snp")]
         gpu_checks = [c for c in rep.checks if c.silicon == "nvidia_gpu"]
+        if expected_nonce is not None and cpu_checks and not gpu_checks and expected_report_data is None:
+            exp_n_hex = expected_nonce.hex() if isinstance(expected_nonce, bytes) else str(expected_nonce).strip().removeprefix("0x")
+            cpu_rd = cpu_checks[0].measurements.get("report_data", "")
+            if not (cpu_rd and _check_cpu_gpu_binding(cpu_rd, exp_n_hex)):
+                rep.errors.append(
+                    f"CPU TEE report_data does not commit to fresh challenge nonce {exp_n_hex[:16]}... (possible quote replay)"
+                )
         if cpu_checks and gpu_checks:
             cpu_rd = cpu_checks[0].measurements.get("report_data", "")
             gpu_nonce = gpu_checks[0].measurements.get("request_nonce", "")
@@ -453,22 +462,39 @@ def xray_url(
     allow_debug: bool = False,
     require_gpu_binding: bool = False,
     expected_nonce: Optional[Union[bytes, str]] = None,
+    fresh_nonce_param: Optional[str] = None,
     expected_report_data: Optional[Union[bytes, str]] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
 ) -> XrayReport:
-    """Perform a $0.00 read-only GET of a public attestation endpoint and X-Ray it offline."""
-    req = urllib.request.Request(url, headers={"User-Agent": "llmverify-xray/1.0"})
+    """Perform a $0.00 read-only GET of a public attestation endpoint and X-Ray it offline.
+
+    When `fresh_nonce_param` (e.g. `"nonce"`) is set, generates a fresh 32-byte CSPRNG
+    challenge nonce, appends it as a query parameter, and enforces that the returned
+    hardware attestation commits to that exact nonce (defeating stale/replayed quotes).
+    """
+    fetch_url = url
+    eff_nonce = expected_nonce
+    if fresh_nonce_param:
+        eff_nonce = secrets.token_hex(32)
+        parts = urllib.parse.urlsplit(url)
+        q = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+        q = [(k, v) for k, v in q if k != fresh_nonce_param]
+        q.append((fresh_nonce_param, eff_nonce))
+        fetch_url = urllib.parse.urlunsplit(
+            (parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(q), parts.fragment)
+        )
+    req = urllib.request.Request(fetch_url, headers={"User-Agent": "llmverify-xray/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = resp.read(2_000_000)
     except Exception as e:
-        return XrayReport(ok=False, source=url, errors=[f"HTTP fetch failed: {e}"])
+        return XrayReport(ok=False, source=fetch_url, errors=[f"HTTP fetch failed: {e}"])
     return xray_attestation(
         body,
-        source=url,
+        source=fetch_url,
         allow_debug=allow_debug,
         require_gpu_binding=require_gpu_binding,
-        expected_nonce=expected_nonce,
+        expected_nonce=eff_nonce,
         expected_report_data=expected_report_data,
         rim_xmls=rim_xmls,
     )

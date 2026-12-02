@@ -94,6 +94,7 @@ class VerifyProxyEngine:
         require_gpu_binding: bool = False,
         tee_expected_report_data: Optional[str] = None,
         tee_expected_nonce: Optional[str] = None,
+        tee_nonce_param: Optional[str] = None,
         tee_rim_xmls: Optional[Sequence[bytes]] = None,
         tee_ttl_s: float = 300.0,
     ):
@@ -113,6 +114,7 @@ class VerifyProxyEngine:
         self.require_gpu_binding = bool(require_gpu_binding)
         self.tee_expected_report_data = tee_expected_report_data
         self.tee_expected_nonce = tee_expected_nonce
+        self.tee_nonce_param = tee_nonce_param
         self.tee_rim_xmls = list(tee_rim_xmls) if tee_rim_xmls else None
         self.tee_ttl_s = float(tee_ttl_s)
         self._tee_last_report: Optional[XrayReport] = None
@@ -163,6 +165,7 @@ class VerifyProxyEngine:
             rep = xray_url(
                 self.tee_attestation_url,
                 expected_nonce=self.tee_expected_nonce,
+                fresh_nonce_param=self.tee_nonce_param,
                 expected_report_data=self.tee_expected_report_data,
                 rim_xmls=self.tee_rim_xmls,
                 require_gpu_binding=self.require_gpu_binding,
