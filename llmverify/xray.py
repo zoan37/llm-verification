@@ -189,6 +189,48 @@ def xray_attestation(
                 return rep
 
     if obj is not None:
+        # 1.0 Unwrap Tesseract `node_public` JSON (`{address, enc_pubkey, models, tee_attestation}`)
+        if isinstance(obj.get("tee_attestation"), Mapping) and obj.get("address") and obj.get("enc_pubkey"):
+            from llmverify.forensics import check_engine_privacy_config
+
+            inner = dict(obj["tee_attestation"])
+            pol = inner.get("privacy_policy")
+            pol_sha = ""
+            if isinstance(pol, Mapping):
+                pa = check_engine_privacy_config(
+                    str(pol.get("engine") or ""),
+                    argv=pol.get("argv") or (),
+                    env=pol.get("env") or {},
+                    cache_prompt=bool(pol.get("cache_prompt", False)),
+                    multi_tenant=bool(pol.get("multi_tenant", True)),
+                )
+                pol_sha = pa.policy_sha256
+                if not pa.ok:
+                    rep.errors.extend(f"tesseract privacy_policy: {p}" for p in pa.problems)
+            else:
+                rep.errors.append("tesseract tee_attestation missing privacy_policy")
+            models_list = obj.get("models") or []
+            primary_sha = str(models_list[0].get("model_sha256") or "") if (isinstance(models_list, list) and models_list and isinstance(models_list[0], Mapping)) else ""
+            ch_nonce = str(inner.get("challenge_nonce") or "").strip().lower().removeprefix("0x")
+            try:
+                addr_b = bytes.fromhex(str(obj["address"]).strip().lower().removeprefix("0x"))
+                enc_b = base64.b64decode(str(obj["enc_pubkey"]).strip(), validate=True)
+                m_b = bytes.fromhex(primary_sha.strip().lower().removeprefix("0x")) if primary_sha else b""
+                p_b = bytes.fromhex(pol_sha) if pol_sha else b""
+                n_b = bytes.fromhex(ch_nonce) if ch_nonce else b""
+                h1 = hashlib.sha256(
+                    b"tesseract-tee-v1:node\0"
+                    + addr_b + enc_b
+                    + len(m_b).to_bytes(2, "big") + m_b
+                    + len(p_b).to_bytes(2, "big") + p_b
+                ).digest()
+                h2 = hashlib.sha256(b"tesseract-tee-v1:key\0" + enc_b + addr_b + n_b).digest()
+                expected_report_data = (h1 + h2).hex()
+            except Exception as exc:
+                rep.errors.append(f"invalid tesseract node binding fields: {exc}")
+                return rep
+            obj = inner
+
         # 1a. llmverify AMD SEV-SNP envelope
         if "quote_b64" in obj and ("aux_certs_b64" in obj or "vcek_pem" in obj):
             rep.detected_roots.append("amd_sev_snp")

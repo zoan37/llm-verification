@@ -186,3 +186,29 @@ def test_xray_and_gauntlet_html_export_and_fresh_nonce_replay_defense(tmp_path: 
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_xray_verifies_tesseract_node_public_binding():
+    """Verify `xray_attestation` unwraps Tesseract node_public JSON and enforces report_data & privacy_policy."""
+    tdx_bytes = (FIXTURES / "tdx_quote_v5_tdx15.dat").read_bytes()
+    # A genuine TDX v5 quote whose report_data does NOT bind this fake node address/enc_pubkey MUST fail closed!
+    spoof_node = {
+        "node_id": "node_spoof",
+        "address": "0x" + "11" * 20,
+        "enc_pubkey": base64.b64encode(b"\x22" * 32).decode("ascii"),
+        "models": [{"model_sha256": "33" * 32}],
+        "tee_attestation": {
+            "intel_quote": tdx_bytes.hex(),
+            "privacy_policy": {"engine": "llama-server", "argv": ["--log-disable"], "cache_prompt": False},
+        },
+    }
+    rep = xray_attestation(spoof_node)
+    assert not rep.ok
+    assert rep.detected_roots == ["intel_tdx"]
+    assert any("REPORT_DATA" in e or "report_data" in e for c in rep.checks for e in c.errors)
+
+    # Leaky privacy_policy inside Tesseract node_public also caught
+    spoof_node["tee_attestation"]["privacy_policy"] = {"engine": "llama-server", "argv": [], "cache_prompt": True}
+    rep_leak = xray_attestation(spoof_node)
+    assert not rep_leak.ok
+    assert any("privacy_policy" in e for e in rep_leak.errors)
