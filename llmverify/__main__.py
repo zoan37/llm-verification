@@ -334,6 +334,12 @@ def cmd_doctor(_a):
         checks.append(("tee-verifiers", False, f"import error: {exc}"))
     tsm_avail = Path("/sys/kernel/config/tsm/report").is_dir()
     checks.append(("configfs-tsm", tsm_avail, "/sys/kernel/config/tsm/report active (enclave host)" if tsm_avail else "not present (normal on non-TEE workstation)"))
+    if getattr(_a, "json", False):
+        print(json.dumps({
+            "ok": all(ok for name, ok, _ in checks if name not in ("lv-engine", "gpu", "openrouter-key", "configfs-tsm")),
+            "checks": [{"name": n, "ok": ok, "detail": d} for n, ok, d in checks],
+        }, indent=2))
+        return
     for name, ok, detail in checks:
         tag = "OK  " if ok else "INFO" if name in ("lv-engine", "gpu", "openrouter-key", "configfs-tsm") else "FAIL"
         print(f"[{tag}] {name:16s} {detail}")
@@ -490,7 +496,8 @@ def main():
     dm = sub.add_parser("demo", help="2-second zero-GPU showcase of attacks, detectors, and Merkle span proofs")
     dm.add_argument("--html", help="optional path to write a standalone interactive HTML showcase report")
     dm.set_defaults(fn=cmd_demo)
-    dr = sub.add_parser("doctor", help="check local Python deps, GPU, lv-engine binary, and API key readiness")
+    dr = sub.add_parser("doctor", help="check local Python deps, GPU, lv-engine binary, 4-root TEE verifiers, and API key readiness")
+    dr.add_argument("--json", action="store_true", help="emit machine-readable JSON readiness report")
     dr.set_defaults(fn=cmd_doctor)
     k = sub.add_parser("keygen")
     k.add_argument("--out", default="provider.key")

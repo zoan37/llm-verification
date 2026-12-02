@@ -140,6 +140,13 @@ class VerifyProxyEngine:
             "upstream_errors": 0,
         }
         self.recent_events: List[Dict[str, Any]] = []
+        self.recent_receipts: List[Dict[str, Any]] = []
+
+    def _record_receipt(self, rec_entry: Dict[str, Any]) -> None:
+        with self._lock:
+            self.recent_receipts.append(rec_entry)
+            if len(self.recent_receipts) > 25:
+                self.recent_receipts = self.recent_receipts[-25:]
 
     def check_upstream_tee(self, *, force: bool = False) -> Optional[XrayReport]:
         """Run zero-oracle offline 4-root TEE X-Ray on the upstream provider before forwarding any prompt."""
@@ -239,6 +246,17 @@ class VerifyProxyEngine:
         rec = res["receipt"]
         with self._lock:
             self.stats["tee_e2ee_requests"] += 1
+        self._record_receipt({
+            "ts": round(time.time(), 2),
+            "created": int(rec.created),
+            "tee_type": att.tee_type,
+            "hardware_attested": att.hardware_attested,
+            "model_sha256": att.model_sha256,
+            "ed25519_pub_hex": att.ed25519_pub_hex,
+            "receipt_verified": bool(res["receipt_check"].ok),
+            "n_tokens": len(res["trace"].tokens),
+            "receipt": rec.to_dict() if hasattr(rec, "to_dict") else None,
+        })
         resp = {
             "id": f"chatcmpl-tee-{rec.created}",
             "object": "chat.completion",
@@ -664,6 +682,14 @@ class VerifyProxyEngine:
             **e2ee_hdrs,
         }
 
+    def receipts_snapshot(self) -> Dict[str, Any]:
+        with self._lock:
+            return {
+                "count": len(self.recent_receipts),
+                "tee_e2ee_requests": self.stats.get("tee_e2ee_requests", 0),
+                "receipts": list(self.recent_receipts),
+            }
+
     def status_snapshot(self) -> Dict[str, Any]:
         with self._lock:
             v = self.ledger.verdict()
@@ -711,6 +737,8 @@ def make_proxy_server(engine: VerifyProxyEngine, host: str = "127.0.0.1", port: 
         def do_GET(self):
             if self.path in ("/v1/llmverify/status", "/health"):
                 self._send_json(200, engine.status_snapshot())
+            elif self.path == "/v1/llmverify/receipts":
+                self._send_json(200, engine.receipts_snapshot())
             else:
                 self._send_json(404, {"error": {"message": f"unknown route {self.path}"}})
 

@@ -58,6 +58,17 @@ Note: on Blackwell GPUs (GB10 / RTX 50xx) with MXFP4/NVFP4 weights, pass `-ub 8`
 - Estimate required tokens/spans and GPU prefill cost with `llmverify/power.py`.
 - Attack generators for red-teaming live in `llmverify/attacks.py` (`SwapModel`, `Launder`, `ConfidentDraft`, `ContextTruncation`, `SamplerSkew`, `ExactSpeculative`, `LossySpeculative`, `ToolHistoryTamper`, `HiddenMessage`, `PartTime`).
 
+### E. 4-Root Offline Hardware TEE X-Ray, 30-Vector Gauntlet & Zero-KMS E2EE Proxy
+- **Zero-oracle 4-root X-Ray** (`llmverify/xray.py`): auto-detects and verifies **AMD SEV-SNP**, **Intel TDX DCAP v4/v5**, **NVIDIA Hopper/Blackwell SPDM + XML-DSig RIMs**, **AWS Nitro COSE_Sign1 P-384**, and **Tesseract `node_public` JSON** payloads offline:
+  ```bash
+  llmverify xray https://host/v1/attestation/report --fresh-nonce-param nonce --require-gpu-binding --html passport.html
+  llmverify gauntlet --html gauntlet.html   # 30-vector adversarial TEE verifier gauntlet (all 4 roots + splice/replay/privacy)
+  ```
+- **TEE-gated & Zero-KMS E2EE Agent Proxy** (`llmverify/proxy.py`):
+  - Pre-forward X-Ray gate (blocks DEBUG/spliced/replayed upstreams with `HTTP 503` before sending prompts): `llmverify proxy --upstream https://host/v1 --referee http://127.0.0.1:8080 --tee-attestation-url https://host/v1/attestation/report --tee-nonce-param nonce --require-gpu-binding`.
+  - Full E2EE tunnel (`X25519 + ChaCha20-Poly1305` + quote-bound Ed25519 receipts, JSON & `stream: true` SSE, receipts export at `GET /v1/llmverify/receipts`): `llmverify proxy --upstream https://enclave-host --referee http://127.0.0.1:8080 --tee-e2ee --tee-model-sha256 <HEX>`.
+- **4-Engine Silent Log-Leak & KV-Bleed Auditor** (`llmverify.forensics.check_engine_privacy_config`): checks `llama-server`, `vLLM`, `SGLang`, and `Ollama` launch flags/env.
+
 ## 3. Code & Testing Conventions
 - Pure Python stdlib + `numpy`, `cryptography`, `jinja2` — keep dependencies minimal.
 - Every new attack or defense should ship with a fast deterministic test in `tests/` (using `ToyLM` so CI needs no GPU) and an honest entry in `docs/soundness.md`.

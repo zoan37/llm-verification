@@ -296,6 +296,11 @@ def test_proxy_zero_kms_tee_e2ee_tunnel_end_to_end():
         assert hdrs_st["X-LLMVerify-Status"] == "VERIFIED"
         assert b"data: [DONE]" in b"".join(frames_st)
 
+        # Receipts audit log captures both E2EE turns with verified Ed25519 receipts
+        rec_snap = proxy.receipts_snapshot()
+        assert rec_snap["count"] == 2
+        assert all(r["receipt_verified"] is True and r["model_sha256"] == model_sha for r in rec_snap["receipts"])
+
         # Wrong pinned model SHA-256 -> fails closed with HTTP 503 BEFORE sealing prompt!
         bad_client = TeeVerifyingClient(
             enclave.base_url,
