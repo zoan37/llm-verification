@@ -1,8 +1,8 @@
-"""The 38-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
+"""The 40-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
 Encodes the real-world cryptographic, cross-root splice, replay, & silent log-leak
 verification failures discovered across our 20 commercial + 2 Big Tech confidential-AI
-audits into a repeatable 38-vector test suite spanning:
+audits into a repeatable 40-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
@@ -200,7 +200,7 @@ def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
 
 
 def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
-    """Execute all 38 adversarial & baseline vectors across all 4 silicon roots."""
+    """Execute all 40 adversarial & baseline vectors across all 4 silicon roots."""
     fx = fixtures_dir or (Path(__file__).resolve().parent.parent / "tests" / "fixtures")
     rep = GauntletReport()
 
@@ -242,6 +242,8 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5, expected_mrtd="aa" * 48)))
     record("TDX-08", "intel_tdx", "Trailing garbage bytes after TDX quote rejected under strict mode", "Strict DCAP parser", False,
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5 + b"\x00", reject_trailing_bytes=True)))
+    record("TDX-09", "intel_tdx", "TDX quote missing SEPT_VE_DISABLE (bit 28) rejected under strict mode", "Intel TDX hardening", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v4, require_sept_ve_disable=True)))
 
     # ── 2. AWS Nitro Enclaves CBOR/COSE_Sign1 (8 vectors) ────────────────────
     nitro_live = (fx / "nitro_attestation_live.cbor").read_bytes()
@@ -363,6 +365,8 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            lambda: _check_snp_policy(policy=(1 << 17), vmpl=1))
     record("SNP-05", "amd_sev_snp", "SEV-SNP GuestPolicy CXL_ALLOW=1 (bit 21) rejected", "AMD SEV-SNP Table 21", False,
            lambda: _check_snp_policy(policy=(1 << 21) | (1 << 17)))
+    record("SNP-06", "amd_sev_snp", "SEV-SNP GuestPolicy missing reserved_must_be_1 (bit 17) rejected", "AMD SEV-SNP ABI", False,
+           lambda: _check_snp_policy(policy=0))
 
     # ── 5. Cross-Root CPU<->GPU Binding & 4-Engine Privacy Gates (4 vectors) ─
     from llmverify.forensics import check_engine_privacy_config

@@ -500,6 +500,42 @@ def cmd_gauntlet(a):
     sys.exit(0 if rep.ok else 1)
 
 
+def cmd_privacy(args):
+    from .forensics import check_engine_privacy_config
+
+    env_map: dict[str, str] = {}
+    for item in args.env or []:
+        if "=" in item:
+            k, v = item.split("=", 1)
+            env_map[k] = v
+    argv = list(args.flags or [])
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    res = check_engine_privacy_config(
+        args.engine,
+        argv,
+        env=env_map,
+        cache_prompt=bool(args.cache_prompt),
+        multi_tenant=not bool(args.single_tenant),
+    )
+    payload = {
+        "ok": res.ok,
+        "engine": res.engine,
+        "policy_sha256": res.policy_sha256,
+        "log_leak_risks": list(res.log_leak_risks),
+        "kv_bleed_risks": list(res.kv_bleed_risks),
+        "problems": list(res.problems),
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        badge = "PASS" if res.ok else "FAIL"
+        print(f"[{badge}] engine={res.engine} policy_sha256={res.policy_sha256}")
+        for p in res.problems:
+            print(f"  ERR: {p}")
+    sys.exit(0 if res.ok else 1)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="llmverify")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -597,11 +633,19 @@ def main():
     xr.add_argument("--html", help="optional path to write a standalone interactive HTML Hardware X-Ray Passport")
     xr.add_argument("--json", action="store_true", help="emit machine-readable JSON passport")
     xr.set_defaults(fn=cmd_xray)
-    gt = sub.add_parser("gauntlet", help="run the 38-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
+    gt = sub.add_parser("gauntlet", help="run the 40-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
     gt.add_argument("--fixtures", help="optional path to hardware fixture directory")
     gt.add_argument("--html", help="optional path to write a standalone interactive HTML Gauntlet Scorecard")
     gt.add_argument("--json", action="store_true", help="emit machine-readable JSON gauntlet report")
     gt.set_defaults(fn=cmd_gauntlet)
+    pr = sub.add_parser("privacy", help="audit llama-server / vLLM / SGLang / Ollama launch flags & env for silent log-leaks & KV bleed")
+    pr.add_argument("--engine", required=True, choices=["llama-server", "vllm", "sglang", "ollama"], help="inference engine name")
+    pr.add_argument("--cache-prompt", action="store_true", help="flag that llama-server cache_prompt is enabled")
+    pr.add_argument("--single-tenant", action="store_true", help="relax multi-tenant KV isolation requirement")
+    pr.add_argument("--env", action="append", help="engine environment variable KEY=VALUE (repeatable)")
+    pr.add_argument("--json", action="store_true", help="emit machine-readable JSON privacy report")
+    pr.add_argument("flags", nargs=argparse.REMAINDER, help="engine launch flags after '--'")
+    pr.set_defaults(fn=cmd_privacy)
     a = ap.parse_args()
     a.fn(a)
 
