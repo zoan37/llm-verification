@@ -112,14 +112,23 @@ Open work, roughly in priority order. Each item says what it would establish.
 - [x] Venice / DeepInfra: probable on Gemma-4-26B/31B, Qwen3.6, MiniMax M3 (top_k limit, image tokens, reasoning
       cap); not on Qwen3.5/3.8. A decisive test would need a timing side channel or a request feature only DeepInfra has.
 
-## TEE & Confidential Inference (Future)
+## TEE & Confidential Inference
+- [x] **4-Root Zero-Oracle Hardware Attestation (`AMD SEV-SNP`, `Intel TDX DCAP v4/v5`, `NVIDIA Hopper/Blackwell SPDM 1.1 + XML-DSig RIMs`, `AWS Nitro COSE_Sign1`):**
+      100% offline cryptographic verification in `llmverify/tee.py`, `tdx_attest.py`, `gpu_attest.py`, `nitro_attest.py`,
+      and pure browser WebCrypto (`tee-demo.html` & Tesseract `web/src/tee.ts`) with pinned silicon root CAs and zero
+      vendor cloud-oracle calls.
+- [x] **Universal 4-Root X-Ray & 32-Vector TEE Verifier Gauntlet (`llmverify xray`, `llmverify gauntlet`):**
+      Auto-detects any silicon root or Tesseract `node_public` JSON, enforces CPU↔GPU cross-root splice binding
+      (`--require-gpu-binding`), fresh-nonce quote replay defense (`--fresh-nonce-param`), 4-engine silent log-leak /
+      KV-bleed audits (`check_engine_privacy_config`), standalone dark-mode HTML passports (`--html`), and 32 real-hardware
+      + adversarial regression vectors (TDX, Nitro, GPU SPDM/RIMs, SEV-SNP, cross-root splice/replay/MITM, privacy).
+- [x] **Zero-KMS E2EE TEE Proxy & Tesseract Confidential-Exact Bridge (`llmverify proxy --tee-e2ee / --tesseract-tee`):**
+      Pre-forward fail-closed hardware TEE gating (HTTP 503 on DEBUG/spliced/unbound upstreams before any prompt leaves),
+      streaming SSE + non-streaming X25519/ChaCha20-Poly1305 E2EE tunnels, `GET /v1/llmverify/receipts` audit ring buffer,
+      and bit-for-bit wire-compatible routing to Tesseract Confidential-Exact TEE workers (`llmverify/tesseract_bridge.py`).
 - [ ] **Reproducible UKI / `LAUNCH_DIGEST` pinning (`sev-snp-measure`):** Build a deterministic minimal Linux UKI +
       `llama-server` + `llmverify` image (and `dm-verity` weights mount) so anyone can recompute the exact AMD SEV-SNP
       `measurement` from GitHub source instead of trusting the cloud VM image.
-- [x] **Client-side NVIDIA GPU CC (`SPDM 1.1`) verification in `llmverify/gpu_attest.py` & `tee-demo.html`:**
-      Zero-SDK, 100% offline Hopper (`GH100`) & Blackwell (`GB100`/`GB110`/`GB200`) SPDM 1.1 + 5-cert ECDSA-P384
-      chain + pinned NVIDIA Device Identity Root CA + DICE `FWID` verification in both Python (`tests/test_gpu_attest.py`,
-      232/232 passing) and pure browser WebCrypto (`tee-demo.html`). Next: optional NVIDIA RIM XMLDSig + OCSP checks.
 - [ ] **Zero-identity payment rails (deferred until payments are needed):** Evaluate **x402** (HTTP 402 USDC on
       Base/Solana for zero-account pay-per-call) and pairing x402 or Lightning with **RFC 9474 blind-signed tokens
       (`RSABSSA-SHA384-PSS-Randomized`) / Cashu ecash** so paid confidential inference stays unlinkable to any

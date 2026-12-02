@@ -117,3 +117,106 @@ def test_pick_tesseract_tee_node_ignores_lying_coordinator():
     # With require_tee=False, picks cheapest active E2EE node
     node, rep = pick_tesseract_tee_node(lying_network, "qwen3.5-35b-a3b", require_tee=False)
     assert node["node_id"] == "node_liar_plain" and rep is None
+
+
+def test_tesseract_confidential_transport_loopback_fail_closed_and_e2ee_roundtrip():
+    """Verify `TesseractConfidentialTransport` rejects unbound live Nitro node and runs E2EE roundtrip over HTTP."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
+    from llmverify.tesseract_bridge import TesseractConfidentialTransport
+
+    node_priv = X25519PrivateKey.generate()
+    node_pub_b64 = base64.b64encode(node_priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode("ascii")
+    nitro_b64 = base64.b64encode((FIXTURES / "nitro_attestation_live.cbor").read_bytes()).decode("ascii")
+    model_sha = "ab" * 32
+    node_id = "node_loopback01"
+    received_prompts: list[dict] = []
+
+    network_payload = {
+        "nodes": [
+            {
+                "node_id": node_id,
+                "online": True,
+                "status": "active",
+                "role": "both",
+                "address": "0x" + "11" * 20,
+                "enc_pubkey": node_pub_b64,
+                "tee_verified": True,  # Lying coordinator claims live Nitro doc binds this enc_pubkey!
+                "price": {"output_per_1m": 10},
+                "models": [{"model_id": "qwen3.5-35b-a3b", "model_sha256": model_sha}],
+                "tee_attestation": {
+                    "attestation_document": nitro_b64,
+                    "privacy_policy": {"engine": "llama-server", "argv": ["--log-disable"], "cache_prompt": False},
+                },
+            }
+        ]
+    }
+
+    class MockCoord(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+
+        def do_GET(self):
+            body = json.dumps(network_payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            req = json.loads(self.rfile.read(length).decode("utf-8"))
+            received_prompts.append(req)
+            env = req["e2e"]
+            req_id = env["request_id"]
+            eph_pub = base64.b64decode(env["eph"])
+            node_pub = base64.b64decode(node_pub_b64)
+            okm = HKDF(algorithm=SHA256(), length=64, salt=None, info=TESSERACT_E2E_INFO + eph_pub + node_pub).derive(
+                node_priv.exchange(X25519PublicKey.from_public_bytes(eph_pub))
+            )
+            req_k, rep_k = okm[:32], okm[32:]
+            pt = AESGCM(req_k).decrypt(
+                base64.b64decode(env["nonce"]),
+                base64.b64decode(env["ct"]),
+                _e2e_aad(req_id, node_id, model_sha, "request"),
+            )
+            parsed = json.loads(pt.decode("utf-8"))
+            reply_pt = json.dumps({"content": f"sealed-echo:{parsed['messages'][0]['content']}"}).encode("utf-8")
+            rn = b"\x07" * 12
+            rc = AESGCM(rep_k).encrypt(rn, reply_pt, _e2e_aad(req_id, node_id, model_sha, "reply"))
+            resp = {
+                "id": "cmpl_test",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": ""}}],
+                "tesseract": {"reply": {"v": 1, "nonce": base64.b64encode(rn).decode(), "ct": base64.b64encode(rc).decode()}},
+            }
+            raw = json.dumps(resp).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    srv = HTTPServer(("127.0.0.1", 0), MockCoord)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        # 1. require_tee=True MUST fail closed with 503 BEFORE sending any prompt!
+        strict = TesseractConfidentialTransport(f"http://127.0.0.1:{port}", "tk_test", require_tee=True)
+        code, body = strict("/v1/chat/completions", {"model": "qwen3.5-35b-a3b", "messages": [{"role": "user", "content": "secret"}]}, {})
+        assert code == 503 and body["error"]["type"] == "tesseract_no_tee_node"
+        assert len(received_prompts) == 0
+
+        # 2. require_tee=False completes end-to-end encrypted roundtrip
+        soft = TesseractConfidentialTransport(f"http://127.0.0.1:{port}", "tk_test", require_tee=False)
+        code2, body2 = soft("/v1/chat/completions", {"model": "qwen3.5-35b-a3b", "messages": [{"role": "user", "content": "hello-tee"}]}, {})
+        assert code2 == 200
+        assert body2["choices"][0]["message"]["content"] == "sealed-echo:hello-tee"
+        assert len(received_prompts) == 1
+        assert "messages" not in received_prompts[0]  # Coordinator never saw plaintext!
+    finally:
+        srv.shutdown()
+        srv.server_close()

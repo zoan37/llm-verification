@@ -1,8 +1,8 @@
-"""The 30-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
+"""The 32-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
 Encodes the real-world cryptographic, cross-root splice, replay, & silent log-leak
 verification failures discovered across our 20 commercial + 2 Big Tech confidential-AI
-audits into a repeatable 30-vector test suite spanning:
+audits into a repeatable 32-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
@@ -200,7 +200,7 @@ def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
 
 
 def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
-    """Execute all 24 adversarial & baseline vectors across all 4 silicon roots."""
+    """Execute all 32 adversarial & baseline vectors across all 4 silicon roots."""
     fx = fixtures_dir or (Path(__file__).resolve().parent.parent / "tests" / "fixtures")
     rep = GauntletReport()
 
@@ -270,6 +270,10 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_nitro_attestation(nitro_live, expected_root_sha256="11" * 32)))
     record("NITRO-08", "aws_nitro", "Trailing garbage byte after COSE_Sign1 rejected", "LibertAI / strict CBOR", False,
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_nitro_attestation(nitro_live + b"\x00")))
+    record("NITRO-09", "aws_nitro", "Wrong expected Nitro user_data binding rejected", "Key-binding MITM", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(
+               verify_nitro_attestation(nitro_live, expected_user_data="ee" * 64)
+           ))
 
     # ── 3. NVIDIA Hopper & Blackwell SPDM + XML-DSig RIMs (5 vectors) ────────
     hopper = json.loads((fx / "live_hopper_gpu0.json").read_text())
@@ -374,6 +378,20 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
     record("XROOT-04", "cross_root", "Host MITM swapping E2EE HPKE/X25519 pubkey invalidates hardware report_data",
            "E2EE key-swap MITM", False,
            lambda: (honest_rd == mitm_rd, "swapped HPKE pubkey changes report_data"))
+    unbound_tesseract_nitro = {
+        "address": "0x" + "11" * 20,
+        "enc_pubkey": base64.b64encode(b"\x44" * 32).decode("ascii"),
+        "models": [{"model_id": "qwen3.5-35b-a3b", "model_sha256": "aa" * 32}],
+        "tee_attestation": {
+            "attestation_document": base64.b64encode(nitro_live).decode("ascii"),
+            "privacy_policy": {"engine": "llama-server", "argv": ["--log-disable"], "cache_prompt": False},
+        },
+    }
+    record("XROOT-05", "cross_root", "Tesseract node_public wrapping live Nitro doc with unbound enc_pubkey rejected",
+           "Nitro user_data splice", False,
+           lambda: (lambda r: (r.ok, "; ".join(e for c in r.checks for e in c.errors) or "; ".join(r.errors)))(
+               xray_attestation(unbound_tesseract_nitro)
+           ))
 
     record("PRIV-01", "privacy_policy", "Stock 4-engine silent log-leak / RadixAttention KV bleed configs rejected",
            "4-Engine Log-Leak Study", False,

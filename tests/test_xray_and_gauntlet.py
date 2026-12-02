@@ -12,13 +12,13 @@ from llmverify.xray import xray_attestation
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_30_vector_tee_verifier_gauntlet_passes_100_percent():
+def test_32_vector_tee_verifier_gauntlet_passes_100_percent():
     report = run_gauntlet(FIXTURES)
-    assert report.total_count == 30
+    assert report.total_count == 32
     failures = [r for r in report.results if not r.passed]
     assert report.ok, f"Gauntlet failures: {failures}"
-    assert report.passed_count == 30
-    assert "30/30 vectors passed" in report.summary()
+    assert report.passed_count == 32
+    assert "32/32 vectors passed" in report.summary()
 
 
 def test_xray_auto_detects_all_4_silicon_roots():
@@ -76,7 +76,7 @@ def test_cli_xray_and_gauntlet_json_roundtrip():
     )
     gd = json.loads(res_g.stdout)
     assert gd["ok"] is True
-    assert gd["passed"] == 30 and gd["total"] == 30
+    assert gd["passed"] == 32 and gd["total"] == 32
 
     res_x = subprocess.run(
         [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v5_tdx15.dat"), "--json"],
@@ -152,7 +152,7 @@ def test_xray_and_gauntlet_html_export_and_fresh_nonce_replay_defense(tmp_path: 
     xh = xray_html.read_text(encoding="utf-8")
     gh = gaunt_html.read_text(encoding="utf-8")
     assert "Confidential AI Hardware X-Ray Passport" in xh and "HARDWARE VERIFIED" in xh and "intel_tdx" in xh
-    assert "30/30 VECTORS PASSED" in gh and "XROOT-01" in gh and "XROOT-04" in gh and "PRIV-02" in gh
+    assert "32/32 VECTORS PASSED" in gh and "XROOT-01" in gh and "XROOT-05" in gh and "NITRO-09" in gh and "PRIV-02" in gh
 
     # 2. Fresh-nonce replay defense over real loopback HTTP server:
     #    Server returns a cached static real TDX v5 quote ignoring ?nonce=<fresh> -> MUST FAIL CLOSED!
@@ -212,3 +212,31 @@ def test_xray_verifies_tesseract_node_public_binding():
     rep_leak = xray_attestation(spoof_node)
     assert not rep_leak.ok
     assert any("privacy_policy" in e for e in rep_leak.errors)
+
+    # Genuine live AWS Nitro doc inside Tesseract node_public with unbound enc_pubkey MUST fail closed (user_data check)
+    nitro_raw = (FIXTURES / "nitro_attestation_live.cbor").read_bytes()
+    spoof_nitro = {
+        "node_id": "node_nitro_spoof",
+        "address": "0x" + "11" * 20,
+        "enc_pubkey": base64.b64encode(b"\x55" * 32).decode("ascii"),
+        "models": [{"model_sha256": "33" * 32}],
+        "tee_attestation": {
+            "attestation_document": base64.b64encode(nitro_raw).decode("ascii"),
+            "privacy_policy": {"engine": "llama-server", "argv": ["--log-disable"], "cache_prompt": False},
+        },
+    }
+    rep_nitro_spoof = xray_attestation(spoof_nitro)
+    assert not rep_nitro_spoof.ok
+    assert rep_nitro_spoof.detected_roots == ["aws_nitro"]
+    assert any("user_data" in e for c in rep_nitro_spoof.checks for e in c.errors)
+
+    # Tesseract SEV-SNP bundle missing certs_pem fails closed
+    import struct as _struct
+    raw_snp = bytearray(1184)
+    _struct.pack_into("<I", raw_snp, 0x00, 2)
+    _struct.pack_into("<Q", raw_snp, 0x08, (1 << 17))
+    _struct.pack_into("<I", raw_snp, 0x34, 1)
+    rep_snp_nocerts = xray_attestation({"sev_snp_report_b64": base64.b64encode(bytes(raw_snp)).decode("ascii"), "certs_pem": []})
+    assert not rep_snp_nocerts.ok
+    assert rep_snp_nocerts.detected_roots == ["amd_sev_snp"]
+    assert any("certs_pem" in e for c in rep_snp_nocerts.checks for e in c.errors)

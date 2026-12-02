@@ -597,7 +597,7 @@ def main():
     xr.add_argument("--html", help="optional path to write a standalone interactive HTML Hardware X-Ray Passport")
     xr.add_argument("--json", action="store_true", help="emit machine-readable JSON passport")
     xr.set_defaults(fn=cmd_xray)
-    gt = sub.add_parser("gauntlet", help="run the 30-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
+    gt = sub.add_parser("gauntlet", help="run the 32-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
     gt.add_argument("--fixtures", help="optional path to hardware fixture directory")
     gt.add_argument("--html", help="optional path to write a standalone interactive HTML Gauntlet Scorecard")
     gt.add_argument("--json", action="store_true", help="emit machine-readable JSON gauntlet report")

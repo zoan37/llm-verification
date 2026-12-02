@@ -29,6 +29,7 @@ from llmverify.gpu_attest import (
 from llmverify.nitro_attest import verify_nitro_attestation
 from llmverify.tdx_attest import TDX_TEE_TYPE, verify_tdx_quote
 from llmverify.tee import (
+    AMD_ARK_SHA256,
     parse_amd_auxblob_certs,
     parse_sev_snp_report,
     verify_attestation_document,
@@ -231,29 +232,110 @@ def xray_attestation(
                 return rep
             obj = inner
 
-        # 1a. llmverify AMD SEV-SNP envelope
+        # 1a. llmverify AMD SEV-SNP envelope or Tesseract `sev_snp_report_b64` + `certs_pem`
         if "quote_b64" in obj and ("aux_certs_b64" in obj or "vcek_pem" in obj):
             rep.detected_roots.append("amd_sev_snp")
             try:
                 v = verify_attestation_document(dict(obj))
+                snp_errs = list(v.problems)
+                got_rd = v.report_data.hex().lower() if isinstance(v.report_data, bytes) else ""
+                if expected_report_data is not None:
+                    exp_rd = expected_report_data.strip().lower().removeprefix("0x")
+                    if got_rd != exp_rd:
+                        snp_errs.append(
+                            f"AMD SEV-SNP report_data mismatch: got {got_rd[:16]}..., expected {exp_rd[:16]}..."
+                        )
+                snp_ok = bool(v.ok) and len(snp_errs) == 0
                 rep.checks.append(
                     SiliconCheck(
                         silicon="amd_sev_snp",
-                        ok=v.ok,
+                        ok=snp_ok,
                         summary=(
                             f"AMD SEV-SNP verified (tee_type={v.tee_type}, hw={v.hardware_attested})"
-                            if v.ok
+                            if snp_ok
                             else "AMD SEV-SNP verification failed"
                         ),
                         measurements={
                             k: val
                             for k, val in {
                                 "model_sha256": v.model_sha256 or "",
-                                "report_data": v.report_data.hex() if isinstance(v.report_data, bytes) else "",
+                                "report_data": got_rd,
                             }.items()
                             if val
                         },
-                        errors=list(v.problems),
+                        errors=snp_errs,
+                    )
+                )
+            except Exception as e:
+                rep.checks.append(SiliconCheck("amd_sev_snp", False, "SEV-SNP error", errors=[str(e)]))
+        elif isinstance(obj.get("sev_snp_report_b64"), str) and obj["sev_snp_report_b64"].strip():
+            rep.detected_roots.append("amd_sev_snp")
+            try:
+                from cryptography import x509 as _x509
+                from cryptography.hazmat.primitives import hashes as _hashes
+
+                raw_snp = base64.b64decode(obj["sev_snp_report_b64"].strip(), validate=True)
+                parsed_snp = parse_sev_snp_report(raw_snp)
+                snp_errs: list[str] = []
+                if parsed_snp.debug_allowed and not allow_debug:
+                    snp_errs.append("AMD SEV-SNP policy has DEBUG=1")
+                if parsed_snp.vmpl != 0:
+                    snp_errs.append(f"AMD SEV-SNP VMPL={parsed_snp.vmpl} (expected 0)")
+                if parsed_snp.migrate_ma_allowed:
+                    snp_errs.append("AMD SEV-SNP policy has MIGRATE_MA=1")
+                if parsed_snp.smt_allowed and not allow_debug:
+                    snp_errs.append("AMD SEV-SNP policy has SMT=1")
+                got_rd = parsed_snp.report_data.hex().lower()
+                if expected_report_data is not None:
+                    exp_rd = expected_report_data.strip().lower().removeprefix("0x")
+                    if got_rd != exp_rd:
+                        snp_errs.append(
+                            f"AMD SEV-SNP report_data mismatch: got {got_rd[:16]}..., expected {exp_rd[:16]}..."
+                        )
+                certs_raw = obj.get("certs_pem") or []
+                if not isinstance(certs_raw, list) or len(certs_raw) < 3:
+                    snp_errs.append("AMD SEV-SNP bundle missing VCEK/ASK/ARK certs_pem chain (fail-closed)")
+                else:
+                    vcek_b = certs_raw[0].encode("utf-8") if isinstance(certs_raw[0], str) else bytes(certs_raw[0])
+                    ask_b = certs_raw[1].encode("utf-8") if isinstance(certs_raw[1], str) else bytes(certs_raw[1])
+                    ark_b = certs_raw[2].encode("utf-8") if isinstance(certs_raw[2], str) else bytes(certs_raw[2])
+                    ark_cert = (
+                        _x509.load_pem_x509_certificate(ark_b)
+                        if ark_b.lstrip().startswith(b"-----BEGIN ")
+                        else _x509.load_der_x509_certificate(ark_b)
+                    )
+                    ark_fp = ark_cert.fingerprint(_hashes.SHA256()).hex().lower()
+                    pinned_arks = {v.lower() for v in AMD_ARK_SHA256.values()}
+                    if ark_fp not in pinned_arks:
+                        snp_errs.append(f"untrusted AMD ARK root fingerprint {ark_fp[:16]}...")
+                    else:
+                        sig_err = verify_sev_snp_cert_chain_and_signature(
+                            raw_snp,
+                            vcek_b,
+                            ask_b,
+                            ark_b,
+                            expected_ark_sha256=ark_fp,
+                            allow_unpinned_tcb=True,
+                            allow_no_crl=True,
+                            now=now_utc,
+                        )
+                        if sig_err:
+                            snp_errs.append(sig_err)
+                snp_ok = len(snp_errs) == 0
+                rep.checks.append(
+                    SiliconCheck(
+                        silicon="amd_sev_snp",
+                        ok=snp_ok,
+                        summary=(
+                            f"AMD SEV-SNP v{parsed_snp.version} verified offline (ARK->ASK->VCEK)"
+                            if snp_ok
+                            else "AMD SEV-SNP verification failed"
+                        ),
+                        measurements={
+                            "measurement": parsed_snp.measurement.hex(),
+                            "report_data": got_rd,
+                        },
+                        errors=snp_errs,
                     )
                 )
             except Exception as e:
@@ -370,8 +452,18 @@ def xray_attestation(
                     obj[k],
                     expected_nonce=expected_nonce,
                     expected_pcrs=expected_pcrs,
+                    expected_user_data=expected_report_data,
                     allow_debug=allow_debug,
                 )
+                nitro_meas = {
+                    f"pcr{i}": nr.pcrs[i]
+                    for i in (0, 1, 2)
+                    if i in nr.pcrs
+                }
+                if nr.user_data_hex:
+                    nitro_meas["user_data"] = nr.user_data_hex
+                if nr.nonce_hex:
+                    nitro_meas["nonce"] = nr.nonce_hex
                 rep.checks.append(
                     SiliconCheck(
                         silicon="aws_nitro",
@@ -381,11 +473,7 @@ def xray_attestation(
                             if nr.ok
                             else "AWS Nitro COSE_Sign1 verification failed"
                         ),
-                        measurements={
-                            f"pcr{i}": nr.pcrs[i]
-                            for i in (0, 1, 2)
-                            if i in nr.pcrs
-                        },
+                        measurements=nitro_meas,
                         errors=list(nr.errors),
                     )
                 )
@@ -458,8 +546,14 @@ def xray_attestation(
             raw_bytes,
             expected_nonce=expected_nonce,
             expected_pcrs=expected_pcrs,
+            expected_user_data=expected_report_data,
             allow_debug=allow_debug,
         )
+        nitro_meas = {f"pcr{i}": nr.pcrs[i] for i in (0, 1, 2) if i in nr.pcrs}
+        if nr.user_data_hex:
+            nitro_meas["user_data"] = nr.user_data_hex
+        if nr.nonce_hex:
+            nitro_meas["nonce"] = nr.nonce_hex
         rep.checks.append(
             SiliconCheck(
                 silicon="aws_nitro",
@@ -469,7 +563,7 @@ def xray_attestation(
                     if nr.ok
                     else "AWS Nitro COSE_Sign1 verification failed"
                 ),
-                measurements={f"pcr{i}": nr.pcrs[i] for i in (0, 1, 2) if i in nr.pcrs},
+                measurements=nitro_meas,
                 errors=list(nr.errors),
             )
         )
