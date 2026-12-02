@@ -1,13 +1,13 @@
-"""The 28-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
+"""The 30-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
-Encodes the real-world cryptographic, cross-root splice, & silent log-leak verification
-failures discovered across our 20 commercial + 2 Big Tech confidential-AI audits into a
-repeatable 28-vector test suite spanning:
+Encodes the real-world cryptographic, cross-root splice, replay, & silent log-leak
+verification failures discovered across our 20 commercial + 2 Big Tech confidential-AI
+audits into a repeatable 30-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
   4. AMD SEV-SNP (VCEK/ASK/ARK chain, DEBUG, MIGRATE_MA, SMT, VMPL)
-  5. Cross-Root CPU<->GPU Binding (GPU-splice detection) & 4-Engine Privacy Config Gates
+  5. Cross-Root CPU<->GPU Splice, Fresh-Nonce Replay, E2EE Key Binding & 4-Engine Privacy Gates
 
 Each vector specifies whether a sound, fail-closed verifier MUST accept
 (`expect_ok=True`) or MUST reject (`expect_ok=False`), along with the real-world
@@ -363,6 +363,17 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
     record("XROOT-02", "cross_root", "CPU TEE report_data committing SHA256(gpu_nonce) binds GPU SPDM challenge",
            "Cross-root binding", True,
            lambda: (_check_cpu_gpu_binding(bound_cpu_rd, sample_gpu_nonce), "SHA256(gpu_nonce) in report_data"))
+    record("XROOT-03", "cross_root", "Stale cached CPU TDX quote ignoring fresh 32B challenge nonce rejected",
+           "Quote replay defense", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(
+               xray_attestation({"intel_quote": tdx_v5.hex()}, expected_nonce="cc" * 32)
+           ))
+    from llmverify.tee import compute_report_data
+    honest_rd = compute_report_data(b"\x11" * 32, b"\x22" * 32, b"\x33" * 32, b"\x44" * 32)
+    mitm_rd = compute_report_data(b"\x99" * 32, b"\x22" * 32, b"\x33" * 32, b"\x44" * 32)
+    record("XROOT-04", "cross_root", "Host MITM swapping E2EE HPKE/X25519 pubkey invalidates hardware report_data",
+           "E2EE key-swap MITM", False,
+           lambda: (honest_rd == mitm_rd, "swapped HPKE pubkey changes report_data"))
 
     record("PRIV-01", "privacy_policy", "Stock 4-engine silent log-leak / RadixAttention KV bleed configs rejected",
            "4-Engine Log-Leak Study", False,

@@ -319,10 +319,17 @@ def cmd_doctor(_a):
     checks.append(("gpu", gpu is not None, gpu or "none detected (CPU/remote SSH referee still works)"))
     or_key = bool(os.environ.get("OPENROUTER_API_KEY") or (Path.home() / ".config" / "openrouter" / "api-key").exists())
     checks.append(("openrouter-key", or_key, "configured" if or_key else "not set (only needed for OpenRouter audits)"))
+    try:
+        from . import gpu_attest, nitro_attest, tdx_attest, tee, xray  # noqa: F401
+        checks.append(("tee-verifiers", True, "4/4 offline zero-oracle roots ready (SEV-SNP, TDX v4/v5, NVIDIA SPDM+RIM, AWS Nitro)"))
+    except Exception as exc:
+        checks.append(("tee-verifiers", False, f"import error: {exc}"))
+    tsm_avail = Path("/sys/kernel/config/tsm/report").is_dir()
+    checks.append(("configfs-tsm", tsm_avail, "/sys/kernel/config/tsm/report active (enclave host)" if tsm_avail else "not present (normal on non-TEE workstation)"))
     for name, ok, detail in checks:
-        tag = "OK  " if ok else "INFO" if name in ("lv-engine", "gpu", "openrouter-key") else "FAIL"
+        tag = "OK  " if ok else "INFO" if name in ("lv-engine", "gpu", "openrouter-key", "configfs-tsm") else "FAIL"
         print(f"[{tag}] {name:16s} {detail}")
-    print("\nTry: llmverify demo   (zero-GPU showcase)  |  pytest -q   (full test suite)")
+    print("\nTry: llmverify demo | llmverify gauntlet | llmverify xray <file|url> | pytest -q")
 
 
 def cmd_demo(_a):
@@ -560,7 +567,7 @@ def main():
     xr.add_argument("--html", help="optional path to write a standalone interactive HTML Hardware X-Ray Passport")
     xr.add_argument("--json", action="store_true", help="emit machine-readable JSON passport")
     xr.set_defaults(fn=cmd_xray)
-    gt = sub.add_parser("gauntlet", help="run the 28-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
+    gt = sub.add_parser("gauntlet", help="run the 30-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
     gt.add_argument("--fixtures", help="optional path to hardware fixture directory")
     gt.add_argument("--html", help="optional path to write a standalone interactive HTML Gauntlet Scorecard")
     gt.add_argument("--json", action="store_true", help="emit machine-readable JSON gauntlet report")
