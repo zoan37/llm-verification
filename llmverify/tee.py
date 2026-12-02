@@ -746,6 +746,8 @@ def verify_sev_snp_cert_chain_and_signature(
 
         if raw_report[0x2D0:0x2E8] != b"\x00" * 24 or raw_report[0x318:0x330] != b"\x00" * 24:
             return "non-zero high padding bytes in SEV-SNP ECDSA-P384 signature"
+        if raw_report[0x330:0x4A0] != b"\x00" * 368:
+            return "non-zero reserved tail (0x330..0x4A0) in SEV-SNP ECDSA-P384 signature"
         r_int = int.from_bytes(raw_report[0x2A0:0x2D0], "little")
         s_int = int.from_bytes(raw_report[0x2E8:0x318], "little")
         if not (1 <= r_int < P384_ORDER and 1 <= s_int < P384_ORDER):
@@ -809,6 +811,8 @@ def _preflight_snp_report_for_kds(
         return "SEV-SNP report chip_id is all-zero (masked)"
     if raw_report[0x2D0:0x2E8] != b"\x00" * 24 or raw_report[0x318:0x330] != b"\x00" * 24:
         return "SEV-SNP ECDSA signature high-padding bytes are non-zero"
+    if raw_report[0x330:0x4A0] != b"\x00" * 368:
+        return "SEV-SNP ECDSA signature reserved tail (0x330..0x4A0) is non-zero"
     sig_r = int.from_bytes(raw_report[0x2A0:0x2D0], "little")
     sig_s = int.from_bytes(raw_report[0x2E8:0x318], "little")
     if not (1 <= sig_r < P384_ORDER and 1 <= sig_s < P384_ORDER):
