@@ -401,7 +401,7 @@ def render_xray_html(report: Any) -> str:
 
 
 def render_gauntlet_html(report: Any) -> str:
-    """Render a standalone dark-mode HTML scorecard for the 34-Vector TEE Verifier Gauntlet."""
+    """Render a standalone dark-mode HTML scorecard for the 38-Vector TEE Verifier Gauntlet."""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     d = report.to_dict() if hasattr(report, "to_dict") else dict(report)
     passed = int(d.get("passed") or 0)

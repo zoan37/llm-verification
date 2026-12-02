@@ -1,8 +1,8 @@
-"""The 34-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
+"""The 38-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
 Encodes the real-world cryptographic, cross-root splice, replay, & silent log-leak
 verification failures discovered across our 20 commercial + 2 Big Tech confidential-AI
-audits into a repeatable 34-vector test suite spanning:
+audits into a repeatable 38-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
@@ -200,7 +200,7 @@ def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
 
 
 def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
-    """Execute all 34 adversarial & baseline vectors across all 4 silicon roots."""
+    """Execute all 38 adversarial & baseline vectors across all 4 silicon roots."""
     fx = fixtures_dir or (Path(__file__).resolve().parent.parent / "tests" / "fixtures")
     rep = GauntletReport()
 
@@ -240,6 +240,8 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5, expected_report_data="ff" * 64)))
     record("TDX-07", "intel_tdx", "Wrong expected MRTD measurement rejected", "Confer / Oak legacy", False,
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5, expected_mrtd="aa" * 48)))
+    record("TDX-08", "intel_tdx", "Trailing garbage bytes after TDX quote rejected under strict mode", "Strict DCAP parser", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(verify_tdx_quote(tdx_v5 + b"\x00", reject_trailing_bytes=True)))
 
     # ── 2. AWS Nitro Enclaves CBOR/COSE_Sign1 (8 vectors) ────────────────────
     nitro_live = (fx / "nitro_attestation_live.cbor").read_bytes()
@@ -273,6 +275,10 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
     record("NITRO-09", "aws_nitro", "Wrong expected Nitro user_data binding rejected", "Key-binding MITM", False,
            lambda: (lambda r: (r.ok, "; ".join(r.errors)))(
                verify_nitro_attestation(nitro_live, expected_user_data="ee" * 64)
+           ))
+    record("NITRO-10", "aws_nitro", "Expired Nitro leaf/chain cert against current wall clock rejected", "Nitro cert expiry", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(
+               verify_nitro_attestation(nitro_live, now_ms=1_900_000_000_000)
            ))
 
     # ── 3. NVIDIA Hopper & Blackwell SPDM + XML-DSig RIMs (5 vectors) ────────
@@ -355,6 +361,8 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
            lambda: _check_snp_policy(policy=(1 << 16) | (1 << 17)))
     record("SNP-04", "amd_sev_snp", "SEV-SNP non-zero VMPL (VMPL=1) rejected", "LibertAI core", False,
            lambda: _check_snp_policy(policy=(1 << 17), vmpl=1))
+    record("SNP-05", "amd_sev_snp", "SEV-SNP GuestPolicy CXL_ALLOW=1 (bit 21) rejected", "AMD SEV-SNP Table 21", False,
+           lambda: _check_snp_policy(policy=(1 << 21) | (1 << 17)))
 
     # ── 5. Cross-Root CPU<->GPU Binding & 4-Engine Privacy Gates (4 vectors) ─
     from llmverify.forensics import check_engine_privacy_config
@@ -411,6 +419,25 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
                        {"evidence": hopper["ev0"]["evidence"], "certificate": hopper["ev0"]["certificate"]},
                        {"evidence": blackwell["ev0"]["evidence"], "certificate": blackwell["ev0"]["certificate"]},
                    ]}},
+                   now_utc=gpu_now,
+               )
+           ))
+    record("XROOT-07", "cross_root", "Standalone GPU SPDM without CPU TEE root cannot bind node identity/enc_pubkey",
+           "Standalone GPU bypass", False,
+           lambda: (lambda r: (r.ok, "; ".join(r.errors)))(
+               xray_attestation(
+                   {
+                       "address": "0x" + "11" * 20,
+                       "enc_pubkey": base64.b64encode(b"\x44" * 32).decode("ascii"),
+                       "models": [{"model_sha256": "aa" * 32}],
+                       "tee_attestation": {
+                           "privacy_policy": {"engine": "llama-server", "argv": ["--log-disable"], "cache_prompt": False},
+                           "nvidia_payload": {
+                               "nonce": hopper["nonce"],
+                               "evidence_list": [{"evidence": hopper["ev0"]["evidence"], "certificate": hopper["ev0"]["certificate"]}],
+                           },
+                       },
+                   },
                    now_utc=gpu_now,
                )
            ))
