@@ -61,7 +61,7 @@ and referee run batch-invariant kernels on GPUs of one group, the numbers agree 
 | `llmverify/openrouter.py`, `blackbox.py`, `localgen.py`, `report.py` | black-box audits of OpenRouter endpoints |
 | `llmverify/toy.py` | tiny synthetic LM with the engine interface, for tests |
 | `engine/lv_engine.cpp` | llama.cpp front end: one-pass scoring with full-vocabulary statistics, step-wise generation |
-| `experiments/` | collection/scoring/report scripts and results per model; `vllm_exact_receipts.py`, `calibration_probe.py` for the exact tier |
+| `experiments/` | collection/scoring/report scripts and results per model; `vllm_exact_receipts.py`, `calibration_probe.py` for the exact tier; `experiments/vision_charts/` for high-res chart-vision token ceilings, 39-endpoint GLM-5.3 Flash sweep, and undocumented per-endpoint `max_images` / multi-image scaling audits |
 | `calibration/` | canonical answers per model and GPU group, for admitting nodes to an exact tier |
 | `site/` | static results site generated from `results/` |
 | `docs/` | soundness and threat model, receipt spec |

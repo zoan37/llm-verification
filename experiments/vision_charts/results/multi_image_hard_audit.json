@@ -1,0 +1,640 @@
+{
+  "openrouter_metadata": {
+    "z-ai/glm-5.3-flash": {
+      "endpoint_count": 39,
+      "sample_keys": [
+        "context_length",
+        "latency_last_30m",
+        "max_completion_tokens",
+        "max_prompt_tokens",
+        "model_id",
+        "model_name",
+        "name",
+        "native_tools",
+        "pricing",
+        "provider_name",
+        "quantization",
+        "service_tier",
+        "status",
+        "supported_parameters",
+        "supports_diarization",
+        "supports_image_reference",
+        "supports_implicit_caching",
+        "supports_multiple_audio_references",
+        "supports_tool_choice",
+        "supports_voice_cloning",
+        "tag",
+        "throughput_last_30m",
+        "uptime_last_1d",
+        "uptime_last_30m",
+        "uptime_last_5m"
+      ],
+      "any_image_limit_field": true
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "endpoint_count": 34,
+      "sample_keys": [
+        "context_length",
+        "latency_last_30m",
+        "max_completion_tokens",
+        "max_prompt_tokens",
+        "model_id",
+        "model_name",
+        "name",
+        "native_tools",
+        "pricing",
+        "provider_name",
+        "quantization",
+        "service_tier",
+        "status",
+        "supported_parameters",
+        "supports_diarization",
+        "supports_image_reference",
+        "supports_implicit_caching",
+        "supports_multiple_audio_references",
+        "supports_tool_choice",
+        "supports_voice_cloning",
+        "tag",
+        "throughput_last_30m",
+        "uptime_last_1d",
+        "uptime_last_30m",
+        "uptime_last_5m"
+      ],
+      "any_image_limit_field": true
+    }
+  },
+  "ceilings": {
+    "glm-5.3-flash:deepinfra": {
+      "probes": {
+        "n32": {
+          "ok": false,
+          "status": 404,
+          "error": "{\"error\":{\"message\":\"No endpoints found for z-ai/glm-5.3-flash. Every candidate endpoint was removed during routing: Filter by Image Support removed relace/fp4, deepinfra/fp4, sail-research/us, sail-research/fp4; Filter by Tier Endpoint Rows removed fireworks/flex (Excluded tier endpoint rows the request did not opt in",
+          "prompt_tokens": null,
+          "content": null,
+          "cost": null,
+          "ms": 413
+        }
+      },
+      "max_verified": 24,
+      "first_failure": {
+        "n": 32,
+        "status": 404,
+        "error": "{\"error\":{\"message\":\"No endpoints found for z-ai/glm-5.3-flash. Every candidate endpoint was removed during routing: Filter by Image Support removed relace/fp4, deepinfra/fp4, sail-research/us, sail-r"
+      }
+    },
+    "glm-5.3-flash:baseten": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 885,
+          "content": "32",
+          "cost": 0.00013425,
+          "ms": 959
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1317,
+          "content": "48",
+          "cost": 0.00019955,
+          "ms": 1191
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1749,
+          "content": "64",
+          "cost": 0.00026435,
+          "ms": 807
+        },
+        "n100": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 2721,
+          "content": "100",
+          "cost": 0.00041015,
+          "ms": 1090
+        }
+      },
+      "max_verified": 100,
+      "first_failure": null
+    },
+    "glm-5.3-flash:fireworks": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 884,
+          "content": "32",
+          "cost": 0.0001341,
+          "ms": 1031
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1316,
+          "content": "48",
+          "cost": 0.0001994,
+          "ms": 850
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1748,
+          "content": "64",
+          "cost": 0.0002677,
+          "ms": 960
+        },
+        "n100": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 2720,
+          "content": "100",
+          "cost": 0.0004095,
+          "ms": 1347
+        }
+      },
+      "max_verified": 100,
+      "first_failure": null
+    },
+    "ds4.1-flash:fireworks": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 5931,
+          "content": "32",
+          "cost": 0.00089085,
+          "ms": 957
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 8891,
+          "content": "48",
+          "cost": 0.000490188,
+          "ms": 1011
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 11851,
+          "content": "64",
+          "cost": 0.00177885,
+          "ms": 1409
+        },
+        "n100": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 18511,
+          "content": "100",
+          "cost": 0.001062948,
+          "ms": 1123
+        }
+      },
+      "max_verified": 100,
+      "first_failure": null
+    },
+    "glm-5.3-flash:together": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 884,
+          "content": "32",
+          "cost": 0.0001341,
+          "ms": 944
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1316,
+          "content": "48",
+          "cost": 0.0001994,
+          "ms": 1326
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1748,
+          "content": "64",
+          "cost": 0.0002642,
+          "ms": 908
+        },
+        "n100": {
+          "ok": false,
+          "status": 400,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal request: the request carries 100 image items, above this model's limit of 64 (the model spec)\\\",\\\"param\\\":null}}\",\"provider_",
+          "prompt_tokens": null,
+          "content": null,
+          "cost": null,
+          "ms": 1057
+        },
+        "n82": {
+          "ok": false,
+          "status": 400,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal request: the request carries 82 image items, above this model's limit of 64 (the model spec)\\\",\\\"param\\\":null}}\",\"provider_n",
+          "prompt_tokens": null,
+          "cost": null,
+          "ms": 805
+        },
+        "n73": {
+          "ok": false,
+          "status": 400,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal request: the request carries 73 image items, above this model's limit of 64 (the model spec)\\\",\\\"param\\\":null}}\",\"provider_n",
+          "prompt_tokens": null,
+          "cost": null,
+          "ms": 705
+        },
+        "n68": {
+          "ok": false,
+          "status": 400,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal request: the request carries 68 image items, above this model's limit of 64 (the model spec)\\\",\\\"param\\\":null}}\",\"provider_n",
+          "prompt_tokens": null,
+          "cost": null,
+          "ms": 628
+        },
+        "n66": {
+          "ok": false,
+          "status": 400,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal request: the request carries 66 image items, above this model's limit of 64 (the model spec)\\\",\\\"param\\\":null}}\",\"provider_n",
+          "prompt_tokens": null,
+          "cost": null,
+          "ms": 594
+        },
+        "n65": {
+          "ok": false,
+          "status": 400,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal request: the request carries 65 image items, above this model's limit of 64 (the model spec)\\\",\\\"param\\\":null}}\",\"provider_n",
+          "prompt_tokens": null,
+          "cost": null,
+          "ms": 794
+        }
+      },
+      "max_verified": 64,
+      "first_failure": {
+        "n": 65,
+        "status": 400,
+        "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_multimodal_request\\\",\\\"message\\\":\\\"Invalid multimodal requ"
+      }
+    },
+    "ds4.1-flash:together": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 5964,
+          "content": "32",
+          "cost": 0.0017916,
+          "ms": 1579
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 8940,
+          "content": "48",
+          "cost": 0.000953328,
+          "ms": 1622
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 11916,
+          "content": "64",
+          "cost": 0.000980592,
+          "ms": 2071
+        },
+        "n100": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 18612,
+          "content": "100",
+          "cost": 0.002086224,
+          "ms": 3104
+        }
+      },
+      "max_verified": 100,
+      "first_failure": null
+    },
+    "ds4.1-flash:coreweave": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 5931,
+          "content": "32",
+          "cost": 0.00077221,
+          "ms": 2329
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 8891,
+          "content": "48",
+          "cost": 0.00115701,
+          "ms": 3668
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 11851,
+          "content": "64",
+          "cost": 0.00154181,
+          "ms": 4271
+        },
+        "n100": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 18511,
+          "content": "100",
+          "cost": 0.00240761,
+          "ms": 6468
+        }
+      },
+      "max_verified": 100,
+      "first_failure": null
+    },
+    "glm-5.3-flash:coreweave": {
+      "probes": {
+        "n32": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 884,
+          "content": "32",
+          "cost": 0.00010722,
+          "ms": 51642
+        },
+        "n48": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1316,
+          "content": "48",
+          "cost": 0.00015944,
+          "ms": 56533
+        },
+        "n64": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 1748,
+          "content": "64",
+          "cost": 0.00021128,
+          "ms": 44243
+        },
+        "n100": {
+          "ok": true,
+          "status": null,
+          "error": null,
+          "prompt_tokens": 2720,
+          "content": "100",
+          "cost": 0.00032754,
+          "ms": 46882
+        }
+      },
+      "max_verified": 100,
+      "first_failure": null
+    }
+  },
+  "burst_10x": {
+    "together": {
+      "ok": 10,
+      "total": 10,
+      "wall_ms": 2310,
+      "cost": 0.00724,
+      "errors": []
+    },
+    "fireworks": {
+      "ok": 10,
+      "total": 10,
+      "wall_ms": 2520,
+      "cost": 0.00724,
+      "errors": []
+    },
+    "deepinfra": {
+      "ok": 10,
+      "total": 10,
+      "wall_ms": 1834,
+      "cost": 0.00434,
+      "errors": []
+    },
+    "baseten": {
+      "ok": 10,
+      "total": 10,
+      "wall_ms": 1794,
+      "cost": 0.00724,
+      "errors": []
+    }
+  },
+  "dense_multi": {
+    "n1": {
+      "raw_deepseek": {
+        "ms": 910,
+        "cost": 0.00018,
+        "hits": 4,
+        "total": 4,
+        "first6_hits": 4,
+        "first6_total": 4,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      },
+      "single_call_glm": {
+        "s1_ok": true,
+        "s1_fin": "stop",
+        "s1_ct": 461,
+        "s1_ms": 2669,
+        "s1_cost": 0.00097,
+        "s1_err": null,
+        "hits": 4,
+        "total": 4,
+        "first6_hits": 4,
+        "first6_total": 4,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      },
+      "parallel_per_image_glm": {
+        "s1_ok": 1,
+        "s1_trunc": 0,
+        "s1_ct_avg": 491,
+        "s1_ms": 2290,
+        "s1_cost": 0.00041,
+        "hits": 4,
+        "total": 4,
+        "first6_hits": 4,
+        "first6_total": 4,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      }
+    },
+    "n5": {
+      "raw_deepseek": {
+        "ms": 1734,
+        "cost": 0.00086,
+        "hits": 19,
+        "total": 20,
+        "first6_hits": 19,
+        "first6_total": 20,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": [
+          "NVDA.mag=130.0(truth=128.4)"
+        ]
+      },
+      "single_call_glm": {
+        "s1_ok": true,
+        "s1_fin": "stop",
+        "s1_ct": 1479,
+        "s1_ms": 5862,
+        "s1_cost": 0.00435,
+        "s1_err": null,
+        "hits": 20,
+        "total": 20,
+        "first6_hits": 20,
+        "first6_total": 20,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      },
+      "parallel_per_image_glm": {
+        "s1_ok": 5,
+        "s1_trunc": 0,
+        "s1_ct_avg": 478,
+        "s1_ms": 3525,
+        "s1_cost": 0.00431,
+        "hits": 20,
+        "total": 20,
+        "first6_hits": 20,
+        "first6_total": 20,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      }
+    },
+    "n6": {
+      "raw_deepseek": {
+        "ms": 2131,
+        "cost": 0.00101,
+        "hits": 22,
+        "total": 24,
+        "first6_hits": 22,
+        "first6_total": 24,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": [
+          "NVDA.mag=130.0(truth=128.4)",
+          "TSLA.amber=320.0(truth=323.5)"
+        ]
+      },
+      "single_call_glm": {
+        "s1_ok": true,
+        "s1_fin": "stop",
+        "s1_ct": 1677,
+        "s1_ms": 6752,
+        "s1_cost": 0.00516,
+        "s1_err": null,
+        "hits": 24,
+        "total": 24,
+        "first6_hits": 24,
+        "first6_total": 24,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      },
+      "parallel_per_image_glm": {
+        "s1_ok": 6,
+        "s1_trunc": 0,
+        "s1_ct_avg": 498,
+        "s1_ms": 2404,
+        "s1_cost": 0.00307,
+        "hits": 24,
+        "total": 24,
+        "first6_hits": 24,
+        "first6_total": 24,
+        "rest_hits": 0,
+        "rest_total": 0,
+        "misses": []
+      }
+    },
+    "n10": {
+      "raw_deepseek": {
+        "ms": 2291,
+        "cost": 0.00167,
+        "hits": 36,
+        "total": 40,
+        "first6_hits": 23,
+        "first6_total": 24,
+        "rest_hits": 13,
+        "rest_total": 16,
+        "misses": [
+          "NVDA.mag=130.0(truth=128.4)",
+          "GOLD.amber=3150.0(truth=3125)",
+          "AVGO.sky=195.0(truth=192.6)",
+          "AVGO.amber=205.0(truth=202.4)"
+        ]
+      },
+      "single_call_glm": {
+        "s1_ok": true,
+        "s1_fin": "stop",
+        "s1_ct": 1706,
+        "s1_ms": 5210,
+        "s1_cost": 0.00174,
+        "s1_err": null,
+        "hits": 37,
+        "total": 40,
+        "first6_hits": 24,
+        "first6_total": 24,
+        "rest_hits": 13,
+        "rest_total": 16,
+        "misses": [
+          "GOLD.lime=2640.0(truth=2620)",
+          "AVGO.sky=195.0(truth=192.6)",
+          "AVGO.amber=205.0(truth=202.4)"
+        ]
+      },
+      "parallel_per_image_glm": {
+        "s1_ok": 10,
+        "s1_trunc": 0,
+        "s1_ct_avg": 517,
+        "s1_ms": 6809,
+        "s1_cost": 0.00654,
+        "hits": 40,
+        "total": 40,
+        "first6_hits": 24,
+        "first6_total": 24,
+        "rest_hits": 16,
+        "rest_total": 16,
+        "misses": []
+      }
+    }
+  },
+  "total_cost_usd": 0.08561
+}

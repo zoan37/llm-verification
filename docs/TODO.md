@@ -30,7 +30,10 @@ Open work, roughly in priority order. Each item says what it would establish.
 - [x] **Reasoning effort honesty** (`experiments/reasoning_effort.py`): gpt-oss-20b/120b done. Next: Qwen3.8 and other
       reasoning models; a harder problem set (accuracy saturates).
 - [x] **Response caching** (`experiments/response_cache.py`): 76 endpoints, one repeats temperature-1 replies (ModelRun).
-- [x] **Image inputs on vision models** (`experiments/image_fidelity.py`): codes at 36-7 px + billed image tokens.
+- [x] **Image inputs on vision models** (`experiments/image_fidelity.py`, `experiments/vision_charts/`): Snellen codes at
+      36–7 px + billed image tokens; extended Dec 2026 to `1920×1080` & `2560×1440` unlabeled 1px candlestick charts across
+      20 models + 39 live `z-ai/glm-5.3-flash` endpoints + undocumented per-endpoint `max_images` caps (`deepinfra` 30,
+      `together` 64, others ≥100) and parallel vs. batched multi-image stress tests (`37/40 → 40/40`, 2.8× faster).
 - [x] **Scheduled snapshots** (`experiments/snapshot.py`): weekly Qwen3.8 snapshot on the Spark (systemd user timer
       `lv-snapshot.timer`, ~$0.40 a run), each compared with the previous. Next: more models, time-of-day variation.
 - [x] **Effective temperature** for every endpoint (`llmverify.stats.effective_temperature`, closed-form exponential-family
