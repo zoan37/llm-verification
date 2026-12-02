@@ -451,6 +451,7 @@ def cmd_xray(a):
     from .xray import xray_attestation, xray_url
     rim_xmls = [Path(p).read_bytes() for p in (a.rim or [])]
     target = a.target
+    exp_pcrs = {0: a.expected_pcr0} if getattr(a, "expected_pcr0", None) else None
     if target.startswith(("http://", "https://")):
         rep = xray_url(
             target,
@@ -460,6 +461,8 @@ def cmd_xray(a):
             expected_nonce=a.expected_nonce,
             fresh_nonce_param=getattr(a, "fresh_nonce_param", None),
             expected_report_data=a.expected_report_data,
+            expected_mrtd=getattr(a, "expected_mrtd", None),
+            expected_pcrs=exp_pcrs,
             rim_xmls=rim_xmls or None,
         )
     else:
@@ -471,6 +474,8 @@ def cmd_xray(a):
             require_gpu_binding=a.require_gpu_binding,
             expected_nonce=a.expected_nonce,
             expected_report_data=a.expected_report_data,
+            expected_mrtd=getattr(a, "expected_mrtd", None),
+            expected_pcrs=exp_pcrs,
             rim_xmls=rim_xmls or None,
         )
     if getattr(a, "html", None):
@@ -625,6 +630,8 @@ def main():
     xr.add_argument("--expected-nonce", help="expected GPU/Nitro challenge nonce (hex)")
     xr.add_argument("--fresh-nonce-param", help="for URL targets: append ?PARAM=<fresh_32B_hex> and enforce freshness")
     xr.add_argument("--expected-report-data", help="expected 64-byte CPU TEE report_data (hex)")
+    xr.add_argument("--expected-mrtd", help="expected 48-byte Intel TDX MRTD enclave measurement (hex)")
+    xr.add_argument("--expected-pcr0", help="expected 48-byte AWS Nitro PCR0 enclave image hash (hex)")
     xr.add_argument("--rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
     xr.add_argument("--allow-debug", action="store_true", help="allow DEBUG enclaves (default: fail closed)")
     xr.add_argument("--require-gpu-binding", action="store_true",

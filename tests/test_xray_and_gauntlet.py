@@ -98,6 +98,28 @@ def test_cli_xray_and_gauntlet_json_roundtrip():
     xd = json.loads(res_x.stdout)
     assert xd["ok"] is True
     assert xd["detected_roots"] == ["intel_tdx"]
+    real_mrtd = xd["checks"][0]["measurements"]["mrtd"]
+
+    # Pinning matching --expected-mrtd passes; wrong --expected-mrtd fails closed (exit 1)
+    res_mrtd_ok = subprocess.run(
+        [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v5_tdx15.dat"), "--expected-mrtd", real_mrtd, "--json"],
+        capture_output=True, text=True, check=True,
+    )
+    assert json.loads(res_mrtd_ok.stdout)["ok"] is True
+    res_mrtd_bad = subprocess.run(
+        [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "tdx_quote_v5_tdx15.dat"), "--expected-mrtd", "aa" * 48, "--json"],
+        capture_output=True, text=True,
+    )
+    assert res_mrtd_bad.returncode == 1
+    assert json.loads(res_mrtd_bad.stdout)["ok"] is False
+
+    # Pinning wrong --expected-pcr0 on live AWS Nitro fails closed (exit 1)
+    res_pcr_bad = subprocess.run(
+        [sys.executable, "-m", "llmverify", "xray", str(FIXTURES / "nitro_attestation_live.cbor"), "--expected-pcr0", "bb" * 48, "--json"],
+        capture_output=True, text=True,
+    )
+    assert res_pcr_bad.returncode == 1
+    assert json.loads(res_pcr_bad.stdout)["ok"] is False
 
     # Debug TDX quote returns exit code 1
     res_dbg = subprocess.run(

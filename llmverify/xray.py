@@ -165,6 +165,7 @@ def xray_attestation(
     source: str = "input",
     expected_nonce: Optional[Union[bytes, str]] = None,
     expected_report_data: Optional[Union[bytes, str]] = None,
+    expected_mrtd: Optional[str] = None,
     expected_model_sha256: Optional[str] = None,
     expected_pcrs: Optional[Mapping[int, str]] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
@@ -382,6 +383,7 @@ def xray_attestation(
             r = verify_tdx_quote(
                 tdx_field,
                 expected_report_data=expected_report_data,
+                expected_mrtd=expected_mrtd,
                 allow_debug=allow_debug,
                 now=now_utc,
             )
@@ -561,6 +563,7 @@ def xray_attestation(
         r = verify_tdx_quote(
             raw_bytes,
             expected_report_data=expected_report_data,
+            expected_mrtd=expected_mrtd,
             allow_debug=allow_debug,
             now=now_utc,
         )
@@ -643,6 +646,8 @@ def xray_url(
     expected_nonce: Optional[Union[bytes, str]] = None,
     fresh_nonce_param: Optional[str] = None,
     expected_report_data: Optional[Union[bytes, str]] = None,
+    expected_mrtd: Optional[str] = None,
+    expected_pcrs: Optional[Mapping[int, str]] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
 ) -> XrayReport:
     """Perform a $0.00 read-only GET of a public attestation endpoint and X-Ray it offline.
@@ -680,6 +685,8 @@ def xray_url(
         require_gpu_binding=require_gpu_binding,
         expected_nonce=eff_nonce,
         expected_report_data=expected_report_data,
+        expected_mrtd=expected_mrtd,
+        expected_pcrs=expected_pcrs,
         rim_xmls=rim_xmls,
         now_utc=datetime.datetime.now(datetime.timezone.utc),
     )
