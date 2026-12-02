@@ -263,11 +263,20 @@ def cmd_proxy(a):
     )
     tee_rims = [Path(p).read_bytes() for p in (getattr(a, "tee_rim", None) or [])]
     e2ee_client = None
+    transport = None
     if getattr(a, "tee_e2ee", False):
         from .tee import TeeVerifyingClient
         e2ee_client = TeeVerifyingClient(
             a.upstream.rstrip("/").removesuffix("/v1"),
             expected_model_sha256=getattr(a, "tee_model_sha256", None),
+        )
+    elif getattr(a, "tesseract_tee", False):
+        from .tesseract_bridge import TesseractConfidentialTransport
+        transport = TesseractConfidentialTransport(
+            a.upstream.rstrip("/").removesuffix("/v1"),
+            api_key=a.api_key or os.environ.get("TESSERACT_API_KEY") or "",
+            require_tee=True,
+            require_gpu_binding=bool(getattr(a, "require_gpu_binding", False)),
         )
     eng = VerifyProxyEngine(
         a.upstream,
@@ -279,6 +288,7 @@ def cmd_proxy(a):
         always_verify=a.always_verify,
         background_sample_rate=a.bg_rate,
         chat_format=fmt,
+        upstream_transport=transport,
         tee_attestation_url=getattr(a, "tee_attestation_url", None),
         require_gpu_binding=bool(getattr(a, "require_gpu_binding", False)),
         tee_expected_report_data=getattr(a, "tee_expected_report_data", None),
@@ -555,6 +565,8 @@ def main():
     px.add_argument("--tee-e2ee", action="store_true",
                     help="tunnel OpenAI requests over X25519+ChaCha20-Poly1305 E2EE to a zero-KMS llmverify TEE enclave")
     px.add_argument("--tee-model-sha256", help="with --tee-e2ee: pin expected GGUF model SHA-256 in hardware report_data")
+    px.add_argument("--tesseract-tee", action="store_true",
+                    help="route over tesseract-e2e-v1 to a Confidential TEE Tesseract worker verified offline via xray")
     px.add_argument("--template-kwargs", default="{}")
     px.set_defaults(fn=cmd_proxy)
     au = sub.add_parser("audit")
