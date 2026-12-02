@@ -172,6 +172,22 @@ def pick_tesseract_tee_node(
     )
 
 
+def _match_model_sha(node: Mapping[str, Any], model_query: str) -> str:
+    """Resolve the exact `model_sha256` matching `model_query` on a (possibly multi-model) Tesseract node."""
+    q = str(model_query or "").strip().lower()
+    models_list = node.get("models") or []
+    for m in models_list:
+        if not isinstance(m, Mapping):
+            continue
+        mid = str(m.get("model_id") or "").lower()
+        msha = str(m.get("model_sha256") or "").lower()
+        if q in (mid, msha) or (q and q in mid):
+            return str(m.get("model_sha256") or "")
+    if models_list and isinstance(models_list[0], Mapping):
+        return str(models_list[0].get("model_sha256") or "")
+    return ""
+
+
 class TesseractConfidentialTransport:
     """Drop-in `upstream_transport` for `VerifyProxyEngine` routing to Tesseract Confidential TEE nodes."""
 
@@ -201,7 +217,9 @@ class TesseractConfidentialTransport:
         with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
             return json.loads(resp.read(4_000_000).decode("utf-8"))
 
-    def __call__(self, _path: str, body: dict, _headers: dict) -> Tuple[int, dict]:
+    def _prepare_sealed_call(
+        self, body: dict, *, stream: bool
+    ) -> Tuple[Optional[Tuple[int, dict]], Optional[Tuple[dict, str, str, bytes, dict]]]:
         net = self._http_json("/api/network")
         model = str(body.get("model") or "")
         try:
@@ -212,11 +230,11 @@ class TesseractConfidentialTransport:
                 require_gpu_binding=self.require_gpu_binding,
             )
         except ValueError as exc:
-            return 503, {"error": {"type": "tesseract_no_tee_node", "message": str(exc)}}
+            return (503, {"error": {"type": "tesseract_no_tee_node", "message": str(exc)}}), None
 
         self.last_node_id = str(node["node_id"])
         self.last_xray = xray_rep
-        model_sha = str((node.get("models") or [{}])[0].get("model_sha256") or "")
+        model_sha = _match_model_sha(node, model)
         req_id = secrets.token_hex(12)
         plain = json.dumps(
             {"messages": body.get("messages") or [], "enable_thinking": bool(body.get("enable_thinking"))},
@@ -228,10 +246,110 @@ class TesseractConfidentialTransport:
             "node_id": node["node_id"],
             "e2e": env,
             "require_tee": self.require_tee,
+            "stream": bool(stream),
             **{k: body[k] for k in ("max_tokens", "temperature", "seed", "top_p", "min_p", "top_k") if body.get(k) is not None},
         }
+        return None, (node, model_sha, req_id, rep_key, call_body)
+
+    def __call__(self, _path: str, body: dict, _headers: dict) -> Tuple[int, dict]:
+        err, prepared = self._prepare_sealed_call(body, stream=False)
+        if err is not None or prepared is None:
+            return err or (503, {"error": {"type": "tesseract_no_tee_node", "message": "no node available"}})
+        node, model_sha, req_id, rep_key, call_body = prepared
         res = self._http_json("/v1/chat/completions", call_body)
         t = res.get("tesseract") or {}
         trace = json.loads(open_tesseract_e2e_reply(rep_key, t["reply"], req_id, node["node_id"], model_sha).decode("utf-8"))
         res["choices"][0]["message"] = {"role": "assistant", "content": trace.get("content", "")}
         return 200, res
+
+    def stream(self, _path: str, body: dict, _headers: dict) -> Tuple[int, list, dict]:
+        """Streaming SSE E2EE transport: decrypts `tesseract.e2e_chunk` frames with monotonic `seq` checking."""
+        err, prepared = self._prepare_sealed_call(body, stream=True)
+        if err is not None or prepared is None:
+            st, payload = err or (503, {"error": {"type": "tesseract_no_tee_node", "message": "no node available"}})
+            return st, [], payload
+        node, model_sha, req_id, rep_key, call_body = prepared
+
+        data = json.dumps(call_body).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream",
+            "User-Agent": "llmverify-tesseract-bridge/1.0",
+        }
+        req = urllib.request.Request(
+            self.coordinator_url + "/v1/chat/completions", data=data, headers=headers, method="POST"
+        )
+        frames: list[bytes] = []
+        parts: list[str] = []
+        expected_seq = 0
+        last_meta: dict[str, Any] = {"id": f"chatcmpl-{req_id}", "model": call_body["model"]}
+        final_verified: Optional[str] = None
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                for raw_line in resp:
+                    line = raw_line.decode("utf-8", errors="replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    payload = line[5:].strip()
+                    if not payload or payload == "[DONE]":
+                        continue
+                    ev = json.loads(payload)
+                    if ev.get("id"):
+                        last_meta["id"] = ev["id"]
+                    if ev.get("model"):
+                        last_meta["model"] = ev["model"]
+                    t = ev.get("tesseract") or {}
+                    if isinstance(t.get("e2e_chunk"), Mapping):
+                        chk = t["e2e_chunk"]
+                        seq = int(chk.get("seq", -1))
+                        if seq != expected_seq:
+                            return 502, [], {
+                                "error": {
+                                    "type": "tesseract_e2e_stream_order_error",
+                                    "message": f"out-of-order or missing E2EE chunk seq={seq} (expected {expected_seq})",
+                                }
+                            }
+                        expected_seq += 1
+                        pt = open_tesseract_e2e_chunk(rep_key, chk, req_id, node["node_id"], model_sha).decode("utf-8")
+                        parts.append(pt)
+                        out_chunk = {
+                            "id": last_meta["id"],
+                            "object": "chat.completion.chunk",
+                            "model": last_meta["model"],
+                            "choices": [{"index": 0, "delta": {"content": pt}, "finish_reason": None}],
+                        }
+                        frames.append(f"data: {json.dumps(out_chunk)}\n\n".encode("utf-8"))
+                    elif isinstance(t.get("reply"), Mapping):
+                        trace = json.loads(
+                            open_tesseract_e2e_reply(rep_key, t["reply"], req_id, node["node_id"], model_sha).decode("utf-8")
+                        )
+                        final_verified = str(trace.get("content", ""))
+        except Exception as exc:
+            return 502, [], {"error": {"type": "tesseract_e2e_stream_error", "message": str(exc)}}
+
+        streamed_text = "".join(parts)
+        if final_verified is not None:
+            if not final_verified.startswith(streamed_text):
+                return 502, [], {
+                    "error": {
+                        "type": "tesseract_e2e_stream_mismatch",
+                        "message": "decrypted stream chunks do not match final signed E2EE reply",
+                    }
+                }
+            tail = final_verified[len(streamed_text):]
+            if tail:
+                parts.append(tail)
+                frames.append(
+                    f"data: {json.dumps({'id': last_meta['id'], 'object': 'chat.completion.chunk', 'model': last_meta['model'], 'choices': [{'index': 0, 'delta': {'content': tail}, 'finish_reason': None}]})}\n\n".encode("utf-8")
+                )
+        full_text = "".join(parts)
+        frames.append(
+            f"data: {json.dumps({'id': last_meta['id'], 'object': 'chat.completion.chunk', 'model': last_meta['model'], 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n".encode("utf-8")
+        )
+        frames.append(b"data: [DONE]\n\n")
+        assembled = {
+            **last_meta,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": full_text}, "finish_reason": "stop"}],
+        }
+        return 200, frames, assembled

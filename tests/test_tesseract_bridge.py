@@ -220,3 +220,132 @@ def test_tesseract_confidential_transport_loopback_fail_closed_and_e2ee_roundtri
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_tesseract_multi_model_aad_and_streaming_e2ee_chunks():
+    """Verify multi-model `model_sha256` AAD resolution, streaming E2EE chunk decryption, and out-of-order rejection."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
+    from llmverify.tesseract_bridge import TesseractConfidentialTransport
+
+    node_priv = X25519PrivateKey.generate()
+    node_pub_b64 = base64.b64encode(node_priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode("ascii")
+    sha_first = "11" * 32
+    sha_second = "22" * 32
+    node_id = "node_multi_stream"
+    tamper_order = {"enabled": False}
+
+    network_payload = {
+        "nodes": [
+            {
+                "node_id": node_id,
+                "online": True,
+                "status": "active",
+                "role": "both",
+                "address": "0x" + "33" * 20,
+                "enc_pubkey": node_pub_b64,
+                "price": {"output_per_1m": 5},
+                "models": [
+                    {"model_id": "model-alpha", "model_sha256": sha_first},
+                    {"model_id": "model-beta", "model_sha256": sha_second},
+                ],
+            }
+        ]
+    }
+
+    class StreamCoord(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+
+        def do_GET(self):
+            body = json.dumps(network_payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            req = json.loads(self.rfile.read(length).decode("utf-8"))
+            env = req["e2e"]
+            req_id = env["request_id"]
+            eph_pub = base64.b64decode(env["eph"])
+            node_pub = base64.b64decode(node_pub_b64)
+            okm = HKDF(algorithm=SHA256(), length=64, salt=None, info=TESSERACT_E2E_INFO + eph_pub + node_pub).derive(
+                node_priv.exchange(X25519PublicKey.from_public_bytes(eph_pub))
+            )
+            req_k, rep_k = okm[:32], okm[32:]
+            # Must decrypt using sha_second (the 2nd model!), proving multi-model AAD fix
+            pt = AESGCM(req_k).decrypt(
+                base64.b64decode(env["nonce"]),
+                base64.b64decode(env["ct"]),
+                _e2e_aad(req_id, node_id, sha_second, "request"),
+            )
+            parsed = json.loads(pt.decode("utf-8"))
+            tokens = ["chunk0:", "chunk1:", parsed["messages"][0]["content"]]
+            seqs = [0, 2, 1] if tamper_order["enabled"] else [0, 1, 2]
+            events = []
+            for seq, tok in zip(seqs, tokens):
+                n = bytes([seq + 10]) * 12
+                ct = AESGCM(rep_k).encrypt(n, tok.encode("utf-8"), _e2e_chunk_aad(req_id, node_id, sha_second, seq))
+                ev = {
+                    "id": "chatcmpl-stream1",
+                    "object": "chat.completion.chunk",
+                    "model": "model-beta",
+                    "choices": [{"index": 0, "delta": {}, "finish_reason": None}],
+                    "tesseract": {"e2e_chunk": {"v": 1, "seq": seq, "nonce": base64.b64encode(n).decode(), "ct": base64.b64encode(ct).decode()}},
+                }
+                events.append(f"data: {json.dumps(ev)}\n\n".encode("utf-8"))
+            # Final signed reply envelope
+            rn = b"\x55" * 12
+            rc = AESGCM(rep_k).encrypt(
+                rn,
+                json.dumps({"content": "".join(tokens)}).encode("utf-8"),
+                _e2e_aad(req_id, node_id, sha_second, "reply"),
+            )
+            tail_ev = {
+                "id": "chatcmpl-stream1",
+                "object": "chat.completion.chunk",
+                "model": "model-beta",
+                "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                "tesseract": {"reply": {"v": 1, "nonce": base64.b64encode(rn).decode(), "ct": base64.b64encode(rc).decode()}},
+            }
+            events.append(f"data: {json.dumps(tail_ev)}\n\n".encode("utf-8"))
+            events.append(b"data: [DONE]\n\n")
+            raw = b"".join(events)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    srv = HTTPServer(("127.0.0.1", 0), StreamCoord)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        tr = TesseractConfidentialTransport(f"http://127.0.0.1:{port}", "tk_test", require_tee=False)
+        st, frames, assembled = tr.stream(
+            "/v1/chat/completions",
+            {"model": "model-beta", "stream": True, "messages": [{"role": "user", "content": "hi-stream"}]},
+            {},
+        )
+        assert st == 200
+        assert assembled["choices"][0]["message"]["content"] == "chunk0:chunk1:hi-stream"
+        assert len(frames) >= 4 and frames[-1] == b"data: [DONE]\n\n"
+
+        # Out-of-order / missing chunk seq MUST fail closed with HTTP 502!
+        tamper_order["enabled"] = True
+        st_bad, frames_bad, err_bad = tr.stream(
+            "/v1/chat/completions",
+            {"model": "model-beta", "stream": True, "messages": [{"role": "user", "content": "hi-stream"}]},
+            {},
+        )
+        assert st_bad == 502 and frames_bad == []
+        assert err_bad["error"]["type"] == "tesseract_e2e_stream_order_error"
+    finally:
+        srv.shutdown()
+        srv.server_close()

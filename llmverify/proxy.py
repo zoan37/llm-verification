@@ -354,6 +354,8 @@ class VerifyProxyEngine:
         """Forward a streaming request to upstream, collecting raw SSE frames and assembling
         the equivalent ChatCompletion object for Verify-Before-Act inspection."""
         if self.upstream_transport is not None:
+            if hasattr(self.upstream_transport, "stream") and callable(getattr(self.upstream_transport, "stream")):
+                return self.upstream_transport.stream(path, body, headers)
             # Allow test transports to return a normal ChatCompletion dict which we wrap as SSE frames
             st, resp = self.upstream_transport(path, {**body, "stream": False}, headers)
             if st >= 400:
