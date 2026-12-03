@@ -437,3 +437,139 @@ def render_gauntlet_html(report: Any) -> str:
   </table>
 </div></body></html>
 """
+
+
+def render_consensus_html(report: Any, diff: Optional[Dict[str, Any]] = None) -> str:
+    """Render a standalone dark-mode HTML Multi-Provider Consensus & Invariant Scorecard."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    d = report.to_dict() if hasattr(report, "to_dict") else dict(report)
+    model = str(d.get("model") or "unknown")
+    ep_map = d.get("endpoints") or {}
+    eps = list(ep_map.values())
+    n_clean = sum(1 for e in eps if e.get("verdict") == "CONSENSUS_CLEAN")
+    n_out = sum(1 for e in eps if e.get("verdict") == "CONSENSUS_OUTLIER")
+    n_inv = sum(1 for e in eps if e.get("verdict") in ("INVARIANT_FAIL", "DEGRADED_OR_STALLING"))
+    shared = d.get("shared_backends") or []
+    c_med = d.get("cluster_median_agreement")
+
+    def _vpill(v: str) -> str:
+        cls = "ok" if v == "CONSENSUS_CLEAN" else "warn" if v in ("MODERATE_DIVERGENCE", "INSUFFICIENT_DATA") else "bad"
+        return f'<span class="pill {cls}">{_esc(v)}</span>'
+
+    rank = {"CONSENSUS_CLEAN": 0, "MODERATE_DIVERGENCE": 1, "DEGRADED_OR_STALLING": 2, "INVARIANT_FAIL": 3, "CONSENSUS_OUTLIER": 4, "INSUFFICIENT_DATA": 5}
+    eps_sorted = sorted(
+        eps,
+        key=lambda e: (rank.get(str(e.get("verdict")), 9), -(e.get("median_peer_agreement") or -1.0), str(e.get("tag"))),
+    )
+
+    ep_rows = []
+    for e in eps_sorted:
+        flags = list(e.get("invariant_flags") or []) + list(e.get("consensus_flags") or [])
+        flag_html = "; ".join(_esc(f) for f in flags) if flags else '<span class="muted">none</span>'
+        ratio_s = f"{e['peer_ratio']:.2f}×" if e.get("peer_ratio") is not None else "—"
+        lcp_s = f"{e['median_peer_lcp_chars']:.0f} ch" if e.get("median_peer_lcp_chars") is not None else "—"
+        p95_s = f"{e['latency_p95_s']:.1f}s" if e.get("latency_p95_s") is not None else "—"
+        ep_rows.append(
+            f"<tr><td><code>{_esc(e.get('tag'))}</code></td>"
+            f"<td>{_vpill(str(e.get('verdict')))}</td>"
+            f"<td class=\"muted\">{_esc(e.get('quantization') or '—')}</td>"
+            f"<td>{_fmt_pct(e.get('median_peer_agreement'))} <span class=\"muted\">({ratio_s})</span></td>"
+            f"<td>{lcp_s}</td>"
+            f"<td>{_fmt_pct(e.get('greedy_determinism'), 0)}</td>"
+            f"<td>{p95_s}</td>"
+            f"<td>{_fmt_pct(e.get('error_rate'), 0)}</td>"
+            f"<td class=\"small\">{flag_html}</td></tr>"
+        )
+
+    shared_html = ""
+    if shared:
+        s_rows = "".join(
+            f"<tr><td><code>{_esc(s['endpoint_a'])}</code> ↔ <code>{_esc(s['endpoint_b'])}</code></td>"
+            f"<td>{_fmt_pct(s['exact_match_rate'])}</td>"
+            f"<td>{s['median_lcp_chars']:.0f} ch ({s['lcp_ratio_vs_background']:.1f}× bg)</td>"
+            f"<td>{int(s['n_shared_prompts'])}</td></tr>"
+            for s in shared
+        )
+        shared_html = (
+            '<div class="card"><h2>Suspected Shared Upstream Backends (Distinct Provider Tags)</h2>'
+            "<table><thead><tr><th>Provider Pair</th><th>Exact Match</th><th>Median LCP</th><th>Prompts</th></tr></thead>"
+            f"<tbody>{s_rows}</tbody></table></div>"
+        )
+
+    diff_html = ""
+    if diff:
+        d_items = []
+        for r in diff.get("regressions") or []:
+            d_items.append(f'<li><span class="pill bad">REGRESSION</span> {_esc(r)}</li>')
+        for imp in diff.get("improvements") or []:
+            d_items.append(f'<li><span class="pill ok">IMPROVED</span> {_esc(imp)}</li>')
+        for a in diff.get("added_endpoints") or []:
+            d_items.append(f'<li><span class="pill warn">ADDED</span> <code>{_esc(a)}</code></li>')
+        for rem in diff.get("removed_endpoints") or []:
+            d_items.append(f'<li><span class="pill warn">REMOVED</span> <code>{_esc(rem)}</code></li>')
+        body_d = f"<ul>{''.join(d_items)}</ul>" if d_items else '<p class="muted">No significant endpoint drift vs previous run.</p>'
+        diff_html = f'<div class="card"><h2>Drift Diff vs {_esc(diff.get("old"))}</h2>{body_d}</div>'
+
+    # Pairwise heatmap (top 16 endpoints for readability)
+    matrix = d.get("pair_agreement_matrix") or {}
+    hm_tags = [str(e.get("tag")) for e in eps_sorted[:16]]
+    hm_html = ""
+    if len(hm_tags) >= 2:
+        hdr_cells = "".join(f"<th class=\"small\" title=\"{_esc(t)}\">{_esc(t[:10])}</th>" for t in hm_tags)
+        hm_rows = []
+        for a in hm_tags:
+            cells = [f"<td><code class=\"small\">{_esc(a)}</code></td>"]
+            for b in hm_tags:
+                if a == b:
+                    cells.append('<td style="background:#1e293b;text-align:center">—</td>')
+                else:
+                    v = (matrix.get(a) or {}).get(b)
+                    if v is None:
+                        cells.append('<td style="text-align:center" class="muted">·</td>')
+                    else:
+                        alpha = min(0.85, max(0.08, float(v)))
+                        col = f"rgba(34,197,94,{alpha:.2f})" if v >= 0.35 else f"rgba(245,158,11,{alpha:.2f})" if v >= 0.15 else f"rgba(239,68,68,{max(0.2, 0.5 - v):.2f})"
+                        cells.append(f'<td style="background:{col};text-align:center;font-size:11px">{v * 100:.0f}%</td>')
+            hm_rows.append(f"<tr>{''.join(cells)}</tr>")
+        hm_html = (
+            '<div class="card"><h2>Pairwise Greedy Prefix Agreement Matrix</h2>'
+            f'<div style="overflow-x:auto"><table><thead><tr><th>Endpoint</th>{hdr_cells}</tr></thead>'
+            f"<tbody>{''.join(hm_rows)}</tbody></table></div></div>"
+        )
+
+    mode_label = "ANCHOR-RELATIVE" if d.get("anchor") else "REFEREE-FREE PEER CONSENSUS"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>llmverify Provider Consensus — {_esc(model)}</title><style>{_CSS}</style></head>
+<body><div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>Multi-Provider Consensus Scorecard: <code>{_esc(model)}</code></h1>
+      <div class="sub">Source: {_esc(d.get('source'))} · Generated {_esc(now)}</div>
+    </div>
+    <div><span class="pill warn">{mode_label}</span></div>
+  </div>
+  <div class="card" style="border-left:3px solid #f59e0b">
+    <b>Epistemic Scope:</b> {_esc(d.get('epistemic_caveat'))}
+  </div>
+  <div class="grid">
+    <div class="kpi"><div class="lbl">Endpoints</div><div class="val">{len(eps)}</div></div>
+    <div class="kpi"><div class="lbl">Consensus Clean</div><div class="val" style="color:#22c55e">{n_clean}</div></div>
+    <div class="kpi"><div class="lbl">Outliers / Invariant Fails</div><div class="val" style="color:{'#ef4444' if (n_out + n_inv) else '#22c55e'}">{n_out + n_inv}</div></div>
+    <div class="kpi"><div class="lbl">Cluster Median Agreement</div><div class="val">{_fmt_pct(c_med)}</div></div>
+    <div class="kpi"><div class="lbl">Suspected Shared Backends</div><div class="val">{len(shared)}</div></div>
+  </div>
+  <div class="card">
+    <h2>Ranked Endpoints (Tier A Reference-Free Invariants + Tier B Peer Consensus)</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Endpoint</th><th>Verdict</th><th>Quant</th><th>Peer Agr (Ratio)</th><th>Med LCP</th><th>T=0 Det</th><th>p95</th><th>Errors</th><th>Flags</th></tr></thead>
+        <tbody>{"".join(ep_rows)}</tbody>
+      </table>
+    </div>
+  </div>
+  {diff_html}
+  {shared_html}
+  {hm_html}
+</div></body></html>
+"""

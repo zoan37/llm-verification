@@ -34,6 +34,8 @@ Open work, roughly in priority order. Each item says what it would establish.
       36–7 px + billed image tokens; extended Dec 2026 to `1920×1080` & `2560×1440` unlabeled 1px candlestick charts across
       20 models + 39 live `z-ai/glm-5.3-flash` endpoints + undocumented per-endpoint `max_images` caps (`deepinfra` 30,
       `together` 64, others ≥100) and parallel vs. batched multi-image stress tests (`37/40 → 40/40`, 2.8× faster).
+- [x] **Referee-free multi-provider consensus, shared-backend clustering & ad-hoc drift diff (`llmverify/consensus.py`, `llmverify eval-model`, `llmverify diff`):**
+      Strictly separates **Tier A reference-free invariants** (logprob alignment, `T=1` logprob self-consistency, MoE-calibrated `T=0` determinism, response-caching detection, error/stall rates — which hold even if 100% of providers are degraded) from **Tier B peer-consensus & hidden shared-backend forensics** (pairwise prefix agreement, optional `--anchor`, standalone HTML scorecard with pairwise heatmap, and explicit epistemic caveat that consensus cannot rule out universal degradation across all endpoints without a local referee). Validated on real 21-endpoint `Qwen3.8-27B` (catches Venice `12.2%` vs `62.6%` cluster, `dekallm`/`wafer` broken logprobs with zero GPU) and 26-endpoint `gpt-oss-120b` (catches `mara <-> sambanova` `100%` exact `78.8x` LCP & `novita__fp4 <-> phala` `19.7x` LCP).
 - [x] **Scheduled snapshots** (`experiments/snapshot.py`): weekly Qwen3.8 snapshot on the Spark (systemd user timer
       `lv-snapshot.timer`, ~$0.40 a run), each compared with the previous. Next: more models, time-of-day variation.
 - [x] **Effective temperature** for every endpoint (`llmverify.stats.effective_temperature`, closed-form exponential-family

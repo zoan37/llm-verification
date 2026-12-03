@@ -13,6 +13,8 @@
   privacy       audit llama-server / vLLM / SGLang / Ollama launch flags & env for silent log-leaks & KV bleed
   measure       compute deterministic SEV-SNP LAUNCH_DIGEST, TDX MRTD/RTMR, Nitro PCR0..2 & enclave-manifest-v1
   vision-canary detect hidden per-image token ceilings, silent downscaling & max_images caps on vision endpoints
+  eval-model    referee-free multi-provider consensus, invariant audit & shared-backend detection (live or --raw-dir)
+  diff          on-demand drift diff between two saved eval-model or snapshot JSON reports
 """
 
 from __future__ import annotations
@@ -649,6 +651,102 @@ def cmd_vision_canary(a):
     sys.exit(0 if rep.ok else 1)
 
 
+def cmd_eval_model(a):
+    from .consensus import analyze_provider_consensus, diff_eval_reports, load_raw_dir
+    from .html_report import render_consensus_html
+
+    if getattr(a, "raw_dir", None):
+        raw_dir = Path(a.raw_dir)
+        model = a.model or raw_dir.name.replace("__", "/")
+        raw_map = load_raw_dir(raw_dir)
+        source = str(raw_dir)
+    else:
+        if not a.model:
+            sys.exit("provide either --raw-dir <dir> (offline) or --model <openrouter-id> (live)")
+        from . import openrouter
+        prompts_path = Path(a.prompts)
+        prompts = [p["prompt"] if isinstance(p, dict) else p for p in json.loads(prompts_path.read_text())][: a.n]
+        only = [s.strip() for s in a.only.split(",") if s.strip()] if getattr(a, "only", None) else None
+        out_root = Path(a.raw_out)
+        reasoning = {"effort": a.reasoning_effort} if getattr(a, "reasoning_effort", None) else {"enabled": False}
+        collected_dir = openrouter.collect(
+            a.model,
+            prompts,
+            out_root,
+            workers=int(a.workers),
+            only=only,
+            modes=("greedy", "sample", "repeat"),
+            max_tokens=int(a.max_tokens),
+            reasoning=reasoning,
+            budget_usd=float(a.budget_usd),
+        )
+        model = a.model
+        raw_map = load_raw_dir(collected_dir)
+        source = str(collected_dir)
+
+    rep = analyze_provider_consensus(
+        raw_map,
+        model=model,
+        source=source,
+        anchor=getattr(a, "anchor", None),
+        include_local=bool(getattr(a, "include_local", False)),
+    )
+    diff_obj = None
+    if getattr(a, "compare_with", None):
+        diff_obj = diff_eval_reports(a.compare_with, rep.to_dict())
+
+    payload = rep.to_dict()
+    if diff_obj is not None:
+        payload["diff"] = diff_obj
+    if getattr(a, "out", None):
+        Path(a.out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    if getattr(a, "html", None):
+        Path(a.html).write_text(render_consensus_html(rep, diff=diff_obj), encoding="utf-8")
+    if a.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(rep.summary())
+        if diff_obj is not None:
+            print(f"\n--- Drift Diff vs {diff_obj['old']} ---")
+            if not diff_obj["has_changes"]:
+                print("  No significant endpoint drift detected.")
+            for r in diff_obj["regressions"]:
+                print(f"  [REGRESSION] {r}")
+            for imp in diff_obj["improvements"]:
+                print(f"  [IMPROVED]   {imp}")
+            for add in diff_obj["added_endpoints"]:
+                print(f"  [ADDED]      {add}")
+            for rem in diff_obj["removed_endpoints"]:
+                print(f"  [REMOVED]    {rem}")
+        if getattr(a, "html", None):
+            print(f"\nWrote interactive HTML Provider Consensus Scorecard -> {a.html}")
+    bad = any(e.verdict in ("CONSENSUS_OUTLIER", "INVARIANT_FAIL") for e in rep.endpoints.values())
+    sys.exit(1 if (bad and getattr(a, "strict", False)) else 0)
+
+
+def cmd_diff(a):
+    from .consensus import diff_eval_reports
+
+    res = diff_eval_reports(a.old, a.new)
+    if a.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print(f"=== Drift Diff: {res['model']} ({res['old']} -> {res['new']}) ===")
+        if not res["has_changes"]:
+            print("  No significant endpoint drift detected.")
+        for r in res["regressions"]:
+            print(f"  [REGRESSION] {r}")
+        for imp in res["improvements"]:
+            print(f"  [IMPROVED]   {imp}")
+        for add in res["added_endpoints"]:
+            print(f"  [ADDED]      {add}")
+        for rem in res["removed_endpoints"]:
+            print(f"  [REMOVED]    {rem}")
+        for tag, notes in res["changes"].items():
+            print(f"  {tag}: {'; '.join(notes)}")
+    sys.exit(1 if (res["regressions"] and getattr(a, "fail_on_regression", False)) else 0)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="llmverify")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -800,6 +898,31 @@ def main():
     vc.add_argument("--timeout", type=float, default=30.0, help="HTTP timeout in seconds")
     vc.add_argument("--json", action="store_true", help="emit machine-readable JSON report")
     vc.set_defaults(fn=cmd_vision_canary)
+    ev = sub.add_parser("eval-model", help="referee-free multi-provider consensus, invariant audit & shared-backend detector")
+    ev.add_argument("--model", help="OpenRouter model ID (required for live collection; optional with --raw-dir)")
+    ev.add_argument("--raw-dir", help="offline mode: analyze an existing directory of *.jsonl.gz endpoint captures")
+    ev.add_argument("--raw-out", default="eval-raw", help="live mode: directory to save collected *.jsonl.gz files")
+    ev.add_argument("--prompts", default=str(Path(__file__).resolve().parents[1] / "prompts" / "general.json"))
+    ev.add_argument("--n", type=int, default=16, help="live mode: number of prompts per mode (default: 16)")
+    ev.add_argument("--max-tokens", type=int, default=200, help="live mode: max completion tokens per reply")
+    ev.add_argument("--reasoning-effort", help="live mode: optional reasoning effort (e.g. low/medium/high)")
+    ev.add_argument("--only", help="live mode: comma-separated endpoint tags to collect")
+    ev.add_argument("--workers", type=int, default=6, help="live mode: parallel endpoint collection workers")
+    ev.add_argument("--budget-usd", type=float, default=2.0, help="live mode: hard OpenRouter spend cap in USD")
+    ev.add_argument("--anchor", help="optional trusted endpoint tag to score peers against (anchor-relative mode)")
+    ev.add_argument("--include-local", action="store_true", help="include local__* files when analyzing --raw-dir")
+    ev.add_argument("--compare-with", help="optional previous eval-model/snapshot JSON file to compute drift diff")
+    ev.add_argument("--out", help="optional path to save machine-readable consensus JSON report")
+    ev.add_argument("--html", help="optional path to write standalone interactive HTML Provider Consensus Scorecard")
+    ev.add_argument("--strict", action="store_true", help="exit with code 1 if any endpoint is an outlier or fails an invariant")
+    ev.add_argument("--json", action="store_true", help="emit machine-readable JSON report to stdout")
+    ev.set_defaults(fn=cmd_eval_model)
+    df = sub.add_parser("diff", help="on-demand drift diff between two saved eval-model or snapshot JSON reports")
+    df.add_argument("old", help="path to baseline JSON report")
+    df.add_argument("new", help="path to newer JSON report")
+    df.add_argument("--fail-on-regression", action="store_true", help="exit with code 1 if regressions are detected")
+    df.add_argument("--json", action="store_true", help="emit machine-readable JSON diff")
+    df.set_defaults(fn=cmd_diff)
     a = ap.parse_args()
     a.fn(a)
 

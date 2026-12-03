@@ -4,6 +4,14 @@ from __future__ import annotations
 
 __version__ = "0.3.0"
 
+from .consensus import (
+    ConsensusReport,
+    EndpointConsensus,
+    SharedBackendPair,
+    analyze_provider_consensus,
+    diff_eval_reports,
+    load_raw_dir,
+)
 from .forensics import check_engine_privacy_config
 from .gauntlet import GauntletReport, run_gauntlet
 from .measure import (
@@ -30,12 +38,16 @@ from .xray import XrayReport, xray_attestation, xray_url
 
 __all__ = [
     "__version__",
+    "ConsensusReport",
     "EnclaveManifest",
+    "EndpointConsensus",
     "GauntletReport",
+    "SharedBackendPair",
     "SnpPage",
     "TdxSection",
     "VisionCanaryReport",
     "XrayReport",
+    "analyze_provider_consensus",
     "analyze_vision_receipts",
     "check_engine_privacy_config",
     "compute_file_merkle_root",
@@ -45,6 +57,8 @@ __all__ = [
     "compute_snp_launch_digest",
     "compute_tdx_mrtd",
     "detect_vision_anomalies",
+    "diff_eval_reports",
+    "load_raw_dir",
     "probe_vision_endpoint",
     "render_synthetic_chart_png",
     "replay_rtmr",
