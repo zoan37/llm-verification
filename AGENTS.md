@@ -14,7 +14,28 @@ pytest -q                            # full test suite (runs on ToyLM, no GPU re
 
 ## 2. Common Tasks
 
-### A. Black-box audit of any OpenAI-compatible endpoint
+### A. Fast Zero-GPU Provider Vetting (`llmverify eval-model`, `diff`, `vision-canary`)
+When vetting a new model (including 200B–700B+ models too large to run locally) across OpenRouter endpoints:
+
+```bash
+# 1. Referee-free multi-provider consensus, shared-backend detection & reference-free invariants (zero GPU!)
+llmverify eval-model --model deepseek/deepseek-v4.1-flash --n 16 --budget-usd 1.5 \
+  --out ds.json --html ds_scorecard.html
+
+# Offline re-analysis of any saved capture directory (supports optional --anchor <tag>)
+llmverify eval-model --raw-dir data/raw/qwen__qwen3.8-27b --html qwen38.html
+
+# 2. On-demand drift diff between any two eval-model or snapshot JSON reports
+llmverify diff old.json new.json --fail-on-regression
+
+# 3. Vision token-ceiling, silent downscaling & undocumented max_images cap canary (pure stdlib PNGs)
+llmverify vision-canary --base-url https://openrouter.ai/api/v1 --model z-ai/glm-5.3-flash --probe-max-images
+llmverify vision-canary --from-receipts experiments/vision_charts/results/bench_results.json
+```
+
+**Epistemic note:** `eval-model` separates **Tier A reference-free invariants** (logprob alignment, `T=1` self-consistency, MoE-calibrated `T=0` determinism, response-caching, stalls — which hold even if 100% of providers are degraded) from **Tier B peer consensus** (which proves relative divergence and hidden shared backends, but *cannot* rule out universal degradation shared across all endpoints without a real referee below).
+
+### B. Black-box referee audit of any OpenAI-compatible endpoint
 Works with either a **zero-compile HTTP referee** (any stock `llama-server` or `vLLM` you already have running!) or the faster native C++ `lv-engine`:
 
 ```bash
@@ -38,12 +59,12 @@ To prevent endpoints from memorizing static audit prompts, generate commit-revea
 Compare reported `greedy_regret` against an honest machine scored with the same referee (see [docs/black-box.md](docs/black-box.md)).
 Note: on Blackwell GPUs (GB10 / RTX 50xx) with MXFP4/NVFP4 weights, pass `-ub 8` to avoid batched FP4 activation drift (`engine.fp4_referee_guard`).
 
-### B. Cooperative signed receipts, offline Merkle replay & Exact Tier
+### C. Cooperative signed receipts, offline Merkle replay & Exact Tier
 - Serve signed receipts: `llmverify keygen && llmverify serve --model model.gguf --name my-model` (or wrap vLLM with `VLLM_BATCH_INVARIANT=1`, see [docs/vllm.md](docs/vllm.md) and [docs/exact-tier.md](docs/exact-tier.md)).
 - Verify a saved completion offline: `llmverify verify reply.json --key <pubhex> --referee "..."`.
 - Verify a signed receipt + compact binary `LVM1` Merkle `SpanProof` offline: `llmverify replay bundle.json --key <pubhex>`.
 
-### C. Protect an AI agent with Verify-Before-Act (`llmverify proxy` & `llmverify/guard.py`)
+### D. Protect an AI agent with Verify-Before-Act (`llmverify proxy` & `llmverify/guard.py`)
 - **Drop-in HTTP proxy** (supports both JSON and safe buffered `stream: true` SSE!):
   ```bash
   llmverify proxy --upstream https://host/v1 --referee http://127.0.0.1:8080 --port 8099
@@ -51,23 +72,28 @@ Note: on Blackwell GPUs (GB10 / RTX 50xx) with MXFP4/NVFP4 weights, pass `-ub 8`
   Point any OpenAI SDK / coding agent at `http://127.0.0.1:8099/v1`: benign turns pass through at `0 ms` (`X-LLMVerify-Status: DEFERRED`), while tool calls or high-value turns (`X-LLMVerify-Value-USD > 25`) are synchronously verified before reaching the agent and blocked with `HTTP 409` on rogue/hijacked outputs. Live counters live at `GET /v1/llmverify/status`.
 - **Programmatic guard**: wrap `VerifyingClient` with `VerifyBeforeActGuard` + `RiskPolicy.from_audit_economics(...)` and compact binary Merkle span proofs (`merkle.pack_span_proof`, ~2.7 KB) + `guard.verify_merkle_span(...)` (~120 ms on a single GPU).
 
-### D. Statistical detectors, sampling forensics & power analysis (`llmverify/stats.py`, `llmverify/power.py`)
+### E. Statistical detectors, sampling forensics & power analysis (`llmverify/stats.py`, `llmverify/power.py`)
 - `Ledger` runs the anytime-valid detector stack merged via `CombinedEProcess` (Vovk–Wang arithmetic merger) and `MultivariateEProcess` (pre-bet linearity-of-expectation vector scalarization, valid under arbitrary correlation):
   - `EProcess` (steady shift), `ChangepointEProcess` (delayed-onset sleeper), `TailSpikeEProcess` (multi-scale 0.5%–30% sporadic cheater).
 - Sampling forensics: `effective_temperature` (closed-form Fisher-scoring MLE + 95% CI), `head_pit_test`, and `sampling_diagnosis` disentangle pure `top_p`/`min_p` tail truncation from silent temperature lowering and model/quant drift.
 - Estimate required tokens/spans and GPU prefill cost with `llmverify/power.py`.
 - Attack generators for red-teaming live in `llmverify/attacks.py` (`SwapModel`, `Launder`, `ConfidentDraft`, `ContextTruncation`, `SamplerSkew`, `ExactSpeculative`, `LossySpeculative`, `ToolHistoryTamper`, `HiddenMessage`, `PartTime`).
 
-### E. 4-Root Offline Hardware TEE X-Ray, 30-Vector Gauntlet & Zero-KMS E2EE Proxy
-- **Zero-oracle 4-root X-Ray** (`llmverify/xray.py`): auto-detects and verifies **AMD SEV-SNP**, **Intel TDX DCAP v4/v5**, **NVIDIA Hopper/Blackwell SPDM + XML-DSig RIMs**, **AWS Nitro COSE_Sign1 P-384**, and **Tesseract `node_public` JSON** payloads offline:
+### F. 4-Root Offline Hardware TEE X-Ray, Reproducible Measurements, 42-Vector Gauntlet & Zero-KMS E2EE Proxy
+- **Reproducible launch measurements & manifests** (`llmverify/measure.py`, `enclave/`): compute deterministic Intel TDX `MRTD` + `RTMR3`, AMD SEV-SNP `LAUNCH_DIGEST` (ABI Section 7.3), AWS Nitro `PCR0/1/2`, and 4 KiB `dm-verity` weights Merkle roots into `llmverify-enclave-manifest-v1`:
   ```bash
-  llmverify xray https://host/v1/attestation/report --fresh-nonce-param nonce --require-gpu-binding --html passport.html
-  llmverify gauntlet --html gauntlet.html   # 30-vector adversarial TEE verifier gauntlet (all 4 roots + splice/replay/privacy)
+  llmverify measure tdx --firmware OVMF_TDVF.fd --weights model.gguf --manifest-out enclave-manifest.json
+  ```
+- **Zero-oracle 4-root X-Ray** (`llmverify/xray.py`): auto-detects and verifies **AMD SEV-SNP**, **Intel TDX DCAP v4/v5**, **NVIDIA Hopper/Blackwell SPDM + XML-DSig RIMs**, and **AWS Nitro COSE_Sign1 P-384** offline:
+  ```bash
+  llmverify xray https://host/v1/attestation/report --fresh-nonce-param nonce --require-gpu-binding --manifest enclave-manifest.json --html passport.html
+  llmverify gauntlet --html gauntlet.html   # 42-vector adversarial TEE verifier gauntlet (all 4 roots + splice/replay/manifest/privacy)
+  llmverify privacy --engine sglang -- --disable-radix-cache   # 4-engine silent log-leak & KV-bleed CI gate
   ```
 - **TEE-gated & Zero-KMS E2EE Agent Proxy** (`llmverify/proxy.py`):
   - Pre-forward X-Ray gate (blocks DEBUG/spliced/replayed upstreams with `HTTP 503` before sending prompts): `llmverify proxy --upstream https://host/v1 --referee http://127.0.0.1:8080 --tee-attestation-url https://host/v1/attestation/report --tee-nonce-param nonce --require-gpu-binding`.
   - Full E2EE tunnel (`X25519 + ChaCha20-Poly1305` + quote-bound Ed25519 receipts, JSON & `stream: true` SSE, receipts export at `GET /v1/llmverify/receipts`): `llmverify proxy --upstream https://enclave-host --referee http://127.0.0.1:8080 --tee-e2ee --tee-model-sha256 <HEX>`.
-- **4-Engine Silent Log-Leak & KV-Bleed Auditor** (`llmverify.forensics.check_engine_privacy_config`): checks `llama-server`, `vLLM`, `SGLang`, and `Ollama` launch flags/env.
+- **Reusable GitHub Action**: `action.yml` runs `gauntlet`, `privacy`, and `xray --manifest` in CI.
 
 ## 3. Code & Testing Conventions
 - Pure Python stdlib + `numpy`, `cryptography`, `jinja2` — keep dependencies minimal.
