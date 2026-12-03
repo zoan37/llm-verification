@@ -166,8 +166,11 @@ def xray_attestation(
     expected_nonce: Optional[Union[bytes, str]] = None,
     expected_report_data: Optional[Union[bytes, str]] = None,
     expected_mrtd: Optional[str] = None,
+    expected_rtmr3: Optional[str] = None,
+    expected_measurement: Optional[str] = None,
     expected_model_sha256: Optional[str] = None,
     expected_pcrs: Optional[Mapping[int, str]] = None,
+    manifest: Optional[Any] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
     allow_debug: bool = False,
     require_gpu_binding: bool = False,
@@ -175,6 +178,43 @@ def xray_attestation(
 ) -> XrayReport:
     """Auto-detect all silicon roots in an attestation payload and verify offline."""
     rep = XrayReport(ok=False, source=source)
+
+    loaded_manifest = None
+    if manifest is not None:
+        from llmverify.measure import EnclaveManifest, verify_manifest_consistency
+
+        try:
+            loaded_manifest = EnclaveManifest.load(manifest)
+        except Exception as exc:
+            rep.errors.append(f"invalid enclave manifest: {exc}")
+            return rep
+        m_errs = verify_manifest_consistency(loaded_manifest)
+        if m_errs:
+            rep.errors.extend(f"manifest consistency: {e}" for e in m_errs)
+            return rep
+        if expected_mrtd is None and loaded_manifest.expected_mrtd:
+            expected_mrtd = loaded_manifest.expected_mrtd
+        if expected_rtmr3 is None and loaded_manifest.expected_rtmr3:
+            expected_rtmr3 = loaded_manifest.expected_rtmr3
+        if expected_measurement is None and loaded_manifest.expected_measurement:
+            expected_measurement = loaded_manifest.expected_measurement
+        if expected_model_sha256 is None and loaded_manifest.weights_sha256:
+            expected_model_sha256 = loaded_manifest.weights_sha256
+        if loaded_manifest.expected_pcrs:
+            merged_pcrs = dict(loaded_manifest.expected_pcrs)
+            if expected_pcrs:
+                merged_pcrs.update({int(k): str(v) for k, v in expected_pcrs.items()})
+            expected_pcrs = merged_pcrs
+
+    def _finalize_manifest(report: XrayReport) -> XrayReport:
+        if loaded_manifest is not None:
+            if loaded_manifest.silicon not in report.detected_roots:
+                report.errors.append(
+                    f"manifest requires silicon {loaded_manifest.silicon!r}, "
+                    f"but attestation only contained {report.detected_roots}"
+                )
+        report.ok = all(c.ok for c in report.checks) and len(report.checks) > 0 and len(report.errors) == 0
+        return report
 
     # 1. Check if JSON dict (either directly or encoded as str/bytes)
     obj: Optional[Mapping[str, Any]] = None
@@ -260,6 +300,20 @@ def xray_attestation(
                 v = verify_attestation_document(dict(obj))
                 snp_errs = list(v.problems)
                 got_rd = v.report_data.hex().lower() if isinstance(v.report_data, bytes) else ""
+                got_meas = ""
+                if isinstance(obj.get("quote_b64"), str):
+                    try:
+                        raw_q = base64.b64decode(obj["quote_b64"], validate=False)
+                        if len(raw_q) >= 0xC0:
+                            got_meas = parse_sev_snp_report(raw_q).measurement.hex().lower()
+                    except Exception:
+                        pass
+                if expected_measurement is not None:
+                    exp_m = str(expected_measurement).strip().lower().removeprefix("0x")
+                    if got_meas != exp_m:
+                        snp_errs.append(
+                            f"AMD SEV-SNP measurement mismatch: got {got_meas[:16]}..., expected {exp_m[:16]}..."
+                        )
                 if expected_report_data is not None:
                     exp_rd = (
                         expected_report_data.hex().lower()
@@ -283,6 +337,7 @@ def xray_attestation(
                         measurements={
                             k: val
                             for k, val in {
+                                "measurement": got_meas,
                                 "model_sha256": v.model_sha256 or "",
                                 "report_data": got_rd,
                             }.items()
@@ -317,6 +372,13 @@ def xray_attestation(
                 if not getattr(parsed_snp, "reserved_must_be_1", True):
                     snp_errs.append("AMD SEV-SNP policy missing reserved_must_be_1 (bit 17)")
                 got_rd = parsed_snp.report_data.hex().lower()
+                got_meas = parsed_snp.measurement.hex().lower()
+                if expected_measurement is not None:
+                    exp_m = str(expected_measurement).strip().lower().removeprefix("0x")
+                    if got_meas != exp_m:
+                        snp_errs.append(
+                            f"AMD SEV-SNP measurement mismatch: got {got_meas[:16]}..., expected {exp_m[:16]}..."
+                        )
                 if expected_report_data is not None:
                     exp_rd = (
                         expected_report_data.hex().lower()
@@ -388,14 +450,23 @@ def xray_attestation(
                 now=now_utc,
             )
             q = r.quote
+            tdx_errs = list(r.errors)
+            if expected_rtmr3 is not None:
+                exp_r3 = str(expected_rtmr3).strip().lower().removeprefix("0x")
+                got_r3 = q.rtmr3_hex.lower() if q else ""
+                if got_r3 != exp_r3:
+                    tdx_errs.append(
+                        f"Intel TDX RTMR3 mismatch: got {got_r3[:16]}..., expected {exp_r3[:16]}..."
+                    )
+            tdx_ok = bool(r.ok) and len(tdx_errs) == 0
             rep.checks.append(
                 SiliconCheck(
                     silicon="intel_tdx",
-                    ok=r.ok,
+                    ok=tdx_ok,
                     summary=(
                         f"Intel TDX Quote v{q.version} ({'TDX 1.5' if q.body_type == 3 else 'TDX 1.0'}) "
                         f"verified offline (FMSPC={r.pck_extensions.fmspc_hex if r.pck_extensions else '?'})"
-                        if r.ok and q
+                        if tdx_ok and q
                         else "Intel TDX DCAP verification failed"
                     ),
                     measurements=(
@@ -408,7 +479,7 @@ def xray_attestation(
                         if q
                         else {}
                     ),
-                    errors=list(r.errors),
+                    errors=tdx_errs,
                 )
             )
 
@@ -549,8 +620,7 @@ def xray_attestation(
                 rep.warnings.append(msg)
                 if require_gpu_binding:
                     rep.errors.append(msg)
-        rep.ok = all(c.ok for c in rep.checks) and len(rep.errors) == 0
-        return rep
+        return _finalize_manifest(rep)
 
     # 2. Raw binary / hex / base64 blob auto-detection
     raw_bytes = _try_decode_bytes(raw_input) if isinstance(raw_input, (bytes, bytearray, str)) else None
@@ -568,21 +638,30 @@ def xray_attestation(
             now=now_utc,
         )
         q = r.quote
+        tdx_errs = list(r.errors)
+        if expected_rtmr3 is not None:
+            exp_r3 = str(expected_rtmr3).strip().lower().removeprefix("0x")
+            got_r3 = q.rtmr3_hex.lower() if q else ""
+            if got_r3 != exp_r3:
+                tdx_errs.append(
+                    f"Intel TDX RTMR3 mismatch: got {got_r3[:16]}..., expected {exp_r3[:16]}..."
+                )
+        tdx_ok = bool(r.ok) and len(tdx_errs) == 0
         rep.checks.append(
             SiliconCheck(
                 silicon="intel_tdx",
-                ok=r.ok,
+                ok=tdx_ok,
                 summary=(
                     f"Intel TDX Quote v{q.version} ({'TDX 1.5' if q.body_type == 3 else 'TDX 1.0'}) verified offline"
-                    if r.ok and q
+                    if tdx_ok and q
                     else "Intel TDX DCAP verification failed"
                 ),
                 measurements=(
-                    {"mrtd": q.mrtd_hex, "rtmr0": q.rtmr0_hex, "report_data": q.report_data_hex}
+                    {"mrtd": q.mrtd_hex, "rtmr0": q.rtmr0_hex, "rtmr3": q.rtmr3_hex, "report_data": q.report_data_hex}
                     if q
                     else {}
                 ),
-                errors=list(r.errors),
+                errors=tdx_errs,
             )
         )
     elif _looks_like_nitro_cose(raw_bytes):
@@ -633,8 +712,7 @@ def xray_attestation(
         rep.errors.append(f"unrecognized binary attestation format ({len(raw_bytes)} bytes, magic={raw_bytes[:8].hex()})")
         return rep
 
-    rep.ok = all(c.ok for c in rep.checks) and len(rep.errors) == 0
-    return rep
+    return _finalize_manifest(rep)
 
 
 def xray_url(
@@ -647,7 +725,10 @@ def xray_url(
     fresh_nonce_param: Optional[str] = None,
     expected_report_data: Optional[Union[bytes, str]] = None,
     expected_mrtd: Optional[str] = None,
+    expected_rtmr3: Optional[str] = None,
+    expected_measurement: Optional[str] = None,
     expected_pcrs: Optional[Mapping[int, str]] = None,
+    manifest: Optional[Any] = None,
     rim_xmls: Optional[Sequence[Union[bytes, str]]] = None,
 ) -> XrayReport:
     """Perform a $0.00 read-only GET of a public attestation endpoint and X-Ray it offline.
@@ -686,7 +767,10 @@ def xray_url(
         expected_nonce=eff_nonce,
         expected_report_data=expected_report_data,
         expected_mrtd=expected_mrtd,
+        expected_rtmr3=expected_rtmr3,
+        expected_measurement=expected_measurement,
         expected_pcrs=expected_pcrs,
+        manifest=manifest,
         rim_xmls=rim_xmls,
         now_utc=datetime.datetime.now(datetime.timezone.utc),
     )

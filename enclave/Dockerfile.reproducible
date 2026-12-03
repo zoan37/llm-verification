@@ -1,0 +1,41 @@
+# Deterministic Confidential AI Enclave Image Recipe (llama-server + llmverify)
+#
+# Reproducibility invariants:
+#   1. Pin base image by immutable SHA-256 digest (replace with current Debian snapshot digest on build).
+#   2. Pin SOURCE_DATE_EPOCH and disable timestamps/caches during build.
+#   3. Run llama-server with privacy-safe defaults (--log-disable --no-webui --cache-ram 0)
+#      verified at build time by `llmverify privacy`.
+#   4. Mount GGUF model weights read-only over dm-verity and pin the root hash in
+#      `enclave-manifest.json` via `llmverify measure`.
+
+FROM debian:bookworm-slim
+
+ARG SOURCE_DATE_EPOCH=1764547200
+ENV SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH} \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    LLAMA_LOG_VERBOSITY=0 \
+    VLLM_LOGGING_LEVEL=WARNING
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      python3 \
+      python3-pip \
+      python3-venv \
+      cryptsetup-bin \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/enclave
+COPY pyproject.toml README.md /opt/enclave/
+COPY llmverify /opt/enclave/llmverify
+
+RUN python3 -m venv /opt/enclave/.venv \
+    && /opt/enclave/.venv/bin/pip install --no-deps --no-build-isolation .
+
+# Fail the image build if the default llama-server invocation leaks prompts or KV state.
+RUN /opt/enclave/.venv/bin/llmverify privacy --engine llama-server -- \
+      --host 127.0.0.1 --port 8081 --log-disable --no-webui --cache-ram 0
+
+ENTRYPOINT ["/opt/enclave/.venv/bin/llmverify"]
+CMD ["doctor"]

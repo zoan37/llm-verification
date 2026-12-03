@@ -1,8 +1,8 @@
-"""The 40-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
+"""The 42-Vector TEE Verifier Gauntlet (All 4 Silicon Roots + Cross-Root & Privacy Gates).
 
-Encodes the real-world cryptographic, cross-root splice, replay, & silent log-leak
-verification failures discovered across our 20 commercial + 2 Big Tech confidential-AI
-audits into a repeatable 40-vector test suite spanning:
+Encodes the real-world cryptographic, cross-root splice, replay, manifest-pinning,
+& silent log-leak verification failures discovered across our 21 commercial + 2 Big Tech
+confidential-AI audits into a repeatable 42-vector test suite spanning:
   1. Intel TDX DCAP v4 & v5 (TDX 1.5)
   2. AWS Nitro Enclaves CBOR/COSE_Sign1 P-384
   3. NVIDIA Hopper GH100 & Blackwell GB110 SPDM 1.1 + XML-DSig RIMs
@@ -368,6 +368,20 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
     record("SNP-06", "amd_sev_snp", "SEV-SNP GuestPolicy missing reserved_must_be_1 (bit 17) rejected", "AMD SEV-SNP ABI", False,
            lambda: _check_snp_policy(policy=0))
 
+    def _check_snp_sig_tail_mbz() -> tuple[bool, str]:
+        from llmverify.tee import _preflight_snp_report_for_kds
+        buf = bytearray(_synth_snp_report(policy=(1 << 17), vmpl=0))
+        buf[0x1A0:0x1E0] = b"\x11" * 64  # valid non-zero chip_id
+        buf[0x2A0] = 1  # r = 1
+        buf[0x2E8] = 1  # s = 1
+        buf[0x49F] = 0x01  # non-zero byte in 368B reserved ECDSA tail (0x330..0x4A0)
+        p = parse_sev_snp_report(bytes(buf))
+        err = _preflight_snp_report_for_kds(bytes(buf), p, "Milan", None)
+        return (err is None), (err or "accepted")
+
+    record("SNP-07", "amd_sev_snp", "SEV-SNP ECDSA signature non-zero reserved tail (0x330..0x4A0) rejected",
+           "AMD SEV-SNP Table 120", False, _check_snp_sig_tail_mbz)
+
     # ── 5. Cross-Root CPU<->GPU Binding & 4-Engine Privacy Gates (4 vectors) ─
     from llmverify.forensics import check_engine_privacy_config
     from llmverify.xray import _check_cpu_gpu_binding, xray_attestation
@@ -444,6 +458,13 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
                    },
                    now_utc=gpu_now,
                )
+           ))
+    from llmverify.measure import EnclaveManifest
+    wrong_manifest = EnclaveManifest(silicon="intel_tdx", expected_mrtd="ff" * 48)
+    record("XROOT-08", "cross_root", "Reproducible enclave-manifest-v1 MRTD mismatch rejected fail-closed",
+           "Reproducible UKI pin", False,
+           lambda: (lambda r: (r.ok, "; ".join(e for c in r.checks for e in c.errors) or "; ".join(r.errors)))(
+               xray_attestation(tdx_v5, manifest=wrong_manifest)
            ))
 
     record("PRIV-01", "privacy_policy", "Stock 4-engine silent log-leak / RadixAttention KV bleed configs rejected",

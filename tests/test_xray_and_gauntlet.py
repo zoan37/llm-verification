@@ -12,13 +12,13 @@ from llmverify.xray import xray_attestation
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_40_vector_tee_verifier_gauntlet_passes_100_percent():
+def test_42_vector_tee_verifier_gauntlet_passes_100_percent():
     report = run_gauntlet(FIXTURES)
-    assert report.total_count == 40
+    assert report.total_count == 42
     failures = [r for r in report.results if not r.passed]
     assert report.ok, f"Gauntlet failures: {failures}"
-    assert report.passed_count == 40
-    assert "40/40 vectors passed" in report.summary()
+    assert report.passed_count == 42
+    assert "42/42 vectors passed" in report.summary()
 
 
 def test_xray_auto_detects_all_4_silicon_roots():
@@ -76,7 +76,7 @@ def test_cli_xray_and_gauntlet_json_roundtrip():
     )
     gd = json.loads(res_g.stdout)
     assert gd["ok"] is True
-    assert gd["passed"] == 40 and gd["total"] == 40
+    assert gd["passed"] == 42 and gd["total"] == 42
 
     # `llmverify privacy` CLI PASS vs FAIL exit codes
     res_p_ok = subprocess.run(
@@ -187,7 +187,7 @@ def test_xray_and_gauntlet_html_export_and_fresh_nonce_replay_defense(tmp_path: 
     xh = xray_html.read_text(encoding="utf-8")
     gh = gaunt_html.read_text(encoding="utf-8")
     assert "Confidential AI Hardware X-Ray Passport" in xh and "HARDWARE VERIFIED" in xh and "intel_tdx" in xh
-    assert "40/40 VECTORS PASSED" in gh and "TDX-09" in gh and "NITRO-10" in gh and "SNP-06" in gh and "XROOT-07" in gh
+    assert "42/42 VECTORS PASSED" in gh and "TDX-09" in gh and "NITRO-10" in gh and "SNP-07" in gh and "XROOT-08" in gh
 
     # 2. Fresh-nonce replay defense over real loopback HTTP server:
     #    Server returns a cached static real TDX v5 quote ignoring ?nonce=<fresh> -> MUST FAIL CLOSED!

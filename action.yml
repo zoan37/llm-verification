@@ -1,0 +1,69 @@
+name: "llmverify Confidential AI & Privacy CI Gate"
+description: "Run offline 4-root TEE attestation X-Ray, the 42-vector TEE Verifier Gauntlet, and 4-engine silent log-leak / KV-bleed privacy audits in CI."
+author: "zoan37"
+
+inputs:
+  python-version:
+    description: "Python version to install"
+    required: false
+    default: "3.11"
+  run-gauntlet:
+    description: "Run the 42-vector offline TEE Verifier Gauntlet (true/false)"
+    required: false
+    default: "true"
+  privacy-engine:
+    description: "Optional engine to audit (llama-server | vllm | sglang | ollama)"
+    required: false
+    default: ""
+  privacy-flags:
+    description: "Launch flags passed to `llmverify privacy -- <flags>`"
+    required: false
+    default: ""
+  xray-target:
+    description: "Optional attestation file path or https:// URL to verify with `llmverify xray`"
+    required: false
+    default: ""
+  xray-manifest:
+    description: "Optional llmverify-enclave-manifest-v1 JSON path to pin enclave measurements"
+    required: false
+    default: ""
+  require-gpu-binding:
+    description: "Fail closed on dual CPU+GPU reports without CPU<->GPU nonce binding (true/false)"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install llmverify
+      shell: bash
+      run: python -m pip install --upgrade pip && python -m pip install "${{ github.action_path }}"
+
+    - name: Run 42-Vector TEE Verifier Gauntlet
+      if: ${{ inputs.run-gauntlet == 'true' }}
+      shell: bash
+      run: llmverify gauntlet
+
+    - name: Run 4-Engine Privacy & KV-Bleed Gate
+      if: ${{ inputs.privacy-engine != '' }}
+      shell: bash
+      run: |
+        # shellcheck disable=SC2086
+        llmverify privacy --engine "${{ inputs.privacy-engine }}" -- ${{ inputs.privacy-flags }}
+
+    - name: Run Offline 4-Root Hardware TEE X-Ray
+      if: ${{ inputs.xray-target != '' }}
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.xray-target }}")
+        if [ -n "${{ inputs.xray-manifest }}" ]; then
+          ARGS+=(--manifest "${{ inputs.xray-manifest }}")
+        fi
+        if [ "${{ inputs.require-gpu-binding }}" = "true" ]; then
+          ARGS+=(--require-gpu-binding)
+        fi
+        llmverify xray "${ARGS[@]}"

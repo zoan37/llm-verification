@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install package + dev deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Run full pytest suite
+        run: pytest -q
+      - name: Run 42-Vector TEE Verifier Gauntlet
+        run: llmverify gauntlet
+      - name: Verify reference hardened llama-server privacy policy
+        run: llmverify privacy --engine llama-server -- --log-disable --no-webui --cache-ram 0

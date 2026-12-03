@@ -1,3 +1,55 @@
-"""llmverify: check that an LLM endpoint serves the model it claims."""
+"""llmverify: statistical, cryptographic, and hardware-TEE verification of LLM endpoints."""
 
-__version__ = "0.1.0"
+from __future__ import annotations
+
+__version__ = "0.3.0"
+
+from .forensics import check_engine_privacy_config
+from .gauntlet import GauntletReport, run_gauntlet
+from .measure import (
+    EnclaveManifest,
+    SnpPage,
+    TdxSection,
+    compute_file_merkle_root,
+    compute_nitro_eif_pcrs,
+    compute_nitro_pcr,
+    compute_snp_image_launch_digest,
+    compute_snp_launch_digest,
+    compute_tdx_mrtd,
+    replay_rtmr,
+    verify_manifest_consistency,
+)
+from .vision_canary import (
+    VisionCanaryReport,
+    analyze_vision_receipts,
+    detect_vision_anomalies,
+    probe_vision_endpoint,
+    render_synthetic_chart_png,
+)
+from .xray import XrayReport, xray_attestation, xray_url
+
+__all__ = [
+    "__version__",
+    "EnclaveManifest",
+    "GauntletReport",
+    "SnpPage",
+    "TdxSection",
+    "VisionCanaryReport",
+    "XrayReport",
+    "analyze_vision_receipts",
+    "check_engine_privacy_config",
+    "compute_file_merkle_root",
+    "compute_nitro_eif_pcrs",
+    "compute_nitro_pcr",
+    "compute_snp_image_launch_digest",
+    "compute_snp_launch_digest",
+    "compute_tdx_mrtd",
+    "detect_vision_anomalies",
+    "probe_vision_endpoint",
+    "render_synthetic_chart_png",
+    "replay_rtmr",
+    "run_gauntlet",
+    "verify_manifest_consistency",
+    "xray_attestation",
+    "xray_url",
+]

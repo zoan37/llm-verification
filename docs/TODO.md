@@ -120,18 +120,22 @@ Open work, roughly in priority order. Each item says what it would establish.
       100% offline cryptographic verification in `llmverify/tee.py`, `tdx_attest.py`, `gpu_attest.py`, `nitro_attest.py`,
       and pure browser WebCrypto (`tee-demo.html` & Tesseract `web/src/tee.ts`) with pinned silicon root CAs and zero
       vendor cloud-oracle calls.
-- [x] **Universal 4-Root X-Ray, 40-Vector TEE Verifier Gauntlet & `llmverify privacy` CLI (`llmverify xray`, `gauntlet`, `privacy`):**
+- [x] **Universal 4-Root X-Ray, 42-Vector TEE Verifier Gauntlet, `llmverify privacy` & `llmverify vision-canary` CLI (`llmverify xray`, `gauntlet`, `privacy`, `vision-canary`):**
       Auto-detects any silicon root or Tesseract `node_public` JSON, enforces CPU↔GPU cross-root splice binding
       (`--require-gpu-binding`), fresh-nonce quote replay defense (`--fresh-nonce-param`), 4-engine silent log-leak /
-      KV-bleed CI gates (`llmverify privacy`), standalone dark-mode HTML passports (`--html`), and 40 real-hardware
-      + adversarial regression vectors (TDX, Nitro, GPU SPDM/RIMs, SEV-SNP, standalone GPU bypass, multi-GPU clone/splice, replay/MITM, privacy).
+      KV-bleed CI gates (`llmverify privacy`), standalone dark-mode HTML passports (`--html`), pure-stdlib vision
+      token-ceiling & `max_images` canary (`llmverify vision-canary`), reusable GitHub Action (`action.yml`), and 42
+      real-hardware + adversarial regression vectors (TDX, Nitro, GPU SPDM/RIMs, SEV-SNP including ECDSA MBZ tail,
+      standalone GPU bypass, multi-GPU clone/splice, replay/MITM, manifest pinning, privacy).
 - [x] **Zero-KMS E2EE TEE Proxy & Tesseract Confidential-Exact Bridge (`llmverify proxy --tee-e2ee / --tesseract-tee`):**
       Pre-forward fail-closed hardware TEE gating (HTTP 503 on DEBUG/spliced/unbound upstreams before any prompt leaves),
       streaming SSE + non-streaming X25519/ChaCha20-Poly1305 E2EE tunnels, `GET /v1/llmverify/receipts` audit ring buffer,
       and bit-for-bit wire-compatible routing to Tesseract Confidential-Exact TEE workers (`llmverify/tesseract_bridge.py`).
-- [ ] **Reproducible UKI / `LAUNCH_DIGEST` pinning (`sev-snp-measure`):** Build a deterministic minimal Linux UKI +
-      `llama-server` + `llmverify` image (and `dm-verity` weights mount) so anyone can recompute the exact AMD SEV-SNP
-      `measurement` from GitHub source instead of trusting the cloud VM image.
+- [x] **Reproducible Enclave Measurement Engine & Manifest Pinning (`llmverify/measure.py`, `llmverify measure`, `enclave/`):**
+      Zero-dependency spec-compliant calculators for AMD SEV-SNP `LAUNCH_DIGEST` (ABI Section 7.3 112B `PAGE_INFO` SHA-384),
+      Intel TDX `MRTD` (`MEM.PAGE.ADD` + 16× `MR.EXTEND`) & `RTMR` event-log replay, AWS Nitro EIF `PCR0/1/2`, and 4 KiB
+      `dm-verity`-style weights Merkle roots emitting `llmverify-enclave-manifest-v1` JSON verified fail-closed by
+      `llmverify xray --manifest` (plus deterministic `enclave/Dockerfile.reproducible` recipe).
 - [ ] **Zero-identity payment rails (deferred until payments are needed):** Evaluate **x402** (HTTP 402 USDC on
       Base/Solana for zero-account pay-per-call) and pairing x402 or Lightning with **RFC 9474 blind-signed tokens
       (`RSABSSA-SHA384-PSS-Randomized`) / Cashu ecash** so paid confidential inference stays unlinkable to any

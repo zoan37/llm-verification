@@ -4,16 +4,46 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llmverify"
-version = "0.2.0"
-description = "Statistical and cryptographic verification of LLM inference endpoints"
+version = "0.3.0"
+description = "Statistical, cryptographic, vision-fidelity, and 4-root offline hardware-TEE verification for LLM inference endpoints"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
+keywords = [
+    "llm",
+    "verification",
+    "confidential-computing",
+    "tee",
+    "sev-snp",
+    "tdx",
+    "aws-nitro",
+    "nvidia-spdm",
+    "attestation",
+    "vision",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=1.24",
     "cryptography>=41",
     "jinja2>=3.1",
 ]
+
+[project.urls]
+Homepage = "https://zoan.space/llm-verification/"
+Repository = "https://github.com/zoan37/llm-verification"
+Issues = "https://github.com/zoan37/llm-verification/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "pillow>=10"]

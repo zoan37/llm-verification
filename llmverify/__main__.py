@@ -8,8 +8,11 @@
   replay    verify a receipt + compact Merkle span proof (JSON or LVM1 binary) offline
   proxy     run a drop-in OpenAI-compatible Verify-Before-Act HTTP guard proxy
   audit     black-box audit of any OpenAI-compatible endpoint against a referee you run
-  xray      zero-oracle offline 4-root Confidential AI hardware attestation X-Ray (SEV-SNP, TDX, GPU SPDM/RIM, Nitro)
-  gauntlet  run the 24-vector adversarial TEE verifier gauntlet across all 4 silicon roots
+  xray          zero-oracle offline 4-root Confidential AI hardware attestation X-Ray (SEV-SNP, TDX, GPU SPDM/RIM, Nitro)
+  gauntlet      run the 42-vector adversarial TEE verifier gauntlet across all 4 silicon roots
+  privacy       audit llama-server / vLLM / SGLang / Ollama launch flags & env for silent log-leaks & KV bleed
+  measure       compute deterministic SEV-SNP LAUNCH_DIGEST, TDX MRTD/RTMR, Nitro PCR0..2 & enclave-manifest-v1
+  vision-canary detect hidden per-image token ceilings, silent downscaling & max_images caps on vision endpoints
 """
 
 from __future__ import annotations
@@ -462,7 +465,10 @@ def cmd_xray(a):
             fresh_nonce_param=getattr(a, "fresh_nonce_param", None),
             expected_report_data=a.expected_report_data,
             expected_mrtd=getattr(a, "expected_mrtd", None),
+            expected_rtmr3=getattr(a, "expected_rtmr3", None),
+            expected_measurement=getattr(a, "expected_measurement", None),
             expected_pcrs=exp_pcrs,
+            manifest=getattr(a, "manifest", None),
             rim_xmls=rim_xmls or None,
         )
     else:
@@ -475,7 +481,10 @@ def cmd_xray(a):
             expected_nonce=a.expected_nonce,
             expected_report_data=a.expected_report_data,
             expected_mrtd=getattr(a, "expected_mrtd", None),
+            expected_rtmr3=getattr(a, "expected_rtmr3", None),
+            expected_measurement=getattr(a, "expected_measurement", None),
             expected_pcrs=exp_pcrs,
+            manifest=getattr(a, "manifest", None),
             rim_xmls=rim_xmls or None,
         )
     if getattr(a, "html", None):
@@ -539,6 +548,105 @@ def cmd_privacy(args):
         for p in res.problems:
             print(f"  ERR: {p}")
     sys.exit(0 if res.ok else 1)
+
+
+def cmd_measure(a):
+    from .measure import (
+        EnclaveManifest,
+        TdxSection,
+        compute_file_merkle_root,
+        compute_nitro_eif_pcrs,
+        compute_snp_image_launch_digest,
+        compute_tdx_mrtd,
+        replay_rtmr,
+    )
+
+    weights_merkle = None
+    weights_sha256 = None
+    if getattr(a, "weights", None):
+        weights_merkle, weights_sha256, _ = compute_file_merkle_root(a.weights)
+
+    if a.silicon == "tdx":
+        fw = Path(a.firmware).read_bytes()
+        gpa = int(a.base_gpa, 0)
+        mrtd_hex = compute_tdx_mrtd([TdxSection(gpa=gpa, data=fw, extend=True)]).hex()
+        rtmr_events = [{"event": ev} for ev in (a.rtmr_event or [])]
+        if weights_merkle:
+            rtmr_events.append({"name": "weights_merkle_root", "value": weights_merkle})
+        rtmr3_hex = replay_rtmr(rtmr_events).hex() if rtmr_events else None
+        manifest = EnclaveManifest(
+            silicon="intel_tdx",
+            expected_mrtd=mrtd_hex,
+            expected_rtmr3=rtmr3_hex,
+            weights_sha256=weights_sha256,
+            weights_merkle_root=weights_merkle,
+            source_repo=a.source_repo or "",
+            git_commit=a.git_commit or "",
+            rtmr_events=rtmr_events,
+        )
+    elif a.silicon == "snp":
+        fw = Path(a.firmware).read_bytes()
+        gpa = int(a.base_gpa, 0)
+        meas_hex = compute_snp_image_launch_digest(fw, base_gpa=gpa).hex()
+        manifest = EnclaveManifest(
+            silicon="amd_sev_snp",
+            expected_measurement=meas_hex,
+            weights_sha256=weights_sha256,
+            weights_merkle_root=weights_merkle,
+            source_repo=a.source_repo or "",
+            git_commit=a.git_commit or "",
+        )
+    elif a.silicon == "nitro":
+        kernel_b = Path(a.kernel).read_bytes()
+        ramdisks = [Path(p).read_bytes() for p in (a.ramdisk or [])]
+        pcrs = compute_nitro_eif_pcrs(
+            kernel_b,
+            ramdisks,
+            cmdline=(a.cmdline or "").encode("utf-8"),
+        )
+        manifest = EnclaveManifest(
+            silicon="aws_nitro",
+            expected_pcr0=pcrs[0],
+            expected_pcrs=pcrs,
+            weights_sha256=weights_sha256,
+            weights_merkle_root=weights_merkle,
+            source_repo=a.source_repo or "",
+            git_commit=a.git_commit or "",
+        )
+    else:
+        sys.exit(f"unsupported silicon target: {a.silicon}")
+
+    out_dict = manifest.to_dict()
+    out_dict["manifest_sha256"] = manifest.manifest_sha256()
+    if getattr(a, "manifest_out", None):
+        Path(a.manifest_out).write_text(json.dumps(manifest.to_dict(), indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(out_dict, indent=2))
+    sys.exit(0)
+
+
+def cmd_vision_canary(a):
+    from .vision_canary import analyze_vision_receipts, probe_vision_endpoint
+
+    if getattr(a, "from_receipts", None):
+        rep = analyze_vision_receipts(a.from_receipts)
+    else:
+        if not a.base_url or not a.model:
+            sys.exit("provide either --from-receipts <file.json> or both --base-url and --model")
+        api_key = a.api_key or os.environ.get("LLMVERIFY_API_KEY") or os.environ.get("OPENROUTER_API_KEY") or ""
+        rep = probe_vision_endpoint(
+            a.base_url,
+            a.model,
+            api_key=api_key,
+            provider_label=a.provider or "",
+            probe_max_images=bool(a.probe_max_images),
+            max_images_upper=int(a.max_images_upper),
+            timeout=float(a.timeout),
+        )
+    if a.json:
+        print(json.dumps(rep.to_dict(), indent=2))
+    else:
+        print(rep.summary())
+    sys.exit(0 if rep.ok else 1)
 
 
 def main():
@@ -631,7 +739,10 @@ def main():
     xr.add_argument("--fresh-nonce-param", help="for URL targets: append ?PARAM=<fresh_32B_hex> and enforce freshness")
     xr.add_argument("--expected-report-data", help="expected 64-byte CPU TEE report_data (hex)")
     xr.add_argument("--expected-mrtd", help="expected 48-byte Intel TDX MRTD enclave measurement (hex)")
+    xr.add_argument("--expected-rtmr3", help="expected 48-byte Intel TDX RTMR3 runtime measurement (hex)")
+    xr.add_argument("--expected-measurement", help="expected 48-byte AMD SEV-SNP LAUNCH_DIGEST measurement (hex)")
     xr.add_argument("--expected-pcr0", help="expected 48-byte AWS Nitro PCR0 enclave image hash (hex)")
+    xr.add_argument("--manifest", help="path to reproducible llmverify-enclave-manifest-v1 JSON file")
     xr.add_argument("--rim", action="append", help="path to signed NVIDIA CoRIM/SWID XML file (repeatable)")
     xr.add_argument("--allow-debug", action="store_true", help="allow DEBUG enclaves (default: fail closed)")
     xr.add_argument("--require-gpu-binding", action="store_true",
@@ -640,7 +751,7 @@ def main():
     xr.add_argument("--html", help="optional path to write a standalone interactive HTML Hardware X-Ray Passport")
     xr.add_argument("--json", action="store_true", help="emit machine-readable JSON passport")
     xr.set_defaults(fn=cmd_xray)
-    gt = sub.add_parser("gauntlet", help="run the 40-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
+    gt = sub.add_parser("gauntlet", help="run the 42-vector adversarial TEE verifier gauntlet across all 4 silicon roots")
     gt.add_argument("--fixtures", help="optional path to hardware fixture directory")
     gt.add_argument("--html", help="optional path to write a standalone interactive HTML Gauntlet Scorecard")
     gt.add_argument("--json", action="store_true", help="emit machine-readable JSON gauntlet report")
@@ -653,6 +764,42 @@ def main():
     pr.add_argument("--json", action="store_true", help="emit machine-readable JSON privacy report")
     pr.add_argument("flags", nargs=argparse.REMAINDER, help="engine launch flags after '--'")
     pr.set_defaults(fn=cmd_privacy)
+    ms = sub.add_parser("measure", help="compute deterministic TEE launch measurements & emit enclave-manifest-v1 JSON")
+    ms_sub = ms.add_subparsers(dest="silicon", required=True)
+    for sc_name, sc_help in [
+        ("tdx", "compute Intel TDX MRTD + RTMR3 from firmware image & RTMR events"),
+        ("snp", "compute AMD SEV-SNP LAUNCH_DIGEST (ABI Section 7.3) from firmware image"),
+    ]:
+        p_m = ms_sub.add_parser(sc_name, help=sc_help)
+        p_m.add_argument("--firmware", required=True, help="path to OVMF/TDVF firmware binary")
+        p_m.add_argument("--base-gpa", default="0xffc00000", help="guest physical load address (hex or int)")
+        if sc_name == "tdx":
+            p_m.add_argument("--rtmr-event", action="append", help="ordered RTMR3 event string (repeatable)")
+        p_m.add_argument("--weights", help="optional GGUF weights/rootfs file to hash into a 4 KiB Merkle root")
+        p_m.add_argument("--source-repo", help="optional source git repository URL")
+        p_m.add_argument("--git-commit", help="optional source git commit SHA")
+        p_m.add_argument("--manifest-out", help="optional path to write llmverify-enclave-manifest-v1 JSON")
+        p_m.set_defaults(fn=cmd_measure)
+    p_ni = ms_sub.add_parser("nitro", help="compute AWS Nitro EIF PCR0/PCR1/PCR2 from kernel & ramdisk sections")
+    p_ni.add_argument("--kernel", required=True, help="path to enclave kernel image")
+    p_ni.add_argument("--ramdisk", action="append", help="path to ramdisk/initrd/app layer (repeatable)")
+    p_ni.add_argument("--cmdline", default="", help="kernel command line string")
+    p_ni.add_argument("--weights", help="optional weights/rootfs file to hash into a 4 KiB Merkle root")
+    p_ni.add_argument("--source-repo", help="optional source git repository URL")
+    p_ni.add_argument("--git-commit", help="optional source git commit SHA")
+    p_ni.add_argument("--manifest-out", help="optional path to write llmverify-enclave-manifest-v1 JSON")
+    p_ni.set_defaults(fn=cmd_measure)
+    vc = sub.add_parser("vision-canary", help="detect hidden vision token ceilings, silent downscaling & max_images caps")
+    vc.add_argument("--from-receipts", help="offline mode: analyze saved canary JSON or vision study receipts")
+    vc.add_argument("--base-url", help="live mode: OpenAI-compatible base URL, e.g. https://openrouter.ai/api/v1")
+    vc.add_argument("--model", help="live mode: vision model ID")
+    vc.add_argument("--api-key", help="live mode: Bearer token (defaults to LLMVERIFY_API_KEY / OPENROUTER_API_KEY)")
+    vc.add_argument("--provider", help="optional provider label for reporting")
+    vc.add_argument("--probe-max-images", action="store_true", help="binary-search undocumented max_images cap")
+    vc.add_argument("--max-images-upper", type=int, default=64, help="upper bound for max_images binary search")
+    vc.add_argument("--timeout", type=float, default=30.0, help="HTTP timeout in seconds")
+    vc.add_argument("--json", action="store_true", help="emit machine-readable JSON report")
+    vc.set_defaults(fn=cmd_vision_canary)
     a = ap.parse_args()
     a.fn(a)
 
