@@ -35,7 +35,7 @@ nav = """<header class="lv-top"><nav>
   <a class="proto" href="protocol.html"><span class="long">Protocol</span><span class="short">Protocol</span></a>
   <a href="tee-demo.html"><span class="long">Live TEE Demo</span><span class="short">TEE</span></a>
   <a class="ext" href="https://github.com/zoan37/llm-verification">GitHub&nbsp;↗</a>
-</nav></header><script src="nav.js"></script>
+</nav></header>
 """
 # Same bar as the other pages (llm-verification/style.css). The template styles bare `header` elements for its hero,
 # so the bar resets those properties.

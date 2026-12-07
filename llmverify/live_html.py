@@ -41,7 +41,7 @@ _ZOAN_NAV = """<header class="lv-top"><nav>
   <a class="proto" href="protocol.html"><span class="long">Protocol</span><span class="short">Protocol</span></a>
   <a href="tee-demo.html"><span class="long">Live TEE Demo</span><span class="short">TEE</span></a>
   <a class="ext" href="https://github.com/zoan37/llm-verification">GitHub&nbsp;↗</a>
-</nav></header><script src="nav.js"></script>"""
+</nav></header>"""
 
 
 _CSS = """
@@ -491,6 +491,29 @@ _JS = r"""
 """
 
 
+def _render_noscript_summary(reps: Sequence[Mapping[str, Any]]) -> str:
+    """Plain static HTML summary for non-JS browsers, search crawlers, and CLI/LLM fetchers."""
+    blocks: List[str] = []
+    for rep in reps:
+        model = _esc(rep.get("model") or "model")
+        tier = _esc(rep.get("epistemic_tier") or "")
+        rows = []
+        for ep in rep.get("endpoints") or []:
+            tag = _esc(str(ep.get("tag") or "").replace("__", "/"))
+            st = _esc(ep.get("overall_status") or "")
+            q = _esc(ep.get("quantization") or "unknown")
+            flags = _esc(", ".join(ep.get("flags") or []) or "none")
+            ref_p = (ep.get("probes") or {}).get("local_referee")
+            ref_s = _esc(ref_p["summary"]) if ref_p and ref_p.get("status") != "SKIP" else "—"
+            rows.append(f"<tr><td>{tag}</td><td>{st}</td><td>{q}</td><td>{ref_s}</td><td>{flags}</td></tr>")
+        blocks.append(
+            f"<h2>{model} ({tier})</h2>"
+            f"<div class='table-wrap'><table><thead><tr><th>Endpoint</th><th>Status</th><th>Quant</th>"
+            f"<th>Local Referee (Tier C)</th><th>Flags</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        )
+    return f"<noscript>{''.join(blocks)}</noscript>"
+
+
 def render_live_hub_html(
     reports: Sequence[Mapping[str, Any]],
     *,
@@ -539,6 +562,7 @@ def render_live_hub_html(
 
   <div id="model-tabs" class="tabs"></div>
   <div id="model-view"></div>
+  {_render_noscript_summary(reps)}
 
   <details style="margin-top:30px">
     <summary style="cursor:pointer;font-size:15px;font-weight:600;color:#f8fafc">Probe Catalog Reference ({len(catalog_data)} probes across Tiers A / B / C)</summary>

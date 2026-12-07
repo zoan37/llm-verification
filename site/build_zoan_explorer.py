@@ -364,7 +364,7 @@ HTML = r"""<!doctype html>
   <a class="proto" href="protocol.html"><span class="long">Protocol</span><span class="short">Protocol</span></a>
   <a href="tee-demo.html"><span class="long">Live TEE Demo</span><span class="short">TEE</span></a>
   <a class="ext" href="https://github.com/zoan37/llm-verification">GitHub&nbsp;↗</a>
-</nav></header><script src="nav.js"></script>
+</nav></header>
 
 <main>
   <div class="prose">
