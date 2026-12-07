@@ -856,12 +856,12 @@ def cmd_suite(a):
 
 def cmd_live_site(a):
     from .live_html import render_live_hub_html
-    from .suite import SUITE_SCHEMA, build_hub_index
+    from .suite import SUITE_SCHEMA, build_hub_index, update_timeseries
 
     in_dir = Path(a.reports_dir)
     reports = []
     for p in sorted(in_dir.glob("*.json")):
-        if p.name == "index.json":
+        if p.name in ("index.json", "timeseries.json"):
             continue
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -871,9 +871,21 @@ def cmd_live_site(a):
             reports.append(d)
     if not reports:
         sys.exit(f"no {SUITE_SCHEMA} JSON reports found in {in_dir}")
-    # Order newest first, with Tier C local-referee reports featured first
-    reports.sort(key=lambda r: (0 if r.get("epistemic_tier") == "local_referee" else 1, str(r.get("generated_at") or "")), reverse=False)
+    # Order Tier C local-referee reports first, then alphabetical by model
+    reports.sort(key=lambda r: (0 if r.get("epistemic_tier") == "local_referee" else 1, str(r.get("model") or "")))
     idx = build_hub_index(reports)
+
+    ts_path = Path(a.timeseries) if getattr(a, "timeseries", None) else (in_dir / "timeseries.json")
+    existing_ts = None
+    if ts_path.exists():
+        try:
+            existing_ts = json.loads(ts_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_ts = None
+    ts_data = update_timeseries(reports, existing=existing_ts)
+    ts_path.parent.mkdir(parents=True, exist_ok=True)
+    ts_path.write_text(json.dumps(ts_data, indent=2) + "\n", encoding="utf-8")
+
     out_html = Path(a.html)
     out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(
@@ -882,15 +894,17 @@ def cmd_live_site(a):
             title=a.title,
             zoan_nav=bool(getattr(a, "zoan_nav", False)),
             json_feed_href=getattr(a, "feed_href", "") or "",
+            timeseries=ts_data,
         ),
         encoding="utf-8",
     )
     idx_path = Path(a.index_out) if getattr(a, "index_out", None) else (in_dir / "index.json")
     idx_path.parent.mkdir(parents=True, exist_ok=True)
     idx_path.write_text(json.dumps(idx, indent=2) + "\n", encoding="utf-8")
-    print(f"Built Live Audit Hub ({len(reports)} models, {idx['incidents_high']} high / {idx['incidents_medium']} medium incidents)")
-    print(f"  HTML:  {out_html}")
-    print(f"  Index: {idx_path}")
+    print(f"Built Live Audit Hub ({len(reports)} models, {idx['incidents_high']} high / {idx['incidents_medium']} medium incidents, {len(ts_data['events'])} drift events)")
+    print(f"  HTML:       {out_html}")
+    print(f"  Index:      {idx_path}")
+    print(f"  Timeseries: {ts_path}")
 
 
 def main():
@@ -1109,6 +1123,7 @@ def main():
     ls.add_argument("--title", default="LLM Verification — Live Endpoint Audit Hub")
     ls.add_argument("--zoan-nav", action="store_true", help="include zoan.space/llm-verification top navigation bar")
     ls.add_argument("--feed-href", default="", help="optional link to machine-readable index.json feed")
+    ls.add_argument("--timeseries", help="optional path to read/update timeseries.json (default: <reports-dir>/timeseries.json)")
     ls.set_defaults(fn=cmd_live_site)
     a = ap.parse_args()
     a.fn(a)

@@ -34,6 +34,7 @@ from . import blackbox, consensus, engine as engine_mod, forensics, openrouter, 
 
 SUITE_SCHEMA = "llmverify-live-suite-v1"
 HUB_INDEX_SCHEMA = "llmverify-live-hub-index-v1"
+TIMESERIES_SCHEMA = "llmverify-live-timeseries-v1"
 
 EPISTEMIC_CAVEAT_WITH_REFEREE = (
     "Tier C local-referee scoring measures distance against real local weights "
@@ -1865,4 +1866,163 @@ def build_hub_index(reports: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         "incidents_medium": sum(1 for i in all_incidents if i.get("severity") == "medium"),
         "models": models_out,
         "incidents": all_incidents,
+    }
+
+
+def _endpoint_ts_point(rep: Mapping[str, Any], ep: Mapping[str, Any]) -> Dict[str, Any]:
+    probes = ep.get("probes") or {}
+    ref_m = (probes.get("local_referee") or {}).get("metrics") or {}
+    lat_m = (probes.get("latency_reliability") or {}).get("metrics") or {}
+    cons_m = (probes.get("peer_consensus") or {}).get("metrics") or {}
+    cnts = ep.get("counts") or {}
+    return {
+        "ts": str(rep.get("generated_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+        "status": str(ep.get("overall_status") or "ERROR"),
+        "regret": ref_m.get("greedy_regret"),
+        "agree": ref_m.get("greedy_agreement"),
+        "peer_agree": cons_m.get("median_peer_agreement"),
+        "p50_s": lat_m.get("latency_p50_s"),
+        "err_rate": lat_m.get("error_rate"),
+        "fails": int(cnts.get("fail") or 0),
+        "warns": int(cnts.get("warn") or 0),
+        "flags": list(ep.get("flags") or []),
+        "is_local": bool(ep.get("is_local_baseline")),
+    }
+
+
+def update_timeseries(
+    reports: Sequence[Mapping[str, Any]],
+    existing: Optional[Mapping[str, Any]] = None,
+    *,
+    max_points: int = 180,
+    max_events: int = 250,
+) -> Dict[str, Any]:
+    """Append compact sweep snapshots into `llmverify-live-timeseries-v1` and emit drift events.
+
+    Idempotent by `(model, endpoint, ts)`: re-running on an unchanged report does not duplicate
+    points or emit duplicate events.
+    """
+    models_map: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
+    sweeps_map: Dict[str, List[Dict[str, Any]]] = {}
+    events: List[Dict[str, Any]] = []
+    if isinstance(existing, Mapping):
+        for m, eps in (existing.get("models") or {}).items():
+            if isinstance(eps, Mapping):
+                models_map[str(m)] = {str(k): [dict(x) for x in v] for k, v in eps.items() if isinstance(v, list)}
+        for m, sw in (existing.get("model_sweeps") or {}).items():
+            if isinstance(sw, list):
+                sweeps_map[str(m)] = [dict(x) for x in sw]
+        if isinstance(existing.get("events"), list):
+            events = [dict(x) for x in existing["events"]]
+
+    seen_events = {
+        (e.get("ts"), e.get("model"), e.get("endpoint"), e.get("kind"), e.get("detail"))
+        for e in events
+    }
+
+    def _add_event(ts: str, model: str, endpoint: str, kind: str, severity: str, detail: str):
+        key = (ts, model, endpoint, kind, detail)
+        if key in seen_events:
+            return
+        seen_events.add(key)
+        events.append({
+            "ts": ts,
+            "model": model,
+            "endpoint": endpoint,
+            "kind": kind,
+            "severity": severity,
+            "detail": detail,
+        })
+
+    for rep in reports:
+        model = str(rep.get("model") or "unknown")
+        ts = str(rep.get("generated_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        s = rep.get("summary") or {}
+
+        # Model-level sweep history
+        sw_list = sweeps_map.setdefault(model, [])
+        if not any(x.get("ts") == ts for x in sw_list):
+            sw_list.append({
+                "ts": ts,
+                "epistemic_tier": rep.get("epistemic_tier"),
+                "total": int(s.get("total_endpoints") or 0),
+                "pass": int(s.get("pass") or 0),
+                "warn": int(s.get("warn") or 0),
+                "fail": int(s.get("fail") or 0),
+                "incidents_high": int(s.get("incidents_high") or 0),
+                "incidents_medium": int(s.get("incidents_medium") or 0),
+            })
+            sw_list.sort(key=lambda x: str(x.get("ts") or ""))
+            if len(sw_list) > max_points:
+                sweeps_map[model] = sw_list[-max_points:]
+
+        ep_hist = models_map.setdefault(model, {})
+        prev_live_tags = {k for k, pts in ep_hist.items() if pts and not pts[-1].get("is_local")}
+        cur_live_tags = set()
+
+        for ep in rep.get("endpoints") or []:
+            tag = str(ep.get("tag") or "")
+            if not tag:
+                continue
+            pt = _endpoint_ts_point(rep, ep)
+            if not pt["is_local"]:
+                cur_live_tags.add(tag)
+            pts = ep_hist.setdefault(tag, [])
+            if any(x.get("ts") == ts for x in pts):
+                continue
+            prev = pts[-1] if pts else None
+            pts.append(pt)
+            pts.sort(key=lambda x: str(x.get("ts") or ""))
+            if len(pts) > max_points:
+                ep_hist[tag] = pts[-max_points:]
+
+            if prev is None:
+                if prev_live_tags and not pt["is_local"]:
+                    _add_event(ts, model, tag, "NEW_ENDPOINT", "info", f"New endpoint appeared ({pt['status']})")
+                continue
+
+            if pt["is_local"]:
+                continue
+
+            # Status transitions
+            if prev["status"] != pt["status"]:
+                if pt["status"] in ("FAIL", "ERROR") and prev["status"] in ("PASS", "WARN"):
+                    _add_event(ts, model, tag, "NEW_FAIL", "high", f"Status {prev['status']} -> {pt['status']} (flags: {', '.join(pt['flags']) or 'none'})")
+                elif pt["status"] in ("PASS", "WARN") and prev["status"] in ("FAIL", "ERROR"):
+                    _add_event(ts, model, tag, "RECOVERED", "good", f"Recovered {prev['status']} -> {pt['status']}")
+                else:
+                    _add_event(ts, model, tag, "STATUS_CHANGE", "medium", f"Status {prev['status']} -> {pt['status']}")
+
+            # Regret drift (when Tier C active on both points)
+            if isinstance(prev.get("regret"), (int, float)) and isinstance(pt.get("regret"), (int, float)):
+                pr, nr = float(prev["regret"]), float(pt["regret"])
+                if nr - pr >= 0.015 and nr >= 2.0 * max(pr, 1e-4):
+                    _add_event(ts, model, tag, "REGRET_SPIKE", "high", f"Referee regret jumped {pr:.4f} -> {nr:.4f}")
+                elif pr - nr >= 0.015 and pr >= 2.0 * max(nr, 1e-4):
+                    _add_event(ts, model, tag, "REGRET_IMPROVED", "good", f"Referee regret improved {pr:.4f} -> {nr:.4f}")
+
+            # Flag diffs
+            old_f, new_f = set(prev.get("flags") or []), set(pt.get("flags") or [])
+            added_f = sorted(new_f - old_f)
+            cleared_f = sorted(old_f - new_f)
+            if added_f:
+                _add_event(ts, model, tag, "FLAG_ADDED", "medium", f"New flags: {', '.join(added_f)}")
+            if cleared_f:
+                _add_event(ts, model, tag, "FLAG_CLEARED", "good", f"Cleared flags: {', '.join(cleared_f)}")
+
+        # Dropped endpoints
+        if prev_live_tags:
+            for dropped in sorted(prev_live_tags - cur_live_tags):
+                _add_event(ts, model, dropped, "DROPPED_ENDPOINT", "medium", "Endpoint no longer listed/answering")
+
+    events.sort(key=lambda e: str(e.get("ts") or ""), reverse=True)
+    if len(events) > max_events:
+        events = events[:max_events]
+
+    return {
+        "schema": TIMESERIES_SCHEMA,
+        "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "models": models_map,
+        "model_sweeps": sweeps_map,
+        "events": events,
     }

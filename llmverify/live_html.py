@@ -216,12 +216,48 @@ _JS = r"""
 (function() {
   const REPORTS = window.__LLMVERIFY_REPORTS__ || [];
   const CATALOG = window.__LLMVERIFY_CATALOG__ || [];
-  let activeTab = 0; // 0..REPORTS.length-1 = model report, -1 = Providers Rollup
+  const TIMESERIES = window.__LLMVERIFY_TIMESERIES__ || { models: {}, model_sweeps: {}, events: [] };
+  let activeTab = 0; // 0..REPORTS.length-1 = model report, -1 = Providers Rollup, -2 = Drift & History
   let statusFilter = "ALL";
   let searchTerm = "";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const rootProvider = (tag) => String(tag || "").split("__")[0].split("/")[0].toLowerCase();
+  const statusColor = (st) => st === "PASS" ? "#22c55e" : st === "WARN" ? "#f59e0b" : (st === "FAIL" || st === "ERROR") ? "#ef4444" : "#64748b";
+
+  function sparklineSvg(pts) {
+    if (!pts || !pts.length) return `<span style="color:var(--muted);font-family:var(--mono);font-size:11px">—</span>`;
+    const w = 86, h = 24, pad = 4;
+    const recent = pts.slice(-14);
+    const n = recent.length;
+    const hasReg = recent.some((p) => typeof p.regret === "number");
+    const stepX = n > 1 ? (w - pad * 2) / (n - 1) : 0;
+    let body = "";
+    if (hasReg) {
+      const vals = recent.map((p) => typeof p.regret === "number" ? p.regret : 0);
+      const ymax = Math.max(0.08, ...vals) * 1.1;
+      const poly = recent.map((p, i) => {
+        const x = n > 1 ? pad + i * stepX : w / 2;
+        const v = typeof p.regret === "number" ? p.regret : 0;
+        const y = h - pad - ((h - pad * 2) * Math.min(v, ymax) / ymax);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      if (n > 1) body += `<polyline fill="none" stroke="#38bdf8" stroke-width="1.4" points="${poly}"/>`;
+      recent.forEach((p, i) => {
+        const x = n > 1 ? pad + i * stepX : w / 2;
+        const v = typeof p.regret === "number" ? p.regret : 0;
+        const y = h - pad - ((h - pad * 2) * Math.min(v, ymax) / ymax);
+        body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${statusColor(p.status)}"><title>${esc(p.ts)}: ${esc(p.status)} regret=${v.toFixed(4)}</title></circle>`;
+      });
+    } else {
+      recent.forEach((p, i) => {
+        const x = n > 1 ? pad + i * stepX : w / 2;
+        const y = p.status === "PASS" ? 6 : p.status === "WARN" ? 12 : 18;
+        body += `<circle cx="${x.toFixed(1)}" cy="${y}" r="3" fill="${statusColor(p.status)}"><title>${esc(p.ts)}: ${esc(p.status)}${p.p50_s!=null?' p50='+p.p50_s+'s':''}</title></circle>`;
+      });
+    }
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle">${body}</svg><span class="cell-sub">${n} pt${n===1?'':'s'}</span>`;
+  }
 
   const PROBE_ORDER = [
     "local_referee", "kv_cache_isolation", "logprob_integrity", "logit_crystallography",
@@ -267,6 +303,10 @@ _JS = r"""
         <span><b>Providers Rollup</b></span> <span class="tier-pill tier-roll">Cross-Model</span>
       </button>`;
     }
+    const evCount = (TIMESERIES.events || []).length;
+    html += `<button class="tab ${activeTab===-2?'active':''}" data-tab="-2">
+      <span><b>Drift &amp; History</b></span> <span class="tier-pill tier-ab">${evCount} events</span>
+    </button>`;
     el.innerHTML = html;
     el.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -379,7 +419,8 @@ _JS = r"""
       return true;
     });
 
-    let thead = `<tr><th>Endpoint</th><th>Overall</th>${cols.map((c) => `<th>${esc(SHORT_COL[c]||c)}</th>`).join("")}</tr>`;
+    let thead = `<tr><th>Endpoint</th><th>Overall</th><th>Trend</th>${cols.map((c) => `<th>${esc(SHORT_COL[c]||c)}</th>`).join("")}</tr>`;
+    const modelTs = (TIMESERIES.models || {})[rep.model] || {};
     let tbody = eps.map((ep) => {
       const origIdx = epsAll.indexOf(ep);
       const cells = cols.map((c) => {
@@ -391,12 +432,14 @@ _JS = r"""
         </td>`;
       }).join("");
       const localBadge = ep.is_local_baseline ? `<span class="local-badge">LOCAL BASELINE</span>` : "";
+      const trendCell = `<td>${sparklineSvg(modelTs[ep.tag] || [])}</td>`;
       return `<tr class="ep-row ${ep.is_local_baseline?'local-row':''}" data-ep="${origIdx}">
         <td>
           <div class="ep-name">${esc(ep.tag.replace(/__/g, "/"))}${localBadge}</div>
           <div class="ep-quant">quant=${esc(ep.quantization)}</div>
         </td>
         <td><span class="pill pill-${esc(ep.overall_status)}">${esc(ep.overall_status)}</span></td>
+        ${trendCell}
         ${cells}
       </tr>`;
     }).join("");
@@ -479,9 +522,55 @@ _JS = r"""
     `).join("");
   }
 
+  function renderDriftHistory() {
+    const mount = document.getElementById("model-view");
+    const evs = TIMESERIES.events || [];
+    const sweeps = TIMESERIES.model_sweeps || {};
+    const sweepRows = Object.entries(sweeps).map(([m, arr]) => {
+      const latest = arr[arr.length - 1] || {};
+      const dots = arr.slice(-20).map((s) => {
+        const col = (s.fail || 0) > 0 ? "#ef4444" : (s.warn || 0) > 0 ? "#f59e0b" : "#22c55e";
+        return `<span title="${esc(s.ts)}: ${s.pass}✓ ${s.warn}! ${s.fail}✗" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:3px"></span>`;
+      }).join("");
+      return `<tr>
+        <td class="ep-name">${esc(m)}</td>
+        <td style="font-family:var(--mono)">${arr.length}</td>
+        <td style="font-family:var(--mono)">${esc(latest.ts || "—")}</td>
+        <td>${dots}</td>
+        <td style="font-family:var(--mono)"><span style="color:#86efac">${latest.pass||0}✓</span> / <span style="color:#fcd34d">${latest.warn||0}!</span> / <span style="color:#fca5a5">${latest.fail||0}✗</span></td>
+      </tr>`;
+    }).join("");
+
+    const sevPill = (sev) => sev === "high" ? "FAIL" : sev === "good" ? "PASS" : "WARN";
+    const evHtml = evs.length ? evs.map((e) => `
+      <div class="inc-item ${e.severity === 'high' ? 'high' : ''}">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
+          <div>
+            <span class="pill pill-${sevPill(e.severity)}">${esc(e.kind)}</span>
+            <b style="font-family:var(--mono);margin-left:6px">${esc(e.model)}</b>
+            <span style="font-family:var(--mono);color:var(--accent);margin-left:6px">${esc(String(e.endpoint||'').replace(/__/g,'/'))}</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc(e.ts)}</span>
+        </div>
+        <div style="margin-top:5px">${esc(e.detail)}</div>
+      </div>`).join("") : `<div class="sub">No drift transitions recorded yet — run additional scheduled sweeps to populate status transitions and regret-drift events.</div>`;
+
+    mount.innerHTML = `
+      <div class="caveat"><b>Time-Series &amp; Drift Timeline:</b> Tracks every endpoint across repeated sweeps (<code>live/timeseries.json</code>), surfacing status transitions, new/cleared flags, and Tier C referee regret shifts over time.</div>
+      <h2>Sweep History by Model</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Model</th><th>Sweeps</th><th>Latest Sweep</th><th>Timeline</th><th>Latest Pass / Warn / Fail</th></tr></thead>
+        <tbody>${sweepRows || '<tr><td colspan="5" class="sub">No sweeps recorded yet.</td></tr>'}</tbody>
+      </table></div>
+      <h2>Detected Drift Events (${evs.length})</h2>
+      <div class="inc-list">${evHtml}</div>
+    `;
+  }
+
   function renderAll() {
     renderTabs();
     if (activeTab === -1) renderProvidersRollup();
+    else if (activeTab === -2) renderDriftHistory();
     else renderModel(REPORTS[activeTab]);
   }
 
@@ -504,7 +593,7 @@ def _render_noscript_summary(reps: Sequence[Mapping[str, Any]]) -> str:
             q = _esc(ep.get("quantization") or "unknown")
             flags = _esc(", ".join(ep.get("flags") or []) or "none")
             ref_p = (ep.get("probes") or {}).get("local_referee")
-            ref_s = _esc(ref_p["summary"]) if ref_p and ref_p.get("status") != "SKIP" else "—"
+            ref_s = _esc(ref_p.get("summary") or "—") if ref_p and ref_p.get("status") != "SKIP" else "—"
             rows.append(f"<tr><td>{tag}</td><td>{st}</td><td>{q}</td><td>{ref_s}</td><td>{flags}</td></tr>")
         blocks.append(
             f"<h2>{model} ({tier})</h2>"
@@ -520,6 +609,7 @@ def render_live_hub_html(
     title: str = "LLM Verification — Live Endpoint Audit Hub",
     zoan_nav: bool = False,
     json_feed_href: str = "",
+    timeseries: Optional[Mapping[str, Any]] = None,
 ) -> str:
     """Render a standalone multi-model Live Endpoint Audit Hub HTML page."""
     reps = list(reports)
@@ -578,6 +668,7 @@ def render_live_hub_html(
 <script>
 window.__LLMVERIFY_REPORTS__ = {_safe_json_for_script(reps)};
 window.__LLMVERIFY_CATALOG__ = {_safe_json_for_script(catalog_data)};
+window.__LLMVERIFY_TIMESERIES__ = {_safe_json_for_script(timeseries or {"models": {}, "model_sweeps": {}, "events": []})};
 </script>
 <script>{_JS}</script>
 </body>

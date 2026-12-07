@@ -251,3 +251,73 @@ def test_kv_isolation_and_sampling_controls_and_rollup_html(monkeypatch):
     assert "Providers Rollup" in hub
     assert "zoan.space" in hub
     assert "live/index.json" in hub
+
+
+def test_update_timeseries_idempotent_and_detects_drift_events():
+    from llmverify.suite import TIMESERIES_SCHEMA, update_timeseries
+
+    rep1 = {
+        "schema": SUITE_SCHEMA,
+        "generated_at": "2026-12-06T20:00:00Z",
+        "model": "qwen/qwen4-35b-a3b",
+        "epistemic_tier": "local_referee",
+        "summary": {"total_endpoints": 2, "pass": 1, "warn": 0, "fail": 1, "incidents_high": 1, "incidents_medium": 0},
+        "endpoints": [
+            {
+                "tag": "alpha__fp8", "overall_status": "PASS", "is_local_baseline": False,
+                "counts": {"fail": 0, "warn": 0, "pass": 5}, "flags": [],
+                "probes": {
+                    "local_referee": {"metrics": {"greedy_regret": 0.010, "greedy_agreement": 0.97}},
+                    "latency_reliability": {"metrics": {"latency_p50_s": 1.4, "error_rate": 0.0}},
+                },
+            },
+            {
+                "tag": "beta__fp4", "overall_status": "FAIL", "is_local_baseline": False,
+                "counts": {"fail": 1, "warn": 0, "pass": 4}, "flags": ["high_error_rate_100pct"],
+                "probes": {"latency_reliability": {"metrics": {"latency_p50_s": None, "error_rate": 1.0}}},
+            },
+        ],
+    }
+    ts1 = update_timeseries([rep1])
+    assert ts1["schema"] == TIMESERIES_SCHEMA
+    assert len(ts1["models"]["qwen/qwen4-35b-a3b"]["alpha__fp8"]) == 1
+    assert ts1["events"] == []
+
+    # Idempotency check: re-ingesting same timestamp adds 0 duplicate points/events
+    ts1_dup = update_timeseries([rep1], existing=ts1)
+    assert len(ts1_dup["models"]["qwen/qwen4-35b-a3b"]["alpha__fp8"]) == 1
+
+    # Second sweep: alpha spikes regret & fails; beta recovers!
+    rep2 = {
+        "schema": SUITE_SCHEMA,
+        "generated_at": "2026-12-07T02:00:00Z",
+        "model": "qwen/qwen4-35b-a3b",
+        "epistemic_tier": "local_referee",
+        "summary": {"total_endpoints": 2, "pass": 1, "warn": 0, "fail": 1, "incidents_high": 1, "incidents_medium": 0},
+        "endpoints": [
+            {
+                "tag": "alpha__fp8", "overall_status": "FAIL", "is_local_baseline": False,
+                "counts": {"fail": 1, "warn": 0, "pass": 4}, "flags": ["high_referee_regret"],
+                "probes": {
+                    "local_referee": {"metrics": {"greedy_regret": 0.095, "greedy_agreement": 0.89}},
+                    "latency_reliability": {"metrics": {"latency_p50_s": 1.6, "error_rate": 0.0}},
+                },
+            },
+            {
+                "tag": "beta__fp4", "overall_status": "PASS", "is_local_baseline": False,
+                "counts": {"fail": 0, "warn": 0, "pass": 5}, "flags": [],
+                "probes": {"latency_reliability": {"metrics": {"latency_p50_s": 1.1, "error_rate": 0.0}}},
+            },
+        ],
+    }
+    ts2 = update_timeseries([rep2], existing=ts1)
+    assert len(ts2["models"]["qwen/qwen4-35b-a3b"]["alpha__fp8"]) == 2
+    kinds = {(e["endpoint"], e["kind"]) for e in ts2["events"]}
+    assert ("alpha__fp8", "NEW_FAIL") in kinds
+    assert ("alpha__fp8", "REGRET_SPIKE") in kinds
+    assert ("beta__fp4", "RECOVERED") in kinds
+
+    hub = render_live_hub_html([rep2], timeseries=ts2)
+    assert "Drift &amp; History" in hub
+    assert "window.__LLMVERIFY_TIMESERIES__" in hub
+    assert "<noscript>" in hub

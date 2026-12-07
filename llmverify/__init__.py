@@ -44,6 +44,7 @@ from .suite import (
     build_suite_report,
     list_catalog,
     run_live_suite,
+    update_timeseries,
 )
 from .xray import XrayReport, xray_attestation, xray_url
 

@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 
 from llmverify.consensus import diff_eval_reports  # noqa: E402
 from llmverify.live_html import render_live_hub_html, render_suite_html  # noqa: E402
-from llmverify.suite import SUITE_SCHEMA, build_hub_index, run_live_suite  # noqa: E402
+from llmverify.suite import SUITE_SCHEMA, build_hub_index, run_live_suite, update_timeseries  # noqa: E402
 
 
 DEFAULT_MODELS = [
@@ -111,10 +111,10 @@ def main():
         prev_path.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
         (out_dir / f"{slug}.html").write_text(render_suite_html(rep), encoding="utf-8")
 
-    # Rebuild multi-model Hub HTML + machine-readable index.json from all latest reports
+    # Rebuild multi-model Hub HTML + machine-readable index.json & timeseries.json
     reports = []
     for p in sorted(out_dir.glob("*.json")):
-        if p.name == "index.json":
+        if p.name in ("index.json", "timeseries.json"):
             continue
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -124,10 +124,14 @@ def main():
             continue
     reports.sort(key=lambda r: (0 if r.get("epistemic_tier") == "local_referee" else 1, str(r.get("model") or "")))
     idx = build_hub_index(reports)
+    ts_path = out_dir / "timeseries.json"
+    existing_ts = json.loads(ts_path.read_text(encoding="utf-8")) if ts_path.exists() else None
+    ts_data = update_timeseries(reports, existing=existing_ts)
     (out_dir / "index.json").write_text(json.dumps(idx, indent=2) + "\n", encoding="utf-8")
+    ts_path.write_text(json.dumps(ts_data, indent=2) + "\n", encoding="utf-8")
     Path(a.html).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.html).write_text(render_live_hub_html(reports), encoding="utf-8")
-    print(f"[live_sweep] Built Live Audit Hub ({len(reports)} models) -> {a.html}")
+    Path(a.html).write_text(render_live_hub_html(reports, timeseries=ts_data), encoding="utf-8")
+    print(f"[live_sweep] Built Live Audit Hub ({len(reports)} models, {len(ts_data['events'])} drift events) -> {a.html}")
 
 
 if __name__ == "__main__":

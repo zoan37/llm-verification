@@ -1,10 +1,46 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T02:43:41Z",
+  "generated_at": "2026-12-07T03:49:00Z",
   "models_count": 4,
-  "incidents_high": 20,
-  "incidents_medium": 30,
+  "incidents_high": 22,
+  "incidents_medium": 35,
   "models": [
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "generated_at": "2026-12-07T03:46:38Z",
+      "epistemic_tier": "local_referee",
+      "cost_usd": 0.0,
+      "summary": {
+        "total_endpoints": 10,
+        "local_baselines": 1,
+        "pass": 1,
+        "warn": 5,
+        "fail": 4,
+        "error": 0,
+        "incidents_high": 5,
+        "incidents_medium": 13,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "local_referee",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "qwen__qwen4-35b-a3b.json"
+    },
     {
       "model": "thinkingmachines/inkling-2-mini",
       "generated_at": "2026-12-07T02:39:29Z",
@@ -40,41 +76,6 @@
         "vision_acuity"
       ],
       "report_file": "thinkingmachines__inkling-2-mini.json"
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "generated_at": "2026-12-07T02:41:51Z",
-      "epistemic_tier": "consensus_and_invariants",
-      "cost_usd": 0.18307,
-      "summary": {
-        "total_endpoints": 10,
-        "local_baselines": 0,
-        "pass": 3,
-        "warn": 4,
-        "fail": 3,
-        "error": 0,
-        "incidents_high": 3,
-        "incidents_medium": 8,
-        "shared_backend_clusters": 0
-      },
-      "probes_executed": [
-        "cold_context",
-        "determinism_cache",
-        "json_object",
-        "kv_cache_isolation",
-        "latency_reliability",
-        "logit_crystallography",
-        "logprob_integrity",
-        "peer_consensus",
-        "reasoning_honesty",
-        "sampling_controls",
-        "shared_backends",
-        "special_tokens",
-        "stop_honesty",
-        "tool_calling",
-        "vision_acuity"
-      ],
-      "report_file": "qwen__qwen4-35b-a3b.json"
     },
     {
       "model": "thinkingmachines/inkling-2-small",
@@ -151,6 +152,41 @@
     {
       "model": "qwen/qwen4-35b-a3b",
       "endpoint": "alibaba",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "regret=0.0957 [0.0479, 0.1532], agree=93.1%, wgap=0.1386",
+      "flags": [
+        "high_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 3,
+          "regret": 0.26336,
+          "agree": 0.8222,
+          "tokens": 180,
+          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and speculative lending:** Unsustainable increases in housing pri"
+        },
+        {
+          "prompt_idx": 5,
+          "regret": 0.25295,
+          "agree": 0.8889,
+          "tokens": 18,
+          "snippet": "\u00ab Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t. \u00bb"
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.2229,
+          "agree": 0.9278,
+          "tokens": 180,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 1 tbsp olive oil\n- 1 large onion, diced\n- 3 cloves garlic, minced\n- 2 bell peppers (any color),"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "alibaba",
       "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "high",
@@ -167,6 +203,41 @@
             "cushion",
             "lighthouse"
           ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "makora__fp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "regret=0.0874 [0.0550, 0.1212], agree=91.8%, wgap=0.2159",
+      "flags": [
+        "high_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 4,
+          "regret": 0.18742,
+          "agree": 0.7619,
+          "tokens": 21,
+          "snippet": "Still water holds fire\u2014\npeaks bleed gold through morning mist,\nnot a ripple stirs."
+        },
+        {
+          "prompt_idx": 5,
+          "regret": 0.18209,
+          "agree": 0.8556,
+          "tokens": 180,
+          "snippet": "### Translation\n\n**\u00ab Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t. \u00bb**\n\n### Notes on the translation\n\n- **part** \u2014 *partir* is"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.17497,
+          "agree": 0.8722,
+          "tokens": 180,
+          "snippet": "- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowers with poor credit, fueling a rapid rise in housing pri"
         }
       ]
     },
@@ -677,6 +748,76 @@
     },
     {
       "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "chutes__fp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0546 [0.0348, 0.0761], agree=95.2%",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.14807,
+          "agree": 0.8725,
+          "tokens": 102,
+          "snippet": "**Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t.**\n\nOther natural renderings:\n\n- **Le train part \u00e0 sept heures, il vaudrait don"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.09124,
+          "agree": 0.9444,
+          "tokens": 180,
+          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending** \u2013 Lenders issued risky mortgages to borrow"
+        },
+        {
+          "prompt_idx": 10,
+          "regret": 0.08005,
+          "agree": 0.9333,
+          "tokens": 180,
+          "snippet": "**Subject:** Unable to Attend \u2014 Scheduling Conflict\n\nDear [Name],\n\nThank you so much for the invitation to meet on [date]. I truly appreciat"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "featherless__bf16",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0288 [0.0156, 0.0442], agree=96.3%",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 7,
+          "regret": 0.09378,
+          "agree": 0.9333,
+          "tokens": 180,
+          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nBefore public-key crypto, two strangers needed to **alr"
+        },
+        {
+          "prompt_idx": 10,
+          "regret": 0.05887,
+          "agree": 0.9157,
+          "tokens": 83,
+          "snippet": "Dear [Name],\n\nThank you for the invitation to meet on [date]. Unfortunately, I have a scheduling conflict and won't be able to attend.\n\nWoul"
+        },
+        {
+          "prompt_idx": 5,
+          "regret": 0.03995,
+          "agree": 0.9222,
+          "tokens": 180,
+          "snippet": "\"Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t.\"\n\n**Notes on the translation:**\n\n- **\"le train part \u00e0 sept heures\"** \u2014 French c"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
       "endpoint": "makora__fp4",
       "probe_id": "determinism_cache",
       "tier": "A",
@@ -717,6 +858,41 @@
     {
       "model": "qwen/qwen4-35b-a3b",
       "endpoint": "primeintellect__fast",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0534 [0.0398, 0.0675], agree=93.0%, wgap=0.1233",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.2553,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.086,
+          "agree": 0.9111,
+          "tokens": 180,
+          "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to lock something,"
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.08027,
+          "agree": 0.8095,
+          "tokens": 21,
+          "snippet": "Still water wakes first\u2014\npeaks dissolve into pink mist,\none loon calls the sun."
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fast",
       "probe_id": "logprob_integrity",
       "tier": "A",
       "severity": "medium",
@@ -730,6 +906,41 @@
     {
       "model": "qwen/qwen4-35b-a3b",
       "endpoint": "primeintellect__flex",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0481 [0.0357, 0.0618], agree=94.6%, wgap=0.1087",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.07807,
+          "agree": 0.9181,
+          "tokens": 171,
+          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
+        },
+        {
+          "prompt_idx": 10,
+          "regret": 0.0624,
+          "agree": 0.9333,
+          "tokens": 180,
+          "snippet": "**Subject:** Unable to Attend \u2013 Scheduling Conflict\n\nDear [Name],\n\nThank you so much for the invitation to meet on [date]. I truly appreciat"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__flex",
       "probe_id": "logprob_integrity",
       "tier": "A",
       "severity": "medium",
@@ -739,6 +950,41 @@
         "minor_logprob_mismatch"
       ],
       "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fp8",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0478 [0.0347, 0.0629], agree=94.7%, wgap=0.1029",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 9,
+          "regret": 0.08081,
+          "agree": 0.9389,
+          "tokens": 180,
+          "snippet": "# TCP vs UDP: Main Differences\n\n## Connection Model\n- **TCP**: Connection-oriented. Establishes a connection via a three-way handshake (SYN,"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.07246,
+          "agree": 0.9091,
+          "tokens": 176,
+          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
+        }
+      ]
     },
     {
       "model": "qwen/qwen4-35b-a3b",
