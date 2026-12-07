@@ -290,8 +290,11 @@ _JS = r"""
     let html = REPORTS.map((r, i) => {
       const s = r.summary || {};
       const isRef = r.epistemic_tier === "local_referee";
+      const isAnc = r.epistemic_tier === "anchored_consensus";
       const tierBadge = isRef
         ? `<span class="tier-pill tier-c">Tier C Referee</span>`
+        : isAnc
+        ? `<span class="tier-pill tier-roll">Tier B Anchored</span>`
         : `<span class="tier-pill tier-ab">Tier A+B</span>`;
       const counts = `<span style="color:#86efac">${s.pass||0}✓</span> <span style="color:#fcd34d">${s.warn||0}!</span> <span style="color:#fca5a5">${s.fail||0}✗</span>`;
       return `<button class="tab ${activeTab===i?'active':''}" data-tab="${i}">

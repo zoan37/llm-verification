@@ -575,6 +575,7 @@ def probe_peer_consensus(ep_consensus: Mapping[str, Any], report: consensus.Cons
         metrics={
             "median_peer_agreement": p_agree,
             "median_peer_lcp_chars": ep_consensus.get("median_peer_lcp_chars"),
+            "median_peer_lp_l1": ep_consensus.get("median_peer_lp_l1"),
             "peer_z": z,
             "consensus_outlier": is_out,
             "anchor_agreement": anc,

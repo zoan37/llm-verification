@@ -404,19 +404,30 @@ def analyze_provider_consensus(
         else None
     )
 
-    # Detect suspected hidden shared backends across distinct provider families
+    # Detect suspected hidden shared backends across distinct provider families.
+    # On large cohorts (e.g. 50+ endpoints on a peaked model), independent clean FP8
+    # providers can naturally match 25-50% of short greedy prompts; anchor against the
+    # 90th-percentile background LCP and reject pairs whose logprobs diverge materially.
     shared_backends: List[SharedBackendPair] = []
     if bg_median_lcp is not None:
         denom_lcp = max(15.0, bg_median_lcp)
+        sorted_bg = sorted(bg_lcps)
+        bg_p90_lcp = float(sorted_bg[min(len(sorted_bg) - 1, int(0.90 * len(sorted_bg)))]) if sorted_bg else denom_lcp
         for a, b in combinations(names, 2):
             if _provider_root(a) == _provider_root(b):
                 continue
             if (a, b) not in pair_exact:
                 continue
+            lp_dist = pair_lp_l1.get((a, b))
+            if lp_dist is not None and lp_dist > 0.008:
+                continue
             ex_rate, n_sh = pair_exact[(a, b)]
             med_lcp = pair_lcp[(a, b)]
             ratio = med_lcp / denom_lcp
-            if ex_rate >= 0.70 or (ex_rate >= 0.25 and ratio >= 2.8 and med_lcp >= 150.0) or (ratio >= 5.0 and med_lcp >= 180.0):
+            high_exact = ex_rate >= 0.75 and med_lcp > bg_median_lcp
+            strong_combo = ex_rate >= 0.60 and ratio >= 3.5 and med_lcp >= max(220.0, 2.0 * bg_p90_lcp)
+            extreme_lcp = ratio >= 6.0 and med_lcp >= max(280.0, 2.5 * bg_p90_lcp)
+            if high_exact or strong_combo or extreme_lcp:
                 shared_backends.append(
                     SharedBackendPair(
                         endpoint_a=a,
