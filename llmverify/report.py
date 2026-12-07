@@ -340,8 +340,8 @@ def verdict(s: dict, peer_floor: Optional[float] = None) -> dict:
     if i.get("requests") and i.get("errors", 0) >= 0.5 * i["requests"]:
         return {"level": "check", "text": f"no usable data: {i['errors']} of {i['requests']} requests failed"}
     fl = s.get("flags") or []
-    broken = [x for x in fl if x.startswith(("logprob output is broken", "drops tokens", "prompt token count",
-                                              "samples at temperature 0"))]
+    broken = [x for x in fl if x.startswith(("logprob output is broken", "drops tokens", "samples at temperature 0"))]
+    template_diff = [x for x in fl if x.startswith("prompt token count")]
     fid = s.get("fidelity")
     if fid is not None:
         if fid >= 80:
@@ -362,4 +362,8 @@ def verdict(s: dict, peer_floor: Optional[float] = None) -> dict:
         txt += "; " + ("output-path problem: " + broken[0].split(" (")[0].split(":")[0])
         if lvl == "ok":
             lvl = "broken"
+    elif template_diff:
+        txt += "; template note: " + template_diff[0].split(" (")[0].split(":")[0]
+        if lvl == "ok":
+            lvl = "template"
     return {"level": lvl, "text": txt}

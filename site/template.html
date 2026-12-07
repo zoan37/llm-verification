@@ -186,7 +186,7 @@ function scaleBar(r, m) {
 }
 
 const LEVEL = {ok: ['good', 'consistent'], lossy: ['warn', 'lossy'], far: ['bad', 'far off'],
-  broken: ['bad', 'broken output'], check: ['warn', 'check'], reference: ['ref', 'reference']};
+  broken: ['bad', 'broken output'], template: ['warn', 'template diff'], check: ['warn', 'check'], reference: ['ref', 'reference']};
 function verdict(r, m) {
   const v = r.verdict || {level: 'check', text: ''};
   let [cls, label] = LEVEL[v.level] || ['warn', v.level];
