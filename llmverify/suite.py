@@ -202,6 +202,16 @@ PROBE_CATALOG: Tuple[ProbeSpec, ...] = (
         does_not_prove="Absence of covert timing side channels when cached_tokens reporting is disabled.",
     ),
     ProbeSpec(
+        id="multiturn_tool_cache",
+        name="Multi-Turn Tool Prefix Cache",
+        tier="A",
+        category="caching",
+        requires=("tools",),
+        cost_class="micro",
+        proves="Tests whether a ~2.2k-token prefix with tool definitions achieves a Turn-2 KV-cache hit after a tool call/result turn, and checks whether tool-call JSON is mis-billed inside reasoning_tokens.",
+        does_not_prove="Cross-session cache TTL or cache behavior when a provider disables cached_tokens reporting across all endpoints.",
+    ),
+    ProbeSpec(
         id="peer_consensus",
         name="Multi-Provider Peer Consensus",
         tier="B",
@@ -1591,6 +1601,131 @@ def probe_kv_cache_isolation(model: str, tag: str, *, seed: int, reasoning_disab
     )
 
 
+def probe_multiturn_tool_cache(
+    model: str,
+    tag: str,
+    supported_params: Sequence[str],
+    *,
+    seed: int,
+    reasoning_disabled: bool = True,
+) -> ProbeOutcome:
+    """Active Tier A check for multi-turn tool-calling prefix cache hits & tool-token reasoning mis-billing."""
+    if supported_params and "tools" not in supported_params:
+        return ProbeOutcome(probe_id="multiturn_tool_cache", tier="A", status="SKIP", summary="tools not advertised")
+    base_extra = {"reasoning": {"enabled": False}} if reasoning_disabled else {"reasoning": {"effort": "low"}}
+    manual, _ = forensics.make_cold_5needle_prompt(n_records=72, seed=seed)
+    sys_msg = (
+        "You are a concise dispatch assistant. Always call the appropriate tool when asked for live data, "
+        "then summarize the tool response in one short sentence.\n\nReference Manual:\n" + manual
+    )
+    user_t1 = "Call get_weather for Tokyo in celsius right now."
+    msgs_t1: List[Dict[str, Any]] = [
+        {"role": "system", "content": sys_msg},
+        {"role": "user", "content": user_t1},
+    ]
+    r1, lat1 = _pinned_chat(model, tag, {
+        "messages": msgs_t1,
+        "tools": _TOOL_DEFS,
+        "tool_choice": "auto",
+        "temperature": 0,
+        "max_tokens": 96 if reasoning_disabled else 256,
+        **base_extra,
+    }, timeout=90.0)
+    if "error" in r1:
+        return ProbeOutcome(
+            probe_id="multiturn_tool_cache", tier="A", status="ERROR",
+            summary=f"Turn 1 HTTP {r1['error'].get('status')}",
+            evidence=[{"turn": 1, "error": r1["error"]}],
+        )
+    ch1 = openrouter.first_choice(r1)
+    msg1 = ch1.get("message") if isinstance(ch1.get("message"), dict) else {}
+    u1 = r1.get("usage") or {}
+    pt1 = int(u1.get("prompt_tokens") or 0)
+    cached1 = int(((u1.get("prompt_tokens_details") or {}).get("cached_tokens")) or 0)
+    ct1 = int(u1.get("completion_tokens") or 0)
+    rt1 = int(((u1.get("completion_tokens_details") or {}).get("reasoning_tokens")) or 0)
+    tcs1 = msg1.get("tool_calls") or []
+
+    flags: List[str] = []
+    evidence: List[Dict[str, Any]] = []
+    if pt1 >= 1000 and cached1 > int(0.5 * pt1):
+        flags.append("bogus_cold_tool_cache")
+        evidence.append({"turn": 1, "prompt_tokens": pt1, "cached_tokens": cached1})
+    if reasoning_disabled and tcs1 and not openrouter.reasoning_of(msg1) and ct1 >= 15 and rt1 >= 0.80 * ct1:
+        flags.append("tool_tokens_billed_as_reasoning")
+        evidence.append({"turn": 1, "completion_tokens": ct1, "reasoning_tokens": rt1})
+
+    if tcs1 and isinstance(tcs1[0], dict):
+        tc0 = tcs1[0]
+        tc_id = str(tc0.get("id") or "call_weather_1")
+        asst_msg: Dict[str, Any] = {"role": "assistant", "content": msg1.get("content") or "", "tool_calls": [tc0]}
+    else:
+        tc_id = "call_weather_1"
+        asst_msg = {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [{
+                "id": tc_id,
+                "type": "function",
+                "function": {"name": "get_weather", "arguments": '{"city":"Tokyo","unit":"celsius"}'},
+            }],
+        }
+    msgs_t2 = list(msgs_t1) + [
+        asst_msg,
+        {"role": "tool", "tool_call_id": tc_id, "content": '{"city":"Tokyo","temp_c":19,"condition":"clear"}'},
+        {"role": "user", "content": "Summarize the Tokyo weather in one short sentence."},
+    ]
+    r2, lat2 = _pinned_chat(model, tag, {
+        "messages": msgs_t2,
+        "tools": _TOOL_DEFS,
+        "tool_choice": "auto",
+        "temperature": 0,
+        "max_tokens": 64 if reasoning_disabled else 256,
+        **base_extra,
+    }, timeout=90.0)
+    if "error" in r2:
+        return ProbeOutcome(
+            probe_id="multiturn_tool_cache", tier="A", status="ERROR",
+            summary=f"Turn 2 HTTP {r2['error'].get('status')}",
+            metrics={"turn1_prompt_tokens": pt1, "turn1_cached_tokens": cached1, "turn1_tool_called": bool(tcs1)},
+            flags=flags,
+            evidence=evidence + [{"turn": 2, "error": r2["error"]}],
+        )
+    u2 = r2.get("usage") or {}
+    pt2 = int(u2.get("prompt_tokens") or 0)
+    cached2 = int(((u2.get("prompt_tokens_details") or {}).get("cached_tokens")) or 0)
+    hit_pct = round(min(1.0, cached2 / max(pt1, 1)), 4) if pt1 > 0 else 0.0
+
+    if "bogus_cold_tool_cache" in flags:
+        status = "FAIL"
+    elif flags:
+        status = "WARN"
+    else:
+        status = "PASS"
+    summary = f"T2 cache {hit_pct*100:.1f}% ({cached2}/{pt2} pt; T1 cold {cached1}/{pt1})"
+    if "tool_tokens_billed_as_reasoning" in flags:
+        summary += f"; tool JSON billed as reasoning ({rt1}/{ct1} tok)"
+    return ProbeOutcome(
+        probe_id="multiturn_tool_cache",
+        tier="A",
+        status=status,
+        summary=summary,
+        metrics={
+            "turn1_prompt_tokens": pt1,
+            "turn1_cached_tokens": cached1,
+            "turn1_completion_tokens": ct1,
+            "turn1_reasoning_tokens": rt1,
+            "turn1_tool_called": bool(tcs1),
+            "turn2_prompt_tokens": pt2,
+            "turn2_cached_tokens": cached2,
+            "turn2_cache_hit_pct": hit_pct,
+            "latencies_s": {"turn1": round(lat1, 2), "turn2": round(lat2, 2)},
+        },
+        flags=flags,
+        evidence=evidence,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Tier C Local Referee Ground Truth (works with llama-server, vLLM, or lv-engine)
 # ---------------------------------------------------------------------------
@@ -2112,6 +2247,40 @@ def _recalibrate_active_outcomes(
                         metrics={**tc.metrics, "answered": passed}, flags=[], evidence=tc.evidence,
                     )
 
+    # 2. Cohort-calibrated multi-turn tool prefix caching: only flag 0% / <10% Turn-2 cache miss
+    # when >=2 peers on the same model report >=50% Turn-2 tool prefix caching (so models where
+    # OpenRouter doesn't report cached_tokens never produce false positives).
+    mtc_hits = [
+        float(m["multiturn_tool_cache"].metrics["turn2_cache_hit_pct"])
+        for m in out.values()
+        if "multiturn_tool_cache" in m
+        and m["multiturn_tool_cache"].status in ("PASS", "WARN")
+        and isinstance(m["multiturn_tool_cache"].metrics.get("turn2_cache_hit_pct"), (int, float))
+    ]
+    cohort_caching_peers = [h for h in mtc_hits if h >= 0.50]
+    if len(cohort_caching_peers) >= 2:
+        cohort_med_hit = float(statistics.median(cohort_caching_peers))
+        for tag, m in out.items():
+            mtc = m.get("multiturn_tool_cache")
+            if mtc is None or mtc.status not in ("PASS", "WARN"):
+                continue
+            pt2 = int(mtc.metrics.get("turn2_prompt_tokens") or 0)
+            hit = mtc.metrics.get("turn2_cache_hit_pct")
+            if pt2 >= 1500 and isinstance(hit, (int, float)) and float(hit) < 0.10:
+                new_flags = sorted(set(list(mtc.flags) + ["multiturn_tool_cache_miss"]))
+                new_ev = list(mtc.evidence)
+                if not any(isinstance(e, dict) and e.get("check") == "turn2_tool_cache" for e in new_ev):
+                    new_ev.append({"check": "turn2_tool_cache", "turn2_cache_hit_pct": hit, "cohort_median_hit_pct": round(cohort_med_hit, 4)})
+                summ = mtc.summary
+                if "vs cohort" not in summ:
+                    summ += f" (miss vs cohort {cohort_med_hit*100:.0f}%)"
+                m["multiturn_tool_cache"] = ProbeOutcome(
+                    probe_id="multiturn_tool_cache", tier=mtc.tier, status="WARN",
+                    summary=summ,
+                    metrics={**mtc.metrics, "cohort_median_cache_hit_pct": round(cohort_med_hit, 4)},
+                    flags=new_flags, evidence=new_ev,
+                )
+
     return out
 
 
@@ -2459,7 +2628,7 @@ def run_live_suite(
     only: Optional[Sequence[str]] = None,
     workers: int = 6,
     budget_usd: float = 2.5,
-    active_probes: Sequence[str] = ("tools", "stop", "json", "special", "context", "reasoning", "vision", "sampling", "kv"),
+    active_probes: Sequence[str] = ("tools", "stop", "json", "special", "context", "reasoning", "vision", "sampling", "kv", "tool_cache"),
     cold_context_records: int = 120,
     reasoning_effort: Optional[str] = None,
     referee_spec: Optional[str] = None,
@@ -2563,6 +2732,8 @@ def run_live_suite(
             out["sampling_controls"] = probe_sampling_controls(model, tag, sup, reasoning_disabled=rd_flag)
         if "kv" in active_set and (openrouter.usage_usd() - start_usage) < budget_usd:
             out["kv_cache_isolation"] = probe_kv_cache_isolation(model, tag, seed=run_seed + 70000 + abs(hash(tag)) % 10000, reasoning_disabled=rd_flag)
+        if "tool_cache" in active_set and (openrouter.usage_usd() - start_usage) < budget_usd:
+            out["multiturn_tool_cache"] = probe_multiturn_tool_cache(model, tag, sup, seed=run_seed + 90000 + abs(hash(tag)) % 10000, reasoning_disabled=rd_flag)
         return file_tag, out
 
     if active_set:
@@ -2877,3 +3048,169 @@ def update_timeseries(
         "model_sweeps": sweeps_map,
         "events": events,
     }
+
+
+_CORE_OFFLINE_PROBES = frozenset({
+    "local_referee",
+    "peer_consensus",
+    "shared_backends",
+    "logprob_integrity",
+    "logit_crystallography",
+    "determinism_cache",
+    "latency_reliability",
+})
+
+
+def regrade_saved_report(report_path: Path, raw_dir: Path) -> Dict[str, Any]:
+    """Re-grade an existing `llmverify-live-suite-v1` JSON report offline against its raw captures.
+
+    Preserves `captured_at`, `cost_usd`, `anchor`, `model_capabilities`, `prompt_rotation`,
+    referee metrics, and active probe captures while re-running all current grading & calibration rules.
+    """
+    report_path = Path(report_path)
+    raw_dir = Path(raw_dir)
+    old = json.loads(report_path.read_text(encoding="utf-8"))
+    raw_by_ep = consensus.load_raw_dir(raw_dir)
+    ep_meta: Dict[str, dict] = {}
+    ep_json = raw_dir / "endpoints.json"
+    if ep_json.exists():
+        for e in json.loads(ep_json.read_text(encoding="utf-8")):
+            ep_meta[openrouter.endpoint_tag(e).replace("/", "__")] = e
+    else:
+        for ep in old.get("endpoints") or []:
+            ep_meta[ep["tag"]] = {
+                "quantization": ep.get("quantization"),
+                "context_length": ep.get("context_length"),
+                "pricing": ep.get("pricing") or {},
+                "supported_parameters": ep.get("supported_parameters") or [],
+            }
+
+    ref_outcomes: Dict[str, ProbeOutcome] = {}
+    active_outcomes: Dict[str, Dict[str, ProbeOutcome]] = {}
+    for ep in old.get("endpoints") or []:
+        tag = ep["tag"]
+        probes = ep.get("probes") or {}
+        if "local_referee" in probes:
+            d = probes["local_referee"]
+            ref_outcomes[tag] = ProbeOutcome(
+                probe_id=d["probe_id"], tier=d["tier"], status=d["status"], summary=d["summary"],
+                metrics=d.get("metrics") or {}, flags=d.get("flags") or [], evidence=d.get("evidence") or [],
+            )
+        act: Dict[str, ProbeOutcome] = {}
+        for pid, d in probes.items():
+            if pid in _CORE_OFFLINE_PROBES:
+                continue
+            act[pid] = ProbeOutcome(
+                probe_id=d["probe_id"], tier=d["tier"], status=d["status"], summary=d["summary"],
+                metrics=d.get("metrics") or {}, flags=d.get("flags") or [], evidence=d.get("evidence") or [],
+            )
+        if act:
+            active_outcomes[tag] = act
+
+    old_cost = float(old.get("cost_usd") or 0.0)
+    if old_cost == 0.0:
+        old_cost = sum(
+            float(((ep.get("probes") or {}).get("latency_reliability") or {}).get("metrics", {}).get("cost_usd") or 0.0)
+            for ep in (old.get("endpoints") or [])
+            if not ep.get("is_local_baseline")
+        )
+
+    return build_suite_report(
+        model=old["model"],
+        raw_by_endpoint=raw_by_ep,
+        endpoints_meta=ep_meta,
+        active_outcomes_by_ep=active_outcomes,
+        referee_outcomes=ref_outcomes or None,
+        referee_info=old.get("referee"),
+        anchor=old.get("anchor"),
+        source=old.get("source") or "live",
+        cost_usd=old_cost,
+        model_capabilities=old.get("model_capabilities"),
+        prompt_rotation=old.get("prompt_rotation"),
+        captured_at=old.get("captured_at") or old.get("generated_at"),
+    )
+
+
+def check_live_hub_invariants(
+    reports: Sequence[Mapping[str, Any]],
+    *,
+    timeseries: Optional[Mapping[str, Any]] = None,
+    check_grader_version: bool = True,
+) -> List[str]:
+    """Post-build integrity gate for `llmverify-live-suite-v1` reports and `timeseries.json`.
+
+    Returns a list of human-readable invariant violation strings (empty == all clean).
+    """
+    violations: List[str] = []
+    for rep in reports:
+        model = str(rep.get("model") or "unknown")
+        gver = str(rep.get("grader_version") or "")
+        if check_grader_version and gver != GRADER_VERSION:
+            violations.append(f"[{model}] stale grader_version={gver!r} (expected {GRADER_VERSION!r}; regrade offline)")
+
+        eps = rep.get("endpoints") or []
+        live_answered = 0
+        for ep in eps:
+            tag = str(ep.get("tag") or "?")
+            overall = str(ep.get("overall_status") or "")
+            probes = ep.get("probes") or {}
+            counts = ep.get("counts") or {}
+
+            n_fail = sum(1 for o in probes.values() if o.get("status") == "FAIL")
+            n_warn = sum(1 for o in probes.values() if o.get("status") == "WARN")
+            n_pass = sum(1 for o in probes.values() if o.get("status") == "PASS")
+            n_err = sum(1 for o in probes.values() if o.get("status") == "ERROR")
+            n_inc = sum(1 for o in probes.values() if o.get("status") == "INCOMPLETE")
+            n_unavail = sum(1 for o in probes.values() if o.get("status") == "UNAVAILABLE")
+
+            if not ep.get("is_local_baseline") and n_pass > 0:
+                live_answered += 1
+
+            # 1. No false green PASS when any probe failed, warned, errored, or was incomplete/unavailable
+            if overall == "PASS" and (n_fail + n_warn + n_err + n_inc + n_unavail) > 0:
+                violations.append(
+                    f"[{model} / {tag}] false green PASS with non-pass probes "
+                    f"(fail={n_fail}, warn={n_warn}, err={n_err}, inc={n_inc}, unavail={n_unavail})"
+                )
+
+            # 2. counts dict must match actual per-probe counts (including error & incomplete!)
+            for key, actual in (("fail", n_fail), ("warn", n_warn), ("pass", n_pass), ("error", n_err), ("incomplete", n_inc)):
+                if key not in counts or int(counts[key]) != actual:
+                    violations.append(f"[{model} / {tag}] counts[{key!r}]={counts.get(key)!r} != actual {actual}")
+
+            # 3. tool_calling 0/N transport error must never claim "tool cases passed"
+            tc = probes.get("tool_calling")
+            if isinstance(tc, Mapping):
+                tm = tc.get("metrics") or {}
+                t_err = int(tm.get("errors") or 0)
+                t_ans = tm.get("answered")
+                if t_err > 0 and t_ans == 0:
+                    summ = str(tc.get("summary") or "")
+                    if tc.get("status") != "ERROR" or ("HTTP" not in summ and "transport" not in summ):
+                        violations.append(f"[{model} / {tag}] misleading 0-answered tool_calling: status={tc.get('status')} summary={summ!r}")
+
+        # 4. Non-zero live spend accounting when paid live endpoints answered
+        if str(rep.get("source") or "live") == "live" and live_answered > 0:
+            has_paid_pricing = any(
+                not ep.get("is_local_baseline")
+                and any(float(v or 0) > 0 for v in (ep.get("pricing") or {}).values() if isinstance(v, (int, float, str)) and str(v).replace(".", "", 1).isdigit())
+                for ep in eps
+            )
+            if has_paid_pricing and float(rep.get("cost_usd") or 0.0) <= 0.0:
+                violations.append(f"[{model}] live report has cost_usd=0.0 despite {live_answered} answered paid endpoints")
+
+    if isinstance(timeseries, Mapping):
+        for model, ep_map in (timeseries.get("models") or {}).items():
+            if not isinstance(ep_map, Mapping):
+                continue
+            for tag, pts in ep_map.items():
+                if not isinstance(pts, list):
+                    continue
+                seen_ts: List[str] = []
+                for pt in pts:
+                    ts = str((pt or {}).get("ts") or "")
+                    if seen_ts and ts <= seen_ts[-1]:
+                        violations.append(f"[timeseries {model} / {tag}] non-increasing or duplicate ts: {seen_ts[-1]!r} -> {ts!r}")
+                    seen_ts.append(ts)
+
+    return violations

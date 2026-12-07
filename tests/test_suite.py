@@ -572,3 +572,95 @@ def test_grok_bot_live_audit_fixes(monkeypatch):
     monkeypatch.setattr(suite_mod, "_pinned_chat", fake_st)
     probe_special_tokens("deepseek/deepseek-v4.1-flash-1017", "together")
     assert "｜begin▁of▁sentence｜" in seen_prompts[0] and "｜Assistant｜" in seen_prompts[0]
+
+
+def test_live_hub_invariants_and_multiturn_tool_cache(monkeypatch):
+    import json
+    from pathlib import Path
+    from llmverify import suite as suite_mod
+    from llmverify.suite import (
+        GRADER_VERSION,
+        ProbeOutcome,
+        _recalibrate_active_outcomes,
+        check_live_hub_invariants,
+        probe_multiturn_tool_cache,
+    )
+
+    # 1. All committed results/live/*.json + timeseries.json must pass invariants with 0 violations!
+    live_dir = Path(__file__).resolve().parents[1] / "results" / "live"
+    reports = [
+        json.loads(p.read_text(encoding="utf-8"))
+        for p in sorted(live_dir.glob("*.json"))
+        if p.name not in ("index.json", "timeseries.json")
+    ]
+    ts = json.loads((live_dir / "timeseries.json").read_text(encoding="utf-8"))
+    assert reports, "expected committed live reports"
+    assert check_live_hub_invariants(reports, timeseries=ts) == []
+
+    # 2. Invariant checker catches false green PASS, bad counts, stale grader, misleading 0/N tools, duplicate ts
+    bad_rep = {
+        "model": "org/bad",
+        "source": "live",
+        "grader_version": "old-ver",
+        "cost_usd": 0.0,
+        "endpoints": [{
+            "tag": "venice__fp8",
+            "is_local_baseline": False,
+            "pricing": {"prompt": "0.000001"},
+            "overall_status": "PASS",
+            "counts": {"fail": 0, "warn": 0, "pass": 1},  # missing error/incomplete
+            "probes": {
+                "latency_reliability": {"status": "PASS", "summary": "ok"},
+                "tool_calling": {"status": "ERROR", "summary": "0/3 tool cases passed", "metrics": {"answered": 0, "errors": 3}},
+            },
+        }],
+    }
+    bad_ts = {"models": {"org/bad": {"venice__fp8": [{"ts": "2026-12-07T02:00:00Z"}, {"ts": "2026-12-07T02:00:00Z"}]}}}
+    viols = check_live_hub_invariants([bad_rep], timeseries=bad_ts)
+    joined = "\n".join(viols)
+    assert "stale grader_version" in joined
+    assert "false green PASS" in joined
+    assert "counts['error']" in joined
+    assert "misleading 0-answered tool_calling" in joined
+    assert "cost_usd=0.0" in joined
+    assert "non-increasing or duplicate ts" in joined
+
+    # 3. probe_multiturn_tool_cache detects tool_tokens_billed_as_reasoning & cohort-calibrated cache miss
+    turn = [0]
+    def fake_chat(model, tag, payload, **kw):
+        turn[0] += 1
+        if turn[0] == 1:
+            return {
+                "choices": [{"message": {
+                    "content": "",
+                    "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "get_weather", "arguments": '{"city":"Tokyo","unit":"celsius"}'}}],
+                }, "finish_reason": "tool_calls"}],
+                "usage": {
+                    "prompt_tokens": 2500, "prompt_tokens_details": {"cached_tokens": 0},
+                    "completion_tokens": 30, "completion_tokens_details": {"reasoning_tokens": 28},
+                },
+            }, 0.4
+        return {
+            "choices": [{"message": {"content": "Tokyo is 19C and clear."}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 2600, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens": 12},
+        }, 0.3
+
+    monkeypatch.setattr(suite_mod, "_pinned_chat", fake_chat)
+    oc = probe_multiturn_tool_cache("deepseek/test", "coreweave/fp8", ["tools"], seed=42, reasoning_disabled=True)
+    assert oc.status == "WARN" and "tool_tokens_billed_as_reasoning" in oc.flags
+
+    # Cohort calibration: 2 caching peers (>=50%) -> flags 0% peer as multiturn_tool_cache_miss
+    cal = _recalibrate_active_outcomes({
+        "p1": {"multiturn_tool_cache": ProbeOutcome("multiturn_tool_cache", "A", "PASS", "T2 cache 98%", metrics={"turn2_prompt_tokens": 2600, "turn2_cache_hit_pct": 0.98})},
+        "p2": {"multiturn_tool_cache": ProbeOutcome("multiturn_tool_cache", "A", "PASS", "T2 cache 96%", metrics={"turn2_prompt_tokens": 2600, "turn2_cache_hit_pct": 0.96})},
+        "crusoe": {"multiturn_tool_cache": ProbeOutcome("multiturn_tool_cache", "A", "PASS", "T2 cache 0.0%", metrics={"turn2_prompt_tokens": 2600, "turn2_cache_hit_pct": 0.0})},
+    })
+    assert cal["crusoe"]["multiturn_tool_cache"].status == "WARN"
+    assert "multiturn_tool_cache_miss" in cal["crusoe"]["multiturn_tool_cache"].flags
+
+    # When NO peers report caching (<2 peers >=50%), 0% peer stays PASS (zero false positives!)
+    cal_no = _recalibrate_active_outcomes({
+        "p1": {"multiturn_tool_cache": ProbeOutcome("multiturn_tool_cache", "A", "PASS", "T2 cache 0%", metrics={"turn2_prompt_tokens": 2600, "turn2_cache_hit_pct": 0.0})},
+        "p2": {"multiturn_tool_cache": ProbeOutcome("multiturn_tool_cache", "A", "PASS", "T2 cache 0%", metrics={"turn2_prompt_tokens": 2600, "turn2_cache_hit_pct": 0.0})},
+    })
+    assert cal_no["p1"]["multiturn_tool_cache"].status == "PASS"

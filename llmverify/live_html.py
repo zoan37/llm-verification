@@ -376,7 +376,7 @@ _JS = r"""
   const PROBE_ORDER = [
     "local_referee", "kv_cache_isolation", "logprob_integrity", "logit_crystallography",
     "determinism_cache", "sampling_controls", "peer_consensus", "shared_backends",
-    "tool_calling", "stop_honesty", "json_object", "special_tokens",
+    "tool_calling", "multiturn_tool_cache", "stop_honesty", "json_object", "special_tokens",
     "cold_context", "reasoning_honesty", "vision_acuity", "latency_reliability"
   ];
   const SHORT_COL = {
@@ -389,6 +389,7 @@ _JS = r"""
     peer_consensus: "Consensus (B)",
     shared_backends: "Shared (B)",
     tool_calling: "Tools (A)",
+    multiturn_tool_cache: "Tool Cache (A)",
     stop_honesty: "Stop (A)",
     json_object: "JSON (A)",
     special_tokens: "SpecTok (A)",

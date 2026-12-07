@@ -856,9 +856,10 @@ def cmd_suite(a):
 
 def cmd_live_site(a):
     from .live_html import render_live_hub_html
-    from .suite import SUITE_SCHEMA, build_hub_index, update_timeseries
+    from .suite import SUITE_SCHEMA, build_hub_index, check_live_hub_invariants, regrade_saved_report, update_timeseries
 
     in_dir = Path(a.reports_dir)
+    regrade_root = Path(a.regrade_raw_root) if getattr(a, "regrade_raw_root", None) else None
     reports = []
     for p in sorted(in_dir.glob("*.json")):
         if p.name in ("index.json", "timeseries.json"):
@@ -868,6 +869,11 @@ def cmd_live_site(a):
         except Exception:
             continue
         if isinstance(d, dict) and d.get("schema") == SUITE_SCHEMA:
+            if regrade_root is not None:
+                cands = sorted(regrade_root.glob(f"*/{p.stem}"))
+                if cands:
+                    d = regrade_saved_report(p, cands[-1])
+                    p.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
             reports.append(d)
     if not reports:
         sys.exit(f"no {SUITE_SCHEMA} JSON reports found in {in_dir}")
@@ -883,6 +889,13 @@ def cmd_live_site(a):
         except Exception:
             existing_ts = None
     ts_data = update_timeseries(reports, existing=existing_ts)
+    violations = check_live_hub_invariants(reports, timeseries=ts_data)
+    if violations:
+        print(f"Live Hub invariant warnings ({len(violations)}):", file=sys.stderr)
+        for v in violations[:20]:
+            print(f"  - {v}", file=sys.stderr)
+        if getattr(a, "strict_invariants", False):
+            sys.exit(1)
     ts_path.parent.mkdir(parents=True, exist_ok=True)
     ts_path.write_text(json.dumps(ts_data, indent=2) + "\n", encoding="utf-8")
 
@@ -1099,7 +1112,7 @@ def main():
     su.add_argument("--only", help="comma-separated OpenRouter endpoint tags to audit")
     su.add_argument("--workers", type=int, default=6, help="parallel endpoint collection workers")
     su.add_argument("--budget-usd", type=float, default=2.5, help="hard per-run OpenRouter spend cap in USD")
-    su.add_argument("--probes", default="tools,stop,json,special,context,reasoning,vision,sampling,kv",
+    su.add_argument("--probes", default="tools,stop,json,special,context,reasoning,vision,sampling,kv,tool_cache",
                     help="comma-separated active micro-probes to run (or 'none' for core capture only)")
     su.add_argument("--cold-context-records", type=int, default=120, help="archive size for cold 5-needle context probe")
     su.add_argument("--reasoning-effort", help="optional reasoning effort during core capture (default: disabled)")
@@ -1124,6 +1137,8 @@ def main():
     ls.add_argument("--zoan-nav", action="store_true", help="include zoan.space/llm-verification top navigation bar")
     ls.add_argument("--feed-href", default="", help="optional link to machine-readable index.json feed")
     ls.add_argument("--timeseries", help="optional path to read/update timeseries.json (default: <reports-dir>/timeseries.json)")
+    ls.add_argument("--regrade-raw-root", help="optional root directory (e.g. data/live) to offline-regrade all reports before building")
+    ls.add_argument("--strict-invariants", action="store_true", help="exit non-zero if any post-build Live Hub invariant fails")
     ls.set_defaults(fn=cmd_live_site)
     a = ap.parse_args()
     a.fn(a)
