@@ -321,3 +321,38 @@ def test_update_timeseries_idempotent_and_detects_drift_events():
     assert "Drift &amp; History" in hub
     assert "window.__LLMVERIFY_TIMESERIES__" in hub
     assert "<noscript>" in hub
+
+
+def test_fairness_recalibration_vision_reasoning_sampling_and_referee():
+    from llmverify.suite import ProbeOutcome, _recalibrate_active_outcomes, _recalibrate_referee_outcomes
+
+    active = {
+        "clean_a": {
+            "vision_acuity": ProbeOutcome("vision_acuity", "A", "WARN", "4/7 lines", metrics={"lines_ok": 4, "finest_px": 22, "prompt_tokens": 1039}, flags=["moderate_vision_downscale"]),
+            "reasoning_honesty": ProbeOutcome("reasoning_honesty", "A", "WARN", "hi=512 (rs=510)", metrics={"high_completion_tokens": 512, "high_reasoning_tokens": 510, "high_reasoning_chars": 1560}, flags=["reasoning_token_accounting_bug"]),
+            "sampling_controls": ProbeOutcome("sampling_controls", "A", "FAIL", "top_p=IGNORED", metrics={"frequency_penalty_dropped": False, "top_p_ignored": True, "top_p_samples": ["Lantern", "Lantern", "Elephant"]}, flags=["top_p_tiny_ignored"]),
+        },
+        "clean_b": {
+            "vision_acuity": ProbeOutcome("vision_acuity", "A", "PASS", "5/7 lines", metrics={"lines_ok": 5, "finest_px": 15, "prompt_tokens": 1039}),
+        },
+        "crushed_c": {
+            "vision_acuity": ProbeOutcome("vision_acuity", "A", "FAIL", "2/7 lines", metrics={"lines_ok": 2, "finest_px": 48, "prompt_tokens": 320}, flags=["severe_vision_degradation"]),
+        },
+    }
+    rec = _recalibrate_active_outcomes(active)
+    assert rec["clean_a"]["vision_acuity"].status == "PASS"
+    assert rec["clean_a"]["reasoning_honesty"].status == "PASS"
+    assert rec["clean_a"]["sampling_controls"].status == "PASS"
+    assert rec["crushed_c"]["vision_acuity"].status == "FAIL"
+
+    # Baseline-calibrated Tier C thresholds for a sparse MoE where honest baseline is 0.020
+    refs = {
+        "local__spark-q4": ProbeOutcome("local_referee", "C", "PASS", "regret=0.020", metrics={"greedy_regret": 0.020}),
+        "honest_bf16": ProbeOutcome("local_referee", "C", "WARN", "regret=0.032", metrics={"greedy_regret": 0.032}, flags=["elevated_referee_regret"]),
+        "bad_endpoint": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.140", metrics={"greedy_regret": 0.140}, flags=["high_referee_regret"]),
+    }
+    rec_refs, info = _recalibrate_referee_outcomes(refs, {"spec": "test-moe"})
+    assert info["warn_threshold"] == 0.05
+    assert info["fail_threshold"] == 0.12
+    assert rec_refs["honest_bf16"].status == "PASS"
+    assert rec_refs["bad_endpoint"].status == "FAIL"

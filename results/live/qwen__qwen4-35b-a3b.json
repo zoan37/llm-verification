@@ -10,7 +10,10 @@
     "spec": "qwen4exp 35B.A3B Q8_0",
     "fp4_warning": null,
     "max_records": 12,
-    "max_tokens": 0
+    "max_tokens": 0,
+    "honest_baseline_regret": 0.01105,
+    "warn_threshold": 0.0276,
+    "fail_threshold": 0.08
   },
   "anchor": null,
   "cost_usd": 0.0,
@@ -238,8 +241,8 @@
     "warn": 5,
     "fail": 4,
     "error": 0,
-    "incidents_high": 5,
-    "incidents_medium": 13,
+    "incidents_high": 4,
+    "incidents_medium": 11,
     "shared_backend_clusters": 0
   },
   "shared_backend_clusters": [],
@@ -276,28 +279,6 @@
           "agree": 0.9278,
           "tokens": 180,
           "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 1 tbsp olive oil\n- 1 large onion, diced\n- 3 cloves garlic, minced\n- 2 bell peppers (any color),"
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "alibaba",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "cushion",
-            "cushion",
-            "lighthouse"
-          ]
         }
       ]
     },
@@ -385,26 +366,6 @@
               "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
             }
           ]
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "alibaba",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\"'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"invalid_request_error\\\"},\\\"id\\\":\\\"chatcmpl-5efa1c71-a875-90bc-a34a-22408abfe173\\\"}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"(redacted)\"}"
-          }
         }
       ]
     },
@@ -673,26 +634,6 @@
         "minor_logprob_mismatch"
       ],
       "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "venice__fp8",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (429)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-          }
-        }
-      ]
     }
   ],
   "endpoints": [
@@ -764,9 +705,10 @@
           "status": "PASS",
           "summary": "peer pfx 38.6% (z=-0.03)",
           "metrics": {
-            "median_peer_agreement": 0.38599999999999995,
+            "median_peer_agreement": 0.386,
             "median_peer_lcp_chars": 56.75,
-            "peer_z": -0.028339947877168523,
+            "median_peer_lp_l1": null,
+            "peer_z": -0.028339947877167263,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -798,7 +740,9 @@
             "first_token_match": 1.0,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1702
+            "scored_tokens": 1702,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [],
           "evidence": []
@@ -928,9 +872,10 @@
           "status": "PASS",
           "summary": "peer pfx 45.2% (z=+1.47)",
           "metrics": {
-            "median_peer_agreement": 0.45199999999999996,
+            "median_peer_agreement": 0.452,
             "median_peer_lcp_chars": 67.5,
-            "peer_z": 1.468009300037295,
+            "median_peer_lp_l1": 0.024053575759089355,
+            "peer_z": 1.4680093000372962,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -1102,7 +1047,9 @@
             "first_token_match": 0.8333,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1802
+            "scored_tokens": 1802,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [],
           "evidence": []
@@ -1208,6 +1155,7 @@
           "metrics": {
             "median_peer_agreement": 0.3575,
             "median_peer_lcp_chars": 65.0,
+            "median_peer_lp_l1": null,
             "peer_z": -0.6744907594765952,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -1380,7 +1328,9 @@
             "first_token_match": 0.8333,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1927
+            "scored_tokens": 1927,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "elevated_referee_regret"
@@ -1511,6 +1461,7 @@
           "metrics": {
             "median_peer_agreement": 0.40995454545454546,
             "median_peer_lcp_chars": 56.25,
+            "median_peer_lp_l1": null,
             "peer_z": 0.5147565078052859,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -1683,7 +1634,9 @@
             "first_token_match": 0.9167,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1876
+            "scored_tokens": 1876,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "elevated_referee_regret"
@@ -1833,7 +1786,7 @@
             "greedy_determinism": 0.0,
             "greedy_repeat_prefix": 0.475,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.6276920999524728
+            "self_consistency_p": 0.6276920999524968
           },
           "flags": [],
           "evidence": []
@@ -1846,6 +1799,7 @@
           "metrics": {
             "median_peer_agreement": 0.38725,
             "median_peer_lcp_chars": 36.5,
+            "median_peer_lp_l1": 0.02924170643145218,
             "peer_z": 0.0,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -2025,7 +1979,9 @@
             "first_token_match": 0.6667,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1837
+            "scored_tokens": 1837,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "elevated_referee_regret"
@@ -2175,7 +2131,7 @@
             "greedy_determinism": 0.125,
             "greedy_repeat_prefix": 0.7825,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.3403998475561891
+            "self_consistency_p": 0.3403998475562131
           },
           "flags": [],
           "evidence": []
@@ -2188,6 +2144,7 @@
           "metrics": {
             "median_peer_agreement": 0.44125000000000003,
             "median_peer_lcp_chars": 56.0,
+            "median_peer_lp_l1": 0.02924170643145218,
             "peer_z": 1.2242857482936529,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -2360,7 +2317,9 @@
             "first_token_match": 0.6667,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1829
+            "scored_tokens": 1829,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "elevated_referee_regret"
@@ -2510,7 +2469,7 @@
             "greedy_determinism": 0.0,
             "greedy_repeat_prefix": 0.7375,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.2734232549654918
+            "self_consistency_p": 0.2734232549654968
           },
           "flags": [],
           "evidence": []
@@ -2521,9 +2480,10 @@
           "status": "PASS",
           "summary": "peer pfx 48.5% (z=+2.22)",
           "metrics": {
-            "median_peer_agreement": 0.48500000000000004,
+            "median_peer_agreement": 0.485,
             "median_peer_lcp_chars": 74.75,
-            "peer_z": 2.2161839239945285,
+            "median_peer_lp_l1": 0.0304355328518541,
+            "peer_z": 2.216183923994527,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -2695,7 +2655,9 @@
             "first_token_match": 0.8333,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1812
+            "scored_tokens": 1812,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "elevated_referee_regret"
@@ -2759,15 +2721,13 @@
       ],
       "overall_status": "FAIL",
       "counts": {
-        "fail": 2,
-        "warn": 2,
-        "pass": 11
+        "fail": 1,
+        "warn": 1,
+        "pass": 13
       },
       "flags": [
         "high_referee_regret",
-        "json_object_rejected",
-        "minor_logprob_mismatch",
-        "top_p_tiny_ignored"
+        "minor_logprob_mismatch"
       ],
       "probes": {
         "latency_reliability": {
@@ -2845,7 +2805,7 @@
             "greedy_determinism": 0.25,
             "greedy_repeat_prefix": 0.8875,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.15043898064112288
+            "self_consistency_p": 0.1504389806411294
           },
           "flags": [],
           "evidence": []
@@ -2856,9 +2816,10 @@
           "status": "PASS",
           "summary": "peer pfx 36.1% (z=-0.60)",
           "metrics": {
-            "median_peer_agreement": 0.36074999999999996,
+            "median_peer_agreement": 0.36075,
             "median_peer_lcp_chars": 42.0,
-            "peer_z": -0.6008068949959593,
+            "median_peer_lp_l1": 0.034716143557413176,
+            "peer_z": -0.6008068949959581,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -2911,20 +2872,16 @@
         "json_object": {
           "probe_id": "json_object",
           "tier": "A",
-          "status": "WARN",
-          "summary": "rejected (400)",
-          "metrics": {},
-          "flags": [
-            "json_object_rejected"
-          ],
-          "evidence": [
-            {
-              "error": {
-                "status": 400,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\"'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"invalid_request_error\\\"},\\\"id\\\":\\\"chatcmpl-5efa1c71-a875-90bc-a34a-22408abfe173\\\"}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"(redacted)\"}"
-              }
-            }
-          ]
+          "status": "PASS",
+          "summary": "valid JSON object",
+          "metrics": {
+            "ok": true,
+            "valid_json": true,
+            "harmony_fsm_collision": false,
+            "whitespace_loop": false
+          },
+          "flags": [],
+          "evidence": []
         },
         "special_tokens": {
           "probe_id": "special_tokens",
@@ -2997,30 +2954,19 @@
         "sampling_controls": {
           "probe_id": "sampling_controls",
           "tier": "A",
-          "status": "FAIL",
-          "summary": "freq_pen=ok; top_p=IGNORED",
+          "status": "PASS",
+          "summary": "freq_pen=ok; top_p=ok(2 unique)",
           "metrics": {
             "frequency_penalty_dropped": false,
-            "top_p_ignored": true,
+            "top_p_ignored": false,
             "top_p_samples": [
               "cushion",
               "cushion",
               "lighthouse"
             ]
           },
-          "flags": [
-            "top_p_tiny_ignored"
-          ],
-          "evidence": [
-            {
-              "check": "top_p=1e-4",
-              "samples": [
-                "cushion",
-                "cushion",
-                "lighthouse"
-              ]
-            }
-          ]
+          "flags": [],
+          "evidence": []
         },
         "kv_cache_isolation": {
           "probe_id": "kv_cache_isolation",
@@ -3045,7 +2991,9 @@
             "first_token_match": 0.8333,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1836
+            "scored_tokens": 1836,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "high_referee_regret"
@@ -3193,7 +3141,7 @@
             "greedy_determinism": 0.0,
             "greedy_repeat_prefix": 0.10250000000000001,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.5255101342546457
+            "self_consistency_p": 0.5255101342546379
           },
           "flags": [
             "low_greedy_determinism"
@@ -3214,6 +3162,7 @@
           "metrics": {
             "median_peer_agreement": 0.2935,
             "median_peer_lcp_chars": 24.5,
+            "median_peer_lp_l1": 0.051610172547185085,
             "peer_z": -2.12549609078759,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -3386,7 +3335,9 @@
             "first_token_match": 0.6667,
             "prompt_tokens_delta_median": null,
             "scored_replies": 12,
-            "scored_tokens": 1995
+            "scored_tokens": 1995,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08
           },
           "flags": [
             "high_referee_regret"
@@ -3529,6 +3480,7 @@
           "metrics": {
             "median_peer_agreement": null,
             "median_peer_lcp_chars": null,
+            "median_peer_lp_l1": null,
             "peer_z": null,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -3747,12 +3699,11 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 1,
+        "warn": 0,
         "pass": 6
       },
       "flags": [
-        "high_error_rate_100pct",
-        "json_object_rejected"
+        "high_error_rate_100pct"
       ],
       "probes": {
         "latency_reliability": {
@@ -3825,6 +3776,7 @@
           "metrics": {
             "median_peer_agreement": null,
             "median_peer_lcp_chars": null,
+            "median_peer_lp_l1": null,
             "peer_z": null,
             "consensus_outlier": false,
             "anchor_agreement": null
@@ -3902,12 +3854,10 @@
         "json_object": {
           "probe_id": "json_object",
           "tier": "A",
-          "status": "WARN",
-          "summary": "rejected (429)",
+          "status": "ERROR",
+          "summary": "HTTP 429",
           "metrics": {},
-          "flags": [
-            "json_object_rejected"
-          ],
+          "flags": [],
           "evidence": [
             {
               "error": {

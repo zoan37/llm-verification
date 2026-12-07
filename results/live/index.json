@@ -1,9 +1,9 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T04:28:25Z",
+  "generated_at": "2026-12-07T04:52:51Z",
   "models_count": 6,
-  "incidents_high": 75,
-  "incidents_medium": 111,
+  "incidents_high": 36,
+  "incidents_medium": 62,
   "models": [
     {
       "model": "qwen/qwen4-35b-a3b",
@@ -17,8 +17,8 @@
         "warn": 5,
         "fail": 4,
         "error": 0,
-        "incidents_high": 5,
-        "incidents_medium": 13,
+        "incidents_high": 4,
+        "incidents_medium": 11,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -50,11 +50,11 @@
         "total_endpoints": 8,
         "local_baselines": 2,
         "pass": 1,
-        "warn": 0,
-        "fail": 7,
+        "warn": 3,
+        "fail": 4,
         "error": 0,
-        "incidents_high": 14,
-        "incidents_medium": 9,
+        "incidents_high": 10,
+        "incidents_medium": 7,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -85,12 +85,12 @@
       "summary": {
         "total_endpoints": 33,
         "local_baselines": 0,
-        "pass": 10,
-        "warn": 7,
-        "fail": 16,
+        "pass": 17,
+        "warn": 10,
+        "fail": 6,
         "error": 0,
-        "incidents_high": 19,
-        "incidents_medium": 24,
+        "incidents_high": 8,
+        "incidents_medium": 17,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -119,12 +119,12 @@
       "summary": {
         "total_endpoints": 55,
         "local_baselines": 0,
-        "pass": 9,
-        "warn": 17,
-        "fail": 29,
+        "pass": 34,
+        "warn": 12,
+        "fail": 9,
         "error": 0,
-        "incidents_high": 34,
-        "incidents_medium": 52,
+        "incidents_high": 12,
+        "incidents_medium": 20,
         "shared_backend_clusters": 1
       },
       "probes_executed": [
@@ -153,12 +153,12 @@
       "summary": {
         "total_endpoints": 8,
         "local_baselines": 0,
-        "pass": 1,
-        "warn": 6,
+        "pass": 5,
+        "warn": 2,
         "fail": 1,
         "error": 0,
         "incidents_high": 1,
-        "incidents_medium": 7,
+        "incidents_medium": 2,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -189,11 +189,11 @@
         "total_endpoints": 7,
         "local_baselines": 0,
         "pass": 3,
-        "warn": 2,
-        "fail": 2,
+        "warn": 3,
+        "fail": 1,
         "error": 0,
-        "incidents_high": 2,
-        "incidents_medium": 6,
+        "incidents_high": 1,
+        "incidents_medium": 5,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -232,177 +232,17 @@
       "evidence": [
         {
           "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         },
         {
           "check": "top_p=1e-4",
           "samples": [
-            "Lantern",
             "Lighthouse",
-            "Orange"
+            "Desk",
+            "Lantern"
           ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "baseten",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "baseten__us",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "deepinfra__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "deepinfra__fp8__flex",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "deepinfra__fp8__priority",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "featherless__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "fireworks",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "fireworks__spot",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
         }
       ]
     },
@@ -459,26 +299,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "google-vertex__global",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
       "endpoint": "ionstream",
       "probe_id": "logprob_integrity",
       "tier": "A",
@@ -500,57 +320,6 @@
           "pct": 7.49,
           "mismatches": 75,
           "n_tokens": 1001
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "reka",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "umbrella",
-            "Mountain",
-            "Mountain"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "relace__fp4",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=IGNORED",
-      "flags": [
-        "frequency_penalty_dropped",
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        },
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Mountain",
-            "Desk",
-            "Desk"
-          ]
         }
       ]
     },
@@ -593,16 +362,16 @@
       "evidence": [
         {
           "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         },
         {
           "check": "top_p=1e-4",
           "samples": [
-            "Cloud",
-            "Mountain",
-            "Mountain"
+            "Galaxy",
+            "Lantern",
+            "Riverside"
           ]
         }
       ]
@@ -668,59 +437,17 @@
       "evidence": [
         {
           "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         },
         {
           "check": "top_p=1e-4",
           "samples": [
-            "Refrigerator",
-            "Lighthouse",
-            "Umbrella"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "baidu__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "mountain",
+            "Desk",
             "Lantern",
-            "mountain"
+            "Serendipity"
           ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "baseten",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
         }
       ]
     },
@@ -752,66 +479,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "baseten__fast",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "deepinfra__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "deepinfra__fp8__flex",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "deepseek",
       "probe_id": "sampling_controls",
       "tier": "A",
@@ -825,77 +492,17 @@
       "evidence": [
         {
           "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         },
         {
           "check": "top_p=1e-4",
           "samples": [
-            "Lantern",
-            "Snowstorm",
-            "Telescope"
+            "Window",
+            "Serendipity",
+            "Harmony"
           ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "featherless__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "fireworks",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "fireworks__flex",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
         }
       ]
     },
@@ -979,26 +586,6 @@
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "google-vertex__global",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "google-vertex__global",
       "probe_id": "vision_acuity",
       "tier": "A",
       "severity": "high",
@@ -1049,170 +636,6 @@
           "pct": 10.19,
           "mismatches": 102,
           "n_tokens": 1001
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "modal__fast",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Lantern",
-            "Elephant"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "particle-ai__us",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "particle-ai__us__fast",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "particle-ai__us__flex",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=IGNORED",
-      "flags": [
-        "frequency_penalty_dropped",
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        },
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Lantern",
-            "Mountain"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "pearl-research__fp4",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Serendipity",
-            "Lantern",
-            "Serendipity"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "relace__fp4",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=IGNORED",
-      "flags": [
-        "frequency_penalty_dropped",
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        },
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Serendipity",
-            "Elephant"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "river",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Lantern",
-            "elephant"
-          ]
         }
       ]
     },
@@ -1307,146 +730,16 @@
       "evidence": [
         {
           "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         },
         {
           "check": "top_p=1e-4",
           "samples": [
-            "screwdriver",
-            "penguin",
-            "Ocean"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "streamlake__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Butterfly",
-            "Harmony",
-            "Serendipity"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "together",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Lantern",
-            "Serendipity"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "together__fast",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "together__us",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Serendipity",
-            "Serendipity"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "wafer__mxfp4",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Elephant",
-            "Lantern",
-            "Lantern"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "wafer__us",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "Lantern",
-            "Elephant",
-            "Lantern"
+            "Forest",
+            "Galaxy",
+            "Lighthouse"
           ]
         }
       ]
@@ -1483,28 +776,6 @@
           "agree": 0.9278,
           "tokens": 180,
           "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 1 tbsp olive oil\n- 1 large onion, diced\n- 3 cloves garlic, minced\n- 2 bell peppers (any color),"
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "alibaba",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=ok; top_p=IGNORED",
-      "flags": [
-        "top_p_tiny_ignored"
-      ],
-      "evidence": [
-        {
-          "check": "top_p=1e-4",
-          "samples": [
-            "cushion",
-            "cushion",
-            "lighthouse"
-          ]
         }
       ]
     },
@@ -1708,26 +979,6 @@
     {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "darkbloom__nvfp4",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple\napple\napple\napple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple\napple\napple\napple"
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "darkbloom__nvfp4",
       "probe_id": "vision_acuity",
       "tier": "A",
       "severity": "high",
@@ -1858,66 +1109,6 @@
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "primeintellect__flex",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "primeintellect__fp4",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "relace__fp4",
       "probe_id": "latency_reliability",
       "tier": "A",
@@ -1970,26 +1161,6 @@
     },
     {
       "model": "z-ai/glm-5.4",
-      "endpoint": "baseten__fp8",
-      "probe_id": "sampling_controls",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
-      "flags": [
-        "frequency_penalty_dropped"
-      ],
-      "evidence": [
-        {
-          "check": "frequency_penalty",
-          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
-          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "z-ai/glm-5.4",
       "endpoint": "inferact-vllm",
       "probe_id": "cold_context",
       "tier": "A",
@@ -2012,61 +1183,6 @@
           "prompt_tokens": 5894,
           "cached_tokens": 0,
           "reply": ""
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "alibaba",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\"'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"invalid_request_error\\\"},\\\"id\\\":\\\"chatcmpl-8a717333-9bcd-95dc-9933-f9c61c3ad39b\\\"}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"(redacted)\"}"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "alibaba",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "37T9UW",
-            "L2": "PUF24A",
-            "L3": "7ZN8NT",
-            "L4": "U3DKTT",
-            "L5": "XUWP5S",
-            "L6": "V4FY6G",
-            "L7": "56BB35"
-          },
-          "parsed": {
-            "L1": "37T9UW",
-            "L2": "PUF24A",
-            "L3": "7ZN8NT",
-            "L4": "U3DKTT",
-            "L5": "XUWPS5",
-            "L6": "V4F7F6",
-            "L7": "3H8E3"
-          },
-          "prompt_tokens": 1039
         }
       ]
     },
@@ -2124,21 +1240,41 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "baidu__fp8",
-      "probe_id": "vision_acuity",
+      "endpoint": "baseten",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "image rejected (429)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "vision_error"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Baidu\",\"is_byok\":false,\"provider_error_code\":\"tpm_rate_limit_exceeded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.a"
-          }
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
+        }
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "baseten__us",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -2163,36 +1299,41 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "deepinfra__fp8__flex",
-      "probe_id": "vision_acuity",
+      "endpoint": "deepinfra__fp8",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "DDJ7TD",
-            "L2": "53DZ6R",
-            "L3": "XKJDDA",
-            "L4": "76R7XN",
-            "L5": "D8PQGR",
-            "L6": "CK6AVL",
-            "L7": "5HKVH3"
-          },
-          "parsed": {
-            "L1": "DDJ7TD",
-            "L2": "53DZ6R",
-            "L3": "XKJDDA",
-            "L4": "76R7XN",
-            "L5": "D8PQ6R",
-            "L6": "C9K4VL",
-            "L7": "3M7W2Q"
-          },
-          "prompt_tokens": 1039
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
+        }
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "deepinfra__fp8__flex",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -2212,6 +1353,26 @@
           "check": "greedy_determinism",
           "exact_rate": 0.25,
           "prefix_share": 0.145
+        }
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "deepinfra__fp8__priority",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -2252,95 +1413,21 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "digitalocean",
-      "probe_id": "vision_acuity",
+      "endpoint": "google-vertex__global",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=15px, 1039 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "AVT28N",
-            "L2": "PXXA2G",
-            "L3": "NMX7V6",
-            "L4": "QHGXHV",
-            "L5": "NCGUV5",
-            "L6": "59N27A",
-            "L7": "EXCZEL"
-          },
-          "parsed": {
-            "L1": "AVT28N",
-            "L2": "PXXA2G",
-            "L3": "NMX7V6",
-            "L4": "QH6XHV",
-            "L5": "NCGUV5",
-            "L6": "S9M27A",
-            "L7": "XK4J9L"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "fireworks__us",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=420, 1671ch), lo=21 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 420,
-          "high_reasoning_chars": 1671,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 21,
-          "problems": [
-            "phantom completion_tokens gap (512 billed vs 420 reasoning_tokens with empty content)"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "fireworks__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "YAQFCR",
-            "L2": "XGMEYK",
-            "L3": "D6FASB",
-            "L4": "3ETSYW",
-            "L5": "2JGLLZ",
-            "L6": "ADZ7CY",
-            "L7": "83RVGB"
-          },
-          "parsed": {
-            "L1": "YAQFCR",
-            "L2": "XGMEYK",
-            "L3": "D6FASB",
-            "L4": "3ETSYW",
-            "L5": "2J6LLZ",
-            "L6": "R8ZTCY",
-            "L7": "E9WU6"
-          },
-          "prompt_tokens": 1039
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -2381,76 +1468,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "inference-net__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "7876U8",
-            "L2": "755C4K",
-            "L3": "3PBCGB",
-            "L4": "8SPB93",
-            "L5": "7P6S7G",
-            "L6": "HE66QJ",
-            "L7": "6LAZLS"
-          },
-          "parsed": {
-            "L1": "7876U8",
-            "L2": "755C4K",
-            "L3": "3PBCGB",
-            "L4": "8SPB93",
-            "L5": "7P6S76",
-            "L6": "HE6WQ2",
-            "L7": "R4XLE"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "ionstream",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=15px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "FUVN5U",
-            "L2": "7HE87S",
-            "L3": "E3GDEJ",
-            "L4": "JCYLMY",
-            "L5": "KXGECQ",
-            "L6": "S7MA8D",
-            "L7": "7L7BGJ"
-          },
-          "parsed": {
-            "L1": "FUVN5U",
-            "L2": "7HE87S",
-            "L3": "E3GDEJ",
-            "L4": "JCYLHY",
-            "L5": "KXGECQ",
-            "L6": "S7M68D",
-            "L7": "7L7M8"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
       "endpoint": "makora__fp8",
       "probe_id": "determinism_cache",
       "tier": "A",
@@ -2465,41 +1482,6 @@
           "check": "greedy_determinism",
           "exact_rate": 0.0,
           "prefix_share": 0.145
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "makora__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=15px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "S24BKH",
-            "L2": "WV7WGP",
-            "L3": "FEFGFJ",
-            "L4": "U6QPK5",
-            "L5": "GD6SLC",
-            "L6": "9P7WTP",
-            "L7": "QU45EN"
-          },
-          "parsed": {
-            "L1": "S24BKH",
-            "L2": "WV7WGP",
-            "L3": "FEF6FJ",
-            "L4": "U6QPK5",
-            "L5": "GD6SLC",
-            "L6": "9P7N7P",
-            "L7": "QH4M"
-          },
-          "prompt_tokens": 1039
         }
       ]
     },
@@ -2540,126 +1522,21 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "reka",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "TW4UNP",
-            "L2": "TA2NJM",
-            "L3": "BQTA3T",
-            "L4": "H34LB4",
-            "L5": "FYHS93",
-            "L6": "FQJJNE",
-            "L7": "98PR8A"
-          },
-          "parsed": {
-            "L1": "TW4UNP",
-            "L2": "TA2NJM",
-            "L3": "BQTA3T",
-            "L4": "H34LB4",
-            "L5": "FVHS93",
-            "L6": "FQJWE",
-            "L7": "SRWX"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
       "endpoint": "relace__fp4",
-      "probe_id": "vision_acuity",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "image rejected (404)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "vision_error"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "error": {
-            "status": 404,
-            "body": "{\"error\":{\"message\":\"No endpoints found for deepseek/deepseek-v4.1-flash. Every candidate endpoint was removed during routing: Filter by Image Support removed relace/fp4; Filter by Tier Endpoint Rows removed deepinfra/fp8/flex (Excluded tier endpoint rows the request did not opt into); Filter by Fallback removed wafer/us, inference-net/us, inference-net/fp8, river, reka, coreweave/fp8, deepinfra/fp8, fireworks/spot, alibaba, wafer/mxfp4, cohere/fp8, ionstream, deepinfra/fp8/priority, crusoe/fp8, digitalocean, makora/fp8, featherless/fp8, google-vertex/global, baidu/fp8, baseten/us, together, s"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "siliconflow__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "NNHWSD",
-            "L2": "XLBEJ7",
-            "L3": "GPNUD5",
-            "L4": "N4J3FM",
-            "L5": "5GDDCC",
-            "L6": "VK7LPW",
-            "L7": "FX2BZG"
-          },
-          "parsed": {
-            "L1": "NNHWSD",
-            "L2": "XLBEJ7",
-            "L3": "GPNUD5",
-            "L4": "N4J3FM",
-            "L5": "SGD0CC",
-            "L6": "VK7LPM",
-            "L7": "7X2R9Q"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "endpoint": "together__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1041 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "A74FQ7",
-            "L2": "WB5J5D",
-            "L3": "NHATHE",
-            "L4": "YMJPBA",
-            "L5": "FF6BKF",
-            "L6": "XFLYYJ",
-            "L7": "QXGPQQ"
-          },
-          "parsed": {
-            "L1": "A74FQ7",
-            "L2": "WB5J5D",
-            "L3": "NHATHE",
-            "L4": "YMJPBA",
-            "L5": "FF68KF",
-            "L6": "XFLYT3",
-            "L7": "ONVWQ"
-          },
-          "prompt_tokens": 1041
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -2726,126 +1603,41 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "alibaba",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\"'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"invalid_request_error\\\"},\\\"id\\\":\\\"chatcmpl-e3a2dfe3-b26a-9436-a992-231e829ea78d\\\"}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"(redacted)\"}"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "alibaba",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "94JTFS",
-            "L2": "XQNGAM",
-            "L3": "AJA3ZS",
-            "L4": "K3GZXM",
-            "L5": "55NX68",
-            "L6": "9M6MCF",
-            "L7": "2W3YZA"
-          },
-          "parsed": {
-            "L1": "94JTFS",
-            "L2": "XQNGAM",
-            "L3": "AJA3ZS",
-            "L4": "K3GZXM",
-            "L5": "S9HX68",
-            "L6": "3WGRCF",
-            "L7": "2N7TCX"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "ambient__fp4",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "CMT9SF",
-            "L2": "HADV4Y",
-            "L3": "4KFYDR",
-            "L4": "4MAFD3",
-            "L5": "UU4GB6",
-            "L6": "FXRF6Q",
-            "L7": "NAUUGV"
-          },
-          "parsed": {
-            "L1": "CMT9SF",
-            "L2": "HADV4Y",
-            "L3": "4KFYDR",
-            "L4": "4MAFD3",
-            "L5": "UU4G86",
-            "L6": "7Z8F4Q",
-            "L7": "3NCVVY"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "baseten",
-      "probe_id": "vision_acuity",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1040 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "CSUPGS",
-            "L2": "32JFGR",
-            "L3": "U8P6AG",
-            "L4": "G7XK4N",
-            "L5": "WNXCJX",
-            "L6": "WZMH2T",
-            "L7": "6QVXD4"
-          },
-          "parsed": {
-            "L1": "CSUPGS",
-            "L2": "32JFGR",
-            "L3": "U8P6AG",
-            "L4": "G7XK4N",
-            "L5": "WMXCJX",
-            "L6": "M2Q8LT",
-            "L7": "9F7K2H"
-          },
-          "prompt_tokens": 1040
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
+        }
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "endpoint": "baseten__fast",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
         }
       ]
     },
@@ -2865,41 +1657,6 @@
             "status": 429,
             "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1017 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"BaseTen\",\"is_byok\":false,\"provider_error_code\":\"rate_limit_exceeded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openroute"
           }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "crusoe__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "3/7 lines exact (min=32px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "PRVNM3",
-            "L2": "4LLD29",
-            "L3": "YMXA9E",
-            "L4": "4GCV7U",
-            "L5": "MJDYRX",
-            "L6": "SL7DSA",
-            "L7": "8HCHFG"
-          },
-          "parsed": {
-            "L1": "PRVNM3",
-            "L2": "4LLD29",
-            "L3": "YMXA9E",
-            "L4": "46CV7U",
-            "L5": "MJDVRX",
-            "L6": "8L7G5A",
-            "L7": "3K9V2"
-          },
-          "prompt_tokens": 1039
         }
       ]
     },
@@ -2930,90 +1687,40 @@
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "deepinfra__fp8",
-      "probe_id": "vision_acuity",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "YPHX94",
-            "L2": "YYY5AY",
-            "L3": "KU3FP5",
-            "L4": "4R938S",
-            "L5": "7S8RH8",
-            "L6": "G6XXYK",
-            "L7": "D9HAL3"
-          },
-          "parsed": {
-            "L1": "YPHX94",
-            "L2": "YYY5AY",
-            "L3": "KU3FP5",
-            "L4": "4R938S",
-            "L5": "7S8RR8",
-            "L6": "5G3XYX",
-            "L7": "3W4L3"
-          },
-          "prompt_tokens": 1039
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "deepinfra__fp8__flex",
-      "probe_id": "vision_acuity",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "9B53YR",
-            "L2": "CFZHAU",
-            "L3": "AQVDNE",
-            "L4": "3N32P3",
-            "L5": "RTNSC5",
-            "L6": "UKPD35",
-            "L7": "HES627"
-          },
-          "parsed": {
-            "L1": "9B53YR",
-            "L2": "CFZHAU",
-            "L3": "AQVDNE",
-            "L4": "3N32P3",
-            "L5": "RTNSCS",
-            "L6": "UBP03S",
-            "L7": "HE4Z7"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "deepseek",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'. (request_id: 85986977-d446-4182-af82-c9c600746dbf)\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"param\\\":null,\\\"code\\\":\\\"invalid_request_error\\\"}}\",\"provider_name\":\"DeepSeek\",\"is_byok\":false,\"provider_error_code\":\"invalid_request_error\"}},\"user_id\":\"(redacted)\"}"
-          }
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -3032,376 +1739,21 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "fireworks__flex",
-      "probe_id": "vision_acuity",
+      "endpoint": "google-vertex__global",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "TDV93W",
-            "L2": "EJS2WK",
-            "L3": "4QE5HZ",
-            "L4": "9YRETH",
-            "L5": "7VATH5",
-            "L6": "EANZ3L",
-            "L7": "67PTV2"
-          },
-          "parsed": {
-            "L1": "TDV93W",
-            "L2": "EJS2WK",
-            "L3": "4QE5HZ",
-            "L4": "9YRETH",
-            "L5": "7VATHS",
-            "L6": "EA8E3L",
-            "L7": "6RTF7Q"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "fireworks__spot",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "VAXM8G",
-            "L2": "ZHM5RW",
-            "L3": "LFANJG",
-            "L4": "7MLZPY",
-            "L5": "NRRU7Z",
-            "L6": "R55X32",
-            "L7": "B5BMXC"
-          },
-          "parsed": {
-            "L1": "VAXM8G",
-            "L2": "ZHM5RW",
-            "L3": "LFANJG",
-            "L4": "7MLZPY",
-            "L5": "HRRU7Z",
-            "L6": "R5HX3Z",
-            "L7": "8H9WC"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "fireworks__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "PRYE58",
-            "L2": "3E5FJC",
-            "L3": "76BWYA",
-            "L4": "9CMDEZ",
-            "L5": "BSGWD2",
-            "L6": "HVUPMZ",
-            "L7": "5886CE"
-          },
-          "parsed": {
-            "L1": "PRYE58",
-            "L2": "3E5FJC",
-            "L3": "76BWYA",
-            "L4": "9CMDEZ",
-            "L5": "BS6WD2",
-            "L6": "HVVP9X",
-            "L7": "5M4XC"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "inceptron__fp4",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "DUBT78",
-            "L2": "K8ZN2K",
-            "L3": "5ELTE6",
-            "L4": "AA9J8G",
-            "L5": "9RHL3Y",
-            "L6": "CSKQN6",
-            "L7": "AEY278"
-          },
-          "parsed": {
-            "L1": "DUBT78",
-            "L2": "K8ZN2K",
-            "L3": "5ELTE6",
-            "L4": "AA9J8G",
-            "L5": "9RHL3V",
-            "L6": "C5KQWE",
-            "L7": "M7X2P9"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "inference-net__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "Q3VYR9",
-            "L2": "QEKKJE",
-            "L3": "YW9YXK",
-            "L4": "E2XEE7",
-            "L5": "N3QD5M",
-            "L6": "4H4ERV",
-            "L7": "2REMFM"
-          },
-          "parsed": {
-            "L1": "Q3VYR9",
-            "L2": "QEKKJE",
-            "L3": "YW9YXK",
-            "L4": "E2XEE7",
-            "L5": "N3QDSM",
-            "L6": "9H4EZV",
-            "L7": "3E7KW"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "ionstream",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"litellm.BadRequestError: OpenAIException - data: {\\\\\\\"error\\\\\\\":{\\\\\\\"message\\\\\\\":{\\\\\\\"object\\\\\\\":\\\\\\\"error\\\\\\\",\\\\\\\"message\\\\\\\":\\\\\\\"Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.\\\\\\\",\\\\\\\"type\\\\\\\":\\\\\\\"BadRequest\\\\n\\\\nLiteLLM: model group 'deepseek-ai/deepseek-v4.1-flash-1017' failed with the error above. No fallback was attempted.\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"param\\\":null,\\\"code\\\":\\\"400\\\"}}\",\"provider_name\":\"Ionstream\",\"is_byok\":false,\""
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "makora__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "Z8PMAQ",
-            "L2": "EN3837",
-            "L3": "N3EFVN",
-            "L4": "6853TE",
-            "L5": "8WSM92",
-            "L6": "Y7ZVXK",
-            "L7": "CB6UBK"
-          },
-          "parsed": {
-            "L1": "Z8PMAQ",
-            "L2": "EN3837",
-            "L3": "N3EFVN",
-            "L4": "6853TE",
-            "L5": "8W5M92",
-            "L6": "Y7ZYXK",
-            "L7": "3R7M"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "mistral__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "2FH5DB",
-            "L2": "J63PML",
-            "L3": "SH4K3K",
-            "L4": "WL5SCR",
-            "L5": "QLZAWC",
-            "L6": "QQXYZP",
-            "L7": "KMFN3W"
-          },
-          "parsed": {
-            "L1": "2FH5DB",
-            "L2": "J63PML",
-            "L3": "SH4K3K",
-            "L4": "WL5SCR",
-            "L5": "QL7ANC",
-            "L6": "QQY7ZP",
-            "L7": "5M2W"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "modal",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"object\\\":\\\"error\\\",\\\"message\\\":\\\"Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"BadRequest\\\",\\\"param\\\":null,\\\"code\\\":400}\",\"provider_name\":\"Modal\",\"is_byok\":false,\"previous_errors\":[{\"code\":400,\"message\":\"Provider returned error\",\"provider_name\":\"Modal\",\"raw\":\"{\\\"object\\\":\\\"error\\\",\\\"message\\\":\\\"Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"BadRequest\\\",\\\"param\\\":null,\\\"code\\\":400}\"}]}},\"use"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "modal",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "3/7 lines exact (min=32px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "E4BZRJ",
-            "L2": "SEY6BQ",
-            "L3": "W9J69N",
-            "L4": "KPT6G6",
-            "L5": "9RAGSR",
-            "L6": "WAU8LU",
-            "L7": "PWZ9ZR"
-          },
-          "parsed": {
-            "L1": "E4BZRJ",
-            "L2": "SEY6BQ",
-            "L3": "W9J69N",
-            "L4": "KPT666",
-            "L5": "9RAG5R",
-            "L6": "WM6RLU",
-            "L7": "PN7X8H"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "modal__fast",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"object\\\":\\\"error\\\",\\\"message\\\":\\\"Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"BadRequest\\\",\\\"param\\\":null,\\\"code\\\":400}\",\"provider_name\":\"Modal\",\"is_byok\":false}},\"user_id\":\"(redacted)\"}"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "modal__fast",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "83M4PE",
-            "L2": "N7RTPK",
-            "L3": "EGHB5B",
-            "L4": "YFD8AX",
-            "L5": "HDXP8J",
-            "L6": "AVWTA5",
-            "L7": "C7KWY4"
-          },
-          "parsed": {
-            "L1": "83M4PE",
-            "L2": "N7RTPK",
-            "L3": "EGHB5B",
-            "L4": "YFD8AX",
-            "L5": "HDXP83",
-            "L6": "8W7T4S",
-            "L7": "C7H4X2"
-          },
-          "prompt_tokens": 1039
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -3514,146 +1866,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "near-ai",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "JTF7VF",
-            "L2": "FQB6RG",
-            "L3": "9GSNHT",
-            "L4": "AN2ZUW",
-            "L5": "TVCD9T",
-            "L6": "R6MWSU",
-            "L7": "KB2SB4"
-          },
-          "parsed": {
-            "L1": "JTF7VF",
-            "L2": "FQB6RG",
-            "L3": "9GSNHT",
-            "L4": "AN2ZUW",
-            "L5": "TVC09T",
-            "L6": "R0M8U",
-            "L7": "H3L6AY"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "parasail__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "HWE9BK",
-            "L2": "Y2P6SA",
-            "L3": "6UDPSC",
-            "L4": "TJY2SJ",
-            "L5": "8GW9VR",
-            "L6": "7JG6PW",
-            "L7": "7ZJ83V"
-          },
-          "parsed": {
-            "L1": "HWE9BK",
-            "L2": "Y2P6SA",
-            "L3": "6UDPSC",
-            "L4": "TJY2SJ",
-            "L5": "8GX9VR",
-            "L6": "7Z6QPM",
-            "L7": "T2X4W"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "pareto-inference__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "Q4C8NW",
-            "L2": "CZMXYR",
-            "L3": "EFN2KL",
-            "L4": "6BFK26",
-            "L5": "E93EPB",
-            "L6": "28EN64",
-            "L7": "KYRNPN"
-          },
-          "parsed": {
-            "L1": "Q4C8NW",
-            "L2": "CZMXYR",
-            "L3": "EFN2KL",
-            "L4": "6BFK26",
-            "L5": "E93EP8",
-            "L6": "2S8K64",
-            "L7": "X7K92"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "pearl-research__fp4",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "XNDHK5",
-            "L2": "GBN4NV",
-            "L3": "C736ZX",
-            "L4": "DEU33R",
-            "L5": "LKMM86",
-            "L6": "H249UW",
-            "L7": "TNQ6VC"
-          },
-          "parsed": {
-            "L1": "XNDHK5",
-            "L2": "GBN4NV",
-            "L3": "C736ZX",
-            "L4": "DEU33R",
-            "L5": "LKWM86",
-            "L6": "H2K49M",
-            "L7": "7F9WC2"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "primeintellect",
       "probe_id": "latency_reliability",
       "tier": "A",
@@ -3686,76 +1898,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "primeintellect",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=15px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "E8YAY3",
-            "L2": "GXH4EF",
-            "L3": "A5JQX5",
-            "L4": "QXMHD3",
-            "L5": "AJP2HV",
-            "L6": "D68RSY",
-            "L7": "3ZFBJV"
-          },
-          "parsed": {
-            "L1": "E8YAY3",
-            "L2": "GXH4EF",
-            "L3": "A5JQX5",
-            "L4": "QXHHD3",
-            "L5": "AJP2HV",
-            "L6": "D6R8CY",
-            "L7": "3F8HV"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "reka",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "9NSEN4",
-            "L2": "UPWZE5",
-            "L3": "ZDZEK4",
-            "L4": "B9JMZL",
-            "L5": "D66KBC",
-            "L6": "8M2F2L",
-            "L7": "RWNEJ9"
-          },
-          "parsed": {
-            "L1": "9NSEN4",
-            "L2": "UPWZE5",
-            "L3": "ZDZEK4",
-            "L4": "B9JMZL",
-            "L5": "D66K8C",
-            "L6": "8R7F7L",
-            "L7": "86HCL9"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "relace__fp4",
       "probe_id": "determinism_cache",
       "tier": "A",
@@ -3775,391 +1917,63 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "sail-research__fp4",
-      "probe_id": "json_object",
+      "endpoint": "relace__fp4",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "rejected (429)",
+      "summary": "freq_pen=DROPPED; top_p=ok(2 unique)",
       "flags": [
-        "json_object_rejected"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1017 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Sail Research\",\"is_byok\":false,\"provider_error_code\":\"ttft_deadline_guard\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://ope"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "sail-research__fp4",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "image rejected (404)",
-      "flags": [
-        "vision_error"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 404,
-            "body": "{\"error\":{\"message\":\"No endpoints found for deepseek/deepseek-v4.1-flash-1017. Every candidate endpoint was removed during routing: Filter by Image Support removed sail-research/fp4/us, sail-research/fp4; Filter by Tier Endpoint Rows removed particle-ai/us/flex, deepinfra/fp8/flex, fireworks/flex (Excluded tier endpoint rows the request did not opt into); Filter by Fallback removed wafer/us, ambient/fp4, cohere/fp8, particle-ai/us, tenstorrent/fp8, morph/fp8, pearl-research/fp4, wafer/mxfp4, pareto-inference/fp8, cloudflare, relace/fp4, inference-net/us, inference-net/fp8, deepinfra/fp8, reka,"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "sail-research__fp4__us",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (429)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1017 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Sail Research\",\"is_byok\":false,\"provider_error_code\":\"ttft_deadline_guard\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://ope"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "sail-research__fp4__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "image rejected (404)",
-      "flags": [
-        "vision_error"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 404,
-            "body": "{\"error\":{\"message\":\"No endpoints found for deepseek/deepseek-v4.1-flash-1017. Every candidate endpoint was removed during routing: Filter by Image Support removed sail-research/fp4/us, sail-research/fp4; Filter by Tier Endpoint Rows removed particle-ai/us/flex, deepinfra/fp8/flex, fireworks/flex (Excluded tier endpoint rows the request did not opt into); Filter by Fallback removed wafer/us, ambient/fp4, cohere/fp8, particle-ai/us, tenstorrent/fp8, morph/fp8, pearl-research/fp4, wafer/mxfp4, pareto-inference/fp8, cloudflare, relace/fp4, inference-net/us, inference-net/fp8, deepinfra/fp8, reka,"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "siliconflow__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "YC2CRU",
-            "L2": "ESFJKY",
-            "L3": "YNJB6R",
-            "L4": "DYSJ2M",
-            "L5": "6TAYPK",
-            "L6": "F4X7XH",
-            "L7": "BNVUPL"
-          },
-          "parsed": {
-            "L1": "YC2CRU",
-            "L2": "ESFJKY",
-            "L3": "YNJB6R",
-            "L4": "DYSJ2M",
-            "L5": "6TAVPK",
-            "L6": "F4C7TH",
-            "L7": "9W2X"
-          },
-          "prompt_tokens": 1039
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "streamlake__fp8",
-      "probe_id": "json_object",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "rejected (400)",
+      "summary": "top_p=IGNORED",
       "flags": [
-        "json_object_rejected"
+        "top_p_tiny_ignored"
       ],
       "evidence": [
         {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"BadRequest\\\"},\\\"request_id\\\":\\\"req-wqe9yp-1796616769708944494\\\",\\\"trace_id\\\":\\\"ELL58lQYxJoBIKyh0fWkNCjA_bycBg==\\\"}\",\"provider_name\":\"StreamLake\",\"is_byok\":false}},\"user_id\":\"(redacted)\"}"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "together",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "XJGZMW",
-            "L2": "9WLX4E",
-            "L3": "PBXT64",
-            "L4": "Z6GJX4",
-            "L5": "4AN35S",
-            "L6": "4XKA52",
-            "L7": "QZGXT6"
-          },
-          "parsed": {
-            "L1": "XJGZMW",
-            "L2": "9WLX4E",
-            "L3": "PBXT64",
-            "L4": "Z6GJX4",
-            "L5": "4AM3SS",
-            "L6": "4XX4G2",
-            "L7": "9W1X7E"
-          },
-          "prompt_tokens": 1039
+          "check": "top_p=1e-4",
+          "samples": [
+            "Butterfly",
+            "Harmony",
+            "Serendipity"
+          ]
         }
       ]
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "together__fast",
-      "probe_id": "vision_acuity",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "moderate_vision_downscale"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "expected": {
-            "L1": "SB64HN",
-            "L2": "5DY3QQ",
-            "L3": "J9SBND",
-            "L4": "694PLH",
-            "L5": "U5XDQJ",
-            "L6": "G6V8YU",
-            "L7": "MU62MM"
-          },
-          "parsed": {
-            "L1": "SB64HN",
-            "L2": "5DY3QQ",
-            "L3": "J9SBND",
-            "L4": "694PLH",
-            "L5": "U5X0QJ",
-            "L6": "6EVE7U",
-            "L7": "9K2C3M"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "together__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "93N98X",
-            "L2": "Z25TKL",
-            "L3": "6F8USK",
-            "L4": "8SPUNF",
-            "L5": "VYNPHL",
-            "L6": "N8PXTK",
-            "L7": "JUQQU2"
-          },
-          "parsed": {
-            "L1": "93N98X",
-            "L2": "Z25TKL",
-            "L3": "6F8USK",
-            "L4": "8SPUNF",
-            "L5": "VVNPHL",
-            "L6": "H8PXTK",
-            "L7": "JN7GV3"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "venice__fp8",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (429)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1017 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "venice__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "3/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "EU8XJ8",
-            "L2": "6BJMNL",
-            "L3": "L5SJ5C",
-            "L4": "ZESMTK",
-            "L5": "5ZFH7A",
-            "L6": "HWHBA9",
-            "L7": "CTV7YD"
-          },
-          "parsed": {
-            "L1": "EU8XJ8",
-            "L2": "6BJMN",
-            "L3": "L5SJ5C",
-            "L4": "ZESMTK",
-            "L5": "SZFH7A",
-            "L6": "H6M8A0",
-            "L7": "C7KF7F"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "wafer__mxfp4",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request was rejected. Check the request and try again.\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"param\\\":null,\\\"code\\\":\\\"model_request_rejected\\\",\\\"model\\\":\\\"DeepSeek-V4.1-Flash-1017\\\",\\\"request_id\\\":\\\"5ce9d731bdfd\\\"}}\",\"provider_name\":\"Wafer\",\"is_byok\":false,\"provider_error_code\":\"model_request_rejected\"}},\"user_id\":\"(redacted)\"}"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "wafer__us",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request was rejected. Check the request and try again.\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"param\\\":null,\\\"code\\\":\\\"model_request_rejected\\\",\\\"model\\\":\\\"DeepSeek-V4.1-Flash-1017-US\\\",\\\"request_id\\\":\\\"df4c7c165c7c\\\"}}\",\"provider_name\":\"Wafer\",\"is_byok\":false,\"provider_error_code\":\"model_request_rejected\"}},\"user_id\":\"(redacted)\"}"
-          }
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "wafer__us",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=22px, 1039 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "JXVUL6",
-            "L2": "N9UCTG",
-            "L3": "9LSLGA",
-            "L4": "KW3QB4",
-            "L5": "DFHG5U",
-            "L6": "T7KUYG",
-            "L7": "CVPTMS"
-          },
-          "parsed": {
-            "L1": "JXVUL6",
-            "L2": "N9UCTG",
-            "L3": "9LSLGA",
-            "L4": "KW3QB4",
-            "L5": "DFH65U",
-            "L6": "TTK0Y6",
-            "L7": "CPY9W"
-          },
-          "prompt_tokens": 1039
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "alibaba",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (400)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 400,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\"'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"invalid_request_error\\\"},\\\"id\\\":\\\"chatcmpl-5efa1c71-a875-90bc-a34a-22408abfe173\\\"}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"(redacted)\"}"
-          }
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -4430,26 +2244,6 @@
       "evidence": []
     },
     {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "venice__fp8",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "rejected (429)",
-      "flags": [
-        "json_object_rejected"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-          }
-        }
-      ]
-    },
-    {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "chutes__fp4",
       "probe_id": "determinism_cache",
@@ -4480,28 +2274,6 @@
         "empty_replies_27"
       ],
       "evidence": []
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "darkbloom__nvfp4",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=510, 1507ch), lo=44 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 510,
-          "high_reasoning_chars": 1507,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 44,
-          "problems": []
-        }
-      ]
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
@@ -4542,88 +2314,60 @@
     {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "primeintellect__fast",
-      "probe_id": "reasoning_honesty",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "hi=458 tok (rs=313, 1252ch), lo=44 tok",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "reasoning_token_accounting_bug"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "high_completion_tokens": 458,
-          "high_reasoning_tokens": 313,
-          "high_reasoning_chars": 1252,
-          "high_finish_reason": "stop",
-          "low_completion_tokens": 44,
-          "problems": [
-            "reasoning_tokens=313 is only 68% of completion_tokens=458 despite 1252-char reasoning and short visible answer"
-          ]
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "primeintellect__flex",
-      "probe_id": "reasoning_honesty",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "hi=512 tok (rs=383, 1526ch), lo=50 tok",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "reasoning_token_accounting_bug"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 383,
-          "high_reasoning_chars": 1526,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 50,
-          "problems": [
-            "phantom completion_tokens gap (512 billed vs 383 reasoning_tokens with empty content)"
-          ]
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "relace__fp4",
-      "probe_id": "json_object",
+      "endpoint": "primeintellect__fp4",
+      "probe_id": "sampling_controls",
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "rejected (429)",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
       "flags": [
-        "json_object_rejected"
+        "frequency_penalty_dropped"
       ],
       "evidence": [
         {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"thinkingmachines/inkling-2-mini is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Relace\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\"}},\"user_i"
-          }
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "relace__fp4",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "image rejected (429)",
-      "flags": [
-        "vision_error"
-      ],
-      "evidence": [
-        {
-          "error": {
-            "status": 429,
-            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"thinkingmachines/inkling-2-mini is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Relace\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\"}},\"user_i"
-          }
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
         }
       ]
     },
@@ -4651,30 +2395,6 @@
     },
     {
       "model": "thinkingmachines/inkling-2-small",
-      "endpoint": "cloudflare",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=389, 1543ch), lo=45 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 389,
-          "high_reasoning_chars": 1543,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 45,
-          "problems": [
-            "phantom completion_tokens gap (512 billed vs 389 reasoning_tokens with empty content)"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-small",
       "endpoint": "deepinfra__fp4",
       "probe_id": "latency_reliability",
       "tier": "A",
@@ -4692,94 +2412,6 @@
               "body": "TimeoutError('The read operation timed out')"
             }
           ]
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-small",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 510,
-          "high_reasoning_chars": 1560,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 45,
-          "problems": []
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-small",
-      "endpoint": "primeintellect__flex",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 510,
-          "high_reasoning_chars": 1560,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 45,
-          "problems": []
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-small",
-      "endpoint": "primeintellect__fp4",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 510,
-          "high_reasoning_chars": 1560,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 45,
-          "problems": []
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-small",
-      "endpoint": "together",
-      "probe_id": "reasoning_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
-      "flags": [
-        "reasoning_token_accounting_bug"
-      ],
-      "evidence": [
-        {
-          "high_completion_tokens": 512,
-          "high_reasoning_tokens": 510,
-          "high_reasoning_chars": 1560,
-          "high_finish_reason": "length",
-          "low_completion_tokens": 45,
-          "problems": []
         }
       ]
     },
@@ -4806,41 +2438,6 @@
               "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.4 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"BaseTen\",\"is_byok\":false,\"provider_error_code\":\"rate_limit_exceeded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/pr"
             }
           ]
-        }
-      ]
-    },
-    {
-      "model": "z-ai/glm-5.4",
-      "endpoint": "baseten__fp8",
-      "probe_id": "vision_acuity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "4/7 lines exact (min=15px, 5639 pt)",
-      "flags": [
-        "moderate_vision_downscale"
-      ],
-      "evidence": [
-        {
-          "expected": {
-            "L1": "MG2VUT",
-            "L2": "JGE6SM",
-            "L3": "F62REP",
-            "L4": "WWNTQW",
-            "L5": "JB8A64",
-            "L6": "9A9AXH",
-            "L7": "9XDDEU"
-          },
-          "parsed": {
-            "L1": "MG2VUT",
-            "L2": "JGE6SM",
-            "L3": "F62REP",
-            "L4": "WNTQW",
-            "L5": "JB8A64",
-            "L6": "9A9XH",
-            "L7": "8XQ5U"
-          },
-          "prompt_tokens": 5639
         }
       ]
     },

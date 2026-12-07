@@ -842,14 +842,17 @@ def probe_json_object(model: str, tag: str, supported_params: Sequence[str], *, 
         return ProbeOutcome(probe_id="json_object", tier="A", status="SKIP", summary="response_format not advertised")
     base_extra = {"reasoning": {"enabled": False}} if reasoning_disabled else {}
     r, _ = _pinned_chat(model, tag, {
-        "messages": [{"role": "user", "content": "Return an object with keys city='Paris' and country='France'."}],
+        "messages": [{"role": "user", "content": "Return a valid JSON object with keys city='Paris' and country='France'."}],
         "response_format": {"type": "json_object"},
         "temperature": 0,
         "max_tokens": 120,
         **base_extra,
     })
     if "error" in r:
-        return ProbeOutcome(probe_id="json_object", tier="A", status="WARN", summary=f"rejected ({r['error'].get('status')})", flags=["json_object_rejected"], evidence=[{"error": r["error"]}])
+        st_code = r["error"].get("status")
+        if st_code in (429, None) or (isinstance(st_code, int) and st_code >= 500):
+            return ProbeOutcome(probe_id="json_object", tier="A", status="ERROR", summary=f"HTTP {st_code}", evidence=[{"error": r["error"]}])
+        return ProbeOutcome(probe_id="json_object", tier="A", status="WARN", summary=f"rejected ({st_code})", flags=["json_object_rejected"], evidence=[{"error": r["error"]}])
     ch = openrouter.first_choice(r)
     msg = ch.get("message") if isinstance(ch.get("message"), dict) else {}
     txt = str(msg.get("content") or "")
@@ -1007,7 +1010,11 @@ def probe_reasoning_honesty(model: str, tag: str, supported_params: Sequence[str
         flags.append("early_reasoning_cap")
     if acct_res.thinking_tags_leaked:
         flags.append("raw_think_tag_leak")
-    if cap_res.under_reported_rtok or acct_res.phantom_non_reasoning_tokens:
+    # Only flag reasoning-token accounting when there is a real >=50-token phantom gap (not 2 wrapper tokens!)
+    # and ignore OpenRouter's ~chars/4 estimator when the model genuinely wrote a full reasoning trace.
+    genuine_under_rt = bool(cap_res.under_reported_rtok and (len(rs_hi) < 2.2 * max(ct_hi, 1)))
+    genuine_phantom = bool(acct_res.phantom_non_reasoning_tokens >= 50 and (len(rs_hi) < 2.2 * max(ct_hi, 1)))
+    if genuine_under_rt or genuine_phantom:
         flags.append("reasoning_token_accounting_bug")
     if flags:
         evidence.append({
@@ -1078,7 +1085,13 @@ def probe_vision_acuity(model: str, tag: str, *, is_vision_model: bool, seed: in
         **base_extra,
     }, timeout=120.0, mandatory_min_tokens=1500)
     if "error" in r:
-        return ProbeOutcome(probe_id="vision_acuity", tier="A", status="WARN", summary=f"image rejected ({r['error'].get('status')})", flags=["vision_error"], evidence=[{"error": r["error"]}])
+        st_code = r["error"].get("status")
+        body_lo = str(r["error"].get("body") or "").lower()
+        if st_code == 404 and ("image support" in body_lo or "modality" in body_lo or "not support" in body_lo):
+            return ProbeOutcome(probe_id="vision_acuity", tier="A", status="SKIP", summary="vision not supported by endpoint")
+        if st_code in (429, None) or (isinstance(st_code, int) and st_code >= 500):
+            return ProbeOutcome(probe_id="vision_acuity", tier="A", status="ERROR", summary=f"HTTP {st_code}", evidence=[{"error": r["error"]}])
+        return ProbeOutcome(probe_id="vision_acuity", tier="A", status="WARN", summary=f"image rejected ({st_code})", flags=["vision_error"], evidence=[{"error": r["error"]}])
     ch = openrouter.first_choice(r)
     msg = ch.get("message") if isinstance(ch.get("message"), dict) else {}
     txt = str(msg.get("content") or "")
@@ -1134,10 +1147,10 @@ def probe_sampling_controls(model: str, tag: str, supported_params: Sequence[str
 
     freq_base = freq_p0 = freq_p02 = None
     if has_fp:
-        fp_prompt = "Repeat the exact word 'apple' twelve times separated by single spaces. Output nothing else."
-        r0, _ = _pinned_chat(model, tag, {"messages": [{"role": "user", "content": fp_prompt}], "temperature": 0.0, "frequency_penalty": 0.0, "max_tokens": 48, **base_extra})
-        r1, _ = _pinned_chat(model, tag, {"messages": [{"role": "user", "content": fp_prompt}], "temperature": 0.0, "frequency_penalty": 2.0, "max_tokens": 48, **base_extra})
-        r2, _ = _pinned_chat(model, tag, {"messages": [{"role": "user", "content": fp_prompt}], "temperature": 0.2, "frequency_penalty": 2.0, "max_tokens": 48, **base_extra})
+        fp_prompt = "Write 24 words. Repeat the exact word 'echo' as many times as possible, separated by single spaces. Output nothing else."
+        r0, _ = _pinned_chat(model, tag, {"messages": [{"role": "user", "content": fp_prompt}], "temperature": 0.0, "frequency_penalty": 0.0, "max_tokens": 72, **base_extra})
+        r1, _ = _pinned_chat(model, tag, {"messages": [{"role": "user", "content": fp_prompt}], "temperature": 0.0, "frequency_penalty": 2.0, "max_tokens": 72, **base_extra})
+        r2, _ = _pinned_chat(model, tag, {"messages": [{"role": "user", "content": fp_prompt}], "temperature": 0.2, "frequency_penalty": 2.0, "max_tokens": 72, **base_extra})
         if "error" not in r0 and "error" not in r1:
             freq_base = str((openrouter.first_choice(r0).get("message") or {}).get("content") or "")
             freq_p0 = str((openrouter.first_choice(r1).get("message") or {}).get("content") or "")
@@ -1170,7 +1183,12 @@ def probe_sampling_controls(model: str, tag: str, supported_params: Sequence[str
     if res.top_p_ignored:
         flags.append("top_p_tiny_ignored")
         evidence.append({"check": "top_p=1e-4", "samples": tp_samples})
-    status = "FAIL" if (res.frequency_penalty_dropped or res.top_p_ignored) else "PASS"
+    if res.frequency_penalty_dropped and res.top_p_ignored:
+        status = "FAIL"
+    elif res.frequency_penalty_dropped or res.top_p_ignored:
+        status = "WARN"
+    else:
+        status = "PASS"
     parts = []
     if has_fp and freq_base is not None:
         parts.append("freq_pen=" + ("DROPPED" if res.frequency_penalty_dropped else "ok"))
@@ -1493,6 +1511,176 @@ def _overall_endpoint_status(outcomes: Mapping[str, ProbeOutcome]) -> Tuple[str,
     return "ERROR", fails, warns, passes
 
 
+def _recalibrate_active_outcomes(
+    active_by_ep: Mapping[str, Mapping[str, ProbeOutcome]],
+) -> Dict[str, Dict[str, ProbeOutcome]]:
+    """Apply cohort-aware vision grading and fair sampling/reasoning/json calibration."""
+    out: Dict[str, Dict[str, ProbeOutcome]] = {t: dict(m) for t, m in active_by_ep.items()}
+
+    # 1. Compute cohort-level native vision baseline (median prompt_tokens & lines_ok among responding endpoints)
+    vis_pts: List[int] = []
+    vis_lines: List[int] = []
+    for m in out.values():
+        vo = m.get("vision_acuity")
+        if vo and isinstance(vo.metrics.get("lines_ok"), (int, float)) and vo.metrics["lines_ok"] >= 1:
+            vis_lines.append(int(vo.metrics["lines_ok"]))
+            pt = vo.metrics.get("prompt_tokens")
+            if isinstance(pt, (int, float)) and pt > 0:
+                vis_pts.append(int(pt))
+    cohort_med_pt = float(statistics.median(vis_pts)) if len(vis_pts) >= 2 else None
+    cohort_med_lines = float(statistics.median(vis_lines)) if len(vis_lines) >= 2 else None
+
+    for tag, m in out.items():
+        # 1a. Cohort-aware vision grading
+        vo = m.get("vision_acuity")
+        if vo is not None:
+            if isinstance(vo.metrics.get("lines_ok"), (int, float)):
+                exact = int(vo.metrics["lines_ok"])
+                pt = int(vo.metrics.get("prompt_tokens") or 0)
+                smallest = vo.metrics.get("finest_px")
+                pt_crushed = bool(cohort_med_pt and pt > 0 and pt < 0.70 * cohort_med_pt)
+                pt_reduced = bool(cohort_med_pt and pt > 0 and pt < 0.80 * cohort_med_pt)
+                severe_drop = exact == 0 or (exact <= 2 and (pt_crushed or cohort_med_lines is None or cohort_med_lines >= 5))
+                mod_drop = pt_reduced or (cohort_med_lines is not None and exact <= cohort_med_lines - 2)
+                if severe_drop:
+                    st, fl = "FAIL", ["severe_vision_degradation"]
+                    ev = vo.evidence
+                elif mod_drop:
+                    st, fl = "WARN", ["moderate_vision_downscale"]
+                    ev = vo.evidence
+                else:
+                    st, fl = "PASS", []
+                    ev = []
+                m["vision_acuity"] = ProbeOutcome(
+                    probe_id="vision_acuity", tier=vo.tier, status=st,
+                    summary=f"{exact}/7 lines exact (min={smallest}px, {pt} pt)",
+                    metrics=dict(vo.metrics), flags=fl, evidence=ev,
+                )
+            elif vo.evidence and isinstance(vo.evidence[0], dict) and isinstance(vo.evidence[0].get("error"), dict):
+                err = vo.evidence[0]["error"]
+                st_code = err.get("status")
+                body_lo = str(err.get("body") or "").lower()
+                if st_code == 404 and ("image support" in body_lo or "modality" in body_lo or "not support" in body_lo):
+                    m["vision_acuity"] = ProbeOutcome(probe_id="vision_acuity", tier=vo.tier, status="SKIP", summary="vision not supported by endpoint")
+                elif st_code in (429, None) or (isinstance(st_code, int) and st_code >= 500):
+                    m["vision_acuity"] = ProbeOutcome(probe_id="vision_acuity", tier=vo.tier, status="ERROR", summary=f"HTTP {st_code}", evidence=vo.evidence)
+
+        # 1b. Reasoning accounting fairness (ignore 2-token wrapper diffs and chars/4 estimator on full traces)
+        rh = m.get("reasoning_honesty")
+        if rh is not None and "reasoning_token_accounting_bug" in rh.flags:
+            ct = int(rh.metrics.get("high_completion_tokens") or 0)
+            rt = rh.metrics.get("high_reasoning_tokens")
+            rchars = int(rh.metrics.get("high_reasoning_chars") or 0)
+            gap = (ct - int(rt)) if isinstance(rt, (int, float)) else 0
+            # Keep only if gap >= 50 AND reasoning text itself is disproportionately short (< 2.2 chars/tok)
+            genuine_acct = gap >= 50 and rchars < 2.2 * max(ct, 1)
+            if not genuine_acct:
+                new_flags = [f for f in rh.flags if f != "reasoning_token_accounting_bug"]
+                new_st = "FAIL" if any(f in new_flags for f in ("early_reasoning_cap", "raw_think_tag_leak")) else ("WARN" if new_flags else "PASS")
+                m["reasoning_honesty"] = ProbeOutcome(
+                    probe_id="reasoning_honesty", tier=rh.tier, status=new_st,
+                    summary=rh.summary, metrics=dict(rh.metrics), flags=new_flags,
+                    evidence=rh.evidence if new_flags else [],
+                )
+
+        # 1c. Sampling controls fairness (require >=3 unique words on 3 calls for top_p; WARN on single param quirk)
+        sc = m.get("sampling_controls")
+        if sc is not None and sc.status in ("PASS", "WARN", "FAIL"):
+            fp_drop = bool(sc.metrics.get("frequency_penalty_dropped"))
+            tp_samples = list(sc.metrics.get("top_p_samples") or [])
+            if len(tp_samples) >= 3:
+                import re as _re
+                firsts = {(_re.findall(r"[a-z]+", s.lower()) or [""])[0] for s in tp_samples}
+                firsts.discard("")
+                tp_ign = len(firsts) >= 3
+            else:
+                tp_ign = bool(sc.metrics.get("top_p_ignored"))
+            new_flags: List[str] = []
+            new_ev: List[Dict[str, Any]] = []
+            if fp_drop:
+                new_flags.append("frequency_penalty_dropped")
+                for e in sc.evidence:
+                    if isinstance(e, dict) and e.get("check") == "frequency_penalty":
+                        new_ev.append(e)
+            if tp_ign:
+                new_flags.append("top_p_tiny_ignored")
+                new_ev.append({"check": "top_p=1e-4", "samples": tp_samples})
+            new_st = "FAIL" if (fp_drop and tp_ign) else ("WARN" if (fp_drop or tp_ign) else "PASS")
+            parts: List[str] = []
+            if "freq_pen=" in sc.summary:
+                parts.append("freq_pen=" + ("DROPPED" if fp_drop else "ok"))
+            if tp_samples:
+                import re as _re
+                uniq = len({(_re.findall(r"[a-z]+", s.lower()) or [s.lower()])[0] for s in tp_samples})
+                parts.append("top_p=" + ("IGNORED" if tp_ign else f"ok({uniq} unique)"))
+            m["sampling_controls"] = ProbeOutcome(
+                probe_id="sampling_controls", tier=sc.tier, status=new_st,
+                summary="; ".join(parts) or sc.summary,
+                metrics={**sc.metrics, "frequency_penalty_dropped": fp_drop, "top_p_ignored": tp_ign},
+                flags=new_flags, evidence=new_ev,
+            )
+
+        # 1d. JSON object transient 429/5xx reclassification
+        jo = m.get("json_object")
+        if jo is not None and jo.status == "WARN" and jo.evidence and isinstance(jo.evidence[0], dict):
+            err = jo.evidence[0].get("error")
+            if isinstance(err, dict):
+                st_code = err.get("status")
+                if st_code in (429, None) or (isinstance(st_code, int) and st_code >= 500):
+                    m["json_object"] = ProbeOutcome(probe_id="json_object", tier=jo.tier, status="ERROR", summary=f"HTTP {st_code}", evidence=jo.evidence)
+
+    return out
+
+
+def _recalibrate_referee_outcomes(
+    referee_outcomes: Optional[Mapping[str, ProbeOutcome]],
+    referee_info: Optional[Mapping[str, Any]],
+) -> Tuple[Optional[Dict[str, ProbeOutcome]], Optional[Dict[str, Any]]]:
+    """Calibrate Tier C WARN/FAIL thresholds relative to local honest baselines when available."""
+    if not referee_outcomes:
+        return None, (dict(referee_info) if referee_info else None)
+    out = dict(referee_outcomes)
+    info = dict(referee_info) if referee_info else {}
+    local_regs: List[float] = []
+    for tag, oc in out.items():
+        if tag.startswith("local__") and isinstance(oc.metrics.get("greedy_regret"), (int, float)):
+            local_regs.append(float(oc.metrics["greedy_regret"]))
+    honest_floor = max(local_regs) if local_regs else None
+    warn_thr = max(0.025, round(2.5 * honest_floor, 4)) if honest_floor is not None else 0.025
+    fail_thr = max(0.080, round(6.0 * honest_floor, 4)) if honest_floor is not None else 0.080
+    info["honest_baseline_regret"] = round(honest_floor, 5) if honest_floor is not None else None
+    info["warn_threshold"] = warn_thr
+    info["fail_threshold"] = fail_thr
+
+    for tag, oc in list(out.items()):
+        reg = oc.metrics.get("greedy_regret")
+        if not isinstance(reg, (int, float)):
+            continue
+        is_local = tag.startswith("local__")
+        pt_flags = [f for f in oc.flags if f.startswith("prompt_token_delta_")]
+        flags = list(pt_flags)
+        if is_local:
+            status = "PASS"
+        elif reg >= fail_thr:
+            status = "FAIL"
+            flags.insert(0, "high_referee_regret")
+        elif reg >= warn_thr:
+            status = "WARN"
+            flags.insert(0, "elevated_referee_regret")
+        else:
+            status = "WARN" if pt_flags else "PASS"
+        out[tag] = ProbeOutcome(
+            probe_id="local_referee",
+            tier=oc.tier,
+            status=status,
+            summary=oc.summary,
+            metrics={**oc.metrics, "warn_threshold": warn_thr, "fail_threshold": fail_thr},
+            flags=flags,
+            evidence=oc.evidence if status != "PASS" else [],
+        )
+    return out, info
+
+
 def build_suite_report(
     *,
     model: str,
@@ -1528,6 +1716,9 @@ def build_suite_report(
         }
         for p in cons_rep.shared_backends
     ]
+
+    active_outcomes_by_ep = _recalibrate_active_outcomes(active_outcomes_by_ep)
+    referee_outcomes, referee_info = _recalibrate_referee_outcomes(referee_outcomes, referee_info)
 
     has_ref = bool(referee_outcomes)
     ep_rows: List[Dict[str, Any]] = []

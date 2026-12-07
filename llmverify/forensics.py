@@ -915,7 +915,11 @@ def check_sampling_control_honesty(
     top_p_ignored = False
     if len(top_p_tiny_samples) >= 2:
         firsts = {_first_word(s) for s in top_p_tiny_samples if _first_word(s)}
-        if len(firsts) >= 2:
+        # With >=3 calls on a high-entropy prompt, a sparse MoE can occasionally flip between
+        # two tied top-1 tokens under live batching; require >=3 distinct words (all 3 differing
+        # on 3 calls) to prove top_p=1e-4 was ignored rather than a single top-1 tie flip.
+        req_distinct = 3 if len(top_p_tiny_samples) >= 3 else 2
+        if len(firsts) >= req_distinct:
             top_p_ignored = True
 
     seed_nondet = False
