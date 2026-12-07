@@ -312,6 +312,31 @@ tr.local-row { background: color-mix(in srgb, var(--accent) 6%, transparent); }
   margin: 6px 0 0; background: var(--code-bg); border: 1px solid var(--border); padding: 8px; border-radius: 4px;
   overflow-x: auto; font: 11px/1.4 var(--mono); color: var(--ink);
 }
+.notes-box {
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: 6px; padding: 12px 14px; margin: 12px 0 14px;
+}
+.notes-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px;
+}
+.notes-head b { font-size: 13.5px; color: var(--ink); }
+.notes-head span { font-size: 11.5px; color: var(--muted); }
+.notes-list { display: grid; gap: 8px; }
+.note-item {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 9px 12px; font-size: 13px;
+}
+.note-meta {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px;
+}
+.note-kind {
+  display: inline-block; font: 600 10px/1 var(--mono); padding: 3px 6px; border-radius: 3px;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); text-transform: uppercase;
+}
+.note-kind.finding { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
+.note-kind.root_cause { background: var(--fail-bg); color: var(--fail); border-color: var(--fail-bd); }
+.note-kind.hardware { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bd); }
+.note-scope { font: 11px var(--mono); color: var(--muted); }
+.note-detail { color: var(--ink); line-height: 1.5; }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
 .cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
 .cat-card .title { font-weight: 600; color: var(--ink); }
@@ -561,6 +586,29 @@ _JS = r"""
           <div class="sub">Exact match rate: ${((c.mean_exact_rate||0)*100).toFixed(1)}% · Median LCP: ${(c.mean_lcp_chars||0).toFixed(1)} chars (${(c.lcp_ratio_vs_bg||0).toFixed(1)}× background)</div>
         </div>`).join("")}</div>` : "";
 
+    const fieldNotes = rep.field_notes || [];
+    const notesHtml = fieldNotes.length ? `
+      <div class="notes-box">
+        <div class="notes-head">
+          <b>Layer 2 Detective Field Notes (${fieldNotes.length})</b>
+          <span>Targeted deep-dives beyond the fixed Layer 1 probe catalog (tokenizer checks, workload spot-checks, hardware baselines)</span>
+        </div>
+        <div class="notes-list">${fieldNotes.map((n) => {
+          const kind = String(n.kind || "finding").toLowerCase();
+          const kindLabel = kind.replace(/_/g, " ");
+          const epsList = Array.isArray(n.endpoints) && n.endpoints.length ? n.endpoints.join(", ") : "";
+          return `<div class="note-item">
+            <div class="note-meta">
+              <span class="note-kind ${esc(kind)}">${esc(kindLabel)}</span>
+              <b>${esc(n.title || "")}</b>
+              ${epsList ? `<span class="note-scope">· ${esc(epsList)}</span>` : ""}
+              ${n.date ? `<span class="note-scope">· ${esc(n.date)}</span>` : ""}
+            </div>
+            <div class="note-detail">${esc(n.detail || "")}</div>
+          </div>`;
+        }).join("")}</div>
+      </div>` : "";
+
     const extraCounts = (s.unavailable ? ` · ${s.unavailable} unavail` : "") + (s.incomplete ? ` · ${s.incomplete} incomplete` : "");
     mount.innerHTML = `
       <div class="caveat"><b>Epistemic boundary (${esc(rep.epistemic_tier)}):</b> ${esc(rep.epistemic_caveat)}</div>
@@ -570,6 +618,7 @@ _JS = r"""
         <span>${esc(rotText)}</span>
         <span>Endpoints: <b>${s.total_endpoints||0}</b> (${s.pass||0} pass · ${s.warn||0} warn · ${s.fail||0} fail${extraCounts})</span>
       </div>
+      ${notesHtml}
       <div class="toolbar">
         <div class="chips">
           ${["ALL","FAIL","WARN","PASS","UNAVAILABLE","INCOMPLETE"].map((st) => `<button class="chip ${statusFilter===st?'active':''}" data-st="${st}">${st}</button>`).join("")}

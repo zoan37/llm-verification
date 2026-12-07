@@ -16280,5 +16280,37 @@
         }
       }
     }
+  ],
+  "field_notes": [
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "particle-ai/us non-deterministic at T=0 (0% exact; 16.3% on 80-token repeats)",
+      "endpoints": [
+        "particle-ai/us"
+      ],
+      "detail": "Layer 1 flagged T=0 exact 0% (60% short-reply prefix). An independent 6-prompt x 2-repeat 80-token greedy spot-check confirmed 0% exact / 16.3% prefix self-consistency at ~553 TPS (lower self-consistency than FP4 hosts). Do not rely on single-run anchor agreement alone for this endpoint."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "together collapses DeepSeek native fullwidth delimiters (-34 prompt tokens)",
+      "endpoints": [
+        "together"
+      ],
+      "detail": "Passed generic ChatML special-token checks (delta=-3), but testing with DeepSeek native fullwidth delimiters (<\uff5cbegin\u2581of\u2581sentence\uff5c>, <\uff5cUser\uff5c>, <\uff5cAssistant\uff5c>) collapsed prompt tokens 31 vs 65 (delta=-34). Native DeepSeek delimiters are now built into Layer 1 special_tokens for future sweeps."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "caveat",
+      "title": "Multi-turn tool prefix caching & tool_choice alignment nuances",
+      "endpoints": [
+        "coreweave/fp8",
+        "crusoe/fp8",
+        "baseten",
+        "deepinfra/fp8"
+      ],
+      "detail": "Independent 6.6k\u201324k token multi-turn agent workloads observed coreweave/fp8 mis-billing tool-call JSON inside reasoning_tokens (and occasional 0% Turn-2 tool cache hits) and crusoe/fp8 0% caching under multi-turn load. Live 2-turn tool-cache checks also showed flipping tool_choice from auto to none on Turn 2 breaks prefix cache hits on baseten and crusoe/fp8 (0% vs 98.6%\u2013100% when keeping tool_choice=auto)."
+    }
   ]
 }

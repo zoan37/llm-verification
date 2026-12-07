@@ -664,3 +664,12 @@ def test_live_hub_invariants_and_multiturn_tool_cache(monkeypatch):
         "p2": {"multiturn_tool_cache": ProbeOutcome("multiturn_tool_cache", "A", "PASS", "T2 cache 0%", metrics={"turn2_prompt_tokens": 2600, "turn2_cache_hit_pct": 0.0})},
     })
     assert cal_no["p1"]["multiturn_tool_cache"].status == "PASS"
+
+    # 4. Layer 2 field_notes exposed in hub index and rendered in live.html
+    from llmverify.live_html import render_live_hub_html
+    from llmverify.suite import build_hub_index
+    idx = build_hub_index(reports)
+    noted = [m for m in idx["models"] if m.get("field_notes")]
+    assert len(noted) >= 4
+    html = render_live_hub_html(reports, timeseries=ts)
+    assert "Layer 2 Detective Field Notes" in html and "special=False yields 48 tokens" in html

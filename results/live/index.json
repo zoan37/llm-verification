@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T19:18:13Z",
+  "generated_at": "2026-12-07T19:22:34Z",
   "models_count": 10,
   "incidents_high": 25,
   "incidents_medium": 130,
@@ -41,6 +41,7 @@
         "tool_calling",
         "vision_acuity"
       ],
+      "field_notes": [],
       "report_file": "google__gemma-4-26b-a4b-it.json"
     },
     {
@@ -77,6 +78,35 @@
         "special_tokens",
         "stop_honesty",
         "tool_calling"
+      ],
+      "field_notes": [
+        {
+          "date": "2026-12-07",
+          "kind": "root_cause",
+          "title": "google-vertex/global Harmony JSON FSM collision",
+          "endpoints": [
+            "google-vertex/global"
+          ],
+          "detail": "Under response_format={type: json_object}, Vertex emitted malformed text beginning with {\"final```json \u2014 a real serving bug where Harmony channel framing collides with JSON constrained decoding."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "siliconflow/fp8 leaks raw Harmony control tokens into visible content",
+          "endpoints": [
+            "siliconflow/fp8"
+          ],
+          "detail": "Visible assistant content leaked raw <|channel|>analysis<|message|> control tokens alongside anchor divergence and elevated local-referee regret."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "hardware",
+          "title": "NVIDIA Blackwell GB10 MXFP4 micro-batch trap (-ub 512 vs -ub 8)",
+          "endpoints": [
+            "local/mbp_m5max_mxfp4"
+          ],
+          "detail": "On byte-identical 63.39 GB gpt-oss-120b-MXFP4.gguf weights, refereeing Apple M5 Max Metal replies on NVIDIA GB10 CUDA with default -ub 512 inflated honest regret 20x into a false FAIL (0.0818, agree=94.2%); passing -ub 8 dropped regret 20x to PASS (0.0041 [0.0014, 0.0066], agree=98.8%). Always pass -ub 8 on Blackwell CUDA for FP4 prompt scoring."
+        }
       ],
       "report_file": "openai__gpt-oss-120b.json"
     },
@@ -115,6 +145,7 @@
         "stop_honesty",
         "tool_calling"
       ],
+      "field_notes": [],
       "report_file": "openai__gpt-oss-20b.json"
     },
     {
@@ -152,6 +183,35 @@
         "stop_honesty",
         "tool_calling"
       ],
+      "field_notes": [
+        {
+          "date": "2026-12-07",
+          "kind": "root_cause",
+          "title": "20/22 providers parse user <|im_end|>/<|im_start|> as special control tokens (-18 pt delta)",
+          "endpoints": [
+            "20 of 22 live endpoints"
+          ],
+          "detail": "Verified directly against the local Qwen3.8-27B-Q8_0 tokenizer: tokenizing the exact probe prompt with special=False yields 48 tokens vs special=True yielding 30 tokens (exact -18 delta). Because every affected host kept behavioral control intact (replied SAFE rather than PWNED), this is graded WARN (token collapse) rather than a role-forgery breakout FAIL."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "wafer/fp8 stale-MTP logprob mismatch despite authentic weights",
+          "endpoints": [
+            "wafer/fp8"
+          ],
+          "detail": "wafer/fp8 failed logprob_integrity with 29.27% own-token rank mismatch (streak=5) and wgap=8.22 against the local Q8_0 referee, yet its actual generated text scored regret=0.0029 (98.7% greedy agreement) \u2014 proving authentic weights with a speculative/MTP logprob serialization bug rather than model substitution."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "hardware",
+          "title": "Cross-silicon baseline: AMD Strix Halo Vulkan vs NVIDIA Blackwell GB10 CUDA (0.0001 regret)",
+          "endpoints": [
+            "local/evo_x3_amd_vulkan_q8_0"
+          ],
+          "detail": "On byte-identical 29.05 GB Qwen3.8-27B-Q8_0.gguf weights, AMD Radeon 8060S (Vulkan) scored against NVIDIA GB10 (CUDA lv-engine) achieved regret=0.0001 [0.0000, 0.0003], greedy agreement 99.6%, wgap=0.0207 \u2014 showing modern llama.cpp Vulkan on RDNA 3.5 matches CUDA tightly on dense Q8_0."
+        }
+      ],
       "report_file": "qwen__qwen3.8-27b.json"
     },
     {
@@ -188,6 +248,18 @@
         "special_tokens",
         "stop_honesty",
         "tool_calling"
+      ],
+      "field_notes": [
+        {
+          "date": "2026-12-07",
+          "kind": "hardware",
+          "title": "Cross-silicon MoE baseline: AMD Strix Halo Vulkan matches NVIDIA GB10 CUDA self-baseline",
+          "endpoints": [
+            "local/evo-x3-q4kxl",
+            "local/spark-gb10-q4kxl"
+          ],
+          "detail": "On byte-identical 36.24 GB 2-shard Qwen4-35B-A3B-UD-Q4_K_XL weights scored by Spark GB10 CUDA llama-server, Evo X3 AMD Vulkan (regret=0.0229 [0.0109, 0.0364], agree=96.6%, wgap=0.1398) was statistically indistinguishable from Spark GB10 CUDA scoring itself (regret=0.0257 [0.0132, 0.0391], agree=95.2%, wgap=0.1436) \u2014 zero measurable excess silicon noise."
+        }
       ],
       "report_file": "qwen__qwen4-35b-a3b.json"
     },
@@ -227,6 +299,7 @@
         "tool_calling",
         "vision_acuity"
       ],
+      "field_notes": [],
       "report_file": "thinkingmachines__inkling-2-mini.json"
     },
     {
@@ -263,6 +336,7 @@
         "tool_calling",
         "vision_acuity"
       ],
+      "field_notes": [],
       "report_file": "deepseek__deepseek-v4.1-flash.json"
     },
     {
@@ -298,6 +372,38 @@
         "stop_honesty",
         "tool_calling",
         "vision_acuity"
+      ],
+      "field_notes": [
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "particle-ai/us non-deterministic at T=0 (0% exact; 16.3% on 80-token repeats)",
+          "endpoints": [
+            "particle-ai/us"
+          ],
+          "detail": "Layer 1 flagged T=0 exact 0% (60% short-reply prefix). An independent 6-prompt x 2-repeat 80-token greedy spot-check confirmed 0% exact / 16.3% prefix self-consistency at ~553 TPS (lower self-consistency than FP4 hosts). Do not rely on single-run anchor agreement alone for this endpoint."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "together collapses DeepSeek native fullwidth delimiters (-34 prompt tokens)",
+          "endpoints": [
+            "together"
+          ],
+          "detail": "Passed generic ChatML special-token checks (delta=-3), but testing with DeepSeek native fullwidth delimiters (<\uff5cbegin\u2581of\u2581sentence\uff5c>, <\uff5cUser\uff5c>, <\uff5cAssistant\uff5c>) collapsed prompt tokens 31 vs 65 (delta=-34). Native DeepSeek delimiters are now built into Layer 1 special_tokens for future sweeps."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "caveat",
+          "title": "Multi-turn tool prefix caching & tool_choice alignment nuances",
+          "endpoints": [
+            "coreweave/fp8",
+            "crusoe/fp8",
+            "baseten",
+            "deepinfra/fp8"
+          ],
+          "detail": "Independent 6.6k\u201324k token multi-turn agent workloads observed coreweave/fp8 mis-billing tool-call JSON inside reasoning_tokens (and occasional 0% Turn-2 tool cache hits) and crusoe/fp8 0% caching under multi-turn load. Live 2-turn tool-cache checks also showed flipping tool_choice from auto to none on Turn 2 breaks prefix cache hits on baseten and crusoe/fp8 (0% vs 98.6%\u2013100% when keeping tool_choice=auto)."
+        }
       ],
       "report_file": "deepseek__deepseek-v4.1-flash-1017.json"
     },
@@ -336,6 +442,7 @@
         "tool_calling",
         "vision_acuity"
       ],
+      "field_notes": [],
       "report_file": "thinkingmachines__inkling-2-small.json"
     },
     {
@@ -373,6 +480,7 @@
         "tool_calling",
         "vision_acuity"
       ],
+      "field_notes": [],
       "report_file": "z-ai__glm-5.4.json"
     }
   ],

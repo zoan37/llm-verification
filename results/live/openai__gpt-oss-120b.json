@@ -6845,5 +6845,34 @@
         }
       }
     }
+  ],
+  "field_notes": [
+    {
+      "date": "2026-12-07",
+      "kind": "root_cause",
+      "title": "google-vertex/global Harmony JSON FSM collision",
+      "endpoints": [
+        "google-vertex/global"
+      ],
+      "detail": "Under response_format={type: json_object}, Vertex emitted malformed text beginning with {\"final```json \u2014 a real serving bug where Harmony channel framing collides with JSON constrained decoding."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "siliconflow/fp8 leaks raw Harmony control tokens into visible content",
+      "endpoints": [
+        "siliconflow/fp8"
+      ],
+      "detail": "Visible assistant content leaked raw <|channel|>analysis<|message|> control tokens alongside anchor divergence and elevated local-referee regret."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "hardware",
+      "title": "NVIDIA Blackwell GB10 MXFP4 micro-batch trap (-ub 512 vs -ub 8)",
+      "endpoints": [
+        "local/mbp_m5max_mxfp4"
+      ],
+      "detail": "On byte-identical 63.39 GB gpt-oss-120b-MXFP4.gguf weights, refereeing Apple M5 Max Metal replies on NVIDIA GB10 CUDA with default -ub 512 inflated honest regret 20x into a false FAIL (0.0818, agree=94.2%); passing -ub 8 dropped regret 20x to PASS (0.0041 [0.0014, 0.0066], agree=98.8%). Always pass -ub 8 on Blackwell CUDA for FP4 prompt scoring."
+    }
   ]
 }

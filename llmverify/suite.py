@@ -2443,6 +2443,7 @@ def build_suite_report(
     prompt_rotation: Optional[Mapping[str, Any]] = None,
     source: str = "live",
     captured_at: Optional[str] = None,
+    field_notes: Optional[Sequence[Mapping[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Assemble the unified `llmverify-live-suite-v1` JSON report from all probe results."""
     cons_rep = consensus.analyze_provider_consensus(
@@ -2611,6 +2612,7 @@ def build_suite_report(
             "shared_backend_clusters": len([c for c in shared_clusters_out if c["cross_provider"]]),
         },
         "shared_backend_clusters": shared_clusters_out,
+        "field_notes": [dict(n) for n in (field_notes or [])],
         "incidents": incidents,
         "endpoints": ep_rows,
     }
@@ -2858,6 +2860,7 @@ def build_hub_index(reports: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
             "cost_usd": rep.get("cost_usd"),
             "summary": s,
             "probes_executed": rep.get("probes_executed") or [],
+            "field_notes": rep.get("field_notes") or [],
             "report_file": f"{str(rep.get('model', 'model')).replace('/', '__')}.json",
         })
         all_incidents.extend(rep.get("incidents") or [])
@@ -3128,6 +3131,7 @@ def regrade_saved_report(report_path: Path, raw_dir: Path) -> Dict[str, Any]:
         model_capabilities=old.get("model_capabilities"),
         prompt_rotation=old.get("prompt_rotation"),
         captured_at=old.get("captured_at") or old.get("generated_at"),
+        field_notes=old.get("field_notes"),
     )
 
 
