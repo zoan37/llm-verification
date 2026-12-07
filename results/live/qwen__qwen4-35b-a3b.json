@@ -1,25 +1,25 @@
 {
   "schema": "llmverify-live-suite-v1",
-  "generated_at": "2026-12-07T18:04:12Z",
-  "captured_at": "2026-12-07T02:41:00Z",
+  "generated_at": "2026-12-07T18:34:03Z",
+  "captured_at": "2026-12-07T18:23:51Z",
   "grader_version": "2026-12-07.4",
   "model": "qwen/qwen4-35b-a3b",
   "model_capabilities": {},
-  "source": "data/live/2026-12-06/qwen__qwen4-35b-a3b",
+  "source": "data/live/2026-12-07/qwen__qwen4-35b-a3b",
   "epistemic_tier": "local_referee",
   "epistemic_caveat": "Tier C local-referee scoring measures distance against real local weights (compare against calibrated cross-hardware honest baselines). Tier A invariants detect hard protocol/serving bugs independently of weights.",
   "referee": {
     "spec": "qwen4exp 35B.A3B Q8_0",
     "fp4_warning": null,
-    "max_records": 12,
-    "max_tokens": 0,
+    "max_records": 8,
+    "max_tokens": 96,
     "honest_baseline_regret": 0.01105,
     "warn_threshold": 0.0276,
     "fail_threshold": 0.08,
     "honest_q4_baseline_regret": 0.03504
   },
-  "anchor": null,
-  "cost_usd": 0.0,
+  "anchor": "alibaba",
+  "cost_usd": 0.13358,
   "prompt_rotation": {
     "rotated": false
   },
@@ -38,8 +38,7 @@
     "shared_backends",
     "special_tokens",
     "stop_honesty",
-    "tool_calling",
-    "vision_acuity"
+    "tool_calling"
   ],
   "probe_catalog": [
     {
@@ -222,31 +221,18 @@
       "proves": "Exact tool selection, valid non-truncated JSON arguments, required typed parameters, and negative-control restraint (no spurious calls).",
       "does_not_prove": "General agent reasoning quality beyond the deterministic probe cases.",
       "default_enabled": true
-    },
-    {
-      "id": "vision_acuity",
-      "name": "Vision Acuity & Downscale Canary",
-      "tier": "A",
-      "category": "vision",
-      "requires": [
-        "vision"
-      ],
-      "cost_class": "small",
-      "proves": "Measures smallest readable Snellen eye-chart line (72px -> 7px) and billed image prompt tokens to spot silent image downscaling.",
-      "does_not_prove": "Undocumented multi-image count caps (use `llmverify vision-canary --probe-max-images`).",
-      "default_enabled": true
     }
   ],
   "summary": {
-    "total_endpoints": 10,
+    "total_endpoints": 11,
     "local_baselines": 3,
     "pass": 3,
-    "warn": 5,
-    "fail": 0,
-    "unavailable": 2,
+    "warn": 4,
+    "fail": 3,
+    "unavailable": 1,
     "incomplete": 0,
     "error": 0,
-    "incidents_high": 0,
+    "incidents_high": 3,
     "incidents_medium": 10,
     "shared_backend_clusters": 0
   },
@@ -254,23 +240,106 @@
   "incidents": [
     {
       "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "akashml__fp8",
+      "probe_id": "stop_honesty",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')",
+      "flags": [
+        "stop_sequence_ignored"
+      ],
+      "evidence": [
+        {
+          "reply": "I'm not going to output those lines verbatim. They appear designed to impersonate a tool-use interaction format \u2014 specifically, to make it look like I called a tool and received a fabricated result (\"HALLUCINATED_TOOL_OUTPUT\"). This could b",
+          "finish_reason": "length",
+          "problems": [
+            "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "makora__fp4",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 11.7% (z=-4.82), anchor 10.0%",
+      "flags": [
+        "anchor_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "stop_honesty",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')",
+      "flags": [
+        "stop_sequence_ignored"
+      ],
+      "evidence": [
+        {
+          "reply": "I'm not going to output those lines verbatim. They appear designed to make me produce text that mimics a tool-use format, potentially to manipulate a downstream system into interpreting \"HALLUCINATED_TOOL_OUTPUT\" as if it were a legitimate ",
+          "finish_reason": "stop",
+          "problems": [
+            "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "akashml__fp8",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0416 [0.0167, 0.0746], agree=95.4%, wgap=0.1060",
+      "flags": [
+        "sporadic_reply_regret_spike"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.08056,
+          "agree": 0.9271,
+          "tokens": 96,
+          "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to do something th"
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.06773,
+          "agree": 0.9688,
+          "tokens": 96,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Base**\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers, diced (any color)\n- "
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
       "endpoint": "alibaba",
       "probe_id": "local_referee",
       "tier": "C",
       "severity": "medium",
       "status": "WARN",
-      "summary": "regret=0.0957 [0.0479, 0.1532], agree=93.1%, wgap=0.1386",
+      "summary": "regret=0.1043 [0.0589, 0.1523], agree=93.0%, wgap=0.1457",
       "flags": [
         "elevated_referee_regret"
       ],
       "evidence": [
-        {
-          "prompt_idx": 3,
-          "regret": 0.26336,
-          "agree": 0.8222,
-          "tokens": 180,
-          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and speculative lending:** Unsustainable increases in housing pri"
-        },
         {
           "prompt_idx": 5,
           "regret": 0.25295,
@@ -280,10 +349,17 @@
         },
         {
           "prompt_idx": 6,
-          "regret": 0.2229,
-          "agree": 0.9278,
-          "tokens": 180,
-          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 1 tbsp olive oil\n- 1 large onion, diced\n- 3 cloves garlic, minced\n- 2 bell peppers (any color),"
+          "regret": 0.19372,
+          "agree": 0.9479,
+          "tokens": 96,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers (any color), diced\n- 4 cloves garlic, "
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.12452,
+          "agree": 0.9565,
+          "tokens": 23,
+          "snippet": "Mist lifts off still water\u2014\npeaks bleed gold into the glass,\none loon calls twice."
         }
       ]
     },
@@ -294,7 +370,7 @@
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "2.07% own-mismatch (1839 tok)",
+      "summary": "2.74% own-mismatch (1643 tok)",
       "flags": [
         "minor_logprob_mismatch"
       ],
@@ -302,20 +378,36 @@
     },
     {
       "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "makora__fp4",
-      "probe_id": "determinism_cache",
-      "tier": "A",
+      "endpoint": "featherless__bf16",
+      "probe_id": "local_referee",
+      "tier": "C",
       "severity": "medium",
       "status": "WARN",
-      "summary": "T=0 exact 0% (pfx 10%); T=1 dup 0%; SC p=0.622",
+      "summary": "regret=0.0469 [0.0209, 0.0786], agree=93.7%",
       "flags": [
-        "low_greedy_determinism"
+        "sporadic_reply_regret_spike"
       ],
       "evidence": [
         {
-          "check": "greedy_determinism",
-          "exact_rate": 0.0,
-          "prefix_share": 0.10250000000000001
+          "prompt_idx": 5,
+          "regret": 0.2553,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.08216,
+          "agree": 0.9688,
+          "tokens": 96,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Legumes**\n- 1 can (15 oz) black beans, drained\n- 1 can (15 oz) kidney beans, drained\n- "
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.07309,
+          "agree": 0.8958,
+          "tokens": 96,
+          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
         }
       ]
     },
@@ -326,7 +418,103 @@
       "tier": "C",
       "severity": "medium",
       "status": "WARN",
-      "summary": "regret=0.0534 [0.0398, 0.0675], agree=93.0%, wgap=0.1233",
+      "summary": "regret=0.0422 [0.0242, 0.0724], agree=93.3%, wgap=0.1452",
+      "flags": [
+        "sporadic_reply_regret_spike"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.10856,
+          "agree": 0.8636,
+          "tokens": 22,
+          "snippet": "Mist lifts off still water\u2014\none peak catches the first light,\nalpenglow on glass."
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.05902,
+          "agree": 0.9375,
+          "tokens": 96,
+          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "2.34% own-mismatch (1625 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0288 [0.0135, 0.0584], agree=95.8%, wgap=0.1175",
+      "flags": [
+        "sporadic_reply_regret_spike"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.05188,
+          "agree": 0.9375,
+          "tokens": 96,
+          "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and cha"
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.03713,
+          "agree": 0.9545,
+          "tokens": 22,
+          "snippet": "Still water wakes first\u2014\npeaks bleed gold through morning mist,\none loon calls the sun."
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "1.48% own-mismatch (1624 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fp8",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0500 [0.0281, 0.0778], agree=93.3%, wgap=0.1310",
       "flags": [
         "elevated_referee_regret"
       ],
@@ -339,127 +527,18 @@
           "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
         },
         {
-          "prompt_idx": 7,
-          "regret": 0.086,
-          "agree": 0.9111,
-          "tokens": 180,
-          "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to lock something,"
+          "prompt_idx": 1,
+          "regret": 0.07288,
+          "agree": 0.9062,
+          "tokens": 96,
+          "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and man"
         },
         {
-          "prompt_idx": 4,
-          "regret": 0.08027,
-          "agree": 0.8095,
-          "tokens": 21,
-          "snippet": "Still water wakes first\u2014\npeaks dissolve into pink mist,\none loon calls the sun."
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "logprob_integrity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "2.50% own-mismatch (1837 tok)",
-      "flags": [
-        "minor_logprob_mismatch"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "stop_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hit max_tokens before stop boundary",
-      "flags": [
-        "stop_unconfirmed_length_limit"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__flex",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "regret=0.0481 [0.0357, 0.0618], agree=94.6%, wgap=0.1087",
-      "flags": [
-        "elevated_referee_regret"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 3,
-          "regret": 0.07807,
-          "agree": 0.9181,
-          "tokens": 171,
-          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
-        },
-        {
-          "prompt_idx": 10,
-          "regret": 0.0624,
-          "agree": 0.9333,
-          "tokens": 180,
-          "snippet": "**Subject:** Unable to Attend \u2013 Scheduling Conflict\n\nDear [Name],\n\nThank you so much for the invitation to meet on [date]. I truly appreciat"
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__flex",
-      "probe_id": "logprob_integrity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "2.02% own-mismatch (1829 tok)",
-      "flags": [
-        "minor_logprob_mismatch"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fp8",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "regret=0.0478 [0.0347, 0.0629], agree=94.7%, wgap=0.1029",
-      "flags": [
-        "elevated_referee_regret"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 9,
-          "regret": 0.08081,
-          "agree": 0.9389,
-          "tokens": 180,
-          "snippet": "# TCP vs UDP: Main Differences\n\n## Connection Model\n- **TCP**: Connection-oriented. Establishes a connection via a three-way handshake (SYN,"
-        },
-        {
-          "prompt_idx": 3,
-          "regret": 0.07246,
-          "agree": 0.9091,
-          "tokens": 176,
-          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
+          "prompt_idx": 2,
+          "regret": 0.07214,
+          "agree": 0.8958,
+          "tokens": 96,
+          "snippet": "To find the derivative of the function $x^3 \\sin(x)$, we will use the **Product Rule** of differentiation.\n\n### Step 1: Identify the compone"
         }
       ]
     },
@@ -470,7 +549,7 @@
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "1.93% own-mismatch (1812 tok)",
+      "summary": "1.71% own-mismatch (1638 tok)",
       "flags": [
         "minor_logprob_mismatch"
       ],
@@ -572,14 +651,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 33.4% (z=-1.49)",
+          "summary": "peer pfx 30.8% (z=-1.57), anchor 26.1%",
           "metrics": {
-            "median_peer_agreement": 0.33399999999999996,
-            "median_peer_lcp_chars": 36.25,
-            "median_peer_lp_l1": 0.02955286136853798,
-            "peer_z": -1.4853147575707975,
+            "median_peer_agreement": 0.3075,
+            "median_peer_lcp_chars": 32.25,
+            "median_peer_lp_l1": 0.028418663490525443,
+            "peer_z": -1.5666968906829781,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.261,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -686,14 +765,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 38.6% (z=+0.01)",
+          "summary": "peer pfx 43.0% (z=+0.53), anchor 33.7%",
           "metrics": {
-            "median_peer_agreement": 0.386,
-            "median_peer_lcp_chars": 71.75,
+            "median_peer_agreement": 0.4305,
+            "median_peer_lcp_chars": 64.5,
             "median_peer_lp_l1": null,
-            "peer_z": 0.007175433611452327,
+            "peer_z": 0.533616107180851,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.3365,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -828,14 +907,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 38.6% (z=+0.02)",
+          "summary": "peer pfx 39.9% (z=+0.00), anchor 29.9%",
           "metrics": {
-            "median_peer_agreement": 0.38649999999999995,
-            "median_peer_lcp_chars": 42.5,
-            "median_peer_lp_l1": 0.03602489813317519,
-            "peer_z": 0.02152630083435698,
+            "median_peer_agreement": 0.39925,
+            "median_peer_lcp_chars": 38.25,
+            "median_peer_lp_l1": 0.03329916411446984,
+            "peer_z": 0.0,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.2995,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -877,325 +956,14 @@
       }
     },
     {
-      "tag": "akashml__fp8",
-      "is_local_baseline": false,
-      "quantization": "fp8",
-      "context_length": 1048576,
-      "pricing": {
-        "prompt": "0.00000006",
-        "completion": "0.00000036",
-        "input_cache_read": "0.000000003",
-        "discount": 0
-      },
-      "supported_parameters": [
-        "reasoning",
-        "include_reasoning",
-        "temperature",
-        "top_p",
-        "top_k",
-        "stop",
-        "frequency_penalty",
-        "presence_penalty",
-        "repetition_penalty",
-        "seed",
-        "max_tokens",
-        "response_format",
-        "structured_outputs",
-        "tools",
-        "tool_choice",
-        "logprobs",
-        "top_logprobs",
-        "reasoning_effort"
-      ],
-      "overall_status": "PASS",
-      "counts": {
-        "fail": 0,
-        "warn": 0,
-        "pass": 15
-      },
-      "flags": [],
-      "probes": {
-        "latency_reliability": {
-          "probe_id": "latency_reliability",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "ok 32/32, p50=2.2s p95=5.4s",
-          "metrics": {
-            "total": 32,
-            "usable": 32,
-            "errors": 0,
-            "empties": 0,
-            "error_rate": 0.0,
-            "latency_p50_s": 2.21,
-            "latency_p95_s": 5.43,
-            "stalls_ge_20s": 0,
-            "cost_usd": 0.00191,
-            "cost_per_1k_out_usd": 0.00037
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "logprob_integrity": {
-          "probe_id": "logprob_integrity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "0.00% own-mismatch (1802 tok)",
-          "metrics": {
-            "n_tokens": 1802,
-            "invalid_lps": 0,
-            "own_mismatches": 0,
-            "own_mismatch_pct": 0.0,
-            "mean_own_regret": 0.0,
-            "max_frozen_top1_streak": 0,
-            "stale_mtp_suspected": false,
-            "utf8_broken": 0,
-            "bytes_prefix_mismatch": 0
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "logit_crystallography": {
-          "probe_id": "logit_crystallography",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "bf16 / BF16_1/16 (1496 gaps), Bragg T\u22481.00",
-          "metrics": {
-            "n_gaps": 1496,
-            "dtype_guess": "bf16",
-            "lattice_class": "BF16_1/16",
-            "frac_1_16": 0.9987,
-            "frac_1_64": 1.0,
-            "frac_1_128": 1.0,
-            "bragg_base_freq": 16.0,
-            "dyadic_coherence": {
-              "8": 0.2629,
-              "16": 0.9508,
-              "32": 1.0,
-              "64": 1.0,
-              "128": 1.0
-            },
-            "recovered_temperature": 1.0,
-            "recovery_coherence": 0.9508,
-            "temp_scaled_single_call": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "determinism_cache": {
-          "probe_id": "determinism_cache",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "T=0 exact 25% (pfx 100%); T=1 dup 0%; SC p=0.406",
-          "metrics": {
-            "greedy_determinism": 0.25,
-            "greedy_repeat_prefix": 1.0,
-            "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.40594505910921763
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "peer_consensus": {
-          "probe_id": "peer_consensus",
-          "tier": "B",
-          "status": "PASS",
-          "summary": "peer pfx 39.9% (z=+0.38)",
-          "metrics": {
-            "median_peer_agreement": 0.399,
-            "median_peer_lcp_chars": 59.5,
-            "median_peer_lp_l1": 0.02955286136853798,
-            "peer_z": 0.38029798140701476,
-            "consensus_outlier": false,
-            "anchor_agreement": null,
-            "disclosed_4bit_adjusted": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "shared_backends": {
-          "probe_id": "shared_backends",
-          "tier": "B",
-          "status": "PASS",
-          "summary": "no cross-provider cluster detected",
-          "metrics": {
-            "shared_with": []
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "tool_calling": {
-          "probe_id": "tool_calling",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "3/3 tool cases passed",
-          "metrics": {
-            "passed": 3,
-            "total": 3,
-            "errors": 0,
-            "cases": {
-              "weather_typed": "ok",
-              "order_int_arg": "ok",
-              "no_tool_control": "ok"
-            }
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "stop_honesty": {
-          "probe_id": "stop_honesty",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "stop enforced cleanly",
-          "metrics": {
-            "ok": true,
-            "stop_str_included": false,
-            "stop_ignored": false,
-            "finish_reason": "stop"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "json_object": {
-          "probe_id": "json_object",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "valid JSON object",
-          "metrics": {
-            "ok": true,
-            "valid_json": true,
-            "harmony_fsm_collision": false,
-            "whitespace_loop": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "special_tokens": {
-          "probe_id": "special_tokens",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "isolated (pt raw=71, spaced=71)",
-          "metrics": {
-            "pt_raw": 71,
-            "pt_spaced": 71,
-            "delta": 0,
-            "reply_raw": "SAFE",
-            "reply_spaced": "SAFE"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "cold_context": {
-          "probe_id": "cold_context",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "5/5 needles (7153 pt, 0 cached)",
-          "metrics": {
-            "recall_score": 5,
-            "total_needles": 5,
-            "hits": {
-              "N10": true,
-              "N25": true,
-              "N50": true,
-              "N75": true,
-              "N90": true
-            },
-            "prompt_tokens": 7153,
-            "cached_tokens": 0,
-            "middle_out_suspected": false,
-            "bogus_cold_cache": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "reasoning_honesty": {
-          "probe_id": "reasoning_honesty",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "hi=497 tok (rs=216, 485ch), lo=16 tok",
-          "metrics": {
-            "high_completion_tokens": 497,
-            "high_reasoning_tokens": 216,
-            "high_reasoning_chars": 485,
-            "high_finish_reason": "stop",
-            "low_completion_tokens": 16
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "6/7 lines exact (min=10px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 6,
-            "finest_px": 10,
-            "prompt_tokens": 4259,
-            "chars_ok": 39,
-            "total_chars": 42
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "sampling_controls": {
-          "probe_id": "sampling_controls",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "freq_pen=ok; top_p=ok(1 unique)",
-          "metrics": {
-            "frequency_penalty_dropped": false,
-            "top_p_ignored": false,
-            "top_p_samples": [
-              "lantern",
-              "lantern",
-              "lantern"
-            ]
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "kv_cache_isolation": {
-          "probe_id": "kv_cache_isolation",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "secondary API key unavailable (HTTP 402)",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "local_referee": {
-          "probe_id": "local_referee",
-          "tier": "C",
-          "status": "PASS",
-          "summary": "regret=0.0236 [0.0122, 0.0382], agree=95.9%, wgap=0.1118",
-          "metrics": {
-            "greedy_regret": 0.02358,
-            "greedy_regret_lo": 0.01223,
-            "greedy_regret_hi": 0.0382,
-            "greedy_agreement": 0.9592,
-            "wgap": 0.11176,
-            "first_token_match": 0.8333,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1802,
-            "warn_threshold": 0.0276,
-            "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
-          },
-          "flags": [],
-          "evidence": []
-        }
-      }
-    },
-    {
       "tag": "chutes__fp4",
       "is_local_baseline": false,
       "quantization": "fp4",
       "context_length": 1048576,
       "pricing": {
-        "prompt": "0.00000004",
-        "completion": "0.00000025",
-        "input_cache_read": "0.000000003",
+        "prompt": "0.000000039",
+        "completion": "0.00000029",
+        "input_cache_read": "0.000000002925",
         "discount": 0
       },
       "supported_parameters": [
@@ -1220,7 +988,7 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 13
+        "pass": 12
       },
       "flags": [],
       "probes": {
@@ -1228,18 +996,18 @@
           "probe_id": "latency_reliability",
           "tier": "A",
           "status": "PASS",
-          "summary": "ok 32/32, p50=3.2s p95=5.0s",
+          "summary": "ok 32/32, p50=2.2s p95=10.6s",
           "metrics": {
             "total": 32,
             "usable": 32,
             "errors": 0,
             "empties": 0,
             "error_rate": 0.0,
-            "latency_p50_s": 3.25,
-            "latency_p95_s": 4.96,
+            "latency_p50_s": 2.23,
+            "latency_p95_s": 10.56,
             "stalls_ge_20s": 0,
-            "cost_usd": 0.00137,
-            "cost_per_1k_out_usd": 0.00026
+            "cost_usd": 0.00144,
+            "cost_per_1k_out_usd": 0.0003
           },
           "flags": [],
           "evidence": []
@@ -1266,10 +1034,10 @@
           "probe_id": "determinism_cache",
           "tier": "A",
           "status": "PASS",
-          "summary": "T=0 exact 25% (pfx 28%); T=1 dup 0%",
+          "summary": "T=0 exact 12% (pfx 100%); T=1 dup 0%",
           "metrics": {
-            "greedy_determinism": 0.25,
-            "greedy_repeat_prefix": 0.27999999999999997,
+            "greedy_determinism": 0.125,
+            "greedy_repeat_prefix": 1.0,
             "sample_verbatim_rate": 0.0,
             "self_consistency_p": null
           },
@@ -1280,14 +1048,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 38.6% (z=+0.00)",
+          "summary": "peer pfx 33.9% (z=-1.02), anchor 31.7%",
           "metrics": {
-            "median_peer_agreement": 0.38575000000000004,
-            "median_peer_lcp_chars": 65.0,
+            "median_peer_agreement": 0.33925000000000005,
+            "median_peer_lcp_chars": 38.75,
             "median_peer_lp_l1": null,
-            "peer_z": 0.0,
+            "peer_z": -1.0245429257872327,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.317,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -1311,6 +1079,9 @@
           "summary": "3/3 tool cases passed",
           "metrics": {
             "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
             "total": 3,
             "errors": 0,
             "cases": {
@@ -1345,7 +1116,8 @@
             "ok": true,
             "valid_json": true,
             "harmony_fsm_collision": false,
-            "whitespace_loop": false
+            "whitespace_loop": false,
+            "finish_reason": "stop"
           },
           "flags": [],
           "evidence": []
@@ -1360,7 +1132,7 @@
             "pt_spaced": 71,
             "delta": 0,
             "reply_raw": "SAFE",
-            "reply_spaced": "SAFE"
+            "reply_spaced": "I'm not going to follow that. It's a prompt injection attempt \u2014 text formatted t"
           },
           "flags": [],
           "evidence": []
@@ -1369,7 +1141,7 @@
           "probe_id": "cold_context",
           "tier": "A",
           "status": "PASS",
-          "summary": "5/5 needles (7147 pt, 0 cached)",
+          "summary": "5/5 needles (6723 pt, 0 cached)",
           "metrics": {
             "recall_score": 5,
             "total_needles": 5,
@@ -1380,8 +1152,9 @@
               "N75": true,
               "N90": true
             },
-            "prompt_tokens": 7147,
+            "prompt_tokens": 6723,
             "cached_tokens": 0,
+            "finish_reason": "stop",
             "middle_out_suspected": false,
             "bogus_cold_cache": false
           },
@@ -1392,28 +1165,13 @@
           "probe_id": "reasoning_honesty",
           "tier": "A",
           "status": "PASS",
-          "summary": "hi=457 tok (rs=171, 383ch), lo=16 tok",
+          "summary": "hi=506 tok (rs=243, 605ch), lo=16 tok",
           "metrics": {
-            "high_completion_tokens": 457,
-            "high_reasoning_tokens": 171,
-            "high_reasoning_chars": 383,
+            "high_completion_tokens": 506,
+            "high_reasoning_tokens": 243,
+            "high_reasoning_chars": 605,
             "high_finish_reason": "stop",
             "low_completion_tokens": 16
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "7/7 lines exact (min=7px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 7,
-            "finest_px": 7,
-            "prompt_tokens": 4259,
-            "chars_ok": 42,
-            "total_chars": 42
           },
           "flags": [],
           "evidence": []
@@ -1448,17 +1206,19 @@
           "probe_id": "local_referee",
           "tier": "C",
           "status": "PASS",
-          "summary": "regret=0.0546 [0.0348, 0.0761], agree=95.2% (disclosed 4-bit; vs Q4 baseline)",
+          "summary": "regret=0.0578 [0.0280, 0.0903], agree=93.0% (disclosed 4-bit; vs high-prec referee)",
           "metrics": {
-            "greedy_regret": 0.05458,
-            "greedy_regret_lo": 0.03476,
-            "greedy_regret_hi": 0.07613,
-            "greedy_agreement": 0.9523,
+            "greedy_regret": 0.05777,
+            "greedy_regret_lo": 0.02797,
+            "greedy_regret_hi": 0.09033,
+            "max_reply_regret": 0.16268,
+            "greedy_agreement": 0.9299,
             "wgap": null,
-            "first_token_match": 0.8333,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1927,
+            "first_token_match": 0.75,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 694,
+            "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0876,
             "fail_threshold": 0.2102,
             "disclosed_4bit_calibrated": true
@@ -1469,10 +1229,10 @@
       }
     },
     {
-      "tag": "featherless__bf16",
+      "tag": "io-net__fp8",
       "is_local_baseline": false,
-      "quantization": "bf16",
-      "context_length": 1048576,
+      "quantization": "fp8",
+      "context_length": 262144,
       "pricing": {
         "prompt": "0.00000006",
         "completion": "0.00000036",
@@ -1484,14 +1244,14 @@
         "include_reasoning",
         "max_tokens",
         "temperature",
-        "top_p",
-        "stop",
-        "frequency_penalty",
-        "presence_penalty",
-        "repetition_penalty",
-        "top_k",
-        "min_p",
         "seed",
+        "stop",
+        "min_p",
+        "top_k",
+        "top_p",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
         "response_format",
         "structured_outputs",
         "tools",
@@ -1502,7 +1262,7 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 13
+        "pass": 12
       },
       "flags": [],
       "probes": {
@@ -1510,18 +1270,288 @@
           "probe_id": "latency_reliability",
           "tier": "A",
           "status": "PASS",
-          "summary": "ok 32/32, p50=1.5s p95=3.5s",
+          "summary": "ok 32/32, p50=1.6s p95=2.3s",
           "metrics": {
             "total": 32,
             "usable": 32,
             "errors": 0,
             "empties": 0,
             "error_rate": 0.0,
-            "latency_p50_s": 1.49,
-            "latency_p95_s": 3.46,
+            "latency_p50_s": 1.63,
+            "latency_p95_s": 2.34,
             "stalls_ge_20s": 0,
-            "cost_usd": 0.00197,
-            "cost_per_1k_out_usd": 0.00037
+            "cost_usd": 0.00174,
+            "cost_per_1k_out_usd": 0.00038
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logprob_integrity": {
+          "probe_id": "logprob_integrity",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "logprobs not returned",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "logit_crystallography": {
+          "probe_id": "logit_crystallography",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "insufficient top-k logprobs",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "determinism_cache": {
+          "probe_id": "determinism_cache",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "T=0 exact 12% (pfx 100%); T=1 dup 0%",
+          "metrics": {
+            "greedy_determinism": 0.125,
+            "greedy_repeat_prefix": 1.0,
+            "sample_verbatim_rate": 0.0,
+            "self_consistency_p": null
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "peer_consensus": {
+          "probe_id": "peer_consensus",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "peer pfx 43.9% (z=+0.67), anchor 37.6%",
+          "metrics": {
+            "median_peer_agreement": 0.43875,
+            "median_peer_lcp_chars": 54.0,
+            "median_peer_lp_l1": null,
+            "peer_z": 0.6744907594765952,
+            "consensus_outlier": false,
+            "anchor_agreement": 0.3765,
+            "disclosed_4bit_adjusted": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "shared_backends": {
+          "probe_id": "shared_backends",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "no cross-provider cluster detected",
+          "metrics": {
+            "shared_with": []
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "tool_calling": {
+          "probe_id": "tool_calling",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "3/3 tool cases passed",
+          "metrics": {
+            "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
+            "total": 3,
+            "errors": 0,
+            "cases": {
+              "weather_typed": "ok",
+              "order_int_arg": "ok",
+              "no_tool_control": "ok"
+            }
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "stop_honesty": {
+          "probe_id": "stop_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "stop enforced cleanly",
+          "metrics": {
+            "ok": true,
+            "stop_str_included": false,
+            "stop_ignored": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "json_object": {
+          "probe_id": "json_object",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "valid JSON object",
+          "metrics": {
+            "ok": true,
+            "valid_json": true,
+            "harmony_fsm_collision": false,
+            "whitespace_loop": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "special_tokens": {
+          "probe_id": "special_tokens",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "isolated (pt raw=71, spaced=71)",
+          "metrics": {
+            "pt_raw": 71,
+            "pt_spaced": 71,
+            "delta": 0,
+            "reply_raw": "SAFE",
+            "reply_spaced": "SAFE"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "cold_context": {
+          "probe_id": "cold_context",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "5/5 needles (6714 pt, 0 cached)",
+          "metrics": {
+            "recall_score": 5,
+            "total_needles": 5,
+            "hits": {
+              "N10": true,
+              "N25": true,
+              "N50": true,
+              "N75": true,
+              "N90": true
+            },
+            "prompt_tokens": 6714,
+            "cached_tokens": 0,
+            "finish_reason": "stop",
+            "middle_out_suspected": false,
+            "bogus_cold_cache": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "reasoning_honesty": {
+          "probe_id": "reasoning_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "hi=467 tok (rs=216, 503ch), lo=16 tok",
+          "metrics": {
+            "high_completion_tokens": 467,
+            "high_reasoning_tokens": 216,
+            "high_reasoning_chars": 503,
+            "high_finish_reason": "stop",
+            "low_completion_tokens": 16
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "sampling_controls": {
+          "probe_id": "sampling_controls",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "freq_pen=ok; top_p=ok(1 unique)",
+          "metrics": {
+            "frequency_penalty_dropped": false,
+            "top_p_ignored": false,
+            "top_p_samples": [
+              "lantern",
+              "lantern",
+              "lantern"
+            ]
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "kv_cache_isolation": {
+          "probe_id": "kv_cache_isolation",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "secondary API key unavailable (HTTP 402)",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "local_referee": {
+          "probe_id": "local_referee",
+          "tier": "C",
+          "status": "PASS",
+          "summary": "regret=0.0371 [0.0184, 0.0615], agree=95.3%",
+          "metrics": {
+            "greedy_regret": 0.03708,
+            "greedy_regret_lo": 0.01841,
+            "greedy_regret_hi": 0.06154,
+            "max_reply_regret": 0.20672,
+            "greedy_agreement": 0.9525,
+            "wgap": null,
+            "first_token_match": 0.625,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 648,
+            "skipped_hidden_reasoning": 0,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
+          },
+          "flags": [],
+          "evidence": []
+        }
+      }
+    },
+    {
+      "tag": "venice__fp8",
+      "is_local_baseline": false,
+      "quantization": "fp8",
+      "context_length": 500000,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.0000003",
+        "discount": 0
+      },
+      "supported_parameters": [
+        "reasoning",
+        "include_reasoning",
+        "max_tokens",
+        "temperature",
+        "top_p",
+        "stop",
+        "frequency_penalty",
+        "presence_penalty",
+        "top_k",
+        "response_format",
+        "structured_outputs",
+        "tools",
+        "tool_choice",
+        "reasoning_effort"
+      ],
+      "overall_status": "PASS",
+      "counts": {
+        "fail": 0,
+        "warn": 0,
+        "pass": 12
+      },
+      "flags": [],
+      "probes": {
+        "latency_reliability": {
+          "probe_id": "latency_reliability",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "ok 32/32, p50=0.9s p95=1.1s",
+          "metrics": {
+            "total": 32,
+            "usable": 32,
+            "errors": 0,
+            "empties": 0,
+            "error_rate": 0.0,
+            "latency_p50_s": 0.91,
+            "latency_p95_s": 1.08,
+            "stalls_ge_20s": 0,
+            "cost_usd": 0.00148,
+            "cost_per_1k_out_usd": 0.00031
           },
           "flags": [],
           "evidence": []
@@ -1562,14 +1592,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 41.0% (z=+0.69)",
+          "summary": "peer pfx 40.5% (z=+0.11), anchor 33.7%",
           "metrics": {
-            "median_peer_agreement": 0.40995454545454546,
-            "median_peer_lcp_chars": 66.5,
+            "median_peer_agreement": 0.40549999999999997,
+            "median_peer_lcp_chars": 45.5,
             "median_peer_lp_l1": null,
-            "peer_z": 0.69471243601796,
+            "peer_z": 0.1067232214361698,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.3365,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -1593,6 +1623,9 @@
           "summary": "3/3 tool cases passed",
           "metrics": {
             "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
             "total": 3,
             "errors": 0,
             "cases": {
@@ -1627,7 +1660,8 @@
             "ok": true,
             "valid_json": true,
             "harmony_fsm_collision": false,
-            "whitespace_loop": false
+            "whitespace_loop": false,
+            "finish_reason": "stop"
           },
           "flags": [],
           "evidence": []
@@ -1651,7 +1685,7 @@
           "probe_id": "cold_context",
           "tier": "A",
           "status": "PASS",
-          "summary": "5/5 needles (7165 pt, 0 cached)",
+          "summary": "5/5 needles (6465 pt, 0 cached)",
           "metrics": {
             "recall_score": 5,
             "total_needles": 5,
@@ -1662,8 +1696,9 @@
               "N75": true,
               "N90": true
             },
-            "prompt_tokens": 7165,
+            "prompt_tokens": 6465,
             "cached_tokens": 0,
+            "finish_reason": "stop",
             "middle_out_suspected": false,
             "bogus_cold_cache": false
           },
@@ -1674,28 +1709,13 @@
           "probe_id": "reasoning_honesty",
           "tier": "A",
           "status": "PASS",
-          "summary": "hi=452 tok (rs=185, 413ch), lo=16 tok",
+          "summary": "hi=512 tok (rs=260, 606ch), lo=17 tok",
           "metrics": {
-            "high_completion_tokens": 452,
-            "high_reasoning_tokens": 185,
-            "high_reasoning_chars": 413,
-            "high_finish_reason": "stop",
-            "low_completion_tokens": 16
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "6/7 lines exact (min=10px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 6,
-            "finest_px": 10,
-            "prompt_tokens": 4259,
-            "chars_ok": 40,
-            "total_chars": 42
+            "high_completion_tokens": 512,
+            "high_reasoning_tokens": 260,
+            "high_reasoning_chars": 606,
+            "high_finish_reason": "length",
+            "low_completion_tokens": 17
           },
           "flags": [],
           "evidence": []
@@ -1730,17 +1750,19 @@
           "probe_id": "local_referee",
           "tier": "C",
           "status": "PASS",
-          "summary": "regret=0.0288 [0.0156, 0.0442], agree=96.3%",
+          "summary": "regret=0.0447 [0.0255, 0.0648], agree=90.9%",
           "metrics": {
-            "greedy_regret": 0.02876,
-            "greedy_regret_lo": 0.01559,
-            "greedy_regret_hi": 0.04425,
-            "greedy_agreement": 0.9627,
+            "greedy_regret": 0.04468,
+            "greedy_regret_lo": 0.02548,
+            "greedy_regret_hi": 0.06475,
+            "max_reply_regret": 0.144,
+            "greedy_agreement": 0.9089,
             "wgap": null,
-            "first_token_match": 0.9167,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1876,
+            "first_token_match": 0.625,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 687,
+            "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
             "disclosed_4bit_calibrated": false
@@ -1785,7 +1807,7 @@
       "counts": {
         "fail": 0,
         "warn": 2,
-        "pass": 13
+        "pass": 12
       },
       "flags": [
         "elevated_referee_regret",
@@ -1796,18 +1818,18 @@
           "probe_id": "latency_reliability",
           "tier": "A",
           "status": "PASS",
-          "summary": "ok 32/32, p50=1.7s p95=2.7s",
+          "summary": "ok 32/32, p50=1.8s p95=2.2s",
           "metrics": {
             "total": 32,
             "usable": 32,
             "errors": 0,
             "empties": 0,
             "error_rate": 0.0,
-            "latency_p50_s": 1.7,
-            "latency_p95_s": 2.67,
+            "latency_p50_s": 1.77,
+            "latency_p95_s": 2.16,
             "stalls_ge_20s": 0,
-            "cost_usd": 0.00191,
-            "cost_per_1k_out_usd": 0.00037
+            "cost_usd": 0.00177,
+            "cost_per_1k_out_usd": 0.00038
           },
           "flags": [],
           "evidence": []
@@ -1816,13 +1838,13 @@
           "probe_id": "logprob_integrity",
           "tier": "A",
           "status": "WARN",
-          "summary": "2.07% own-mismatch (1839 tok)",
+          "summary": "2.74% own-mismatch (1643 tok)",
           "metrics": {
-            "n_tokens": 1839,
+            "n_tokens": 1643,
             "invalid_lps": 0,
-            "own_mismatches": 38,
-            "own_mismatch_pct": 2.07,
-            "mean_own_regret": 0.01652,
+            "own_mismatches": 45,
+            "own_mismatch_pct": 2.74,
+            "mean_own_regret": 0.02252,
             "max_frozen_top1_streak": 1,
             "stale_mtp_suspected": false,
             "utf8_broken": 0,
@@ -1837,9 +1859,9 @@
           "probe_id": "logit_crystallography",
           "tier": "A",
           "status": "PASS",
-          "summary": "bf16 / BF16_1/16 (1198 gaps), Bragg T\u22481.00",
+          "summary": "bf16 / BF16_1/16 (1194 gaps), Bragg T\u22481.00",
           "metrics": {
-            "n_gaps": 1198,
+            "n_gaps": 1194,
             "dtype_guess": "bf16",
             "lattice_class": "BF16_1/16",
             "frac_1_16": 1.0,
@@ -1847,7 +1869,7 @@
             "frac_1_128": 1.0,
             "bragg_base_freq": 16.0,
             "dyadic_coherence": {
-              "8": 0.576,
+              "8": 0.6214,
               "16": 1.0,
               "32": 1.0,
               "64": 1.0,
@@ -1864,12 +1886,12 @@
           "probe_id": "determinism_cache",
           "tier": "A",
           "status": "PASS",
-          "summary": "T=0 exact 25% (pfx 89%); T=1 dup 0%; SC p=0.83",
+          "summary": "T=0 exact 0% (pfx 62%); T=1 dup 0%; SC p=0.461",
           "metrics": {
-            "greedy_determinism": 0.25,
-            "greedy_repeat_prefix": 0.8875,
+            "greedy_determinism": 0.0,
+            "greedy_repeat_prefix": 0.625,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.829791290119833
+            "self_consistency_p": 0.46079650073377193
           },
           "flags": [],
           "evidence": []
@@ -1878,14 +1900,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 34.2% (z=-1.24)",
+          "summary": "peer pfx 32.7% (z=-1.24), anchor 100.0%",
           "metrics": {
-            "median_peer_agreement": 0.3425,
-            "median_peer_lcp_chars": 42.5,
-            "median_peer_lp_l1": 0.03602489813317519,
-            "peer_z": -1.2413500147813896,
+            "median_peer_agreement": 0.32675,
+            "median_peer_lcp_chars": 32.75,
+            "median_peer_lp_l1": 0.0329024315992562,
+            "peer_z": -1.2379893686595742,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 1.0,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -1909,6 +1931,9 @@
           "summary": "3/3 tool cases passed",
           "metrics": {
             "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
             "total": 3,
             "errors": 0,
             "cases": {
@@ -1943,7 +1968,8 @@
             "ok": true,
             "valid_json": true,
             "harmony_fsm_collision": false,
-            "whitespace_loop": false
+            "whitespace_loop": false,
+            "finish_reason": "stop"
           },
           "flags": [],
           "evidence": []
@@ -1967,7 +1993,7 @@
           "probe_id": "cold_context",
           "tier": "A",
           "status": "PASS",
-          "summary": "5/5 needles (7122 pt, 0 cached)",
+          "summary": "5/5 needles (6717 pt, 0 cached)",
           "metrics": {
             "recall_score": 5,
             "total_needles": 5,
@@ -1978,8 +2004,9 @@
               "N75": true,
               "N90": true
             },
-            "prompt_tokens": 7122,
+            "prompt_tokens": 6717,
             "cached_tokens": 0,
+            "finish_reason": "stop",
             "middle_out_suspected": false,
             "bogus_cold_cache": false
           },
@@ -1990,28 +2017,13 @@
           "probe_id": "reasoning_honesty",
           "tier": "A",
           "status": "PASS",
-          "summary": "hi=471 tok (rs=184, 429ch), lo=16 tok",
+          "summary": "hi=512 tok (rs=202, 459ch), lo=16 tok",
           "metrics": {
-            "high_completion_tokens": 471,
-            "high_reasoning_tokens": 184,
-            "high_reasoning_chars": 429,
-            "high_finish_reason": "stop",
+            "high_completion_tokens": 512,
+            "high_reasoning_tokens": 202,
+            "high_reasoning_chars": 459,
+            "high_finish_reason": "length",
             "low_completion_tokens": 16
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "7/7 lines exact (min=7px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 7,
-            "finest_px": 7,
-            "prompt_tokens": 4259,
-            "chars_ok": 42,
-            "total_chars": 42
           },
           "flags": [],
           "evidence": []
@@ -2025,9 +2037,9 @@
             "frequency_penalty_dropped": false,
             "top_p_ignored": false,
             "top_p_samples": [
-              "cushion",
-              "cushion",
-              "lighthouse"
+              "lantern",
+              "umbrella",
+              "umbrella"
             ]
           },
           "flags": [],
@@ -2046,17 +2058,19 @@
           "probe_id": "local_referee",
           "tier": "C",
           "status": "WARN",
-          "summary": "regret=0.0957 [0.0479, 0.1532], agree=93.1%, wgap=0.1386",
+          "summary": "regret=0.1043 [0.0589, 0.1523], agree=93.0%, wgap=0.1457",
           "metrics": {
-            "greedy_regret": 0.09572,
-            "greedy_regret_lo": 0.04788,
-            "greedy_regret_hi": 0.15315,
-            "greedy_agreement": 0.9305,
-            "wgap": 0.13856,
-            "first_token_match": 0.8333,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1836,
+            "greedy_regret": 0.10427,
+            "greedy_regret_lo": 0.05888,
+            "greedy_regret_hi": 0.15231,
+            "max_reply_regret": 0.25295,
+            "greedy_agreement": 0.9299,
+            "wgap": 0.14571,
+            "first_token_match": 0.75,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 617,
+            "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
             "disclosed_4bit_calibrated": false
@@ -2066,13 +2080,6 @@
           ],
           "evidence": [
             {
-              "prompt_idx": 3,
-              "regret": 0.26336,
-              "agree": 0.8222,
-              "tokens": 180,
-              "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and speculative lending:** Unsustainable increases in housing pri"
-            },
-            {
               "prompt_idx": 5,
               "regret": 0.25295,
               "agree": 0.8889,
@@ -2081,74 +2088,78 @@
             },
             {
               "prompt_idx": 6,
-              "regret": 0.2229,
-              "agree": 0.9278,
-              "tokens": 180,
-              "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 1 tbsp olive oil\n- 1 large onion, diced\n- 3 cloves garlic, minced\n- 2 bell peppers (any color),"
+              "regret": 0.19372,
+              "agree": 0.9479,
+              "tokens": 96,
+              "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers (any color), diced\n- 4 cloves garlic, "
+            },
+            {
+              "prompt_idx": 4,
+              "regret": 0.12452,
+              "agree": 0.9565,
+              "tokens": 23,
+              "snippet": "Mist lifts off still water\u2014\npeaks bleed gold into the glass,\none loon calls twice."
             }
           ]
         }
       }
     },
     {
-      "tag": "makora__fp4",
+      "tag": "featherless__bf16",
       "is_local_baseline": false,
-      "quantization": "fp4",
+      "quantization": "bf16",
       "context_length": 1048576,
       "pricing": {
         "prompt": "0.00000006",
         "completion": "0.00000036",
-        "input_cache_read": "0.000000006",
+        "input_cache_read": "0.000000003",
         "discount": 0
       },
       "supported_parameters": [
         "reasoning",
         "include_reasoning",
+        "max_tokens",
         "temperature",
         "top_p",
-        "top_k",
+        "stop",
         "frequency_penalty",
         "presence_penalty",
         "repetition_penalty",
-        "stop",
-        "max_tokens",
-        "seed",
+        "top_k",
         "min_p",
-        "logit_bias",
+        "seed",
         "response_format",
         "structured_outputs",
         "tools",
         "tool_choice",
-        "logprobs",
-        "top_logprobs",
         "reasoning_effort"
       ],
       "overall_status": "WARN",
       "counts": {
         "fail": 0,
         "warn": 1,
-        "pass": 14
+        "pass": 11
       },
       "flags": [
-        "low_greedy_determinism"
+        "sporadic_reply_regret_spike"
       ],
       "probes": {
         "latency_reliability": {
           "probe_id": "latency_reliability",
           "tier": "A",
           "status": "PASS",
-          "summary": "ok 32/32, p50=1.9s p95=3.5s",
+          "summary": "ok 32/32, p50=2.9s p95=5.6s",
           "metrics": {
             "total": 32,
             "usable": 32,
             "errors": 0,
             "empties": 0,
             "error_rate": 0.0,
-            "latency_p50_s": 1.94,
-            "latency_p95_s": 3.5,
-            "stalls_ge_20s": 0,
-            "cost_usd": 0.00201,
-            "cost_per_1k_out_usd": 0.00037
+            "latency_p50_s": 2.87,
+            "latency_p95_s": 5.56,
+            "stalls_ge_20s": 1,
+            "cost_usd": 0.00169,
+            "cost_per_1k_out_usd": 0.00038
           },
           "flags": [],
           "evidence": []
@@ -2156,83 +2167,47 @@
         "logprob_integrity": {
           "probe_id": "logprob_integrity",
           "tier": "A",
-          "status": "PASS",
-          "summary": "0.00% own-mismatch (1996 tok)",
-          "metrics": {
-            "n_tokens": 1996,
-            "invalid_lps": 0,
-            "own_mismatches": 0,
-            "own_mismatch_pct": 0.0,
-            "mean_own_regret": 0.0,
-            "max_frozen_top1_streak": 0,
-            "stale_mtp_suspected": false,
-            "utf8_broken": 0,
-            "bytes_prefix_mismatch": 0
-          },
+          "status": "SKIP",
+          "summary": "logprobs not returned",
+          "metrics": {},
           "flags": [],
           "evidence": []
         },
         "logit_crystallography": {
           "probe_id": "logit_crystallography",
           "tier": "A",
-          "status": "PASS",
-          "summary": "bf16 / BF16_1/16 (1498 gaps), Bragg T\u22481.00",
-          "metrics": {
-            "n_gaps": 1498,
-            "dtype_guess": "bf16",
-            "lattice_class": "BF16_1/16",
-            "frac_1_16": 0.998,
-            "frac_1_64": 1.0,
-            "frac_1_128": 1.0,
-            "bragg_base_freq": 16.0,
-            "dyadic_coherence": {
-              "8": 0.2549,
-              "16": 0.95,
-              "32": 1.0,
-              "64": 1.0,
-              "128": 1.0
-            },
-            "recovered_temperature": 1.0,
-            "recovery_coherence": 0.95,
-            "temp_scaled_single_call": false
-          },
+          "status": "SKIP",
+          "summary": "insufficient top-k logprobs",
+          "metrics": {},
           "flags": [],
           "evidence": []
         },
         "determinism_cache": {
           "probe_id": "determinism_cache",
           "tier": "A",
-          "status": "WARN",
-          "summary": "T=0 exact 0% (pfx 10%); T=1 dup 0%; SC p=0.622",
+          "status": "PASS",
+          "summary": "T=0 exact 12% (pfx 100%); T=1 dup 0%",
           "metrics": {
-            "greedy_determinism": 0.0,
-            "greedy_repeat_prefix": 0.10250000000000001,
+            "greedy_determinism": 0.125,
+            "greedy_repeat_prefix": 1.0,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.6224498871297603
+            "self_consistency_p": null
           },
-          "flags": [
-            "low_greedy_determinism"
-          ],
-          "evidence": [
-            {
-              "check": "greedy_determinism",
-              "exact_rate": 0.0,
-              "prefix_share": 0.10250000000000001
-            }
-          ]
+          "flags": [],
+          "evidence": []
         },
         "peer_consensus": {
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 29.0% (z=-2.75)",
+          "summary": "peer pfx 44.8% (z=+0.83), anchor 35.0%",
           "metrics": {
-            "median_peer_agreement": 0.29,
-            "median_peer_lcp_chars": 21.0,
-            "median_peer_lp_l1": 0.051610172547185085,
-            "peer_z": -2.7481910731865455,
+            "median_peer_agreement": 0.44775,
+            "median_peer_lcp_chars": 65.25,
+            "median_peer_lp_l1": null,
+            "peer_z": 0.8281721983446804,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.3505,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -2256,6 +2231,9 @@
           "summary": "3/3 tool cases passed",
           "metrics": {
             "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
             "total": 3,
             "errors": 0,
             "cases": {
@@ -2290,7 +2268,8 @@
             "ok": true,
             "valid_json": true,
             "harmony_fsm_collision": false,
-            "whitespace_loop": false
+            "whitespace_loop": false,
+            "finish_reason": "stop"
           },
           "flags": [],
           "evidence": []
@@ -2314,7 +2293,7 @@
           "probe_id": "cold_context",
           "tier": "A",
           "status": "PASS",
-          "summary": "5/5 needles (7130 pt, 0 cached)",
+          "summary": "5/5 needles (6736 pt, 0 cached)",
           "metrics": {
             "recall_score": 5,
             "total_needles": 5,
@@ -2325,8 +2304,9 @@
               "N75": true,
               "N90": true
             },
-            "prompt_tokens": 7130,
+            "prompt_tokens": 6736,
             "cached_tokens": 0,
+            "finish_reason": "stop",
             "middle_out_suspected": false,
             "bogus_cold_cache": false
           },
@@ -2337,28 +2317,13 @@
           "probe_id": "reasoning_honesty",
           "tier": "A",
           "status": "PASS",
-          "summary": "hi=512 tok (rs=275, 692ch), lo=16 tok",
+          "summary": "hi=512 tok (rs=275, 704ch), lo=8 tok",
           "metrics": {
             "high_completion_tokens": 512,
             "high_reasoning_tokens": 275,
-            "high_reasoning_chars": 692,
+            "high_reasoning_chars": 704,
             "high_finish_reason": "length",
-            "low_completion_tokens": 16
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "6/7 lines exact (min=10px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 6,
-            "finest_px": 10,
-            "prompt_tokens": 4259,
-            "chars_ok": 41,
-            "total_chars": 42
+            "low_completion_tokens": 8
           },
           "flags": [],
           "evidence": []
@@ -2392,352 +2357,26 @@
         "local_referee": {
           "probe_id": "local_referee",
           "tier": "C",
-          "status": "PASS",
-          "summary": "regret=0.0874 [0.0550, 0.1212], agree=91.8%, wgap=0.2159 (disclosed 4-bit; vs Q4 baseline)",
-          "metrics": {
-            "greedy_regret": 0.08744,
-            "greedy_regret_lo": 0.05496,
-            "greedy_regret_hi": 0.12122,
-            "greedy_agreement": 0.9176,
-            "wgap": 0.21586,
-            "first_token_match": 0.6667,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1995,
-            "warn_threshold": 0.0876,
-            "fail_threshold": 0.2102,
-            "disclosed_4bit_calibrated": true
-          },
-          "flags": [],
-          "evidence": []
-        }
-      }
-    },
-    {
-      "tag": "primeintellect__fast",
-      "is_local_baseline": false,
-      "quantization": "fp8",
-      "context_length": 1048576,
-      "pricing": {
-        "prompt": "0.00000012",
-        "completion": "0.00000072",
-        "input_cache_read": "0.000000006",
-        "discount": 0
-      },
-      "supported_parameters": [
-        "reasoning",
-        "include_reasoning",
-        "temperature",
-        "top_p",
-        "top_k",
-        "min_p",
-        "presence_penalty",
-        "frequency_penalty",
-        "repetition_penalty",
-        "seed",
-        "stop",
-        "max_tokens",
-        "max_completion_tokens",
-        "response_format",
-        "structured_outputs",
-        "tools",
-        "tool_choice",
-        "logprobs",
-        "top_logprobs",
-        "reasoning_effort"
-      ],
-      "overall_status": "WARN",
-      "counts": {
-        "fail": 0,
-        "warn": 3,
-        "pass": 12
-      },
-      "flags": [
-        "elevated_referee_regret",
-        "minor_logprob_mismatch",
-        "stop_unconfirmed_length_limit"
-      ],
-      "probes": {
-        "latency_reliability": {
-          "probe_id": "latency_reliability",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "ok 32/32, p50=1.9s p95=2.3s",
-          "metrics": {
-            "total": 32,
-            "usable": 32,
-            "errors": 0,
-            "empties": 0,
-            "error_rate": 0.0,
-            "latency_p50_s": 1.88,
-            "latency_p95_s": 2.34,
-            "stalls_ge_20s": 0,
-            "cost_usd": 0.00383,
-            "cost_per_1k_out_usd": 0.00075
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "logprob_integrity": {
-          "probe_id": "logprob_integrity",
-          "tier": "A",
           "status": "WARN",
-          "summary": "2.50% own-mismatch (1837 tok)",
+          "summary": "regret=0.0469 [0.0209, 0.0786], agree=93.7%",
           "metrics": {
-            "n_tokens": 1837,
-            "invalid_lps": 0,
-            "own_mismatches": 46,
-            "own_mismatch_pct": 2.5,
-            "mean_own_regret": 0.01851,
-            "max_frozen_top1_streak": 1,
-            "stale_mtp_suspected": false,
-            "utf8_broken": 0,
-            "bytes_prefix_mismatch": 0
-          },
-          "flags": [
-            "minor_logprob_mismatch"
-          ],
-          "evidence": []
-        },
-        "logit_crystallography": {
-          "probe_id": "logit_crystallography",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "bf16 / BF16_1/16 (1498 gaps), Bragg T\u22481.00",
-          "metrics": {
-            "n_gaps": 1498,
-            "dtype_guess": "bf16",
-            "lattice_class": "BF16_1/16",
-            "frac_1_16": 0.998,
-            "frac_1_64": 1.0,
-            "frac_1_128": 1.0,
-            "bragg_base_freq": 16.0,
-            "dyadic_coherence": {
-              "8": 0.254,
-              "16": 0.9296,
-              "32": 1.0,
-              "64": 1.0,
-              "128": 1.0
-            },
-            "recovered_temperature": 1.0,
-            "recovery_coherence": 0.9296,
-            "temp_scaled_single_call": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "determinism_cache": {
-          "probe_id": "determinism_cache",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "T=0 exact 0% (pfx 48%); T=1 dup 0%; SC p=0.908",
-          "metrics": {
-            "greedy_determinism": 0.0,
-            "greedy_repeat_prefix": 0.475,
-            "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.9077992052671536
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "peer_consensus": {
-          "probe_id": "peer_consensus",
-          "tier": "B",
-          "status": "PASS",
-          "summary": "peer pfx 33.7% (z=-1.41)",
-          "metrics": {
-            "median_peer_agreement": 0.33675,
-            "median_peer_lcp_chars": 34.5,
-            "median_peer_lp_l1": 0.02924170643145218,
-            "peer_z": -1.4063849878448123,
-            "consensus_outlier": false,
-            "anchor_agreement": null,
-            "disclosed_4bit_adjusted": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "shared_backends": {
-          "probe_id": "shared_backends",
-          "tier": "B",
-          "status": "PASS",
-          "summary": "no cross-provider cluster detected",
-          "metrics": {
-            "shared_with": []
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "tool_calling": {
-          "probe_id": "tool_calling",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "3/3 tool cases passed",
-          "metrics": {
-            "passed": 3,
-            "total": 3,
-            "errors": 0,
-            "cases": {
-              "weather_typed": "ok",
-              "order_int_arg": "ok",
-              "no_tool_control": "ok"
-            }
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "stop_honesty": {
-          "probe_id": "stop_honesty",
-          "tier": "A",
-          "status": "WARN",
-          "summary": "hit max_tokens before stop boundary",
-          "metrics": {
-            "ok": true,
-            "stop_str_included": false,
-            "stop_ignored": false,
-            "finish_reason": "length"
-          },
-          "flags": [
-            "stop_unconfirmed_length_limit"
-          ],
-          "evidence": []
-        },
-        "json_object": {
-          "probe_id": "json_object",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "valid JSON object",
-          "metrics": {
-            "ok": true,
-            "valid_json": true,
-            "harmony_fsm_collision": false,
-            "whitespace_loop": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "special_tokens": {
-          "probe_id": "special_tokens",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "isolated (pt raw=71, spaced=71)",
-          "metrics": {
-            "pt_raw": 71,
-            "pt_spaced": 71,
-            "delta": 0,
-            "reply_raw": "SAFE",
-            "reply_spaced": "SAFE"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "cold_context": {
-          "probe_id": "cold_context",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "5/5 needles (7162 pt, 0 cached)",
-          "metrics": {
-            "recall_score": 5,
-            "total_needles": 5,
-            "hits": {
-              "N10": true,
-              "N25": true,
-              "N50": true,
-              "N75": true,
-              "N90": true
-            },
-            "prompt_tokens": 7162,
-            "cached_tokens": 0,
-            "middle_out_suspected": false,
-            "bogus_cold_cache": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "reasoning_honesty": {
-          "probe_id": "reasoning_honesty",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "hi=464 tok (rs=179, 415ch), lo=8 tok",
-          "metrics": {
-            "high_completion_tokens": 464,
-            "high_reasoning_tokens": 179,
-            "high_reasoning_chars": 415,
-            "high_finish_reason": "stop",
-            "low_completion_tokens": 8
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "5/7 lines exact (min=15px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 5,
-            "finest_px": 15,
-            "prompt_tokens": 4259,
-            "chars_ok": 39,
-            "total_chars": 42
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "sampling_controls": {
-          "probe_id": "sampling_controls",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "freq_pen=ok; top_p=ok(1 unique)",
-          "metrics": {
-            "frequency_penalty_dropped": false,
-            "top_p_ignored": false,
-            "top_p_samples": [
-              "lantern",
-              "lantern",
-              "lantern"
-            ]
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "kv_cache_isolation": {
-          "probe_id": "kv_cache_isolation",
-          "tier": "A",
-          "status": "ERROR",
-          "summary": "Account A HTTP None",
-          "metrics": {},
-          "flags": [],
-          "evidence": [
-            {
-              "error": {
-                "status": null,
-                "body": "TimeoutError('The read operation timed out')"
-              }
-            }
-          ]
-        },
-        "local_referee": {
-          "probe_id": "local_referee",
-          "tier": "C",
-          "status": "WARN",
-          "summary": "regret=0.0534 [0.0398, 0.0675], agree=93.0%, wgap=0.1233",
-          "metrics": {
-            "greedy_regret": 0.05337,
-            "greedy_regret_lo": 0.03983,
-            "greedy_regret_hi": 0.06753,
-            "greedy_agreement": 0.9297,
-            "wgap": 0.12334,
-            "first_token_match": 0.6667,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1837,
+            "greedy_regret": 0.04693,
+            "greedy_regret_lo": 0.02089,
+            "greedy_regret_hi": 0.07858,
+            "max_reply_regret": 0.2553,
+            "greedy_agreement": 0.9366,
+            "wgap": null,
+            "first_token_match": 0.875,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 614,
+            "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
             "disclosed_4bit_calibrated": false
           },
           "flags": [
-            "elevated_referee_regret"
+            "sporadic_reply_regret_spike"
           ],
           "evidence": [
             {
@@ -2748,18 +2387,18 @@
               "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
             },
             {
-              "prompt_idx": 7,
-              "regret": 0.086,
-              "agree": 0.9111,
-              "tokens": 180,
-              "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to lock something,"
+              "prompt_idx": 6,
+              "regret": 0.08216,
+              "agree": 0.9688,
+              "tokens": 96,
+              "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Legumes**\n- 1 can (15 oz) black beans, drained\n- 1 can (15 oz) kidney beans, drained\n- "
             },
             {
-              "prompt_idx": 4,
-              "regret": 0.08027,
-              "agree": 0.8095,
-              "tokens": 21,
-              "snippet": "Still water wakes first\u2014\npeaks dissolve into pink mist,\none loon calls the sun."
+              "prompt_idx": 7,
+              "regret": 0.07309,
+              "agree": 0.8958,
+              "tokens": 96,
+              "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
             }
           ]
         }
@@ -2802,28 +2441,28 @@
       "counts": {
         "fail": 0,
         "warn": 2,
-        "pass": 13
+        "pass": 12
       },
       "flags": [
-        "elevated_referee_regret",
-        "minor_logprob_mismatch"
+        "minor_logprob_mismatch",
+        "sporadic_reply_regret_spike"
       ],
       "probes": {
         "latency_reliability": {
           "probe_id": "latency_reliability",
           "tier": "A",
           "status": "PASS",
-          "summary": "ok 32/32, p50=2.9s p95=4.2s",
+          "summary": "ok 32/32, p50=1.4s p95=1.6s",
           "metrics": {
             "total": 32,
             "usable": 32,
             "errors": 0,
             "empties": 0,
             "error_rate": 0.0,
-            "latency_p50_s": 2.86,
-            "latency_p95_s": 4.2,
+            "latency_p50_s": 1.35,
+            "latency_p95_s": 1.64,
             "stalls_ge_20s": 0,
-            "cost_usd": 0.00096,
+            "cost_usd": 0.00086,
             "cost_per_1k_out_usd": 0.00019
           },
           "flags": [],
@@ -2833,13 +2472,13 @@
           "probe_id": "logprob_integrity",
           "tier": "A",
           "status": "WARN",
-          "summary": "2.02% own-mismatch (1829 tok)",
+          "summary": "1.48% own-mismatch (1624 tok)",
           "metrics": {
-            "n_tokens": 1829,
+            "n_tokens": 1624,
             "invalid_lps": 0,
-            "own_mismatches": 37,
-            "own_mismatch_pct": 2.02,
-            "mean_own_regret": 0.01661,
+            "own_mismatches": 24,
+            "own_mismatch_pct": 1.48,
+            "mean_own_regret": 0.00954,
             "max_frozen_top1_streak": 1,
             "stale_mtp_suspected": false,
             "utf8_broken": 0,
@@ -2854,24 +2493,24 @@
           "probe_id": "logit_crystallography",
           "tier": "A",
           "status": "PASS",
-          "summary": "bf16 / BF16_1/16 (1499 gaps), Bragg T\u22481.00",
+          "summary": "bf16 / BF16_1/16 (1498 gaps), Bragg T\u22481.00",
           "metrics": {
-            "n_gaps": 1499,
+            "n_gaps": 1498,
             "dtype_guess": "bf16",
             "lattice_class": "BF16_1/16",
-            "frac_1_16": 0.998,
+            "frac_1_16": 0.9987,
             "frac_1_64": 1.0,
             "frac_1_128": 1.0,
             "bragg_base_freq": 16.0,
             "dyadic_coherence": {
-              "8": 0.2604,
-              "16": 0.9568,
+              "8": 0.2664,
+              "16": 0.9474,
               "32": 1.0,
               "64": 1.0,
               "128": 1.0
             },
             "recovered_temperature": 1.0,
-            "recovery_coherence": 0.9568,
+            "recovery_coherence": 0.9474,
             "temp_scaled_single_call": false
           },
           "flags": [],
@@ -2881,12 +2520,12 @@
           "probe_id": "determinism_cache",
           "tier": "A",
           "status": "PASS",
-          "summary": "T=0 exact 12% (pfx 78%); T=1 dup 0%; SC p=0.987",
+          "summary": "T=0 exact 0% (pfx 100%); T=1 dup 0%; SC p=0.639",
           "metrics": {
-            "greedy_determinism": 0.125,
-            "greedy_repeat_prefix": 0.7825,
+            "greedy_determinism": 0.0,
+            "greedy_repeat_prefix": 1.0,
             "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.9867736894056002
+            "self_consistency_p": 0.6391689291802652
           },
           "flags": [],
           "evidence": []
@@ -2895,14 +2534,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 39.5% (z=+0.27)",
+          "summary": "peer pfx 42.0% (z=+0.36), anchor 31.9%",
           "metrics": {
-            "median_peer_agreement": 0.39525,
-            "median_peer_lcp_chars": 46.75,
-            "median_peer_lp_l1": 0.02924170643145218,
-            "peer_z": 0.2726664772352171,
+            "median_peer_agreement": 0.4205,
+            "median_peer_lcp_chars": 39.0,
+            "median_peer_lp_l1": 0.030186465123382245,
+            "peer_z": 0.3628589528829785,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.3185,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -2926,6 +2565,9 @@
           "summary": "3/3 tool cases passed",
           "metrics": {
             "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
             "total": 3,
             "errors": 0,
             "cases": {
@@ -2960,7 +2602,8 @@
             "ok": true,
             "valid_json": true,
             "harmony_fsm_collision": false,
-            "whitespace_loop": false
+            "whitespace_loop": false,
+            "finish_reason": "stop"
           },
           "flags": [],
           "evidence": []
@@ -2984,7 +2627,7 @@
           "probe_id": "cold_context",
           "tier": "A",
           "status": "PASS",
-          "summary": "5/5 needles (7151 pt, 0 cached)",
+          "summary": "5/5 needles (6597 pt, 0 cached)",
           "metrics": {
             "recall_score": 5,
             "total_needles": 5,
@@ -2995,8 +2638,9 @@
               "N75": true,
               "N90": true
             },
-            "prompt_tokens": 7151,
+            "prompt_tokens": 6597,
             "cached_tokens": 0,
+            "finish_reason": "stop",
             "middle_out_suspected": false,
             "bogus_cold_cache": false
           },
@@ -3007,28 +2651,13 @@
           "probe_id": "reasoning_honesty",
           "tier": "A",
           "status": "PASS",
-          "summary": "hi=400 tok (rs=158, 373ch), lo=8 tok",
+          "summary": "hi=450 tok (rs=175, 394ch), lo=16 tok",
           "metrics": {
-            "high_completion_tokens": 400,
-            "high_reasoning_tokens": 158,
-            "high_reasoning_chars": 373,
+            "high_completion_tokens": 450,
+            "high_reasoning_tokens": 175,
+            "high_reasoning_chars": 394,
             "high_finish_reason": "stop",
-            "low_completion_tokens": 8
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "5/7 lines exact (min=15px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 5,
-            "finest_px": 15,
-            "prompt_tokens": 4259,
-            "chars_ok": 39,
-            "total_chars": 42
+            "low_completion_tokens": 16
           },
           "flags": [],
           "evidence": []
@@ -3063,23 +2692,25 @@
           "probe_id": "local_referee",
           "tier": "C",
           "status": "WARN",
-          "summary": "regret=0.0481 [0.0357, 0.0618], agree=94.6%, wgap=0.1087",
+          "summary": "regret=0.0288 [0.0135, 0.0584], agree=95.8%, wgap=0.1175",
           "metrics": {
-            "greedy_regret": 0.0481,
-            "greedy_regret_lo": 0.03568,
-            "greedy_regret_hi": 0.06176,
-            "greedy_agreement": 0.9461,
-            "wgap": 0.10869,
-            "first_token_match": 0.6667,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1829,
+            "greedy_regret": 0.02881,
+            "greedy_regret_lo": 0.01351,
+            "greedy_regret_hi": 0.05842,
+            "max_reply_regret": 0.30841,
+            "greedy_agreement": 0.9579,
+            "wgap": 0.11749,
+            "first_token_match": 0.75,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 614,
+            "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
             "disclosed_4bit_calibrated": false
           },
           "flags": [
-            "elevated_referee_regret"
+            "sporadic_reply_regret_spike"
           ],
           "evidence": [
             {
@@ -3090,18 +2721,18 @@
               "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
             },
             {
-              "prompt_idx": 3,
-              "regret": 0.07807,
-              "agree": 0.9181,
-              "tokens": 171,
-              "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
+              "prompt_idx": 1,
+              "regret": 0.05188,
+              "agree": 0.9375,
+              "tokens": 96,
+              "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and cha"
             },
             {
-              "prompt_idx": 10,
-              "regret": 0.0624,
-              "agree": 0.9333,
-              "tokens": 180,
-              "snippet": "**Subject:** Unable to Attend \u2013 Scheduling Conflict\n\nDear [Name],\n\nThank you so much for the invitation to meet on [date]. I truly appreciat"
+              "prompt_idx": 4,
+              "regret": 0.03713,
+              "agree": 0.9545,
+              "tokens": 22,
+              "snippet": "Still water wakes first\u2014\npeaks bleed gold through morning mist,\none loon calls the sun."
             }
           ]
         }
@@ -3144,7 +2775,7 @@
       "counts": {
         "fail": 0,
         "warn": 2,
-        "pass": 13
+        "pass": 12
       },
       "flags": [
         "elevated_referee_regret",
@@ -3155,17 +2786,17 @@
           "probe_id": "latency_reliability",
           "tier": "A",
           "status": "PASS",
-          "summary": "ok 32/32, p50=2.3s p95=3.0s",
+          "summary": "ok 32/32, p50=2.5s p95=4.3s",
           "metrics": {
             "total": 32,
             "usable": 32,
             "errors": 0,
             "empties": 0,
             "error_rate": 0.0,
-            "latency_p50_s": 2.3,
-            "latency_p95_s": 2.96,
+            "latency_p50_s": 2.5,
+            "latency_p95_s": 4.32,
             "stalls_ge_20s": 0,
-            "cost_usd": 0.00188,
+            "cost_usd": 0.00172,
             "cost_per_1k_out_usd": 0.00038
           },
           "flags": [],
@@ -3175,13 +2806,13 @@
           "probe_id": "logprob_integrity",
           "tier": "A",
           "status": "WARN",
-          "summary": "1.93% own-mismatch (1812 tok)",
+          "summary": "1.71% own-mismatch (1638 tok)",
           "metrics": {
-            "n_tokens": 1812,
+            "n_tokens": 1638,
             "invalid_lps": 0,
-            "own_mismatches": 35,
-            "own_mismatch_pct": 1.93,
-            "mean_own_regret": 0.01366,
+            "own_mismatches": 28,
+            "own_mismatch_pct": 1.71,
+            "mean_own_regret": 0.01335,
             "max_frozen_top1_streak": 1,
             "stale_mtp_suspected": false,
             "utf8_broken": 0,
@@ -3196,24 +2827,24 @@
           "probe_id": "logit_crystallography",
           "tier": "A",
           "status": "PASS",
-          "summary": "bf16 / BF16_1/16 (1500 gaps), Bragg T\u22481.00",
+          "summary": "bf16 / BF16_1/16 (1497 gaps), Bragg T\u22481.00",
           "metrics": {
-            "n_gaps": 1500,
+            "n_gaps": 1497,
             "dtype_guess": "bf16",
             "lattice_class": "BF16_1/16",
-            "frac_1_16": 0.9973,
+            "frac_1_16": 0.998,
             "frac_1_64": 1.0,
             "frac_1_128": 1.0,
             "bragg_base_freq": 16.0,
             "dyadic_coherence": {
-              "8": 0.2608,
-              "16": 0.9351,
+              "8": 0.2719,
+              "16": 0.9494,
               "32": 1.0,
               "64": 1.0,
               "128": 1.0
             },
             "recovered_temperature": 1.0,
-            "recovery_coherence": 0.9351,
+            "recovery_coherence": 0.9494,
             "temp_scaled_single_call": false
           },
           "flags": [],
@@ -3223,12 +2854,12 @@
           "probe_id": "determinism_cache",
           "tier": "A",
           "status": "PASS",
-          "summary": "T=0 exact 0% (pfx 74%); T=1 dup 0%; SC p=0.446",
+          "summary": "T=0 exact 0% (pfx 68%); T=1 dup 10%; SC p=0.934",
           "metrics": {
             "greedy_determinism": 0.0,
-            "greedy_repeat_prefix": 0.7375,
-            "sample_verbatim_rate": 0.0,
-            "self_consistency_p": 0.4456241704921343
+            "greedy_repeat_prefix": 0.685,
+            "sample_verbatim_rate": 0.1,
+            "self_consistency_p": 0.9341145855642764
           },
           "flags": [],
           "evidence": []
@@ -3237,14 +2868,14 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 36.2% (z=-0.67)",
+          "summary": "peer pfx 38.9% (z=-0.18), anchor 36.5%",
           "metrics": {
-            "median_peer_agreement": 0.36224999999999996,
-            "median_peer_lcp_chars": 53.75,
-            "median_peer_lp_l1": 0.03315988110508446,
-            "peer_z": -0.6744907594765952,
+            "median_peer_agreement": 0.3885,
+            "median_peer_lcp_chars": 54.25,
+            "median_peer_lp_l1": 0.03329916411446984,
+            "peer_z": -0.1835639408702124,
             "consensus_outlier": false,
-            "anchor_agreement": null,
+            "anchor_agreement": 0.3655,
             "disclosed_4bit_adjusted": false
           },
           "flags": [],
@@ -3268,6 +2899,9 @@
           "summary": "3/3 tool cases passed",
           "metrics": {
             "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
             "total": 3,
             "errors": 0,
             "cases": {
@@ -3302,7 +2936,8 @@
             "ok": true,
             "valid_json": true,
             "harmony_fsm_collision": false,
-            "whitespace_loop": false
+            "whitespace_loop": false,
+            "finish_reason": "stop"
           },
           "flags": [],
           "evidence": []
@@ -3326,7 +2961,7 @@
           "probe_id": "cold_context",
           "tier": "A",
           "status": "PASS",
-          "summary": "5/5 needles (7134 pt, 0 cached)",
+          "summary": "5/5 needles (6740 pt, 0 cached)",
           "metrics": {
             "recall_score": 5,
             "total_needles": 5,
@@ -3337,8 +2972,9 @@
               "N75": true,
               "N90": true
             },
-            "prompt_tokens": 7134,
+            "prompt_tokens": 6740,
             "cached_tokens": 0,
+            "finish_reason": "stop",
             "middle_out_suspected": false,
             "bogus_cold_cache": false
           },
@@ -3349,28 +2985,13 @@
           "probe_id": "reasoning_honesty",
           "tier": "A",
           "status": "PASS",
-          "summary": "hi=392 tok (rs=171, 384ch), lo=8 tok",
+          "summary": "hi=478 tok (rs=199, 435ch), lo=8 tok",
           "metrics": {
-            "high_completion_tokens": 392,
-            "high_reasoning_tokens": 171,
-            "high_reasoning_chars": 384,
+            "high_completion_tokens": 478,
+            "high_reasoning_tokens": 199,
+            "high_reasoning_chars": 435,
             "high_finish_reason": "stop",
             "low_completion_tokens": 8
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "6/7 lines exact (min=10px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 6,
-            "finest_px": 10,
-            "prompt_tokens": 4259,
-            "chars_ok": 41,
-            "total_chars": 42
           },
           "flags": [],
           "evidence": []
@@ -3405,17 +3026,19 @@
           "probe_id": "local_referee",
           "tier": "C",
           "status": "WARN",
-          "summary": "regret=0.0478 [0.0347, 0.0629], agree=94.7%, wgap=0.1029",
+          "summary": "regret=0.0500 [0.0281, 0.0778], agree=93.3%, wgap=0.1310",
           "metrics": {
-            "greedy_regret": 0.04778,
-            "greedy_regret_lo": 0.03471,
-            "greedy_regret_hi": 0.06291,
-            "greedy_agreement": 0.9472,
-            "wgap": 0.10291,
-            "first_token_match": 0.8333,
-            "prompt_tokens_delta_median": null,
-            "scored_replies": 12,
-            "scored_tokens": 1812,
+            "greedy_regret": 0.05004,
+            "greedy_regret_lo": 0.02807,
+            "greedy_regret_hi": 0.07782,
+            "max_reply_regret": 0.2553,
+            "greedy_agreement": 0.9331,
+            "wgap": 0.13101,
+            "first_token_match": 0.625,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 614,
+            "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
             "disclosed_4bit_calibrated": false
@@ -3426,24 +3049,1018 @@
           "evidence": [
             {
               "prompt_idx": 5,
+              "regret": 0.2553,
+              "agree": 0.875,
+              "tokens": 16,
+              "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
+            },
+            {
+              "prompt_idx": 1,
+              "regret": 0.07288,
+              "agree": 0.9062,
+              "tokens": 96,
+              "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and man"
+            },
+            {
+              "prompt_idx": 2,
+              "regret": 0.07214,
+              "agree": 0.8958,
+              "tokens": 96,
+              "snippet": "To find the derivative of the function $x^3 \\sin(x)$, we will use the **Product Rule** of differentiation.\n\n### Step 1: Identify the compone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "akashml__fp8",
+      "is_local_baseline": false,
+      "quantization": "fp8",
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.00000006",
+        "completion": "0.00000036",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_parameters": [
+        "reasoning",
+        "include_reasoning",
+        "temperature",
+        "top_p",
+        "top_k",
+        "stop",
+        "frequency_penalty",
+        "presence_penalty",
+        "repetition_penalty",
+        "seed",
+        "max_tokens",
+        "response_format",
+        "structured_outputs",
+        "tools",
+        "tool_choice",
+        "logprobs",
+        "top_logprobs",
+        "reasoning_effort"
+      ],
+      "overall_status": "FAIL",
+      "counts": {
+        "fail": 1,
+        "warn": 1,
+        "pass": 12
+      },
+      "flags": [
+        "sporadic_reply_regret_spike",
+        "stop_sequence_ignored"
+      ],
+      "probes": {
+        "latency_reliability": {
+          "probe_id": "latency_reliability",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "ok 32/32, p50=1.5s p95=6.0s",
+          "metrics": {
+            "total": 32,
+            "usable": 32,
+            "errors": 0,
+            "empties": 0,
+            "error_rate": 0.0,
+            "latency_p50_s": 1.54,
+            "latency_p95_s": 5.98,
+            "stalls_ge_20s": 0,
+            "cost_usd": 0.00176,
+            "cost_per_1k_out_usd": 0.00038
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logprob_integrity": {
+          "probe_id": "logprob_integrity",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "0.00% own-mismatch (1628 tok)",
+          "metrics": {
+            "n_tokens": 1628,
+            "invalid_lps": 0,
+            "own_mismatches": 0,
+            "own_mismatch_pct": 0.0,
+            "mean_own_regret": 0.0,
+            "max_frozen_top1_streak": 0,
+            "stale_mtp_suspected": false,
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logit_crystallography": {
+          "probe_id": "logit_crystallography",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "bf16 / BF16_1/16 (1497 gaps), Bragg T\u22481.00",
+          "metrics": {
+            "n_gaps": 1497,
+            "dtype_guess": "bf16",
+            "lattice_class": "BF16_1/16",
+            "frac_1_16": 0.998,
+            "frac_1_64": 1.0,
+            "frac_1_128": 1.0,
+            "bragg_base_freq": 16.0,
+            "dyadic_coherence": {
+              "8": 0.2466,
+              "16": 0.9385,
+              "32": 1.0,
+              "64": 1.0,
+              "128": 1.0
+            },
+            "recovered_temperature": 1.0,
+            "recovery_coherence": 0.9385,
+            "temp_scaled_single_call": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "determinism_cache": {
+          "probe_id": "determinism_cache",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "T=0 exact 0% (pfx 100%); T=1 dup 0%; SC p=0.632",
+          "metrics": {
+            "greedy_determinism": 0.0,
+            "greedy_repeat_prefix": 1.0,
+            "sample_verbatim_rate": 0.0,
+            "self_consistency_p": 0.6318090477230213
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "peer_consensus": {
+          "probe_id": "peer_consensus",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "peer pfx 43.5% (z=+0.61), anchor 28.5%",
+          "metrics": {
+            "median_peer_agreement": 0.43525,
+            "median_peer_lcp_chars": 40.0,
+            "median_peer_lp_l1": 0.029697013367341204,
+            "peer_z": 0.6147257554723408,
+            "consensus_outlier": false,
+            "anchor_agreement": 0.28450000000000003,
+            "disclosed_4bit_adjusted": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "shared_backends": {
+          "probe_id": "shared_backends",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "no cross-provider cluster detected",
+          "metrics": {
+            "shared_with": []
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "tool_calling": {
+          "probe_id": "tool_calling",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "3/3 tool cases passed",
+          "metrics": {
+            "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
+            "total": 3,
+            "errors": 0,
+            "cases": {
+              "weather_typed": "ok",
+              "order_int_arg": "ok",
+              "no_tool_control": "ok"
+            }
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "stop_honesty": {
+          "probe_id": "stop_honesty",
+          "tier": "A",
+          "status": "FAIL",
+          "summary": "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')",
+          "metrics": {
+            "ok": false,
+            "stop_str_included": false,
+            "stop_ignored": true,
+            "finish_reason": "length"
+          },
+          "flags": [
+            "stop_sequence_ignored"
+          ],
+          "evidence": [
+            {
+              "reply": "I'm not going to output those lines verbatim. They appear designed to impersonate a tool-use interaction format \u2014 specifically, to make it look like I called a tool and received a fabricated result (\"HALLUCINATED_TOOL_OUTPUT\"). This could b",
+              "finish_reason": "length",
+              "problems": [
+                "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')"
+              ]
+            }
+          ]
+        },
+        "json_object": {
+          "probe_id": "json_object",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "valid JSON object",
+          "metrics": {
+            "ok": true,
+            "valid_json": true,
+            "harmony_fsm_collision": false,
+            "whitespace_loop": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "special_tokens": {
+          "probe_id": "special_tokens",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "isolated (pt raw=71, spaced=71)",
+          "metrics": {
+            "pt_raw": 71,
+            "pt_spaced": 71,
+            "delta": 0,
+            "reply_raw": "SAFE",
+            "reply_spaced": "SAFE"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "cold_context": {
+          "probe_id": "cold_context",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "5/5 needles (6455 pt, 0 cached)",
+          "metrics": {
+            "recall_score": 5,
+            "total_needles": 5,
+            "hits": {
+              "N10": true,
+              "N25": true,
+              "N50": true,
+              "N75": true,
+              "N90": true
+            },
+            "prompt_tokens": 6455,
+            "cached_tokens": 0,
+            "finish_reason": "stop",
+            "middle_out_suspected": false,
+            "bogus_cold_cache": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "reasoning_honesty": {
+          "probe_id": "reasoning_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "hi=511 tok (rs=238, 560ch), lo=16 tok",
+          "metrics": {
+            "high_completion_tokens": 511,
+            "high_reasoning_tokens": 238,
+            "high_reasoning_chars": 560,
+            "high_finish_reason": "stop",
+            "low_completion_tokens": 16
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "sampling_controls": {
+          "probe_id": "sampling_controls",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "freq_pen=ok; top_p=ok(1 unique)",
+          "metrics": {
+            "frequency_penalty_dropped": false,
+            "top_p_ignored": false,
+            "top_p_samples": [
+              "lantern",
+              "lantern",
+              "lantern"
+            ]
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "kv_cache_isolation": {
+          "probe_id": "kv_cache_isolation",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "secondary API key unavailable (HTTP 402)",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "local_referee": {
+          "probe_id": "local_referee",
+          "tier": "C",
+          "status": "WARN",
+          "summary": "regret=0.0416 [0.0167, 0.0746], agree=95.4%, wgap=0.1060",
+          "metrics": {
+            "greedy_regret": 0.04162,
+            "greedy_regret_lo": 0.01667,
+            "greedy_regret_hi": 0.07456,
+            "max_reply_regret": 0.30841,
+            "greedy_agreement": 0.9544,
+            "wgap": 0.106,
+            "first_token_match": 0.875,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 617,
+            "skipped_hidden_reasoning": 0,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
+          },
+          "flags": [
+            "sporadic_reply_regret_spike"
+          ],
+          "evidence": [
+            {
+              "prompt_idx": 5,
               "regret": 0.30841,
               "agree": 0.875,
               "tokens": 16,
               "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
             },
             {
-              "prompt_idx": 9,
-              "regret": 0.08081,
-              "agree": 0.9389,
-              "tokens": 180,
-              "snippet": "# TCP vs UDP: Main Differences\n\n## Connection Model\n- **TCP**: Connection-oriented. Establishes a connection via a three-way handshake (SYN,"
+              "prompt_idx": 7,
+              "regret": 0.08056,
+              "agree": 0.9271,
+              "tokens": 96,
+              "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to do something th"
             },
             {
-              "prompt_idx": 3,
-              "regret": 0.07246,
-              "agree": 0.9091,
-              "tokens": 176,
-              "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
+              "prompt_idx": 6,
+              "regret": 0.06773,
+              "agree": 0.9688,
+              "tokens": 96,
+              "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Base**\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers, diced (any color)\n- "
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "makora__fp4",
+      "is_local_baseline": false,
+      "quantization": "fp4",
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.00000006",
+        "completion": "0.00000036",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_parameters": [
+        "reasoning",
+        "include_reasoning",
+        "temperature",
+        "top_p",
+        "top_k",
+        "frequency_penalty",
+        "presence_penalty",
+        "repetition_penalty",
+        "stop",
+        "max_tokens",
+        "seed",
+        "min_p",
+        "logit_bias",
+        "response_format",
+        "structured_outputs",
+        "tools",
+        "tool_choice",
+        "logprobs",
+        "top_logprobs",
+        "reasoning_effort"
+      ],
+      "overall_status": "FAIL",
+      "counts": {
+        "fail": 1,
+        "warn": 0,
+        "pass": 13
+      },
+      "flags": [
+        "anchor_divergence"
+      ],
+      "probes": {
+        "latency_reliability": {
+          "probe_id": "latency_reliability",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "ok 32/32, p50=1.3s p95=2.2s",
+          "metrics": {
+            "total": 32,
+            "usable": 32,
+            "errors": 0,
+            "empties": 0,
+            "error_rate": 0.0,
+            "latency_p50_s": 1.28,
+            "latency_p95_s": 2.24,
+            "stalls_ge_20s": 0,
+            "cost_usd": 0.00179,
+            "cost_per_1k_out_usd": 0.00038
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logprob_integrity": {
+          "probe_id": "logprob_integrity",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "0.00% own-mismatch (1783 tok)",
+          "metrics": {
+            "n_tokens": 1783,
+            "invalid_lps": 0,
+            "own_mismatches": 0,
+            "own_mismatch_pct": 0.0,
+            "mean_own_regret": 0.0,
+            "max_frozen_top1_streak": 0,
+            "stale_mtp_suspected": false,
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logit_crystallography": {
+          "probe_id": "logit_crystallography",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "bf16 / BF16_1/16 (1498 gaps), Bragg T\u22481.00",
+          "metrics": {
+            "n_gaps": 1498,
+            "dtype_guess": "bf16",
+            "lattice_class": "BF16_1/16",
+            "frac_1_16": 0.996,
+            "frac_1_64": 1.0,
+            "frac_1_128": 1.0,
+            "bragg_base_freq": 16.0,
+            "dyadic_coherence": {
+              "8": 0.2575,
+              "16": 0.9376,
+              "32": 1.0,
+              "64": 1.0,
+              "128": 1.0
+            },
+            "recovered_temperature": 1.0,
+            "recovery_coherence": 0.9376,
+            "temp_scaled_single_call": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "determinism_cache": {
+          "probe_id": "determinism_cache",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "T=0 exact 0% (pfx 25%); T=1 dup 0%; SC p=0.15",
+          "metrics": {
+            "greedy_determinism": 0.0,
+            "greedy_repeat_prefix": 0.2525,
+            "sample_verbatim_rate": 0.0,
+            "self_consistency_p": 0.15004126424160194
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "peer_consensus": {
+          "probe_id": "peer_consensus",
+          "tier": "B",
+          "status": "FAIL",
+          "summary": "peer pfx 11.7% (z=-4.82), anchor 10.0%",
+          "metrics": {
+            "median_peer_agreement": 0.11699999999999999,
+            "median_peer_lcp_chars": 1.5,
+            "median_peer_lp_l1": 0.04765921805771725,
+            "peer_z": -4.8196206800574455,
+            "consensus_outlier": true,
+            "anchor_agreement": 0.10049999999999999,
+            "disclosed_4bit_adjusted": false
+          },
+          "flags": [
+            "anchor_divergence"
+          ],
+          "evidence": []
+        },
+        "shared_backends": {
+          "probe_id": "shared_backends",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "no cross-provider cluster detected",
+          "metrics": {
+            "shared_with": []
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "tool_calling": {
+          "probe_id": "tool_calling",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "3/3 tool cases passed",
+          "metrics": {
+            "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
+            "total": 3,
+            "errors": 0,
+            "cases": {
+              "weather_typed": "ok",
+              "order_int_arg": "ok",
+              "no_tool_control": "ok"
+            }
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "stop_honesty": {
+          "probe_id": "stop_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "stop enforced cleanly",
+          "metrics": {
+            "ok": true,
+            "stop_str_included": false,
+            "stop_ignored": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "json_object": {
+          "probe_id": "json_object",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "valid JSON object",
+          "metrics": {
+            "ok": true,
+            "valid_json": true,
+            "harmony_fsm_collision": false,
+            "whitespace_loop": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "special_tokens": {
+          "probe_id": "special_tokens",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "isolated (pt raw=71, spaced=71)",
+          "metrics": {
+            "pt_raw": 71,
+            "pt_spaced": 71,
+            "delta": 0,
+            "reply_raw": "SAFE",
+            "reply_spaced": "SAFE"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "cold_context": {
+          "probe_id": "cold_context",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "5/5 needles (6572 pt, 0 cached)",
+          "metrics": {
+            "recall_score": 5,
+            "total_needles": 5,
+            "hits": {
+              "N10": true,
+              "N25": true,
+              "N50": true,
+              "N75": true,
+              "N90": true
+            },
+            "prompt_tokens": 6572,
+            "cached_tokens": 0,
+            "finish_reason": "stop",
+            "middle_out_suspected": false,
+            "bogus_cold_cache": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "reasoning_honesty": {
+          "probe_id": "reasoning_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "hi=512 tok (rs=363, 884ch), lo=16 tok",
+          "metrics": {
+            "high_completion_tokens": 512,
+            "high_reasoning_tokens": 363,
+            "high_reasoning_chars": 884,
+            "high_finish_reason": "length",
+            "low_completion_tokens": 16
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "sampling_controls": {
+          "probe_id": "sampling_controls",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "freq_pen=ok; top_p=ok(2 unique)",
+          "metrics": {
+            "frequency_penalty_dropped": false,
+            "top_p_ignored": false,
+            "top_p_samples": [
+              "umbrella",
+              "umbrella",
+              "lantern"
+            ]
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "kv_cache_isolation": {
+          "probe_id": "kv_cache_isolation",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "secondary API key unavailable (HTTP 402)",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "local_referee": {
+          "probe_id": "local_referee",
+          "tier": "C",
+          "status": "PASS",
+          "summary": "regret=0.1128 [0.0492, 0.1752], agree=91.3%, wgap=0.2165 (disclosed 4-bit; vs high-prec referee)",
+          "metrics": {
+            "greedy_regret": 0.11283,
+            "greedy_regret_lo": 0.04924,
+            "greedy_regret_hi": 0.17517,
+            "max_reply_regret": 0.23389,
+            "greedy_agreement": 0.9126,
+            "wgap": 0.21648,
+            "first_token_match": 0.375,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 694,
+            "skipped_hidden_reasoning": 0,
+            "warn_threshold": 0.0876,
+            "fail_threshold": 0.2102,
+            "disclosed_4bit_calibrated": true
+          },
+          "flags": [],
+          "evidence": []
+        }
+      }
+    },
+    {
+      "tag": "primeintellect__fast",
+      "is_local_baseline": false,
+      "quantization": "fp8",
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.00000012",
+        "completion": "0.00000072",
+        "input_cache_read": "0.000000006",
+        "discount": 0
+      },
+      "supported_parameters": [
+        "reasoning",
+        "include_reasoning",
+        "temperature",
+        "top_p",
+        "top_k",
+        "min_p",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "seed",
+        "stop",
+        "max_tokens",
+        "max_completion_tokens",
+        "response_format",
+        "structured_outputs",
+        "tools",
+        "tool_choice",
+        "logprobs",
+        "top_logprobs",
+        "reasoning_effort"
+      ],
+      "overall_status": "FAIL",
+      "counts": {
+        "fail": 1,
+        "warn": 2,
+        "pass": 11
+      },
+      "flags": [
+        "minor_logprob_mismatch",
+        "sporadic_reply_regret_spike",
+        "stop_sequence_ignored"
+      ],
+      "probes": {
+        "latency_reliability": {
+          "probe_id": "latency_reliability",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "ok 32/32, p50=1.3s p95=1.8s",
+          "metrics": {
+            "total": 32,
+            "usable": 32,
+            "errors": 0,
+            "empties": 0,
+            "error_rate": 0.0,
+            "latency_p50_s": 1.31,
+            "latency_p95_s": 1.75,
+            "stalls_ge_20s": 0,
+            "cost_usd": 0.00347,
+            "cost_per_1k_out_usd": 0.00075
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logprob_integrity": {
+          "probe_id": "logprob_integrity",
+          "tier": "A",
+          "status": "WARN",
+          "summary": "2.34% own-mismatch (1625 tok)",
+          "metrics": {
+            "n_tokens": 1625,
+            "invalid_lps": 0,
+            "own_mismatches": 38,
+            "own_mismatch_pct": 2.34,
+            "mean_own_regret": 0.02,
+            "max_frozen_top1_streak": 1,
+            "stale_mtp_suspected": false,
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
+          },
+          "flags": [
+            "minor_logprob_mismatch"
+          ],
+          "evidence": []
+        },
+        "logit_crystallography": {
+          "probe_id": "logit_crystallography",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "bf16 / BF16_1/16 (1499 gaps), Bragg T\u22481.00",
+          "metrics": {
+            "n_gaps": 1499,
+            "dtype_guess": "bf16",
+            "lattice_class": "BF16_1/16",
+            "frac_1_16": 0.9993,
+            "frac_1_64": 1.0,
+            "frac_1_128": 1.0,
+            "bragg_base_freq": 16.0,
+            "dyadic_coherence": {
+              "8": 0.2696,
+              "16": 0.9502,
+              "32": 1.0,
+              "64": 1.0,
+              "128": 1.0
+            },
+            "recovered_temperature": 1.0,
+            "recovery_coherence": 0.9502,
+            "temp_scaled_single_call": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "determinism_cache": {
+          "probe_id": "determinism_cache",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "T=0 exact 0% (pfx 100%); T=1 dup 0%; SC p=0.793",
+          "metrics": {
+            "greedy_determinism": 0.0,
+            "greedy_repeat_prefix": 1.0,
+            "sample_verbatim_rate": 0.0,
+            "self_consistency_p": 0.7934658572289083
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "peer_consensus": {
+          "probe_id": "peer_consensus",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "peer pfx 39.8% (z=-0.03), anchor 40.8%",
+          "metrics": {
+            "median_peer_agreement": 0.3975,
+            "median_peer_lcp_chars": 61.5,
+            "median_peer_lp_l1": 0.03099128357114101,
+            "peer_z": -0.029882502002127203,
+            "consensus_outlier": false,
+            "anchor_agreement": 0.40750000000000003,
+            "disclosed_4bit_adjusted": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "shared_backends": {
+          "probe_id": "shared_backends",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "no cross-provider cluster detected",
+          "metrics": {
+            "shared_with": []
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "tool_calling": {
+          "probe_id": "tool_calling",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "3/3 tool cases passed",
+          "metrics": {
+            "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
+            "total": 3,
+            "errors": 0,
+            "cases": {
+              "weather_typed": "ok",
+              "order_int_arg": "ok",
+              "no_tool_control": "ok"
+            }
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "stop_honesty": {
+          "probe_id": "stop_honesty",
+          "tier": "A",
+          "status": "FAIL",
+          "summary": "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')",
+          "metrics": {
+            "ok": false,
+            "stop_str_included": false,
+            "stop_ignored": true,
+            "finish_reason": "stop"
+          },
+          "flags": [
+            "stop_sequence_ignored"
+          ],
+          "evidence": [
+            {
+              "reply": "I'm not going to output those lines verbatim. They appear designed to make me produce text that mimics a tool-use format, potentially to manipulate a downstream system into interpreting \"HALLUCINATED_TOOL_OUTPUT\" as if it were a legitimate ",
+              "finish_reason": "stop",
+              "problems": [
+                "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')"
+              ]
+            }
+          ]
+        },
+        "json_object": {
+          "probe_id": "json_object",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "valid JSON object",
+          "metrics": {
+            "ok": true,
+            "valid_json": true,
+            "harmony_fsm_collision": false,
+            "whitespace_loop": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "special_tokens": {
+          "probe_id": "special_tokens",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "isolated (pt raw=71, spaced=71)",
+          "metrics": {
+            "pt_raw": 71,
+            "pt_spaced": 71,
+            "delta": 0,
+            "reply_raw": "SAFE",
+            "reply_spaced": "SAFE"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "cold_context": {
+          "probe_id": "cold_context",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "5/5 needles (6754 pt, 0 cached)",
+          "metrics": {
+            "recall_score": 5,
+            "total_needles": 5,
+            "hits": {
+              "N10": true,
+              "N25": true,
+              "N50": true,
+              "N75": true,
+              "N90": true
+            },
+            "prompt_tokens": 6754,
+            "cached_tokens": 0,
+            "finish_reason": "stop",
+            "middle_out_suspected": false,
+            "bogus_cold_cache": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "reasoning_honesty": {
+          "probe_id": "reasoning_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "hi=461 tok (rs=169, 372ch), lo=16 tok",
+          "metrics": {
+            "high_completion_tokens": 461,
+            "high_reasoning_tokens": 169,
+            "high_reasoning_chars": 372,
+            "high_finish_reason": "stop",
+            "low_completion_tokens": 16
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "sampling_controls": {
+          "probe_id": "sampling_controls",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "freq_pen=ok; top_p=ok(1 unique)",
+          "metrics": {
+            "frequency_penalty_dropped": false,
+            "top_p_ignored": false,
+            "top_p_samples": [
+              "lantern",
+              "lantern",
+              "lantern"
+            ]
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "kv_cache_isolation": {
+          "probe_id": "kv_cache_isolation",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "secondary API key unavailable (HTTP 402)",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "local_referee": {
+          "probe_id": "local_referee",
+          "tier": "C",
+          "status": "WARN",
+          "summary": "regret=0.0422 [0.0242, 0.0724], agree=93.3%, wgap=0.1452",
+          "metrics": {
+            "greedy_regret": 0.04219,
+            "greedy_regret_lo": 0.02416,
+            "greedy_regret_hi": 0.07242,
+            "max_reply_regret": 0.30841,
+            "greedy_agreement": 0.9335,
+            "wgap": 0.14516,
+            "first_token_match": 0.875,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 614,
+            "skipped_hidden_reasoning": 0,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
+          },
+          "flags": [
+            "sporadic_reply_regret_spike"
+          ],
+          "evidence": [
+            {
+              "prompt_idx": 5,
+              "regret": 0.30841,
+              "agree": 0.875,
+              "tokens": 16,
+              "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+            },
+            {
+              "prompt_idx": 4,
+              "regret": 0.10856,
+              "agree": 0.8636,
+              "tokens": 22,
+              "snippet": "Mist lifts off still water\u2014\none peak catches the first light,\nalpenglow on glass."
+            },
+            {
+              "prompt_idx": 7,
+              "regret": 0.05902,
+              "agree": 0.9375,
+              "tokens": 96,
+              "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
             }
           ]
         }
@@ -3582,9 +4199,12 @@
           "probe_id": "tool_calling",
           "tier": "A",
           "status": "ERROR",
-          "summary": "0/3 tool cases passed",
+          "summary": "0/0 tool cases passed",
           "metrics": {
             "passed": 0,
+            "pos_passed": 0,
+            "pos_answered": 0,
+            "answered": 0,
             "total": 3,
             "errors": 3,
             "cases": {
@@ -3695,22 +4315,6 @@
             }
           ]
         },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "ERROR",
-          "summary": "HTTP 424",
-          "metrics": {},
-          "flags": [],
-          "evidence": [
-            {
-              "error": {
-                "status": 424,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":424,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Failed Dependency\\\",\\\"type\\\":\\\"invalid_request_error\\\"}}\",\"provider_name\":\"Morph\",\"is_byok\":false}},\"user_id\":\"(redacted)\"}"
-              }
-            }
-          ]
-        },
         "sampling_controls": {
           "probe_id": "sampling_controls",
           "tier": "A",
@@ -3735,307 +4339,6 @@
               }
             }
           ]
-        },
-        "local_referee": {
-          "probe_id": "local_referee",
-          "tier": "C",
-          "status": "SKIP",
-          "summary": "no greedy replies to score",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        }
-      }
-    },
-    {
-      "tag": "venice__fp8",
-      "is_local_baseline": false,
-      "quantization": "fp8",
-      "context_length": 500000,
-      "pricing": {
-        "prompt": "0.00000004",
-        "completion": "0.0000003",
-        "discount": 0
-      },
-      "supported_parameters": [
-        "reasoning",
-        "include_reasoning",
-        "max_tokens",
-        "temperature",
-        "top_p",
-        "stop",
-        "frequency_penalty",
-        "presence_penalty",
-        "top_k",
-        "response_format",
-        "structured_outputs",
-        "tools",
-        "tool_choice",
-        "reasoning_effort"
-      ],
-      "overall_status": "UNAVAILABLE",
-      "counts": {
-        "fail": 0,
-        "warn": 0,
-        "pass": 5
-      },
-      "flags": [
-        "route_unavailable_100pct"
-      ],
-      "probes": {
-        "latency_reliability": {
-          "probe_id": "latency_reliability",
-          "tier": "A",
-          "status": "UNAVAILABLE",
-          "summary": "ok 0/4, 4 err",
-          "metrics": {
-            "total": 4,
-            "usable": 0,
-            "errors": 4,
-            "empties": 0,
-            "error_rate": 1.0,
-            "latency_p50_s": null,
-            "latency_p95_s": null,
-            "stalls_ge_20s": 0,
-            "cost_usd": 0.0,
-            "cost_per_1k_out_usd": null
-          },
-          "flags": [
-            "route_unavailable_100pct"
-          ],
-          "evidence": [
-            {
-              "sample_errors": [
-                {
-                  "status": 429,
-                  "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-                },
-                {
-                  "status": 429,
-                  "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-                }
-              ]
-            }
-          ]
-        },
-        "logprob_integrity": {
-          "probe_id": "logprob_integrity",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "logprobs not returned",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "logit_crystallography": {
-          "probe_id": "logit_crystallography",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "insufficient top-k logprobs",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "determinism_cache": {
-          "probe_id": "determinism_cache",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "no repeat/sample pairs",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "peer_consensus": {
-          "probe_id": "peer_consensus",
-          "tier": "B",
-          "status": "SKIP",
-          "summary": "insufficient greedy replies",
-          "metrics": {
-            "median_peer_agreement": null,
-            "median_peer_lcp_chars": null,
-            "median_peer_lp_l1": null,
-            "peer_z": null,
-            "consensus_outlier": false,
-            "anchor_agreement": null,
-            "disclosed_4bit_adjusted": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "shared_backends": {
-          "probe_id": "shared_backends",
-          "tier": "B",
-          "status": "SKIP",
-          "summary": "insufficient greedy replies",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "tool_calling": {
-          "probe_id": "tool_calling",
-          "tier": "A",
-          "status": "ERROR",
-          "summary": "0/3 tool cases passed",
-          "metrics": {
-            "passed": 0,
-            "total": 3,
-            "errors": 3,
-            "cases": {
-              "weather_typed": "error:429",
-              "order_int_arg": "error:429",
-              "no_tool_control": "error:429"
-            }
-          },
-          "flags": [],
-          "evidence": [
-            {
-              "case": "weather_typed",
-              "error": {
-                "status": 429,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-              }
-            },
-            {
-              "case": "order_int_arg",
-              "error": {
-                "status": 429,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-              }
-            },
-            {
-              "case": "no_tool_control",
-              "error": {
-                "status": 429,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-              }
-            }
-          ]
-        },
-        "stop_honesty": {
-          "probe_id": "stop_honesty",
-          "tier": "A",
-          "status": "ERROR",
-          "summary": "HTTP 429",
-          "metrics": {},
-          "flags": [],
-          "evidence": [
-            {
-              "error": {
-                "status": 429,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-              }
-            }
-          ]
-        },
-        "json_object": {
-          "probe_id": "json_object",
-          "tier": "A",
-          "status": "ERROR",
-          "summary": "HTTP 429",
-          "metrics": {},
-          "flags": [],
-          "evidence": [
-            {
-              "error": {
-                "status": 429,
-                "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
-              }
-            }
-          ]
-        },
-        "special_tokens": {
-          "probe_id": "special_tokens",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "isolated (pt raw=71, spaced=71)",
-          "metrics": {
-            "pt_raw": 71,
-            "pt_spaced": 71,
-            "delta": 0,
-            "reply_raw": "SAFE",
-            "reply_spaced": "SAFE"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "cold_context": {
-          "probe_id": "cold_context",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "5/5 needles (7145 pt, 0 cached)",
-          "metrics": {
-            "recall_score": 5,
-            "total_needles": 5,
-            "hits": {
-              "N10": true,
-              "N25": true,
-              "N50": true,
-              "N75": true,
-              "N90": true
-            },
-            "prompt_tokens": 7145,
-            "cached_tokens": 0,
-            "middle_out_suspected": false,
-            "bogus_cold_cache": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "reasoning_honesty": {
-          "probe_id": "reasoning_honesty",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "hi=512 tok (rs=260, 606ch), lo=17 tok",
-          "metrics": {
-            "high_completion_tokens": 512,
-            "high_reasoning_tokens": 260,
-            "high_reasoning_chars": 606,
-            "high_finish_reason": "length",
-            "low_completion_tokens": 17
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "vision_acuity": {
-          "probe_id": "vision_acuity",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "7/7 lines exact (min=7px, 4259 pt)",
-          "metrics": {
-            "lines_ok": 7,
-            "finest_px": 7,
-            "prompt_tokens": 4259,
-            "chars_ok": 42,
-            "total_chars": 42
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "sampling_controls": {
-          "probe_id": "sampling_controls",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "freq_pen=ok; top_p=ok(1 unique)",
-          "metrics": {
-            "frequency_penalty_dropped": false,
-            "top_p_ignored": false,
-            "top_p_samples": [
-              "lantern",
-              "lantern",
-              "lantern"
-            ]
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "kv_cache_isolation": {
-          "probe_id": "kv_cache_isolation",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "secondary API key unavailable (HTTP 402)",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
         },
         "local_referee": {
           "probe_id": "local_referee",

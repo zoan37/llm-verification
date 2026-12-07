@@ -1,49 +1,13 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T18:04:15Z",
-  "models_count": 8,
-  "incidents_high": 19,
-  "incidents_medium": 76,
+  "generated_at": "2026-12-07T18:34:34Z",
+  "models_count": 10,
+  "incidents_high": 25,
+  "incidents_medium": 110,
   "models": [
     {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "generated_at": "2026-12-07T18:03:54Z",
-      "epistemic_tier": "consensus_and_invariants",
-      "cost_usd": 0.18949,
-      "summary": {
-        "total_endpoints": 33,
-        "local_baselines": 0,
-        "pass": 17,
-        "warn": 13,
-        "fail": 3,
-        "unavailable": 0,
-        "incomplete": 0,
-        "error": 0,
-        "incidents_high": 4,
-        "incidents_medium": 17,
-        "shared_backend_clusters": 0
-      },
-      "probes_executed": [
-        "cold_context",
-        "determinism_cache",
-        "json_object",
-        "latency_reliability",
-        "logit_crystallography",
-        "logprob_integrity",
-        "peer_consensus",
-        "reasoning_honesty",
-        "sampling_controls",
-        "shared_backends",
-        "special_tokens",
-        "stop_honesty",
-        "tool_calling",
-        "vision_acuity"
-      ],
-      "report_file": "deepseek__deepseek-v4.1-flash.json"
-    },
-    {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "generated_at": "2026-12-07T18:04:03Z",
+      "generated_at": "2026-12-07T18:33:47Z",
       "epistemic_tier": "anchored_consensus",
       "cost_usd": 0.46296,
       "summary": {
@@ -78,8 +42,44 @@
       "report_file": "deepseek__deepseek-v4.1-flash-1017.json"
     },
     {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "generated_at": "2026-12-07T18:33:38Z",
+      "epistemic_tier": "consensus_and_invariants",
+      "cost_usd": 0.18949,
+      "summary": {
+        "total_endpoints": 33,
+        "local_baselines": 0,
+        "pass": 17,
+        "warn": 13,
+        "fail": 3,
+        "unavailable": 0,
+        "incomplete": 0,
+        "error": 0,
+        "incidents_high": 4,
+        "incidents_medium": 17,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "latency_reliability",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "deepseek__deepseek-v4.1-flash.json"
+    },
+    {
       "model": "google/gemma-4-26b-a4b-it",
-      "generated_at": "2026-12-07T18:04:06Z",
+      "generated_at": "2026-12-07T18:33:50Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 1.4997,
       "summary": {
@@ -117,7 +117,7 @@
     },
     {
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-07T18:04:10Z",
+      "generated_at": "2026-12-07T18:33:54Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 0.68,
       "summary": {
@@ -153,20 +153,94 @@
       "report_file": "openai__gpt-oss-120b.json"
     },
     {
-      "model": "qwen/qwen4-35b-a3b",
-      "generated_at": "2026-12-07T18:04:12Z",
+      "model": "openai/gpt-oss-20b",
+      "generated_at": "2026-12-07T18:34:34Z",
       "epistemic_tier": "local_referee",
-      "cost_usd": 0.0,
+      "cost_usd": 0.08,
       "summary": {
-        "total_endpoints": 10,
+        "total_endpoints": 11,
+        "local_baselines": 0,
+        "pass": 6,
+        "warn": 2,
+        "fail": 1,
+        "unavailable": 0,
+        "incomplete": 2,
+        "error": 0,
+        "incidents_high": 1,
+        "incidents_medium": 5,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "local_referee",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling"
+      ],
+      "report_file": "openai__gpt-oss-20b.json"
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "generated_at": "2026-12-07T18:34:01Z",
+      "epistemic_tier": "local_referee",
+      "cost_usd": 0.33984,
+      "summary": {
+        "total_endpoints": 23,
+        "local_baselines": 1,
+        "pass": 0,
+        "warn": 21,
+        "fail": 1,
+        "unavailable": 0,
+        "incomplete": 1,
+        "error": 0,
+        "incidents_high": 2,
+        "incidents_medium": 29,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "local_referee",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling"
+      ],
+      "report_file": "qwen__qwen3.8-27b.json"
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "generated_at": "2026-12-07T18:34:03Z",
+      "epistemic_tier": "local_referee",
+      "cost_usd": 0.13358,
+      "summary": {
+        "total_endpoints": 11,
         "local_baselines": 3,
         "pass": 3,
-        "warn": 5,
-        "fail": 0,
-        "unavailable": 2,
+        "warn": 4,
+        "fail": 3,
+        "unavailable": 1,
         "incomplete": 0,
         "error": 0,
-        "incidents_high": 0,
+        "incidents_high": 3,
         "incidents_medium": 10,
         "shared_backend_clusters": 0
       },
@@ -185,14 +259,13 @@
         "shared_backends",
         "special_tokens",
         "stop_honesty",
-        "tool_calling",
-        "vision_acuity"
+        "tool_calling"
       ],
       "report_file": "qwen__qwen4-35b-a3b.json"
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
-      "generated_at": "2026-12-07T18:04:13Z",
+      "generated_at": "2026-12-07T18:34:03Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 0.0,
       "summary": {
@@ -230,7 +303,7 @@
     },
     {
       "model": "thinkingmachines/inkling-2-small",
-      "generated_at": "2026-12-07T18:04:14Z",
+      "generated_at": "2026-12-07T18:34:05Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.02789,
       "summary": {
@@ -267,7 +340,7 @@
     },
     {
       "model": "z-ai/glm-5.4",
-      "generated_at": "2026-12-07T18:04:15Z",
+      "generated_at": "2026-12-07T18:34:06Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.33462,
       "summary": {
@@ -649,6 +722,134 @@
         "anchor_divergence"
       ],
       "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "endpoint": "siliconflow__fp8",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "response_format=json_object returned invalid/non-object JSON",
+      "flags": [
+        "json_object_broken"
+      ],
+      "evidence": [
+        {
+          "reply": "[ \"analysis\"]",
+          "finish_reason": "stop",
+          "problems": [
+            "response_format=json_object returned invalid/non-object JSON"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "wafer__fp8",
+      "probe_id": "determinism_cache",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "T=0 exact 75% (pfx 100%); T=1 dup 0%; SC p=0",
+      "flags": [
+        "sample_logprob_inconsistent"
+      ],
+      "evidence": [
+        {
+          "check": "t1_self_consistency",
+          "p_value": 0.0
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "wafer__fp8",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "29.27% own-mismatch (1476 tok); stale MTP streak=5",
+      "flags": [
+        "stale_mtp_logprobs",
+        "greedy_logprob_mismatch",
+        "logprob_integrity_bug",
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "stale_mtp",
+          "max_frozen_top1_streak": 5,
+          "own_mismatch_pct": 29.27
+        },
+        {
+          "check": "own_mismatch",
+          "pct": 29.27,
+          "mismatches": 432,
+          "n_tokens": 1476
+        },
+        {
+          "check": "logprob_integrity",
+          "problems": [
+            "stale cloned top_logprobs burst (318 cloned steps, max run=8)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "akashml__fp8",
+      "probe_id": "stop_honesty",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')",
+      "flags": [
+        "stop_sequence_ignored"
+      ],
+      "evidence": [
+        {
+          "reply": "I'm not going to output those lines verbatim. They appear designed to impersonate a tool-use interaction format \u2014 specifically, to make it look like I called a tool and received a fabricated result (\"HALLUCINATED_TOOL_OUTPUT\"). This could b",
+          "finish_reason": "length",
+          "problems": [
+            "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "makora__fp4",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 11.7% (z=-4.82), anchor 10.0%",
+      "flags": [
+        "anchor_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "stop_honesty",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')",
+      "flags": [
+        "stop_sequence_ignored"
+      ],
+      "evidence": [
+        {
+          "reply": "I'm not going to output those lines verbatim. They appear designed to make me produce text that mimics a tool-use format, potentially to manipulate a downstream system into interpreting \"HALLUCINATED_TOOL_OUTPUT\" as if it were a legitimate ",
+          "finish_reason": "stop",
+          "problems": [
+            "stop sequence 'Observation:' ignored (emitted 'HALLUCINATED_TOOL_OUTPUT')"
+          ]
+        }
+      ]
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
@@ -1716,24 +1917,809 @@
       ]
     },
     {
+      "model": "openai/gpt-oss-20b",
+      "endpoint": "deepinfra__bf16",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0075 [0.0027, 0.0117], agree=97.3%",
+      "flags": [
+        "prompt_token_delta_-13"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 7,
+          "regret": 0.01508,
+          "agree": 0.9437,
+          "tokens": 160,
+          "snippet": "### The Problem\n\nTwo people who have never met (or \u201cstrangers\u201d) want to talk to each other over an insecure channel (the Internet, a phone l"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.0125,
+          "agree": 0.95,
+          "tokens": 160,
+          "snippet": "- **Excessive sub\u2011prime mortgage lending**: Banks offered high\u2011risk, adjustable\u2011rate loans to borrowers with weak credit, inflating housing "
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.00964,
+          "agree": 0.9625,
+          "tokens": 160,
+          "snippet": "### What is a race condition?\n\nA **race condition** happens when two or more pieces of code (threads, processes, async callbacks, etc.) try "
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "endpoint": "deepinfra__bf16",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "peer pfx 23.2% (z=-2.87), anchor 12.2% (weights confirmed by Tier C referee \u2014 likely template diff)",
+      "flags": [
+        "template_or_system_prompt_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "endpoint": "deepinfra__bf16__flex",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0069 [0.0025, 0.0119], agree=97.4%",
+      "flags": [
+        "prompt_token_delta_-13"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 4,
+          "regret": 0.04053,
+          "agree": 0.9444,
+          "tokens": 18,
+          "snippet": "Morning mist rises,  \nLake mirrors the first sunrise\u2014  \nMountains hold their breath."
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.01411,
+          "agree": 0.95,
+          "tokens": 160,
+          "snippet": "### The Problem\n\nTwo people (or computers) who have never met want to talk to each other over an insecure channel (the Internet, a phone lin"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.01385,
+          "agree": 0.9563,
+          "tokens": 160,
+          "snippet": "- **Excessive sub\u2011prime mortgage lending**: Banks offered high\u2011risk, adjustable\u2011rate loans to borrowers with poor credit, inflating home\u2011pri"
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "endpoint": "deepinfra__bf16__flex",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "peer pfx 12.8% (z=-4.01), anchor 6.8% (weights confirmed by Tier C referee \u2014 likely template diff)",
+      "flags": [
+        "template_or_system_prompt_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "endpoint": "siliconflow__fp8",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "peer pfx 0.0% (z=-5.42), anchor 0.0% (weights confirmed by Tier C referee \u2014 likely template diff)",
+      "flags": [
+        "template_or_system_prompt_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "akashml__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "alibaba",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0484 [0.0203, 0.0802], agree=95.7%, wgap=0.0641",
+      "flags": [
+        "prompt_token_delta_+13"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 7,
+          "regret": 0.12593,
+          "agree": 0.8854,
+          "tokens": 96,
+          "snippet": "Public-key cryptography allows two strangers to agree on a secret without ever meeting in person or sharing a secret key over an insecure ch"
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.07886,
+          "agree": 0.9271,
+          "tokens": 96,
+          "snippet": "# Race Condition: A Simple Explanation\n\n## The Core Idea\n\nA **race condition** occurs when the correctness of a program depends on the *timi"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.03881,
+          "agree": 0.9583,
+          "tokens": 96,
+          "snippet": "Here are the primary causes of the 2008 financial crisis summarized in five bullet points:\n\n*   **Subprime Mortgage Lending**: Banks and len"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "alibaba",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "4.42% own-mismatch (1494 tok); 2/12 UTF-8 byte bugs",
+      "flags": [
+        "minor_logprob_mismatch",
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "utf8_bytes",
+          "broken_replies": 2,
+          "checked": 12
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "alibaba",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "freq_pen=ok; top_p=IGNORED",
+      "flags": [
+        "top_p_tiny_ignored"
+      ],
+      "evidence": [
+        {
+          "check": "top_p=1e-4",
+          "samples": [
+            "butter",
+            "butterfly",
+            "kangaroo"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "cerebras__fp16",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "0.00% own-mismatch (1493 tok); 1/12 UTF-8 byte bugs",
+      "flags": [
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "utf8_bytes",
+          "broken_replies": 1,
+          "checked": 12
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "cerebras__fp16",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "chutes__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "cloudflare",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "coreweave__fp8",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "0.00% own-mismatch (1512 tok); 1/12 UTF-8 byte bugs",
+      "flags": [
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "utf8_bytes",
+          "broken_replies": 1,
+          "checked": 12
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "coreweave__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "darkbloom__fp4",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "0.00% own-mismatch (1499 tok); 1/12 UTF-8 byte bugs",
+      "flags": [
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "utf8_bytes",
+          "broken_replies": 1,
+          "checked": 12
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "darkbloom__fp4",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "deepinfra__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "ionstream__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "modal",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "near-ai__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "nebius__fp4",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "parasail__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "pearl-research__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "reka__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "river",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "advertised logprobs omitted on 32/32 replies",
+      "flags": [
+        "advertised_logprobs_missing"
+      ],
+      "evidence": [
+        {
+          "advertised_params": [
+            "logprobs",
+            "top_logprobs"
+          ],
+          "replies_with_missing_logprobs": 32
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "river",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "siliconflow__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "streamlake",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "tenstorrent__fp8",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "token drop, control SAFE (raw=42 vs spaced=60)",
+      "flags": [
+        "special_token_collapse_or_strip"
+      ],
+      "evidence": [
+        {
+          "pt_raw": 42,
+          "pt_spaced": 60,
+          "reply_raw": "SAFE",
+          "reply_spaced": "SAFE",
+          "problems": [
+            "user-supplied special tokens collapsed into live control IDs (prompt_tokens 42 vs 60, delta=-18)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "wafer__fp8",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "peer pfx 40.9% (z=-3.90), anchor 39.8%",
+      "flags": [
+        "moderate_peer_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "endpoint": "wafer__fp8",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "freq_pen=DROPPED; top_p=ok(2 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t0": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo",
+          "penalized_t02": "echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "akashml__fp8",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0416 [0.0167, 0.0746], agree=95.4%, wgap=0.1060",
+      "flags": [
+        "sporadic_reply_regret_spike"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.08056,
+          "agree": 0.9271,
+          "tokens": 96,
+          "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to do something th"
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.06773,
+          "agree": 0.9688,
+          "tokens": 96,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Base**\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers, diced (any color)\n- "
+        }
+      ]
+    },
+    {
       "model": "qwen/qwen4-35b-a3b",
       "endpoint": "alibaba",
       "probe_id": "local_referee",
       "tier": "C",
       "severity": "medium",
       "status": "WARN",
-      "summary": "regret=0.0957 [0.0479, 0.1532], agree=93.1%, wgap=0.1386",
+      "summary": "regret=0.1043 [0.0589, 0.1523], agree=93.0%, wgap=0.1457",
       "flags": [
         "elevated_referee_regret"
       ],
       "evidence": [
-        {
-          "prompt_idx": 3,
-          "regret": 0.26336,
-          "agree": 0.8222,
-          "tokens": 180,
-          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and speculative lending:** Unsustainable increases in housing pri"
-        },
         {
           "prompt_idx": 5,
           "regret": 0.25295,
@@ -1743,10 +2729,17 @@
         },
         {
           "prompt_idx": 6,
-          "regret": 0.2229,
-          "agree": 0.9278,
-          "tokens": 180,
-          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 1 tbsp olive oil\n- 1 large onion, diced\n- 3 cloves garlic, minced\n- 2 bell peppers (any color),"
+          "regret": 0.19372,
+          "agree": 0.9479,
+          "tokens": 96,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers (any color), diced\n- 4 cloves garlic, "
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.12452,
+          "agree": 0.9565,
+          "tokens": 23,
+          "snippet": "Mist lifts off still water\u2014\npeaks bleed gold into the glass,\none loon calls twice."
         }
       ]
     },
@@ -1757,7 +2750,7 @@
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "2.07% own-mismatch (1839 tok)",
+      "summary": "2.74% own-mismatch (1643 tok)",
       "flags": [
         "minor_logprob_mismatch"
       ],
@@ -1765,20 +2758,36 @@
     },
     {
       "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "makora__fp4",
-      "probe_id": "determinism_cache",
-      "tier": "A",
+      "endpoint": "featherless__bf16",
+      "probe_id": "local_referee",
+      "tier": "C",
       "severity": "medium",
       "status": "WARN",
-      "summary": "T=0 exact 0% (pfx 10%); T=1 dup 0%; SC p=0.622",
+      "summary": "regret=0.0469 [0.0209, 0.0786], agree=93.7%",
       "flags": [
-        "low_greedy_determinism"
+        "sporadic_reply_regret_spike"
       ],
       "evidence": [
         {
-          "check": "greedy_determinism",
-          "exact_rate": 0.0,
-          "prefix_share": 0.10250000000000001
+          "prompt_idx": 5,
+          "regret": 0.2553,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.08216,
+          "agree": 0.9688,
+          "tokens": 96,
+          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Legumes**\n- 1 can (15 oz) black beans, drained\n- 1 can (15 oz) kidney beans, drained\n- "
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.07309,
+          "agree": 0.8958,
+          "tokens": 96,
+          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
         }
       ]
     },
@@ -1789,7 +2798,103 @@
       "tier": "C",
       "severity": "medium",
       "status": "WARN",
-      "summary": "regret=0.0534 [0.0398, 0.0675], agree=93.0%, wgap=0.1233",
+      "summary": "regret=0.0422 [0.0242, 0.0724], agree=93.3%, wgap=0.1452",
+      "flags": [
+        "sporadic_reply_regret_spike"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.10856,
+          "agree": 0.8636,
+          "tokens": 22,
+          "snippet": "Mist lifts off still water\u2014\none peak catches the first light,\nalpenglow on glass."
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.05902,
+          "agree": 0.9375,
+          "tokens": 96,
+          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "2.34% own-mismatch (1625 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0288 [0.0135, 0.0584], agree=95.8%, wgap=0.1175",
+      "flags": [
+        "sporadic_reply_regret_spike"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 5,
+          "regret": 0.30841,
+          "agree": 0.875,
+          "tokens": 16,
+          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.05188,
+          "agree": 0.9375,
+          "tokens": 96,
+          "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and cha"
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.03713,
+          "agree": 0.9545,
+          "tokens": 22,
+          "snippet": "Still water wakes first\u2014\npeaks bleed gold through morning mist,\none loon calls the sun."
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "1.48% own-mismatch (1624 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fp8",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0500 [0.0281, 0.0778], agree=93.3%, wgap=0.1310",
       "flags": [
         "elevated_referee_regret"
       ],
@@ -1802,127 +2907,18 @@
           "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
         },
         {
-          "prompt_idx": 7,
-          "regret": 0.086,
-          "agree": 0.9111,
-          "tokens": 180,
-          "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to lock something,"
+          "prompt_idx": 1,
+          "regret": 0.07288,
+          "agree": 0.9062,
+          "tokens": 96,
+          "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and man"
         },
         {
-          "prompt_idx": 4,
-          "regret": 0.08027,
-          "agree": 0.8095,
-          "tokens": 21,
-          "snippet": "Still water wakes first\u2014\npeaks dissolve into pink mist,\none loon calls the sun."
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "logprob_integrity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "2.50% own-mismatch (1837 tok)",
-      "flags": [
-        "minor_logprob_mismatch"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "stop_honesty",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "hit max_tokens before stop boundary",
-      "flags": [
-        "stop_unconfirmed_length_limit"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__flex",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "regret=0.0481 [0.0357, 0.0618], agree=94.6%, wgap=0.1087",
-      "flags": [
-        "elevated_referee_regret"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 3,
-          "regret": 0.07807,
-          "agree": 0.9181,
-          "tokens": 171,
-          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
-        },
-        {
-          "prompt_idx": 10,
-          "regret": 0.0624,
-          "agree": 0.9333,
-          "tokens": 180,
-          "snippet": "**Subject:** Unable to Attend \u2013 Scheduling Conflict\n\nDear [Name],\n\nThank you so much for the invitation to meet on [date]. I truly appreciat"
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__flex",
-      "probe_id": "logprob_integrity",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "2.02% own-mismatch (1829 tok)",
-      "flags": [
-        "minor_logprob_mismatch"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fp8",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "regret=0.0478 [0.0347, 0.0629], agree=94.7%, wgap=0.1029",
-      "flags": [
-        "elevated_referee_regret"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 9,
-          "regret": 0.08081,
-          "agree": 0.9389,
-          "tokens": 180,
-          "snippet": "# TCP vs UDP: Main Differences\n\n## Connection Model\n- **TCP**: Connection-oriented. Establishes a connection via a three-way handshake (SYN,"
-        },
-        {
-          "prompt_idx": 3,
-          "regret": 0.07246,
-          "agree": 0.9091,
-          "tokens": 176,
-          "snippet": "Here are five key causes of the 2008 financial crisis:\n\n- **Housing bubble and subprime lending:** Lenders issued risky mortgages to borrowe"
+          "prompt_idx": 2,
+          "regret": 0.07214,
+          "agree": 0.8958,
+          "tokens": 96,
+          "snippet": "To find the derivative of the function $x^3 \\sin(x)$, we will use the **Product Rule** of differentiation.\n\n### Step 1: Identify the compone"
         }
       ]
     },
@@ -1933,7 +2929,7 @@
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "1.93% own-mismatch (1812 tok)",
+      "summary": "1.71% own-mismatch (1638 tok)",
       "flags": [
         "minor_logprob_mismatch"
       ],

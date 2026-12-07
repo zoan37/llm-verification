@@ -2254,6 +2254,28 @@ def build_suite_report(
             outcomes[pid] = oc
         if referee_outcomes and tag in referee_outcomes:
             outcomes["local_referee"] = referee_outcomes[tag]
+            # Epistemic hierarchy: if Tier C white-box referee positively confirms authentic weights
+            # (regret < 0.025 and agree >= 95%), a Tier B peer-prefix divergence is a template/system-prompt
+            # difference rather than wrong weights — downgrade peer_consensus FAIL -> WARN!
+            lr_oc = outcomes["local_referee"]
+            pc_oc = outcomes.get("peer_consensus")
+            if (
+                pc_oc is not None
+                and pc_oc.status == "FAIL"
+                and isinstance(lr_oc.metrics.get("greedy_regret"), (int, float))
+                and isinstance(lr_oc.metrics.get("greedy_agreement"), (int, float))
+                and float(lr_oc.metrics["greedy_regret"]) < 0.025
+                and float(lr_oc.metrics["greedy_agreement"]) >= 0.95
+            ):
+                outcomes["peer_consensus"] = ProbeOutcome(
+                    probe_id="peer_consensus",
+                    tier=pc_oc.tier,
+                    status="WARN",
+                    summary=pc_oc.summary + " (weights confirmed by Tier C referee — likely template diff)",
+                    metrics={**pc_oc.metrics, "tier_c_weights_confirmed": True},
+                    flags=["template_or_system_prompt_divergence"],
+                    evidence=pc_oc.evidence,
+                )
 
         overall, n_fail, n_warn, n_pass = _overall_endpoint_status(outcomes)
         all_flags = sorted({f for o in outcomes.values() for f in o.flags})
