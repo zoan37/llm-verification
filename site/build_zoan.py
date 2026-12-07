@@ -267,8 +267,8 @@ serving_html = f"""<section class="coop" aria-label="Serving behaviour">
       <tbody>{''.join(control_rows)}</tbody></table></div>
     <p class="lede" style="font-size:14px;max-width:80ch"><b>One deployment, several names.</b> Independent deployments of
       the same weights drift apart within a few hundred greedy (temperature 0) tokens: different hardware, kernels and
-      batch sizes round differently. Endpoints whose greedy replies are byte-identical on nearly every prompt are one
-      serving stack sold under several names, so at least one label is not what runs. The test only works for
+      batch sizes round differently. Endpoints whose greedy replies are byte-identical on nearly every prompt are
+      strongly consistent with a shared or identically configured serving stack. The test only works for
       endpoints that repeat themselves at temperature 0; most do not (batching changes the arithmetic), so finding
       no match for them proves nothing.</p>
     <div class="ledger"><table class="small">

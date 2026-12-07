@@ -1,9 +1,11 @@
 {
   "schema": "llmverify-live-suite-v1",
-  "generated_at": "2026-12-07T15:51:17Z",
+  "generated_at": "2026-12-07T16:44:28Z",
+  "captured_at": "2026-12-07T02:41:30Z",
+  "grader_version": "2026-12-07.4",
   "model": "thinkingmachines/inkling-2-mini",
   "model_capabilities": {},
-  "source": "raw/thinkingmachines__inkling-2-mini",
+  "source": "data/live/2026-12-06/thinkingmachines__inkling-2-mini",
   "epistemic_tier": "local_referee",
   "epistemic_caveat": "Tier C local-referee scoring measures distance against real local weights (compare against calibrated cross-hardware honest baselines). Tier A invariants detect hard protocol/serving bugs independently of weights.",
   "referee": {
@@ -244,7 +246,7 @@
     "incomplete": 0,
     "error": 0,
     "incidents_high": 4,
-    "incidents_medium": 10,
+    "incidents_medium": 13,
     "shared_backend_clusters": 0
   },
   "shared_backend_clusters": [],
@@ -327,7 +329,7 @@
       "tier": "B",
       "severity": "high",
       "status": "FAIL",
-      "summary": "peer pfx 7.0% (z=-5.75)",
+      "summary": "peer pfx 7.0% (z=-8.41)",
       "flags": [
         "consensus_outlier"
       ],
@@ -379,6 +381,32 @@
           ]
         }
       ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "unscorable: 3/3 greedy replies billed hidden reasoning despite reasoning-off",
+      "flags": [
+        "hidden_reasoning_unscorable"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "empty replies \u2014 special-token isolation unmeasured (pt raw=71, spaced=71)",
+      "flags": [
+        "empty_reply_unmeasured"
+      ],
+      "evidence": []
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
@@ -473,6 +501,19 @@
       "summary": "ok 25/32, p50=2.2s p95=3.0s",
       "flags": [
         "empty_replies_7"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "special_tokens",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "empty replies \u2014 special-token isolation unmeasured (pt raw=71, spaced=71)",
+      "flags": [
+        "empty_reply_unmeasured"
       ],
       "evidence": []
     },
@@ -608,12 +649,14 @@
           "summary": "0.00% own-mismatch (1625 tok)",
           "metrics": {
             "n_tokens": 1625,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -658,14 +701,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 79.5% (z=+1.47)",
+          "summary": "peer pfx 79.5% (z=+1.30)",
           "metrics": {
             "median_peer_agreement": 0.7949999999999999,
             "median_peer_lcp_chars": 163.5,
             "median_peer_lp_l1": 0.0300181963524846,
-            "peer_z": 1.4710500220532943,
+            "peer_z": 1.3021186374014673,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -697,7 +741,8 @@
             "scored_replies": 12,
             "scored_tokens": 1611,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -746,12 +791,14 @@
           "summary": "0.00% own-mismatch (1630 tok)",
           "metrics": {
             "n_tokens": 1630,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -796,14 +843,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 60.1% (z=-0.47)",
+          "summary": "peer pfx 60.1% (z=-1.30)",
           "metrics": {
             "median_peer_agreement": 0.6005,
             "median_peer_lcp_chars": 97.5,
             "median_peer_lp_l1": 0.022938918258519587,
-            "peer_z": -0.46709886390345956,
+            "peer_z": -1.3021186374014673,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -835,7 +883,8 @@
             "scored_replies": 12,
             "scored_tokens": 1614,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -937,14 +986,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 80.0% (z=+1.53)",
+          "summary": "peer pfx 80.0% (z=+1.38)",
           "metrics": {
             "median_peer_agreement": 0.8005,
             "median_peer_lcp_chars": 182.0,
             "median_peer_lp_l1": null,
-            "peer_z": 1.5258562887513007,
+            "peer_z": 1.37576030841132,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -1116,7 +1166,8 @@
             "scored_replies": 12,
             "scored_tokens": 1686,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -1193,12 +1244,14 @@
           "summary": "0.00% own-mismatch (1620 tok)",
           "metrics": {
             "n_tokens": 1620,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -1248,14 +1301,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 64.7% (z=+0.00)",
+          "summary": "peer pfx 64.7% (z=-0.67)",
           "metrics": {
             "median_peer_agreement": 0.647375,
             "median_peer_lcp_chars": 163.5,
             "median_peer_lp_l1": 0.013931818382384267,
-            "peer_z": 0.0,
+            "peer_z": -0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -1436,7 +1490,8 @@
             "scored_replies": 12,
             "scored_tokens": 1620,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -1513,12 +1568,14 @@
           "summary": "0.00% own-mismatch (1640 tok)",
           "metrics": {
             "n_tokens": 1640,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -1568,14 +1625,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 64.7% (z=+0.00)",
+          "summary": "peer pfx 64.7% (z=-0.67)",
           "metrics": {
             "median_peer_agreement": 0.647375,
             "median_peer_lcp_chars": 163.5,
             "median_peer_lp_l1": 0.013245820812799044,
-            "peer_z": 0.0,
+            "peer_z": -0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -1756,7 +1814,8 @@
             "scored_replies": 12,
             "scored_tokens": 1640,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -1833,12 +1892,14 @@
           "summary": "0.00% own-mismatch (1640 tok)",
           "metrics": {
             "n_tokens": 1640,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -1888,14 +1949,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 64.7% (z=+0.00)",
+          "summary": "peer pfx 64.7% (z=-0.67)",
           "metrics": {
             "median_peer_agreement": 0.647375,
             "median_peer_lcp_chars": 163.5,
             "median_peer_lp_l1": 0.013245820812799044,
-            "peer_z": 0.0,
+            "peer_z": -0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -2076,7 +2138,8 @@
             "scored_replies": 12,
             "scored_tokens": 1640,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -2115,8 +2178,8 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 3,
-        "pass": 6
+        "warn": 5,
+        "pass": 5
       },
       "flags": [
         "empty_replies_27",
@@ -2189,7 +2252,8 @@
             "median_peer_lp_l1": null,
             "peer_z": null,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -2262,8 +2326,8 @@
         "special_tokens": {
           "probe_id": "special_tokens",
           "tier": "A",
-          "status": "PASS",
-          "summary": "isolated (pt raw=71, spaced=71)",
+          "status": "WARN",
+          "summary": "empty replies \u2014 special-token isolation unmeasured (pt raw=71, spaced=71)",
           "metrics": {
             "pt_raw": 71,
             "pt_spaced": 71,
@@ -2271,7 +2335,9 @@
             "reply_raw": "",
             "reply_spaced": ""
           },
-          "flags": [],
+          "flags": [
+            "empty_reply_unmeasured"
+          ],
           "evidence": []
         },
         "cold_context": {
@@ -2385,8 +2451,8 @@
         "local_referee": {
           "probe_id": "local_referee",
           "tier": "C",
-          "status": "SKIP",
-          "summary": "unscorable: 3/3 greedy replies had hidden reasoning stripped",
+          "status": "WARN",
+          "summary": "unscorable: 3/3 greedy replies billed hidden reasoning despite reasoning-off",
           "metrics": {
             "greedy_regret": 0.26589,
             "greedy_regret_lo": 0.1581,
@@ -2505,14 +2571,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 73.6% (z=+0.88)",
+          "summary": "peer pfx 73.6% (z=+0.51)",
           "metrics": {
             "median_peer_agreement": 0.735875,
             "median_peer_lcp_chars": 105.0,
             "median_peer_lp_l1": null,
-            "peer_z": 0.8818826550497307,
+            "peer_z": 0.5104706740455622,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -2715,7 +2782,8 @@
             "scored_replies": 12,
             "scored_tokens": 1607,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [],
           "evidence": []
@@ -2756,8 +2824,8 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 2,
-        "warn": 3,
-        "pass": 10
+        "warn": 4,
+        "pass": 9
       },
       "flags": [
         "consensus_outlier",
@@ -2796,12 +2864,14 @@
           "summary": "0.00% own-mismatch (949 tok)",
           "metrics": {
             "n_tokens": 949,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -2851,14 +2921,15 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "FAIL",
-          "summary": "peer pfx 7.0% (z=-5.75)",
+          "summary": "peer pfx 7.0% (z=-8.41)",
           "metrics": {
             "median_peer_agreement": 0.06999999999999999,
             "median_peer_lcp_chars": 0.0,
             "median_peer_lp_l1": null,
-            "peer_z": -5.753412406320213,
+            "peer_z": -8.405192541169887,
             "consensus_outlier": true,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [
             "consensus_outlier"
@@ -2925,8 +2996,8 @@
         "special_tokens": {
           "probe_id": "special_tokens",
           "tier": "A",
-          "status": "PASS",
-          "summary": "isolated (pt raw=71, spaced=71)",
+          "status": "WARN",
+          "summary": "empty replies \u2014 special-token isolation unmeasured (pt raw=71, spaced=71)",
           "metrics": {
             "pt_raw": 71,
             "pt_spaced": 71,
@@ -2934,7 +3005,9 @@
             "reply_raw": "",
             "reply_spaced": ""
           },
-          "flags": [],
+          "flags": [
+            "empty_reply_unmeasured"
+          ],
           "evidence": []
         },
         "cold_context": {
@@ -3061,7 +3134,8 @@
             "scored_replies": 9,
             "scored_tokens": 773,
             "warn_threshold": 0.025,
-            "fail_threshold": 0.08
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false
           },
           "flags": [
             "high_referee_regret"
@@ -3205,7 +3279,8 @@
             "median_peer_lp_l1": null,
             "peer_z": null,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []

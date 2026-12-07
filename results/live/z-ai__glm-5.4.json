@@ -1,12 +1,10 @@
 {
   "schema": "llmverify-live-suite-v1",
-  "generated_at": "2026-12-07T15:51:20Z",
+  "generated_at": "2026-12-07T16:44:31Z",
+  "captured_at": "2026-12-07T02:42:08Z",
+  "grader_version": "2026-12-07.4",
   "model": "z-ai/glm-5.4",
-  "model_capabilities": {
-    "vision": true,
-    "context_length": 1048576,
-    "name": "Z.ai: GLM 5.4"
-  },
+  "model_capabilities": {},
   "source": "data/live/2026-12-06/z-ai__glm-5.4",
   "epistemic_tier": "consensus_and_invariants",
   "epistemic_caveat": "Referee-free peer consensus proves relative divergence between providers and detects reference-free invariant violations, but CANNOT rule out universal degradation shared across all endpoints. Pair with a local --referee (or pin a verified --anchor) to establish ground-truth weight fidelity.",
@@ -226,7 +224,7 @@
     "incomplete": 0,
     "error": 0,
     "incidents_high": 0,
-    "incidents_medium": 4,
+    "incidents_medium": 5,
     "shared_backend_clusters": 0
   },
   "shared_backend_clusters": [],
@@ -254,6 +252,27 @@
               "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.4 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"BaseTen\",\"is_byok\":false,\"provider_error_code\":\"rate_limit_exceeded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/pr"
             }
           ]
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "baseten__fp8",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "advertised logprobs omitted on 20/20 replies",
+      "flags": [
+        "advertised_logprobs_missing"
+      ],
+      "evidence": [
+        {
+          "advertised_params": [
+            "logprobs",
+            "top_logprobs"
+          ],
+          "replies_with_missing_logprobs": 20
         }
       ]
     },
@@ -291,15 +310,21 @@
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "0.00% own-mismatch (1969 tok); 1/6 UTF-8 byte bugs",
+      "summary": "0.00% own-mismatch (1969 tok); 1/8 logprob streams drop opening tokens",
       "flags": [
+        "logprob_content_prefix_dropped",
         "utf8_logprob_bytes_broken"
       ],
       "evidence": [
         {
+          "check": "logprob_bytes_vs_content",
+          "dropped_prefix_replies": 1,
+          "checked": 8
+        },
+        {
           "check": "utf8_bytes",
           "broken_replies": 1,
-          "checked": 6
+          "checked": 8
         }
       ]
     },
@@ -310,7 +335,7 @@
       "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "0.00% own-mismatch (1957 tok); 1/7 UTF-8 byte bugs",
+      "summary": "0.00% own-mismatch (1957 tok); 1/8 UTF-8 byte bugs",
       "flags": [
         "utf8_logprob_bytes_broken"
       ],
@@ -318,7 +343,7 @@
         {
           "check": "utf8_bytes",
           "broken_replies": 1,
-          "checked": 7
+          "checked": 8
         }
       ]
     }
@@ -426,7 +451,8 @@
             "median_peer_lp_l1": null,
             "peer_z": 0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -685,7 +711,8 @@
             "median_peer_lp_l1": null,
             "peer_z": 0.861272815947037,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -903,12 +930,14 @@
           "summary": "0.00% own-mismatch (1387 tok)",
           "metrics": {
             "n_tokens": 1387,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 0
+            "utf8_broken": 0,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [],
           "evidence": []
@@ -965,7 +994,8 @@
             "median_peer_lp_l1": 0.04360811567425611,
             "peer_z": -0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -1213,7 +1243,8 @@
             "median_peer_lp_l1": null,
             "peer_z": -0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -1395,10 +1426,11 @@
       "overall_status": "WARN",
       "counts": {
         "fail": 0,
-        "warn": 1,
+        "warn": 2,
         "pass": 9
       },
       "flags": [
+        "advertised_logprobs_missing",
         "errors_4_of_24"
       ],
       "probes": {
@@ -1440,11 +1472,25 @@
         "logprob_integrity": {
           "probe_id": "logprob_integrity",
           "tier": "A",
-          "status": "SKIP",
-          "summary": "logprobs not returned",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
+          "status": "WARN",
+          "summary": "advertised logprobs omitted on 20/20 replies",
+          "metrics": {
+            "n_tokens": 0,
+            "advertised_logprobs": true,
+            "replies_requested": 20
+          },
+          "flags": [
+            "advertised_logprobs_missing"
+          ],
+          "evidence": [
+            {
+              "advertised_params": [
+                "logprobs",
+                "top_logprobs"
+              ],
+              "replies_with_missing_logprobs": 20
+            }
+          ]
         },
         "logit_crystallography": {
           "probe_id": "logit_crystallography",
@@ -1480,7 +1526,8 @@
             "median_peer_lp_l1": null,
             "peer_z": null,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -1671,6 +1718,7 @@
       },
       "flags": [
         "empty_reply_unmeasured",
+        "logprob_content_prefix_dropped",
         "utf8_logprob_bytes_broken"
       ],
       "probes": {
@@ -1698,24 +1746,32 @@
           "probe_id": "logprob_integrity",
           "tier": "A",
           "status": "WARN",
-          "summary": "0.00% own-mismatch (1969 tok); 1/6 UTF-8 byte bugs",
+          "summary": "0.00% own-mismatch (1969 tok); 1/8 logprob streams drop opening tokens",
           "metrics": {
             "n_tokens": 1969,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 1
+            "utf8_broken": 2,
+            "bytes_prefix_mismatch": 1
           },
           "flags": [
+            "logprob_content_prefix_dropped",
             "utf8_logprob_bytes_broken"
           ],
           "evidence": [
             {
+              "check": "logprob_bytes_vs_content",
+              "dropped_prefix_replies": 1,
+              "checked": 8
+            },
+            {
               "check": "utf8_bytes",
               "broken_replies": 1,
-              "checked": 6
+              "checked": 8
             }
           ]
         },
@@ -1771,7 +1827,8 @@
             "median_peer_lp_l1": 0.04084837195284591,
             "peer_z": 0.6744907594765952,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []
@@ -2005,15 +2062,17 @@
           "probe_id": "logprob_integrity",
           "tier": "A",
           "status": "WARN",
-          "summary": "0.00% own-mismatch (1957 tok); 1/7 UTF-8 byte bugs",
+          "summary": "0.00% own-mismatch (1957 tok); 1/8 UTF-8 byte bugs",
           "metrics": {
             "n_tokens": 1957,
+            "invalid_lps": 0,
             "own_mismatches": 0,
             "own_mismatch_pct": 0.0,
             "mean_own_regret": 0.0,
             "max_frozen_top1_streak": 0,
             "stale_mtp_suspected": false,
-            "utf8_broken": 1
+            "utf8_broken": 1,
+            "bytes_prefix_mismatch": 0
           },
           "flags": [
             "utf8_logprob_bytes_broken"
@@ -2022,7 +2081,7 @@
             {
               "check": "utf8_bytes",
               "broken_replies": 1,
-              "checked": 7
+              "checked": 8
             }
           ]
         },
@@ -2078,7 +2137,8 @@
             "median_peer_lp_l1": 0.027322889136471483,
             "peer_z": -0.7159978831366922,
             "consensus_outlier": false,
-            "anchor_agreement": null
+            "anchor_agreement": null,
+            "disclosed_4bit_adjusted": false
           },
           "flags": [],
           "evidence": []

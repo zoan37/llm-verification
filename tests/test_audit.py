@@ -340,14 +340,31 @@ def test_ledger_tail_spike_catches_sporadic_part_time_cheater():
 
 
 def test_context_truncation_and_sampler_skew_pass_exact_but_caught_statistically():
+    import hashlib
     from llmverify.attacks import ContextTruncation, SamplerSkew
 
-    model = ToyLM(weights_seed=1, machine=0, hw_noise=0.0)
+    class FullContextToyLM(ToyLM):
+        """ToyLM variant whose state depends on the full causal prefix (like real attention/RoPE),
+        so dropping prompt tokens genuinely alters next-token logits rather than leaving a 2-gram state unchanged."""
+        def _state(self, ctx):
+            h = hashlib.blake2b(",".join(str(x) for x in ctx).encode(), digest_size=8).digest()
+            return int.from_bytes(h, "big") % self.states
+
+    model = FullContextToyLM(weights_seed=1, machine=0, hw_noise=0.0)
     signer = Signer()
     prompts = [[(i * 13 + j * 7) % 60 + 2 for j in range(10)] for i in range(24)]
 
-    # 1. ContextTruncation (prefix / middle / sliding): passes exact receipt & prompt_hash, caught statistically!
+    # 0. Honest full-context provider MUST pass with ~0 regret & wgap (proves no false-positive floor artifact)
     spec_greedy = SamplingSpec(mode="greedy")
+    honest = VerifiableProvider(model, signer, INFO)
+    honest_led = Ledger("honest-full", tolerances={"regret": 0.01, "wgap": 0.05}, alpha=1e-3)
+    for p in prompts:
+        gen = honest.generate(p, spec_greedy, max_tokens=20)
+        honest_led.add(audit_trace(model, gen.trace, spec_greedy, gen.receipt.client_nonce, 0, len(gen.trace.tokens)))
+    vh = honest_led.verdict()
+    assert vh["status"] == "PASS", f"Honest full-context provider failed: {vh}"
+
+    # 1. ContextTruncation (prefix / middle / sliding): passes exact receipt & prompt_hash, caught statistically!
     for mode in ("prefix", "middle", "sliding"):
         attacker = ContextTruncation(model, signer, INFO, mode=mode, keep_fraction=0.3)
         ledger = Ledger(f"trunc-{mode}", tolerances={"regret": 0.01, "wgap": 0.05}, alpha=1e-3)

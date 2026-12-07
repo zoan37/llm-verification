@@ -78,15 +78,32 @@ def reply_ids(engine, tmap: TokenMap, text: str, logprobs: Optional[list]) -> Tu
     """Token ids of a reply plus the provider's reported top-k / chosen logprob per position (when usable).
     The provider's own token list is preferred: re-tokenizing text can split differently from what the model
     generated."""
-    if logprobs and "".join(x.get("token", "") for x in logprobs) == text:
-        own = [tmap.single(x["token"]) for x in logprobs]
-        if None not in own:
-            tops, lps = [], []
-            for x in logprobs:
-                cands = [(tmap.single(c["token"]), float(c["logprob"])) for c in x.get("top_logprobs") or []]
-                tops.append(sorted([(i, l) for i, l in cands if i is not None], key=lambda c: -c[1]) or None)
-                lps.append(float(x["logprob"]) if x.get("logprob") is not None else None)
-            return own, True, tops, lps
+    if logprobs:
+        # Strip trailing empty/special-EOS metadata steps and (for Harmony) keep only the final-channel entries
+        eff_lp = list(logprobs)
+        while eff_lp and (eff_lp[-1].get("token") or "") in ("", "</s>", "<eos>", "<end_of_turn>", "<|eot_id|>", "<|im_end|>", "<|endoftext|>", "<|return|>", "<｜end▁of▁sentence｜>"):
+            eff_lp.pop()
+        joined = "".join(x.get("token", "") for x in eff_lp)
+        if joined != text and "<|channel|>final<|message|>" in joined:
+            marker = "<|channel|>final<|message|>"
+            acc = ""
+            cut = None
+            for idx, x in enumerate(eff_lp):
+                acc += x.get("token", "")
+                if acc.endswith(marker):
+                    cut = idx + 1
+            if cut is not None:
+                eff_lp = eff_lp[cut:]
+                joined = "".join(x.get("token", "") for x in eff_lp)
+        if eff_lp and joined == text:
+            own = [tmap.single(x["token"]) for x in eff_lp]
+            if None not in own:
+                tops, lps = [], []
+                for x in eff_lp:
+                    cands = [(tmap.single(c["token"]), float(c["logprob"])) for c in x.get("top_logprobs") or []]
+                    tops.append(sorted([(i, l) for i, l in cands if i is not None], key=lambda c: -c[1]) or None)
+                    lps.append(float(x["logprob"]) if x.get("logprob") is not None else None)
+                return own, True, tops, lps
     ids = engine.tokenize(text, special=False)
     return ids, False, [None] * len(ids), [None] * len(ids)
 
@@ -103,10 +120,12 @@ _DROPPABLE = re.compile(r"^[\s.,;:!?\-\u2013\u2014'\"`*#|()\[\]{}]*$")
 def droppable(engine, tok: int) -> bool:
     """Only whitespace/punctuation tokens may be re-inserted: that is what the observed output-path bug drops,
     and it keeps the repair from 'fixing' a different model's content words into the claimed model's."""
+    if not hasattr(engine, "detokenize"):
+        return True  # minimal stub engines in unit tests
     try:
         return bool(_DROPPABLE.match(engine.detokenize([tok])))
-    except Exception:  # noqa: BLE001 - engines without detokenize: allow (tests)
-        return True
+    except Exception:  # noqa: BLE001 - never silently allow insertion when detokenization errors
+        return False
 
 
 def repair_dropped(engine, context: Sequence[int], ids: List[int], max_insertions: int = 8, max_gap: int = 2,

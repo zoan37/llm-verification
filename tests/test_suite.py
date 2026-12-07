@@ -398,7 +398,7 @@ def test_sprint3b_fairness_and_soundness_regressions():
     assert info["honest_baseline_regret"] == 0.015  # NOT 0.800!
     assert rec_refs["sporadic_swap"].status == "WARN"  # never PASS when mean >= warn_thr or max_reply spike
     assert rec_refs["tiny_sample_bad"].status == "WARN" and "low_sample_referee" in rec_refs["tiny_sample_bad"].flags
-    assert rec_refs["hidden_reasoner"].status == "SKIP" and "hidden_reasoning_unscorable" in rec_refs["hidden_reasoner"].flags
+    assert rec_refs["hidden_reasoner"].status == "WARN" and "hidden_reasoning_unscorable" in rec_refs["hidden_reasoner"].flags
 
     # 2. Active recalibration: truncated cold_context JSON stub -> WARN, blank json_object -> WARN, 0/2 positive tool -> FAIL
     act = {
@@ -434,3 +434,62 @@ def test_sprint3b_fairness_and_soundness_regressions():
     hub = render_live_hub_html([{"model": "org/m", "summary": {"total_endpoints": 5, "pass": 2, "warn": 1, "fail": 1, "unavailable": 1}, "endpoints": [], "incidents": []}])
     assert "Unavail / Incomp" in hub
     assert "\\u003c" not in hub or "</script>" not in hub.split("window.__LLMVERIFY_REPORTS__")[1].split("</script>")[0]
+
+
+def test_sprint4b_soundness_and_fairness_regressions():
+    from llmverify.consensus import analyze_provider_consensus
+    from llmverify.metrics import RefStep, SamplingSpec, score_token
+    from llmverify.stats import kolmogorov_sf
+    from llmverify.suite import (
+        ProbeOutcome,
+        _overall_endpoint_status,
+        _recalibrate_referee_outcomes,
+        probe_logprob_integrity,
+        update_timeseries,
+    )
+
+    # 1. Invalid numeric logprobs MUST FAIL probe_logprob_integrity (never PASS 0 tok!)
+    bad_recs = [{"mode": "greedy", "content": "hi", "logprobs": [{"token": "hi", "logprob": 0.5, "top_logprobs": [{"token": "hi", "logprob": 0.5}]}]}]
+    assert probe_logprob_integrity(bad_recs).status == "FAIL"
+
+    # 2. Advertised logprobs silently omitted across replies -> WARN
+    omitted_recs = [{"mode": "greedy", "prompt_idx": i, "content": "hello", "top_logprobs_requested": 20} for i in range(6)]
+    om_out = probe_logprob_integrity(omitted_recs, supported_parameters=["top_logprobs"])
+    assert om_out.status == "WARN" and "advertised_logprobs_missing" in om_out.flags
+
+    # 3. wgap / topk lower-bound math: identical provider returning top-5 gets 0.0 gap (not 0.41!)
+    ref_top = [(0, -0.5), (1, -1.2), (2, -2.0), (3, -3.0), (4, -4.0), (5, -5.5), (6, -7.0)]
+    rs = RefStep(lp=-0.5, top=ref_top)
+    sc = score_token(0, rs, SamplingSpec(mode="greedy"), "k", 0, reported_top=ref_top[:5], reported_lp=-0.5)
+    assert sc.wgap == 0.0 and sc.topk == 0.0
+
+    # 4. Per-root cluster_med prevents 1 bad provider with 5 aliases from setting cluster_med=0
+    raw = {}
+    for root in ("h1", "h2", "h3"):
+        raw[f"{root}__fp8"] = [{"mode": "greedy", "prompt_idx": i, "content": f"Honest text {i} " + "alpha " * 40} for i in range(6)]
+    for k in range(5):
+        raw[f"bad__alias{k}"] = [{"mode": "greedy", "prompt_idx": i, "content": f"Bogus text {i} " + "omega " * 40} for i in range(6)]
+    crep = analyze_provider_consensus(raw, model="org/test")
+    assert crep.endpoints["h1__fp8"].verdict == "CONSENSUS_CLEAN"
+    assert crep.endpoints["bad__alias0"].verdict == "CONSENSUS_OUTLIER"
+
+    # 5. Disclosed fp4 uses honest Q4 baseline when available (never unfairly warned against Q8 floor)
+    refs = {
+        "local__mbp-q8": ProbeOutcome("local_referee", "C", "PASS", "regret=0.011", metrics={"greedy_regret": 0.011, "greedy_regret_lo": 0.005, "scored_replies": 12, "scored_tokens": 1200}),
+        "local__spark-q4kxl": ProbeOutcome("local_referee", "C", "PASS", "regret=0.035", metrics={"greedy_regret": 0.035, "greedy_regret_lo": 0.020, "scored_replies": 12, "scored_tokens": 1200}),
+        "chutes__fp4": ProbeOutcome("local_referee", "C", "WARN", "regret=0.055", metrics={"greedy_regret": 0.055, "greedy_regret_lo": 0.035, "scored_replies": 12, "scored_tokens": 1200}),
+        "undisclosed": ProbeOutcome("local_referee", "C", "WARN", "regret=0.055", metrics={"greedy_regret": 0.055, "greedy_regret_lo": 0.035, "scored_replies": 12, "scored_tokens": 1200}),
+    }
+    rr, _ = _recalibrate_referee_outcomes(refs, {}, endpoints_meta={"chutes__fp4": {"quantization": "fp4"}, "undisclosed": {"quantization": "unknown"}})
+    assert rr["chutes__fp4"].status == "PASS"
+    assert rr["undisclosed"].status == "WARN"
+
+    # 6. Probe-level INCOMPLETE propagates to overall INCOMPLETE; re-grading same captured_at emits 0 drift events
+    ov, _, _, _ = _overall_endpoint_status({"local_referee": ProbeOutcome("local_referee", "C", "INCOMPLETE", "low sample"), "latency_reliability": ProbeOutcome("latency_reliability", "A", "PASS", "ok")})
+    assert ov == "INCOMPLETE"
+    assert kolmogorov_sf(0.0001, 100) == 1.0
+    rep_a = {"model": "org/m", "generated_at": "2026-12-07T02:00:00Z", "captured_at": "2026-12-07T02:00:00Z", "grader_version": "v1", "summary": {"total_endpoints": 1, "pass": 0, "warn": 1, "fail": 0}, "endpoints": [{"tag": "p__fp8", "overall_status": "WARN", "flags": ["f1"], "probes": {}}]}
+    rep_b = {"model": "org/m", "generated_at": "2026-12-07T16:00:00Z", "captured_at": "2026-12-07T02:00:00Z", "grader_version": "v2", "summary": {"total_endpoints": 1, "pass": 0, "warn": 0, "fail": 1}, "endpoints": [{"tag": "p__fp8", "overall_status": "FAIL", "flags": ["f1"], "probes": {}}]}
+    ts1 = update_timeseries([rep_a])
+    ts2 = update_timeseries([rep_b], existing=ts1)
+    assert ts2["events"] == [] and len(ts2["models"]["org/m"]["p__fp8"]) == 1

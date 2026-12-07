@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-11-29T14:38:05.693666+00:00",
+  "generated_utc": "2026-12-07T16:22:38.474774+00:00",
   "total_endpoints": 100,
   "total_models": 4,
-  "clean_zero_bad": 53,
-  "with_critical_bugs": 47,
+  "clean_zero_bad": 61,
+  "with_critical_bugs": 39,
   "endpoints": [
     {
       "model": "deepseek/deepseek-v4.1-flash",
@@ -29,7 +29,7 @@
           "label": "UTF-8 LP bytes: BYTES_VS_CONTENT_MISMATCH"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -47,46 +47,9 @@
         "consensus_l1": 0.60788,
         "consensus_ratio_x": 1.12
       },
-      "bad_count": 3,
-      "warn_count": 2,
+      "bad_count": 2,
+      "warn_count": 3,
       "pass_pct": 76.2
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "mancer/fp8",
-      "provider": "Mancer 2",
-      "quant": "fp8",
-      "checks_run": 16,
-      "checks_passed": 12,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "roles",
-          "label": "Prefill leaks raw <\uff5cBOS\uff5c> token"
-        },
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        },
-        {
-          "severity": "warn",
-          "cat": "tools",
-          "label": "tools+json_schema FSM hijacks tool"
-        },
-        {
-          "severity": "bad",
-          "cat": "logprobs",
-          "label": "Advertises logprobs but returns null"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 3,
-      "warn_count": 1,
-      "pass_pct": 75.0
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
@@ -136,6 +99,43 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "mancer/fp8",
+      "provider": "Mancer 2",
+      "quant": "fp8",
+      "checks_run": 16,
+      "checks_passed": 12,
+      "issues": [
+        {
+          "severity": "bad",
+          "cat": "roles",
+          "label": "Prefill leaks raw <\uff5cBOS\uff5c> token"
+        },
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        },
+        {
+          "severity": "warn",
+          "cat": "tools",
+          "label": "tools+json_schema FSM hijacks tool"
+        },
+        {
+          "severity": "bad",
+          "cat": "logprobs",
+          "label": "Advertises logprobs but returns null"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 2,
+      "warn_count": 2,
+      "pass_pct": 75.0
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
       "tag": "coreweave/fp8",
       "provider": "CoreWeave",
       "quant": "fp8",
@@ -180,7 +180,7 @@
           "label": "Prefill leaks raw <\uff5cBOS\uff5c> token"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -194,8 +194,8 @@
       "metrics": {
         "greedy_det": false
       },
-      "bad_count": 2,
-      "warn_count": 1,
+      "bad_count": 1,
+      "warn_count": 2,
       "pass_pct": 82.4
     },
     {
@@ -212,7 +212,7 @@
           "label": "Prefill leaks raw <\uff5cBOS\uff5c> token"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -226,8 +226,8 @@
       "metrics": {
         "greedy_det": false
       },
-      "bad_count": 2,
-      "warn_count": 1,
+      "bad_count": 1,
+      "warn_count": 2,
       "pass_pct": 82.4
     },
     {
@@ -244,7 +244,7 @@
           "label": "Prefill leaks raw <\uff5cBOS\uff5c> token"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -258,8 +258,8 @@
       "metrics": {
         "greedy_det": false
       },
-      "bad_count": 2,
-      "warn_count": 1,
+      "bad_count": 1,
+      "warn_count": 2,
       "pass_pct": 82.4
     },
     {
@@ -276,7 +276,7 @@
           "label": "Temp-scaled LP (2.0\u00d7 at T=0.5)"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -295,8 +295,8 @@
         "consensus_l1": 0.50313,
         "consensus_ratio_x": 0.93
       },
-      "bad_count": 2,
-      "warn_count": 1,
+      "bad_count": 1,
+      "warn_count": 2,
       "pass_pct": 85.7
     },
     {
@@ -313,7 +313,7 @@
           "label": "Prefill leaks raw <\uff5cBOS\uff5c> token"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -329,73 +329,9 @@
       "metrics": {
         "greedy_det": true
       },
-      "bad_count": 2,
-      "warn_count": 1,
+      "bad_count": 1,
+      "warn_count": 2,
       "pass_pct": 81.2
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "baseten",
-      "provider": "BaseTen",
-      "quant": "unknown",
-      "checks_run": 17,
-      "checks_passed": 14,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        },
-        {
-          "severity": "warn",
-          "cat": "controls",
-          "label": "max_tokens=1 rejected (min 2 MTP)"
-        },
-        {
-          "severity": "warn",
-          "cat": "tools",
-          "label": "tools+json_schema FSM hijacks tool"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 2,
-      "pass_pct": 82.4
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "baseten/us",
-      "provider": "BaseTen",
-      "quant": "unknown",
-      "checks_run": 18,
-      "checks_passed": 15,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        },
-        {
-          "severity": "warn",
-          "cat": "controls",
-          "label": "max_tokens=1 rejected (min 2 MTP)"
-        },
-        {
-          "severity": "warn",
-          "cat": "tools",
-          "label": "tools+json_schema FSM hijacks tool"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 2,
-      "pass_pct": 83.3
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
@@ -458,106 +394,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "siliconflow/fp8",
-      "provider": "SiliconFlow",
-      "quant": "fp8",
-      "checks_run": 13,
-      "checks_passed": 11,
-      "issues": [
-        {
-          "severity": "warn",
-          "cat": "controls",
-          "label": "Ignored stop=['Observation:']"
-        },
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 1,
-      "pass_pct": 84.6
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "venice/fp8",
-      "provider": "Venice",
-      "quant": "fp8",
-      "checks_run": 16,
-      "checks_passed": 14,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        },
-        {
-          "severity": "warn",
-          "cat": "tools",
-          "label": "tools+json_schema FSM hijacks tool"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 1,
-      "pass_pct": 87.5
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "alibaba",
-      "provider": "Alibaba",
-      "quant": "unknown",
-      "checks_run": 14,
-      "checks_passed": 13,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 0,
-      "pass_pct": 92.9
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
-      "tag": "open-inference/fp4",
-      "provider": "OpenInference",
-      "quant": "fp4",
-      "checks_run": 17,
-      "checks_passed": 16,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        }
-      ],
-      "highlights": [
-        "Tools+JSON OK"
-      ],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 0,
-      "pass_pct": 94.1
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash",
       "tag": "cloudflare",
       "provider": "Cloudflare",
       "quant": "unknown",
@@ -596,6 +432,70 @@
       "bad_count": 0,
       "warn_count": 4,
       "pass_pct": 86.4
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten",
+      "provider": "BaseTen",
+      "quant": "unknown",
+      "checks_run": 17,
+      "checks_passed": 14,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        },
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "max_tokens=1 rejected (min 2 MTP)"
+        },
+        {
+          "severity": "warn",
+          "cat": "tools",
+          "label": "tools+json_schema FSM hijacks tool"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 3,
+      "pass_pct": 82.4
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "baseten/us",
+      "provider": "BaseTen",
+      "quant": "unknown",
+      "checks_run": 18,
+      "checks_passed": 15,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        },
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "max_tokens=1 rejected (min 2 MTP)"
+        },
+        {
+          "severity": "warn",
+          "cat": "tools",
+          "label": "tools+json_schema FSM hijacks tool"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 3,
+      "pass_pct": 83.3
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
@@ -821,6 +721,82 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "siliconflow/fp8",
+      "provider": "SiliconFlow",
+      "quant": "fp8",
+      "checks_run": 13,
+      "checks_passed": 11,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "Ignored stop=['Observation:']"
+        },
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 2,
+      "pass_pct": 84.6
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "venice/fp8",
+      "provider": "Venice",
+      "quant": "fp8",
+      "checks_run": 16,
+      "checks_passed": 14,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        },
+        {
+          "severity": "warn",
+          "cat": "tools",
+          "label": "tools+json_schema FSM hijacks tool"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 2,
+      "pass_pct": 87.5
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "alibaba",
+      "provider": "Alibaba",
+      "quant": "unknown",
+      "checks_run": 14,
+      "checks_passed": 13,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 1,
+      "pass_pct": 92.9
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
       "tag": "baidu/fp8",
       "provider": "Baidu",
       "quant": "fp8",
@@ -986,6 +962,30 @@
       "bad_count": 0,
       "warn_count": 1,
       "pass_pct": 94.7
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tag": "open-inference/fp4",
+      "provider": "OpenInference",
+      "quant": "fp4",
+      "checks_run": 17,
+      "checks_passed": 16,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        }
+      ],
+      "highlights": [
+        "Tools+JSON OK"
+      ],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 1,
+      "pass_pct": 94.1
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
@@ -1660,41 +1660,6 @@
     },
     {
       "model": "openai/gpt-oss-120b",
-      "tag": "deepinfra/bf16",
-      "provider": "DeepInfra",
-      "quant": "bf16",
-      "checks_run": 17,
-      "checks_passed": 14,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "Ignored 4th stop string"
-        },
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "logit_bias silently ignored"
-        },
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        }
-      ],
-      "highlights": [
-        "Tools+JSON OK",
-        "3/3 Greedy Det"
-      ],
-      "metrics": {
-        "greedy_det": true
-      },
-      "bad_count": 3,
-      "warn_count": 0,
-      "pass_pct": 82.4
-    },
-    {
-      "model": "openai/gpt-oss-120b",
       "tag": "cerebras/fp16",
       "provider": "Cerebras",
       "quant": "fp16",
@@ -1732,6 +1697,41 @@
       "bad_count": 2,
       "warn_count": 2,
       "pass_pct": 73.7
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "tag": "deepinfra/bf16",
+      "provider": "DeepInfra",
+      "quant": "bf16",
+      "checks_run": 17,
+      "checks_passed": 14,
+      "issues": [
+        {
+          "severity": "bad",
+          "cat": "controls",
+          "label": "Ignored 4th stop string"
+        },
+        {
+          "severity": "bad",
+          "cat": "controls",
+          "label": "logit_bias silently ignored"
+        },
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        }
+      ],
+      "highlights": [
+        "Tools+JSON OK",
+        "3/3 Greedy Det"
+      ],
+      "metrics": {
+        "greedy_det": true
+      },
+      "bad_count": 2,
+      "warn_count": 1,
+      "pass_pct": 82.4
     },
     {
       "model": "openai/gpt-oss-120b",
@@ -2238,7 +2238,7 @@
           "label": "UTF-8 LP bytes: BYTES_VS_CONTENT_MISMATCH"
         },
         {
-          "severity": "bad",
+          "severity": "warn",
           "cat": "controls",
           "label": "frequency_penalty=2.0 dropped"
         },
@@ -2262,42 +2262,9 @@
         "consensus_l1": 0.61094,
         "consensus_ratio_x": 3.46
       },
-      "bad_count": 3,
-      "warn_count": 3,
-      "pass_pct": 78.3
-    },
-    {
-      "model": "qwen/qwen3.8-27b",
-      "tag": "primeintellect/fp8",
-      "provider": "PrimeIntellect",
-      "quant": "fp8",
-      "checks_run": 25,
-      "checks_passed": 23,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "logit_bias silently ignored"
-        },
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        }
-      ],
-      "highlights": [
-        "Tools+JSON OK",
-        "K=20 LP",
-        "3/3 Greedy Det"
-      ],
-      "metrics": {
-        "greedy_det": true,
-        "consensus_l1": 0.16102,
-        "consensus_ratio_x": 0.91
-      },
       "bad_count": 2,
-      "warn_count": 0,
-      "pass_pct": 92.0
+      "warn_count": 4,
+      "pass_pct": 78.3
     },
     {
       "model": "qwen/qwen3.8-27b",
@@ -2487,33 +2454,6 @@
     },
     {
       "model": "qwen/qwen3.8-27b",
-      "tag": "chutes/fp8",
-      "provider": "Chutes",
-      "quant": "fp8",
-      "checks_run": 19,
-      "checks_passed": 17,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        },
-        {
-          "severity": "warn",
-          "cat": "tools",
-          "label": "tools+json_schema FSM hijacks tool"
-        }
-      ],
-      "highlights": [],
-      "metrics": {
-        "greedy_det": false
-      },
-      "bad_count": 1,
-      "warn_count": 1,
-      "pass_pct": 89.5
-    },
-    {
-      "model": "qwen/qwen3.8-27b",
       "tag": "deepinfra/fp8",
       "provider": "DeepInfra",
       "quant": "fp8",
@@ -2538,35 +2478,6 @@
       "bad_count": 1,
       "warn_count": 1,
       "pass_pct": 90.0
-    },
-    {
-      "model": "qwen/qwen3.8-27b",
-      "tag": "modelrun/fp4",
-      "provider": "ModelRun",
-      "quant": "fp4",
-      "checks_run": 17,
-      "checks_passed": 15,
-      "issues": [
-        {
-          "severity": "bad",
-          "cat": "controls",
-          "label": "frequency_penalty=2.0 dropped"
-        },
-        {
-          "severity": "warn",
-          "cat": "tools",
-          "label": "tools+json_schema FSM hijacks tool"
-        }
-      ],
-      "highlights": [
-        "3/3 Greedy Det"
-      ],
-      "metrics": {
-        "greedy_det": true
-      },
-      "bad_count": 1,
-      "warn_count": 1,
-      "pass_pct": 88.2
     },
     {
       "model": "qwen/qwen3.8-27b",
@@ -2595,6 +2506,39 @@
         "greedy_det": true,
         "consensus_l1": 0.64606,
         "consensus_ratio_x": 3.66
+      },
+      "bad_count": 1,
+      "warn_count": 1,
+      "pass_pct": 92.0
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "primeintellect/fp8",
+      "provider": "PrimeIntellect",
+      "quant": "fp8",
+      "checks_run": 25,
+      "checks_passed": 23,
+      "issues": [
+        {
+          "severity": "bad",
+          "cat": "controls",
+          "label": "logit_bias silently ignored"
+        },
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        }
+      ],
+      "highlights": [
+        "Tools+JSON OK",
+        "K=20 LP",
+        "3/3 Greedy Det"
+      ],
+      "metrics": {
+        "greedy_det": true,
+        "consensus_l1": 0.16102,
+        "consensus_ratio_x": 0.91
       },
       "bad_count": 1,
       "warn_count": 1,
@@ -2699,6 +2643,62 @@
       "bad_count": 0,
       "warn_count": 3,
       "pass_pct": 87.5
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "chutes/fp8",
+      "provider": "Chutes",
+      "quant": "fp8",
+      "checks_run": 19,
+      "checks_passed": 17,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        },
+        {
+          "severity": "warn",
+          "cat": "tools",
+          "label": "tools+json_schema FSM hijacks tool"
+        }
+      ],
+      "highlights": [],
+      "metrics": {
+        "greedy_det": false
+      },
+      "bad_count": 0,
+      "warn_count": 2,
+      "pass_pct": 89.5
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "tag": "modelrun/fp4",
+      "provider": "ModelRun",
+      "quant": "fp4",
+      "checks_run": 17,
+      "checks_passed": 15,
+      "issues": [
+        {
+          "severity": "warn",
+          "cat": "controls",
+          "label": "frequency_penalty=2.0 dropped"
+        },
+        {
+          "severity": "warn",
+          "cat": "tools",
+          "label": "tools+json_schema FSM hijacks tool"
+        }
+      ],
+      "highlights": [
+        "3/3 Greedy Det"
+      ],
+      "metrics": {
+        "greedy_det": true
+      },
+      "bad_count": 0,
+      "warn_count": 2,
+      "pass_pct": 88.2
     },
     {
       "model": "qwen/qwen3.8-27b",

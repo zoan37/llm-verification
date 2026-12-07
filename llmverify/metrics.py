@@ -116,10 +116,15 @@ def score_token(token: int, ref: RefStep, spec: SamplingSpec, key: str, step: in
             s.drift = abs(float(reported_lp) - ref.lp)
         top5 = ref.top[:5]
         if topk_floor is not None:
-            s.topk = sum(abs(max(q.get(i, floor), topk_floor) - max(lp, topk_floor)) for i, lp in top5) / len(top5)
+            def _tok_gap(i: int, lp: float) -> float:
+                lp_c = max(lp, topk_floor)
+                if i in q:
+                    return abs(max(q[i], topk_floor) - lp_c)
+                return max(0.0, lp_c - max(floor, topk_floor))
+            s.topk = sum(_tok_gap(i, lp) for i, lp in top5) / len(top5)
         else:
-            s.topk = sum(abs(q.get(i, floor) - lp) for i, lp in top5) / len(top5)
-        s.wgap = sum(math.exp(lp) * abs(q.get(i, floor) - lp) for i, lp in ref.top)
+            s.topk = sum((abs(q[i] - lp) if i in q else max(0.0, lp - floor)) for i, lp in top5) / len(top5)
+        s.wgap = sum(math.exp(lp) * (abs(q[i] - lp) if i in q else max(0.0, lp - floor)) for i, lp in ref.top)
     return s
 
 

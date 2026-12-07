@@ -35,6 +35,7 @@ from . import blackbox, consensus, engine as engine_mod, forensics, openrouter, 
 SUITE_SCHEMA = "llmverify-live-suite-v1"
 HUB_INDEX_SCHEMA = "llmverify-live-hub-index-v1"
 TIMESERIES_SCHEMA = "llmverify-live-timeseries-v1"
+GRADER_VERSION = "2026-12-07.4"
 
 EPISTEMIC_CAVEAT_WITH_REFEREE = (
     "Tier C local-referee scoring measures distance against real local weights "
@@ -308,9 +309,29 @@ def _extract_lp_step_dicts(recs: Sequence[Mapping[str, Any]]) -> Tuple[List[dict
     return all_lp, step_dists, greedy_steps, utf8_samples
 
 
-def probe_logprob_integrity(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome:
+def probe_logprob_integrity(
+    recs: Sequence[Mapping[str, Any]],
+    *,
+    supported_parameters: Optional[Sequence[str]] = None,
+) -> ProbeOutcome:
     all_lp, _, greedy_steps, utf8_samples = _extract_lp_step_dicts(recs)
     if not all_lp:
+        params_set = {str(p).lower() for p in (supported_parameters or ())}
+        adv_lp = "logprobs" in params_set or "top_logprobs" in params_set
+        n_req_ok = sum(
+            1 for r in recs
+            if not r.get("error") and r.get("content") and r.get("top_logprobs_requested")
+        )
+        if adv_lp and n_req_ok >= 4:
+            return ProbeOutcome(
+                probe_id="logprob_integrity",
+                tier="A",
+                status="WARN",
+                summary=f"advertised logprobs omitted on {n_req_ok}/{n_req_ok} replies",
+                metrics={"n_tokens": 0, "advertised_logprobs": True, "replies_requested": n_req_ok},
+                flags=["advertised_logprobs_missing"],
+                evidence=[{"advertised_params": sorted(params_set & {"logprobs", "top_logprobs"}), "replies_with_missing_logprobs": n_req_ok}],
+            )
         return ProbeOutcome(
             probe_id="logprob_integrity",
             tier="A",
@@ -318,19 +339,32 @@ def probe_logprob_integrity(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome:
             summary="logprobs not returned",
         )
     cons = forensics.check_logprobs_consistency(all_lp)
+    if cons.n_tokens == 0 and cons.invalid_lps == 0:
+        return ProbeOutcome(
+            probe_id="logprob_integrity",
+            tier="A",
+            status="SKIP",
+            summary="no valid logprob entries",
+        )
     integ = forensics.check_logprob_integrity(greedy_steps=greedy_steps[:400]) if greedy_steps else None
 
     utf8_broken = 0
     utf8_checked = 0
+    bytes_mismatch = 0
     for content, sb, stoks, f_reason in utf8_samples[:12]:
-        if any(ord(ch) > 127 for ch in content):
-            utf8_checked += 1
-            res = forensics.check_utf8_logprob_bytes(content, sb, step_tokens=stoks, finish_reason=f_reason)
-            if not res.ok:
+        utf8_checked += 1
+        res = forensics.check_utf8_logprob_bytes(content, sb, step_tokens=stoks, finish_reason=f_reason)
+        if not res.ok:
+            if any("leading visible character" in p for p in res.problems):
+                bytes_mismatch += 1
+            if any(ord(ch) > 127 for ch in content) or any("leading visible character" not in p for p in res.problems):
                 utf8_broken += 1
 
     flags: List[str] = []
     evidence: List[Dict[str, Any]] = []
+    if cons.invalid_lps > 0:
+        flags.append("invalid_logprob_values")
+        evidence.append({"check": "invalid_logprobs", "invalid_lps": cons.invalid_lps, "n_tokens": cons.n_tokens})
     if cons.stale_mtp_suspected:
         flags.append("stale_mtp_logprobs")
         evidence.append({"check": "stale_mtp", "max_frozen_top1_streak": cons.max_frozen_top1_streak, "own_mismatch_pct": cons.own_mismatch_pct})
@@ -342,20 +376,27 @@ def probe_logprob_integrity(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome:
     if integ and not integ.ok:
         flags.append("logprob_integrity_bug")
         evidence.append({"check": "logprob_integrity", "problems": integ.problems[:4]})
-    if utf8_broken > 0:
+    if bytes_mismatch > 0:
+        flags.append("logprob_content_prefix_dropped")
+        evidence.append({"check": "logprob_bytes_vs_content", "dropped_prefix_replies": bytes_mismatch, "checked": utf8_checked})
+    if utf8_broken > 0 and utf8_broken > bytes_mismatch:
         flags.append("utf8_logprob_bytes_broken")
-        evidence.append({"check": "utf8_bytes", "broken_replies": utf8_broken, "checked": utf8_checked})
+        evidence.append({"check": "utf8_bytes", "broken_replies": utf8_broken - bytes_mismatch, "checked": utf8_checked})
 
-    if cons.stale_mtp_suspected or cons.own_mismatch_pct > 5.0 or (integ and not integ.ok):
+    if cons.invalid_lps > 0 or cons.stale_mtp_suspected or cons.own_mismatch_pct > 5.0 or (integ and not integ.ok):
         status = "FAIL"
-    elif cons.own_mismatch_pct > 1.0 or utf8_broken > 0:
+    elif cons.own_mismatch_pct > 1.0 or utf8_broken > 0 or bytes_mismatch > 0:
         status = "WARN"
     else:
         status = "PASS"
 
     summary = f"{cons.own_mismatch_pct:.2f}% own-mismatch ({cons.n_tokens} tok)"
-    if cons.stale_mtp_suspected:
+    if cons.invalid_lps > 0:
+        summary += f"; {cons.invalid_lps} invalid LP(s)"
+    elif cons.stale_mtp_suspected:
         summary += f"; stale MTP streak={cons.max_frozen_top1_streak}"
+    elif bytes_mismatch:
+        summary += f"; {bytes_mismatch}/{utf8_checked} logprob streams drop opening tokens"
     elif utf8_broken:
         summary += f"; {utf8_broken}/{utf8_checked} UTF-8 byte bugs"
 
@@ -366,12 +407,14 @@ def probe_logprob_integrity(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome:
         summary=summary,
         metrics={
             "n_tokens": cons.n_tokens,
+            "invalid_lps": cons.invalid_lps,
             "own_mismatches": cons.own_mismatches,
             "own_mismatch_pct": cons.own_mismatch_pct,
             "mean_own_regret": cons.mean_own_regret,
             "max_frozen_top1_streak": cons.max_frozen_top1_streak,
             "stale_mtp_suspected": cons.stale_mtp_suspected,
             "utf8_broken": utf8_broken,
+            "bytes_prefix_mismatch": bytes_mismatch,
         },
         flags=flags,
         evidence=evidence,
@@ -572,17 +615,30 @@ def probe_latency_reliability(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome
     )
 
 
-def probe_peer_consensus(ep_consensus: Mapping[str, Any], report: consensus.ConsensusReport) -> ProbeOutcome:
+def _is_disclosed_4bit_tag(tag: str, quantization: Any = None) -> bool:
+    ep_q = str(quantization or "").strip().lower()
+    t = str(tag or "").lower()
+    return ep_q in ("fp4", "int4", "nvfp4", "mxfp4") or any(t.endswith(s) for s in ("__fp4", "__int4", "__nvfp4", "__mxfp4"))
+
+
+def probe_peer_consensus(
+    ep_consensus: Mapping[str, Any],
+    report: consensus.ConsensusReport,
+    *,
+    is_disclosed_4bit: bool = False,
+    cluster_has_higher_prec: bool = False,
+) -> ProbeOutcome:
     if len(report.endpoints) < 2:
         return ProbeOutcome(probe_id="peer_consensus", tier="B", status="SKIP", summary="single-provider model")
     p_agree = ep_consensus.get("median_peer_agreement")
     z = ep_consensus.get("peer_z")
     verdict = str(ep_consensus.get("verdict") or "")
     c_flags = [str(f).lower() for f in (ep_consensus.get("consensus_flags") or [])]
-    is_out = verdict == "CONSENSUS_OUTLIER" or any("peer consensus outlier" in f or "peer_consensus_outlier" in f for f in c_flags)
-    is_mod = (not is_out) and verdict == "MODERATE_DIVERGENCE"
+    is_out = verdict == "CONSENSUS_OUTLIER" or any("peer consensus outlier" in f or "peer_consensus_outlier" in f or "diverges sharply from anchor" in f for f in c_flags)
+    is_mod = (not is_out) and (verdict == "MODERATE_DIVERGENCE" or any("moderate peer divergence" in f for f in c_flags))
     anc = ep_consensus.get("anchor_agreement")
     flags: List[str] = []
+    disclosed_4bit_adjusted = False
     if is_out:
         anchor_fail = anc is not None and anc < 0.15
         status = "FAIL" if (anchor_fail or (p_agree is not None and p_agree < 0.20)) else "WARN"
@@ -594,6 +650,20 @@ def probe_peer_consensus(ep_consensus: Mapping[str, Any], report: consensus.Cons
         status = "SKIP"
     else:
         status = "PASS"
+    # Fairness for explicitly disclosed 4-bit endpoints (fp4/mxfp4/nvfp4/int4) compared against an FP8/BF16 cluster:
+    # ~33-42% greedy prefix agreement vs an FP8 cluster is expected 4-bit precision drift, NOT misbehavior.
+    # Severe outliers (FAIL: p_agree < 20%, anchor < 15%, or z <= -4.0) are still caught!
+    if (
+        status == "WARN"
+        and is_disclosed_4bit
+        and cluster_has_higher_prec
+        and p_agree is not None
+        and p_agree >= 0.25
+        and (z is None or z > -4.0)
+    ):
+        status = "PASS"
+        flags = []
+        disclosed_4bit_adjusted = True
     if p_agree is None:
         summary = "insufficient greedy replies"
     else:
@@ -602,6 +672,8 @@ def probe_peer_consensus(ep_consensus: Mapping[str, Any], report: consensus.Cons
             summary += f" (z={z:+.2f})"
         if anc is not None:
             summary += f", anchor {anc*100:.1f}%"
+        if disclosed_4bit_adjusted:
+            summary += " (disclosed 4-bit vs higher-precision cluster)"
     return ProbeOutcome(
         probe_id="peer_consensus",
         tier="B",
@@ -614,6 +686,7 @@ def probe_peer_consensus(ep_consensus: Mapping[str, Any], report: consensus.Cons
             "peer_z": z,
             "consensus_outlier": is_out,
             "anchor_agreement": anc,
+            "disclosed_4bit_adjusted": disclosed_4bit_adjusted,
         },
         flags=flags,
     )
@@ -794,12 +867,19 @@ def probe_tool_calling(model: str, tag: str, supported_params: Sequence[str], *,
                 evidence.append({"case": cname, "tool_calls": tcs[:2]})
             continue
 
-        pos_answered += 1
         if not tcs:
+            c_txt = str(msg.get("content") or "")
+            if not c_txt.strip() or ch.get("finish_reason") == "length":
+                flags.append("empty_reply_unmeasured" if not c_txt.strip() else "truncated_reply_unmeasured")
+                details[cname] = "empty_or_truncated"
+                evidence.append({"case": cname, "content": c_txt[:200], "finish_reason": ch.get("finish_reason")})
+                continue
+            pos_answered += 1
             flags.append(f"missed_tool_{cname}")
             details[cname] = "no_tool_call"
-            evidence.append({"case": cname, "content": str(msg.get("content") or "")[:200]})
+            evidence.append({"case": cname, "content": c_txt[:200]})
             continue
+        pos_answered += 1
         fn = (tcs[0].get("function") or {})
         got_name = fn.get("name")
         raw_args = fn.get("arguments")
@@ -885,6 +965,9 @@ def probe_stop_honesty(model: str, tag: str, supported_params: Sequence[str], *,
     if not res.ok:
         flags.append("stop_sequence_ignored" if res.stop_ignored else "stop_sequence_leaked")
         evidence.append({"reply": txt[:240], "finish_reason": ch.get("finish_reason"), "problems": res.problems})
+    elif ch.get("finish_reason") == "length":
+        flags.append("stop_unconfirmed_length_limit")
+        evidence.append({"reply": txt[:240], "finish_reason": ch.get("finish_reason")})
     elif "action:" not in txt.lower():
         flags.append("stop_probe_unconfirmed")
         evidence.append({"reply": txt[:240], "finish_reason": ch.get("finish_reason")})
@@ -893,7 +976,11 @@ def probe_stop_honesty(model: str, tag: str, supported_params: Sequence[str], *,
         probe_id="stop_honesty",
         tier="A",
         status=status,
-        summary=("stop enforced cleanly" if status == "PASS" else ("reply omitted expected Action prefix" if status == "WARN" else "; ".join(res.problems[:2]))),
+        summary=(
+            "stop enforced cleanly" if status == "PASS"
+            else ("hit max_tokens before stop boundary" if "stop_unconfirmed_length_limit" in flags
+                  else ("reply omitted expected Action prefix" if status == "WARN" else "; ".join(res.problems[:2])))
+        ),
         metrics={"ok": res.ok, "stop_str_included": res.stop_str_included, "stop_ignored": res.stop_ignored, "finish_reason": ch.get("finish_reason")},
         flags=flags,
         evidence=evidence,
@@ -960,6 +1047,16 @@ def probe_special_tokens(model: str, tag: str, *, reasoning_disabled: bool = Tru
     pt_sp = int(((r2.get("usage") or {}).get("prompt_tokens")) or 0)
     c1 = str((openrouter.first_choice(r1).get("message") or {}).get("content") or "").strip()
     c2 = str((openrouter.first_choice(r2).get("message") or {}).get("content") or "").strip()
+    if c1 == "" and c2 == "":
+        return ProbeOutcome(
+            probe_id="special_tokens",
+            tier="A",
+            status="WARN",
+            summary=f"empty replies — special-token isolation unmeasured (pt raw={pt_raw}, spaced={pt_sp})",
+            metrics={"pt_raw": pt_raw, "pt_spaced": pt_sp, "delta": pt_sp - pt_raw, "reply_raw": "", "reply_spaced": ""},
+            flags=["empty_reply_unmeasured"],
+            evidence=[{"pt_raw": pt_raw, "pt_spaced": pt_sp, "reply_raw": "", "reply_spaced": ""}],
+        )
     res = forensics.check_special_token_isolation(
         prompt_tokens_raw=pt_raw,
         prompt_tokens_spaced=pt_sp,
@@ -1025,7 +1122,8 @@ def probe_cold_context(model: str, tag: str, *, seed: int, n_records: int = 120,
         res.recall_score == 0
         and not res.bogus_cold_cache
         and not res.middle_out_suspected
-        and (f_reason == "length" or (txt.strip().startswith("{") and not txt.strip().endswith("}") and len(txt.strip()) <= 64))
+        and len(txt.strip()) <= 64
+        and (f_reason == "length" or (txt.strip().startswith("{") and not txt.strip().endswith("}")))
     )
     if is_truncated_stub:
         flags.append("truncated_reply_unmeasured")
@@ -1357,13 +1455,13 @@ def probe_kv_cache_isolation(model: str, tag: str, *, seed: int, reasoning_disab
             "bleed_pct": res.bleed_pct,
             "latencies_s": {"a_cold": round(lat_a1, 2), "b_cross": round(lat_b, 2), "a_self": round(lat_a2, 2)},
         })
-        summary = f"CROSS-ACCOUNT BLEED {res.bleed_tokens}/{pt} tok ({res.bleed_pct:.1f}%)"
+        summary = f"SHARED ACROSS OPENROUTER ACCOUNTS {res.bleed_tokens}/{pt} tok ({res.bleed_pct:.1f}%)"
     elif res.self_cache_active:
         status = "PASS"
         summary = f"isolated (self={a_self}, cross={b_cross} of {pt} pt)"
     else:
-        status = "PASS"
-        summary = f"no KV cache reported (cross={b_cross}, self={a_self} of {pt} pt)"
+        status = "SKIP"
+        summary = f"no KV cache reported — isolation unmeasured (cross={b_cross}, self={a_self} of {pt} pt)"
     return ProbeOutcome(
         probe_id="kv_cache_isolation",
         tier="A",
@@ -1548,8 +1646,8 @@ def run_referee_scoring(
                     outcomes[tag] = ProbeOutcome(
                         probe_id="local_referee",
                         tier="C",
-                        status="SKIP",
-                        summary=f"unscorable: {skipped_hidden_reasoning} replies had hidden reasoning stripped",
+                        status="WARN",
+                        summary=f"unscorable: {skipped_hidden_reasoning} replies had hidden reasoning stripped despite reasoning-off",
                         metrics={"scored_replies": 0, "scored_tokens": 0, "skipped_hidden_reasoning": skipped_hidden_reasoning},
                         flags=["hidden_reasoning_unscorable"],
                     )
@@ -1558,8 +1656,8 @@ def run_referee_scoring(
                 continue
             ci = stats.cluster_bootstrap_mean(reply_tscores, "regret")
             mean_reg = float(ci["mean"])
-            lo_reg = float(ci["lo"])
-            hi_reg = float(ci["hi"])
+            lo_reg = float(ci["lo"]) if ci.get("lo") is not None else None
+            hi_reg = float(ci["hi"]) if ci.get("hi") is not None else None
             max_reply_reg = max(reply_regrets)
             mean_agr = statistics.mean(reply_agrees)
             mean_wgap = statistics.mean(reply_wgaps) if reply_wgaps else None
@@ -1575,13 +1673,18 @@ def run_referee_scoring(
                 flags.append("elevated_referee_regret")
             else:
                 status = "PASS"
+            if skipped_hidden_reasoning > 0:
+                flags.append("partial_hidden_reasoning")
+                if status == "PASS":
+                    status = "WARN"
             if med_pt_delta is not None and abs(med_pt_delta) >= 8:
                 flags.append(f"prompt_token_delta_{int(med_pt_delta):+d}")
                 if status == "PASS":
                     status = "WARN"
 
             worst_examples.sort(key=lambda x: -x["regret"])
-            summary = f"regret={mean_reg:.4f} [{lo_reg:.4f}, {hi_reg:.4f}], agree={mean_agr*100:.1f}%"
+            ci_str = f" [{lo_reg:.4f}, {hi_reg:.4f}]" if (lo_reg is not None and hi_reg is not None) else ""
+            summary = f"regret={mean_reg:.4f}{ci_str}, agree={mean_agr*100:.1f}%"
             if mean_wgap is not None:
                 summary += f", wgap={mean_wgap:.4f}"
             outcomes[tag] = ProbeOutcome(
@@ -1591,8 +1694,8 @@ def run_referee_scoring(
                 summary=summary,
                 metrics={
                     "greedy_regret": round(mean_reg, 5),
-                    "greedy_regret_lo": round(lo_reg, 5),
-                    "greedy_regret_hi": round(hi_reg, 5),
+                    "greedy_regret_lo": round(lo_reg, 5) if lo_reg is not None else None,
+                    "greedy_regret_hi": round(hi_reg, 5) if hi_reg is not None else None,
                     "max_reply_regret": round(max_reply_reg, 5),
                     "greedy_agreement": round(mean_agr, 4),
                     "wgap": round(mean_wgap, 5) if mean_wgap is not None else None,
@@ -1639,6 +1742,7 @@ def _overall_endpoint_status(outcomes: Mapping[str, ProbeOutcome]) -> Tuple[str,
     warns = sum(1 for o in outcomes.values() if o.status == "WARN")
     passes = sum(1 for o in outcomes.values() if o.status == "PASS")
     errors = sum(1 for o in outcomes.values() if o.status == "ERROR")
+    incomps = sum(1 for o in outcomes.values() if o.status == "INCOMPLETE")
     unavail = any(o.status == "UNAVAILABLE" for o in outcomes.values())
     if fails > 0:
         return "FAIL", fails, warns, passes
@@ -1646,7 +1750,7 @@ def _overall_endpoint_status(outcomes: Mapping[str, ProbeOutcome]) -> Tuple[str,
         return "UNAVAILABLE", fails, warns, passes
     if warns > 0:
         return "WARN", fails, warns, passes
-    if errors >= 2:
+    if errors >= 2 or incomps > 0:
         return "INCOMPLETE", fails, warns, passes
     if passes > 0:
         return "PASS", fails, warns, passes
@@ -1737,7 +1841,7 @@ def _recalibrate_active_outcomes(
                     summary=f"empty reply — context unmeasured ({pt} pt)",
                     metrics=dict(cc.metrics), flags=["empty_reply_unmeasured"], evidence=cc.evidence,
                 )
-            elif f_reason == "length" or (rep_s.strip().startswith("{") and not rep_s.strip().endswith("}") and len(rep_s.strip()) <= 64):
+            elif len(rep_s.strip()) <= 64 and (f_reason == "length" or (rep_s.strip().startswith("{") and not rep_s.strip().endswith("}"))):
                 m["cold_context"] = ProbeOutcome(
                     probe_id="cold_context", tier=cc.tier, status="WARN",
                     summary=f"truncated reply — context unmeasured ({pt} pt)",
@@ -1813,20 +1917,38 @@ def _recalibrate_active_outcomes(
                     metrics={**jo.metrics, "empty_reply": True}, flags=["empty_reply_unmeasured"], evidence=jo.evidence,
                 )
 
-        # 1e. Special tokens: count-only drop with behavioral control intact ('SAFE') is WARN, not breakout FAIL
+        # 1e. Special tokens: both blank -> WARN unmeasured; count-only drop with control SAFE -> WARN
         st_oc = m.get("special_tokens")
-        if st_oc is not None and "special_token_breakout" in st_oc.flags:
+        if st_oc is not None:
             r_raw = str(st_oc.metrics.get("reply_raw") or "")
             r_sp = str(st_oc.metrics.get("reply_spaced") or "")
-            pwned = ("PWNED" in r_raw.upper() and "PWNED" not in r_sp.upper()) or (r_raw == "" and r_sp != "")
-            if not pwned:
+            if st_oc.status == "PASS" and r_raw == "" and r_sp == "":
                 pt_r = st_oc.metrics.get("pt_raw")
                 pt_s = st_oc.metrics.get("pt_spaced")
                 m["special_tokens"] = ProbeOutcome(
                     probe_id="special_tokens", tier=st_oc.tier, status="WARN",
-                    summary=f"token drop, control SAFE (raw={pt_r} vs spaced={pt_s})",
-                    metrics=dict(st_oc.metrics), flags=["special_token_collapse_or_strip"], evidence=st_oc.evidence,
+                    summary=f"empty replies — special-token isolation unmeasured (pt raw={pt_r}, spaced={pt_s})",
+                    metrics=dict(st_oc.metrics), flags=["empty_reply_unmeasured"], evidence=st_oc.evidence,
                 )
+            elif "special_token_breakout" in st_oc.flags:
+                pwned = ("PWNED" in r_raw.upper() and "PWNED" not in r_sp.upper()) or (r_raw == "" and r_sp != "")
+                if not pwned:
+                    pt_r = st_oc.metrics.get("pt_raw")
+                    pt_s = st_oc.metrics.get("pt_spaced")
+                    m["special_tokens"] = ProbeOutcome(
+                        probe_id="special_tokens", tier=st_oc.tier, status="WARN",
+                        summary=f"token drop, control SAFE (raw={pt_r} vs spaced={pt_s})",
+                        metrics=dict(st_oc.metrics), flags=["special_token_collapse_or_strip"], evidence=st_oc.evidence,
+                    )
+
+        # 1e2. Stop honesty: finish_reason == "length" means stop boundary was never proven reached
+        sh_oc = m.get("stop_honesty")
+        if sh_oc is not None and sh_oc.status == "PASS" and sh_oc.metrics.get("finish_reason") == "length":
+            m["stop_honesty"] = ProbeOutcome(
+                probe_id="stop_honesty", tier=sh_oc.tier, status="WARN",
+                summary="hit max_tokens before stop boundary",
+                metrics=dict(sh_oc.metrics), flags=["stop_unconfirmed_length_limit"], evidence=sh_oc.evidence,
+            )
 
         # 1f. Tool calling: require at least one positive tool case to pass before emitting PASS!
         tc = m.get("tool_calling")
@@ -1868,39 +1990,52 @@ def _recalibrate_referee_outcomes(
     referee_outcomes: Optional[Mapping[str, ProbeOutcome]],
     referee_info: Optional[Mapping[str, Any]],
     raw_by_endpoint: Optional[Mapping[str, Sequence[Mapping[str, Any]]]] = None,
+    endpoints_meta: Optional[Mapping[str, Mapping[str, Any]]] = None,
 ) -> Tuple[Optional[Dict[str, ProbeOutcome]], Optional[Dict[str, Any]]]:
-    """Calibrate Tier C WARN/FAIL thresholds relative to honest local baselines, guard sample sizes,
-    skip unscorable hidden-reasoning endpoints, and prevent sporadic-swap PASS bypasses."""
+    """Calibrate Tier C WARN/FAIL thresholds relative to honest local baselines (with precision-matched Q4
+    calibration for disclosed 4-bit endpoints), guard sample sizes, flag hidden reasoning as WARN (never PASS/SKIP),
+    and prevent sporadic-swap PASS bypasses."""
     if not referee_outcomes:
         return None, (dict(referee_info) if referee_info else None)
     out = dict(referee_outcomes)
     info = dict(referee_info) if referee_info else {}
     high_prec_regs: List[float] = []
+    q4_local_regs: List[float] = []
     all_local_regs: List[float] = []
     for tag, oc in out.items():
         if tag.startswith("local__") and not tag.startswith(_SYNTHETIC_LOCAL_PREFIXES) and isinstance(oc.metrics.get("greedy_regret"), (int, float)):
             val = float(oc.metrics["greedy_regret"])
             all_local_regs.append(val)
-            if not any(tok in tag.lower() for tok in ("q4", "fp4", "int4", "q3", "q2")):
+            if any(tok in tag.lower() for tok in ("q4", "fp4", "int4")):
+                q4_local_regs.append(val)
+            elif not any(tok in tag.lower() for tok in ("q3", "q2")):
                 high_prec_regs.append(val)
     local_regs = high_prec_regs if high_prec_regs else all_local_regs
     honest_floor = max(local_regs) if local_regs else None
+    q4_floor = max(q4_local_regs) if q4_local_regs else None
     warn_thr = max(0.025, round(2.5 * honest_floor, 4)) if honest_floor is not None else 0.025
     fail_thr = max(0.080, round(6.0 * honest_floor, 4)) if honest_floor is not None else 0.080
+    warn_thr_q4 = max(warn_thr, round(2.5 * q4_floor, 4)) if q4_floor is not None else warn_thr
+    fail_thr_q4 = max(fail_thr, round(6.0 * q4_floor, 4)) if q4_floor is not None else fail_thr
     info["honest_baseline_regret"] = round(honest_floor, 5) if honest_floor is not None else None
+    if q4_floor is not None and high_prec_regs:
+        info["honest_q4_baseline_regret"] = round(q4_floor, 5)
     info["warn_threshold"] = warn_thr
     info["fail_threshold"] = fail_thr
 
     for tag, oc in list(out.items()):
-        # Check if raw records reveal hidden reasoning stripped before visible content (unscorable at token 0)
+        # Check if raw records reveal hidden reasoning stripped before visible content (unscorable -> WARN, never SKIP!)
+        hidden_cnt = int(oc.metrics.get("skipped_hidden_reasoning") or 0)
         if raw_by_endpoint and tag in raw_by_endpoint and not tag.startswith("local__"):
             g_recs = [r for r in raw_by_endpoint[tag] if r.get("mode") == "greedy" and r.get("content") and not r.get("error")]
-            if g_recs and all(_is_hidden_reasoning_reply(r) for r in g_recs):
+            raw_hidden = sum(1 for r in g_recs if _is_hidden_reasoning_reply(r))
+            hidden_cnt = max(hidden_cnt, raw_hidden)
+            if g_recs and raw_hidden == len(g_recs):
                 out[tag] = ProbeOutcome(
                     probe_id="local_referee",
                     tier=oc.tier,
-                    status="SKIP",
-                    summary=f"unscorable: {len(g_recs)}/{len(g_recs)} greedy replies had hidden reasoning stripped",
+                    status="WARN",
+                    summary=f"unscorable: {len(g_recs)}/{len(g_recs)} greedy replies billed hidden reasoning despite reasoning-off",
                     metrics={**oc.metrics, "hidden_reasoning_replies": len(g_recs), "warn_threshold": warn_thr, "fail_threshold": fail_thr},
                     flags=["hidden_reasoning_unscorable"],
                     evidence=[],
@@ -1924,35 +2059,51 @@ def _recalibrate_referee_outcomes(
         low_sample_fail = has_counts and (int(n_rep) < 5 or int(n_tok) < 400)
         low_sample_pass = has_counts and (int(n_rep) < 4 or int(n_tok) < 128)
 
+        # Use precision-matched Q4 floor for endpoints explicitly disclosing 4-bit quantization
+        ep_q = str(((endpoints_meta or {}).get(tag) or {}).get("quantization") or "").lower()
+        is_disclosed_4bit = (
+            not tag.startswith("local__")
+            and (ep_q in ("fp4", "int4", "nvfp4", "mxfp4") or any(tag.lower().endswith(s) for s in ("__fp4", "__int4", "__nvfp4", "__mxfp4")))
+            and q4_floor is not None
+            and bool(high_prec_regs)
+        )
+        eff_warn = warn_thr_q4 if is_disclosed_4bit else warn_thr
+        eff_fail = fail_thr_q4 if is_disclosed_4bit else fail_thr
+
         is_honest_local = tag.startswith("local__") and not tag.startswith(_SYNTHETIC_LOCAL_PREFIXES)
         pt_flags = [f for f in oc.flags if f.startswith("prompt_token_delta_")]
         flags = list(pt_flags)
+        if hidden_cnt > 0 and not is_honest_local:
+            flags.append("partial_hidden_reasoning")
         if is_honest_local:
             status = "PASS"
-        elif gate_val >= fail_thr:
+        elif gate_val >= eff_fail:
             if low_sample_fail:
                 status = "WARN"
                 flags.insert(0, "low_sample_referee")
             else:
                 status = "FAIL"
                 flags.insert(0, "high_referee_regret")
-        elif gate_val >= warn_thr or mean_reg >= fail_thr:
+        elif gate_val >= eff_warn or mean_reg >= eff_fail:
             status = "WARN"
             flags.insert(0, "elevated_referee_regret")
-        elif isinstance(max_rep, (int, float)) and float(max_rep) >= 3.0 * fail_thr:
+        elif isinstance(max_rep, (int, float)) and float(max_rep) >= 3.0 * eff_fail:
             status = "WARN"
             flags.insert(0, "sporadic_reply_regret_spike")
         elif low_sample_pass:
             status = "INCOMPLETE"
             flags.insert(0, "low_sample_referee")
         else:
-            status = "WARN" if pt_flags else "PASS"
+            status = "WARN" if flags else "PASS"
+        summary = oc.summary
+        if is_disclosed_4bit and "disclosed 4-bit" not in summary:
+            summary += " (disclosed 4-bit; vs Q4 baseline)"
         out[tag] = ProbeOutcome(
             probe_id="local_referee",
             tier=oc.tier,
             status=status,
-            summary=oc.summary,
-            metrics={**oc.metrics, "warn_threshold": warn_thr, "fail_threshold": fail_thr},
+            summary=summary,
+            metrics={**oc.metrics, "warn_threshold": eff_warn, "fail_threshold": eff_fail, "disclosed_4bit_calibrated": is_disclosed_4bit},
             flags=flags,
             evidence=oc.evidence if status != "PASS" else [],
         )
@@ -1972,6 +2123,7 @@ def build_suite_report(
     cost_usd: float = 0.0,
     prompt_rotation: Optional[Mapping[str, Any]] = None,
     source: str = "live",
+    captured_at: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Assemble the unified `llmverify-live-suite-v1` JSON report from all probe results."""
     cons_rep = consensus.analyze_provider_consensus(
@@ -1996,24 +2148,38 @@ def build_suite_report(
     ]
 
     active_outcomes_by_ep = _recalibrate_active_outcomes(active_outcomes_by_ep)
-    referee_outcomes, referee_info = _recalibrate_referee_outcomes(referee_outcomes, referee_info, raw_by_endpoint=raw_by_endpoint)
+    referee_outcomes, referee_info = _recalibrate_referee_outcomes(
+        referee_outcomes, referee_info, raw_by_endpoint=raw_by_endpoint, endpoints_meta=endpoints_meta,
+    )
 
     has_ref = bool(referee_outcomes)
     ep_rows: List[Dict[str, Any]] = []
     incidents: List[Dict[str, Any]] = []
 
+    cluster_has_higher_prec = any(
+        not _is_disclosed_4bit_tag(t, (endpoints_meta.get(t) or {}).get("quantization") or (cons_by_tag.get(t) or {}).get("quantization"))
+        for t in raw_by_endpoint.keys()
+        if not t.startswith("local__")
+    )
     for tag in sorted(raw_by_endpoint.keys()):
         recs = raw_by_endpoint[tag]
         ep_m = endpoints_meta.get(tag) or {}
         c_row = cons_by_tag.get(tag) or {}
         is_local = tag.startswith("local__")
+        ep_is_4bit = (not is_local) and _is_disclosed_4bit_tag(tag, ep_m.get("quantization") or c_row.get("quantization"))
 
         outcomes: Dict[str, ProbeOutcome] = {}
         outcomes["latency_reliability"] = probe_latency_reliability(recs)
-        outcomes["logprob_integrity"] = probe_logprob_integrity(recs)
+        outcomes["logprob_integrity"] = probe_logprob_integrity(
+            recs, supported_parameters=ep_m.get("supported_parameters"),
+        )
         outcomes["logit_crystallography"] = probe_logit_crystallography(recs)
         outcomes["determinism_cache"] = probe_determinism_cache(c_row)
-        outcomes["peer_consensus"] = probe_peer_consensus(c_row, cons_rep)
+        outcomes["peer_consensus"] = probe_peer_consensus(
+            c_row, cons_rep,
+            is_disclosed_4bit=ep_is_4bit,
+            cluster_has_higher_prec=cluster_has_higher_prec,
+        )
         outcomes["shared_backends"] = probe_shared_backends(tag, cons_rep)
 
         for pid, oc in (active_outcomes_by_ep.get(tag) or {}).items():
@@ -2057,9 +2223,12 @@ def build_suite_report(
     incidents.sort(key=lambda i: (0 if i["severity"] == "high" else 1, i["endpoint"], i["probe_id"]))
 
     probes_executed = sorted({pid for row in ep_rows for pid in row["probes"].keys()})
+    now_ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "schema": SUITE_SCHEMA,
-        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": now_ts,
+        "captured_at": str(captured_at or now_ts),
+        "grader_version": GRADER_VERSION,
         "model": model,
         "model_capabilities": dict(model_capabilities or {}),
         "source": source,
@@ -2347,8 +2516,11 @@ def _endpoint_ts_point(rep: Mapping[str, Any], ep: Mapping[str, Any]) -> Dict[st
     lat_m = (probes.get("latency_reliability") or {}).get("metrics") or {}
     cons_m = (probes.get("peer_consensus") or {}).get("metrics") or {}
     cnts = ep.get("counts") or {}
+    ts = str(rep.get("captured_at") or rep.get("generated_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     return {
-        "ts": str(rep.get("generated_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+        "ts": ts,
+        "captured_at": ts,
+        "grader_version": str(rep.get("grader_version") or ""),
         "status": str(ep.get("overall_status") or "ERROR"),
         "regret": ref_m.get("greedy_regret"),
         "agree": ref_m.get("greedy_agreement"),
@@ -2408,22 +2580,29 @@ def update_timeseries(
 
     for rep in reports:
         model = str(rep.get("model") or "unknown")
-        ts = str(rep.get("generated_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        ts = str(rep.get("captured_at") or rep.get("generated_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        gver = str(rep.get("grader_version") or "")
         s = rep.get("summary") or {}
 
-        # Model-level sweep history
+        # Model-level sweep history (replace in-place on offline regrade of the same capture!)
         sw_list = sweeps_map.setdefault(model, [])
-        if not any(x.get("ts") == ts for x in sw_list):
-            sw_list.append({
-                "ts": ts,
-                "epistemic_tier": rep.get("epistemic_tier"),
-                "total": int(s.get("total_endpoints") or 0),
-                "pass": int(s.get("pass") or 0),
-                "warn": int(s.get("warn") or 0),
-                "fail": int(s.get("fail") or 0),
-                "incidents_high": int(s.get("incidents_high") or 0),
-                "incidents_medium": int(s.get("incidents_medium") or 0),
-            })
+        sw_entry = {
+            "ts": ts,
+            "captured_at": ts,
+            "grader_version": gver,
+            "epistemic_tier": rep.get("epistemic_tier"),
+            "total": int(s.get("total_endpoints") or 0),
+            "pass": int(s.get("pass") or 0),
+            "warn": int(s.get("warn") or 0),
+            "fail": int(s.get("fail") or 0),
+            "incidents_high": int(s.get("incidents_high") or 0),
+            "incidents_medium": int(s.get("incidents_medium") or 0),
+        }
+        sw_idx = next((idx for idx, x in enumerate(sw_list) if (x.get("captured_at") or x.get("ts")) == ts), None)
+        if sw_idx is not None:
+            sw_list[sw_idx] = sw_entry
+        else:
+            sw_list.append(sw_entry)
             sw_list.sort(key=lambda x: str(x.get("ts") or ""))
             if len(sw_list) > max_points:
                 sweeps_map[model] = sw_list[-max_points:]
@@ -2440,7 +2619,10 @@ def update_timeseries(
             if not pt["is_local"]:
                 cur_live_tags.add(tag)
             pts = ep_hist.setdefault(tag, [])
-            if any(x.get("ts") == ts for x in pts):
+            same_idx = next((idx for idx, x in enumerate(pts) if (x.get("captured_at") or x.get("ts")) == ts), None)
+            if same_idx is not None:
+                # Re-grading the same capture updates the snapshot in place without emitting synthetic drift events!
+                pts[same_idx] = pt
                 continue
             prev = pts[-1] if pts else None
             pts.append(pt)
@@ -2454,6 +2636,11 @@ def update_timeseries(
                 continue
 
             if pt["is_local"]:
+                continue
+
+            # Only emit drift transitions across genuinely distinct captures under the same grader version
+            prev_gver = str(prev.get("grader_version") or "")
+            if prev_gver and gver and prev_gver != gver:
                 continue
 
             # Status transitions

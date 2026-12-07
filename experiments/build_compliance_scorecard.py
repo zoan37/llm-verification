@@ -251,7 +251,7 @@ def build_scorecard() -> dict:
                 fp.get("apple_base_t0") == fp.get("apple_fp2_t0") == fp.get("apple_fp2_t02") == 16
                 and _norm(fp.get("p0", "")) == _norm(fp.get("p2_t0", "")) == _norm(fp.get("p2_t02", ""))
             )
-            mark(rec, not exact_drop, "bad", "controls", "frequency_penalty=2.0 dropped")
+            mark(rec, not exact_drop, "warn", "controls", "frequency_penalty=2.0 dropped")
 
     # 12. Tool-call parsers: reasoning+tools, empty-args, nested-JSON, SSE, chained recovery
     for r in _load("reasoning_plus_tools_audit.json").get("results", []):
@@ -423,7 +423,10 @@ def build_scorecard() -> dict:
 
 
 def render_html(data: dict) -> str:
-    rows_json = json.dumps(data["endpoints"])
+    rows_json = json.dumps(data["endpoints"]).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    min_checks = min((e.get("checks_run", 0) for e in data["endpoints"]), default=0)
+    max_checks = max((e.get("checks_run", 0) for e in data["endpoints"]), default=0)
+    checks_range = f"{min_checks}–{max_checks}"
     total_ep = data["total_endpoints"]
     clean_ep = data["clean_zero_bad"]
     bad_ep = data["with_critical_bugs"]
@@ -470,6 +473,8 @@ def render_html(data: dict) -> str:
   <a href="method.html"><span class="long">Method &amp; limits</span><span class="short">Method</span></a>
   <a href="explorer.html"><span class="long">Explorer</span><span class="short">Explore</span></a>
   <a class="proto" href="protocol.html"><span class="long">Protocol</span><span class="short">Protocol</span></a>
+  <a href="tee-demo.html"><span class="long">Live TEE Demo</span><span class="short">TEE</span></a>
+  <a href="live.html"><span class="long">Live Audits</span><span class="short">Live</span></a>
   <a class="ext" href="https://github.com/zoan37/llm-verification">GitHub&nbsp;↗</a>
 </nav></header>
 
@@ -477,7 +482,7 @@ def render_html(data: dict) -> str:
   <div class="prose">
     <div class="eyebrow">Provider Compliance Matrix · 2026-11-29 snapshot</div>
     <h1>API Compliance &amp; Integrity Scorecard</h1>
-    <p class="lede">Every live OpenRouter endpoint across four flagship open-weight models scored on 18+ empirical
+    <p class="lede">Every live OpenRouter endpoint across four flagship open-weight models scored on {checks_range} empirical
       compliance, logprob-integrity, tool-calling, structured-output, and sampling-control audits (2,800+ live probes).
       Filter by model, search by provider or bug, or sort by severity.</p>
   </div>
@@ -486,7 +491,7 @@ def render_html(data: dict) -> str:
     <div class="stat"><div class="v">{total_ep}</div><div class="l">live endpoints audited across 4 open-weight models</div></div>
     <div class="stat"><div class="v">{clean_ep}</div><div class="l">endpoints with zero critical (red) compliance bugs</div></div>
     <div class="stat"><div class="v">{bad_ep}</div><div class="l">endpoints with &ge;1 reproduced critical API/logprob bug</div></div>
-    <div class="stat"><div class="v">18+</div><div class="l">independent live checks per endpoint (stream &amp; non-stream)</div></div>
+    <div class="stat"><div class="v">{checks_range}</div><div class="l">independent live checks per endpoint (depending on advertised capabilities)</div></div>
   </div>
 
   <div class="controls">

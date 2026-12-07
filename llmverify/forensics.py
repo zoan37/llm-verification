@@ -36,6 +36,7 @@ class LogprobsAuditResult:
     max_own_regret: float
     max_frozen_top1_streak: int
     stale_mtp_suspected: bool
+    invalid_lps: int = 0
     problems: List[str] = field(default_factory=list)
 
 
@@ -125,6 +126,7 @@ def check_logprobs_consistency(
         max_own_regret=max_reg,
         max_frozen_top1_streak=max_streak,
         stale_mtp_suspected=stale_mtp,
+        invalid_lps=invalid_lps,
         problems=problems,
     )
 
@@ -845,7 +847,9 @@ def check_utf8_logprob_bytes(
         s = (tok or "").strip()
         if s == "":
             return True
-        if s in ("</s>", "<eos>", "<end_of_turn>", "<|eot_id|>", "<|im_end|>", "<|endoftext|>", "<|return|>"):
+        if s in ("</s>", "<eos>", "<end_of_turn>", "<|eot_id|>", "<|im_end|>", "<|endoftext|>", "<|return|>", "<｜end▁of▁sentence｜>"):
+            return True
+        if s.startswith("<｜") and s.endswith("｜>") and len(s) <= 36:
             return True
         return bool(s.startswith("<|") and s.endswith("|>") and len(s) <= 36)
     while eff_bytes and eff_bytes[-1] is None and eff_toks is not None and len(eff_toks) == len(eff_bytes) and _is_special_eos(eff_toks[-1]):
@@ -882,6 +886,16 @@ def check_utf8_logprob_bytes(
                 decoded = raw_bytes.decode("utf-8", errors="replace")
     has_bpe_glyphs = any(g in decoded for g in ("ðŁ", "âĪ", "Ġ"))
     truncated = bool(len(content or "") >= 8 and n <= 2)
+    # Detect logprob streams that silently drop visible opening answer tokens (e.g. missing opening code fence)
+    content_s = (content or "").strip()
+    decoded_s = re.sub(r"(?:<\|[^|]{1,48}\|>|<｜[^｜]{1,48}｜>|</s>|<eos>|<end_of_turn>)+\s*$", "", decoded).strip()
+    dropped_opening = bool(
+        utf8_valid
+        and len(content_s) >= 12
+        and len(decoded_s) >= 8
+        and len(content_s) - len(decoded_s) >= 3
+        and content_s.endswith(decoded_s)
+    )
     problems: List[str] = []
     if missing:
         problems.append(f"null/missing bytes on {missing}/{n} logprob steps")
@@ -893,6 +907,8 @@ def check_utf8_logprob_bytes(
         problems.append("raw GPT-2 BPE glyphs serialized into logprob bytes instead of UTF-8")
     if truncated:
         problems.append(f"logprobs.content truncated to {n} step(s) on multi-byte output")
+    if dropped_opening:
+        problems.append(f"logprobs.content omits {len(content_s) - len(decoded_s)} leading visible character(s) of reply")
     return Utf8LogprobBytesResult(
         ok=not problems,
         n_steps=n,

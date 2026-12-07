@@ -42,6 +42,8 @@ def cluster_bootstrap_mean(replies: Sequence[Sequence[Optional[TokenScore]]], na
     if not sums:
         return {"mean": None, "lo": None, "hi": None, "n_tokens": 0, "n_replies": 0}
     tot, cnt = sum(s for s, _ in sums), sum(c for _, c in sums)
+    if len(sums) < 3:
+        return {"mean": tot / cnt, "lo": None, "hi": None, "n_tokens": cnt, "n_replies": len(sums)}
     rng = random.Random(seed)
     boots = []
     for _ in range(n_boot):
@@ -169,7 +171,7 @@ def sampling_diagnosis(
     elif z_head is not None and z_head <= -3.5 and truncs:
         label = "LOW_TEMP_OR_TIGHT_TOPK"
     elif truncs:
-        label = "PURE_TAIL_TRUNCATION"
+        label = "PURE_TAIL_TRUNCATION" if z_head is not None else "TAIL_TRUNCATION_UNCONFIRMED_HEAD"
     elif t_hi is not None and t_hi < requested * 0.92:
         label = "SILENT_LOW_TEMPERATURE"
     else:
@@ -270,7 +272,7 @@ def kolmogorov_sf(d: float, n: int) -> float:
         return 1.0
     sn = math.sqrt(n)
     lam = (sn + 0.12 + 0.11 / sn) * d
-    if lam < 1e-3:
+    if lam < 0.2:
         return 1.0
     s = sum((-1) ** (k - 1) * math.exp(-2 * (k * lam) ** 2) for k in range(1, 101))
     return max(0.0, min(1.0, 2 * s))

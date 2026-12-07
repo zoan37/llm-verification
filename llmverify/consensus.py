@@ -373,23 +373,26 @@ def analyze_provider_consensus(
     # Build pairwise prefix agreement, LCP chars, and exact match rates
     pa_raw = prefix_agreement(g_texts, min_len=eff_min_len)
     # Deduplicate peer voting by provider root so a single provider with many endpoints
-    # cannot outvote honest peers.
+    # cannot outvote honest peers (neither inside an endpoint's score nor in cluster_med/MAD).
     dedup_med_agr: Dict[str, Optional[float]] = {}
+    root_by_tag: Dict[str, str] = {tag: _provider_root(tag) for tag in names}
+    distinct_roots_with_greedy = {root_by_tag[t] for t in names if len(g_texts[t]) >= 5}
     for tag in names:
-        my_root = _provider_root(tag)
+        my_root = root_by_tag[tag]
         by_root: Dict[str, List[float]] = {}
-        all_vals: List[float] = []
         for other, val in (pa_raw[tag].get("pairs") or {}).items():
             if val is None:
                 continue
-            all_vals.append(float(val))
-            oroot = _provider_root(other)
+            oroot = root_by_tag[other]
             if oroot != my_root:
                 by_root.setdefault(oroot, []).append(float(val))
         if len(by_root) >= 2:
             dedup_med_agr[tag] = float(statistics.median(statistics.median(vs) for vs in by_root.values()))
+        elif len(by_root) == 1:
+            only_vs = next(iter(by_root.values()))
+            dedup_med_agr[tag] = float(statistics.median(only_vs))
         else:
-            dedup_med_agr[tag] = float(statistics.median(all_vals)) if all_vals else None
+            dedup_med_agr[tag] = None
     pair_lcp: Dict[Tuple[str, str], float] = {}
     pair_exact: Dict[Tuple[str, str], Tuple[float, int]] = {}
     bg_lcps: List[float] = []
@@ -423,18 +426,27 @@ def analyze_provider_consensus(
             if d is not None:
                 pair_lp_l1[(a, b)] = pair_lp_l1[(b, a)] = d
 
-    # Peer cluster robust center (median & MAD of provider-root-deduplicated median_peer_agreement)
-    peer_agrs = [
-        float(dedup_med_agr[t])
-        for t in names
-        if dedup_med_agr.get(t) is not None
-    ]
+    # Peer cluster robust center: ONE median value per distinct provider root (prevents alias outvoting)
+    by_root_agrs: Dict[str, List[float]] = {}
+    for t in names:
+        v = dedup_med_agr.get(t)
+        if v is not None:
+            by_root_agrs.setdefault(root_by_tag[t], []).append(float(v))
+    peer_agrs = [float(statistics.median(vs)) for vs in by_root_agrs.values()]
     cluster_med = float(statistics.median(peer_agrs)) if peer_agrs else None
     cluster_mad = (
         float(statistics.median(abs(x - cluster_med) for x in peer_agrs))
         if (peer_agrs and cluster_med is not None)
         else None
     )
+    anchor_agrs_cohort: List[float] = []
+    if anchor and anchor in names:
+        for t in names:
+            if t != anchor:
+                av = pa_raw[t]["pairs"].get(anchor)
+                if av is not None:
+                    anchor_agrs_cohort.append(float(av))
+    med_anchor_agr = float(statistics.median(anchor_agrs_cohort)) if anchor_agrs_cohort else None
 
     # Detect suspected hidden shared backends across distinct provider families.
     # On large cohorts (e.g. 50+ endpoints on a peaked model), independent clean FP8
@@ -539,7 +551,7 @@ def analyze_provider_consensus(
             scale = max(0.02, 1.4826 * (cluster_mad or 0.0))
             peer_z = (med_agr - cluster_med) / scale
 
-            if tag != anchor:
+            if tag != anchor and len(distinct_roots_with_greedy) >= 3:
                 if peer_ratio < 0.45 or (cluster_med >= 0.20 and med_agr < 0.08):
                     cons_flags.append(
                         f"peer consensus outlier (agreement={med_agr * 100:.1f}% vs cluster {cluster_med * 100:.1f}%, {peer_ratio:.2f}x)"
@@ -549,8 +561,10 @@ def analyze_provider_consensus(
                         f"moderate peer divergence (agreement={med_agr * 100:.1f}% vs cluster {cluster_med * 100:.1f}%, z={peer_z:.1f})"
                     )
 
-        if anchor_agr is not None and anchor != tag and anchor_agr < 0.15:
-            cons_flags.append(f"diverges sharply from anchor '{anchor}' ({anchor_agr * 100:.1f}% prefix agreement)")
+        if anchor_agr is not None and anchor != tag:
+            anc_thr = min(0.15, 0.50 * med_anchor_agr) if (med_anchor_agr is not None and med_anchor_agr >= 0.15) else 0.15
+            if anchor_agr < anc_thr:
+                cons_flags.append(f"diverges sharply from anchor '{anchor}' ({anchor_agr * 100:.1f}% prefix agreement)")
 
         if med_lp_l1 is not None and med_lp_l1 > 0.25:
             cons_flags.append(f"elevated cross-endpoint logprob L1 ({med_lp_l1:.3f} nats)")

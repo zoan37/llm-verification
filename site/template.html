@@ -88,8 +88,8 @@ code { font: 13px var(--mono); }
   </header>
   <section class="findings" aria-label="Findings so far">
     <div class="finding"><span class="pill good">mostly honest</span><p>Most endpoints serve something consistent with
-      the claimed weights; on Gemma-4 three are indistinguishable from honest BF16 serving. One is not the released
-      model (below).</p></div>
+      the claimed weights; on Gemma-4 three are indistinguishable from honest BF16 serving. One diverges sharply from
+      the released weights (below).</p></div>
     <div class="finding"><span class="pill warn">lossy</span><p>A meaningful minority sit at or past a 3- to 4-bit copy's
       distance. Labelled fp8 yet that far: AtlasCloud (Qwen3.5, Qwen3.6), SiliconFlow (Qwen3.5). Unlabelled: Alibaba
       (Qwen3.5, Qwen3.8), Darkbloom (Gemma-4). Labelled fp4, so disclosed: Darkbloom (Qwen), AkashML (Gemma-4).
@@ -158,7 +158,7 @@ code { font: 13px var(--mono); }
       referee): picking tokens that are not its own top choice when asked for greedy; whether its probabilities explain its
       own temperature-1 samples (0.500 = yes); and whether its top-20 lists even belong to the token it returned.</p></div>
     <div><h3>Prompt tokens</h3><p>The prompt size the endpoint billed. Everyone running the published template bills the
-      same; a different number means it added to or changed your prompt.</p></div>
+      same; a different number may mean a different template, header, or token-counting convention.</p></div>
     <div><h3>Flags</h3><p>Specific problems in what an endpoint returns: dropped tokens, edited prompts, broken logprobs,
       undisclosed sampling defaults, failed requests.</p></div>
   </section>
@@ -220,7 +220,7 @@ function labelCell(r, m) {
   if (fid == null) txt = '';
   else if (fid < 15 && (full || q === 'fp8')) { cls = 'bad'; txt = 'far below its label: near a heavily quantized copy'; }
   else if (full) {
-    if (fid >= 80 || !sep) { cls = 'good'; txt = 'matches its label'; }
+    if (fid >= 80 || !sep) { cls = 'good'; txt = 'consistent with reference'; }
     else { cls = 'warn'; txt = 'below its label'; }
   } else if (q === 'fp8') {
     txt = fid >= 80 ? 'as close as the near-lossless reference' : 'further than the near-lossless reference (fp8 may cost a little)';
