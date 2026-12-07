@@ -58,8 +58,10 @@ def redact(body: str) -> str:
 
 
 def call(path: str, payload: Optional[dict] = None, timeout: float = 180) -> dict:
-    headers = {"Authorization": f"Bearer {_key()}", "Content-Type": "application/json",
-               "X-Title": "llm-verification audit"}
+    headers = {"Authorization": f"Bearer {_key()}", "Content-Type": "application/json"}
+    x_title = os.environ.get("LLMVERIFY_X_TITLE", "").strip()
+    if x_title:
+        headers["X-Title"] = x_title
     req = urllib.request.Request(API + path, data=None if payload is None else json.dumps(payload).encode(),
                                  headers=headers)
     try:
@@ -111,6 +113,7 @@ def _request(model, tag, prompt, mode, max_tokens, reasoning, top_n, extra=None)
         r = call("/chat/completions", payload)
     if "error" in r and r["error"]["status"] == 429:
         time.sleep(20)
+        t0 = time.time()
         r = call("/chat/completions", payload)
     return r, time.time() - t0
 
@@ -145,9 +148,13 @@ def collect_endpoint(model: str, e: dict, prompts: List[str], out_dir: Path, mod
                 return None
         req_mode = mode if mode == "sample" or mode.startswith("temp") else "greedy"  # repeat is greedy
         r, lat = _request(model, tag, prompt, req_mode, max_tokens, reasoning, top_n, extra)
-        if top_n and "error" in r and "logprob" in (r["error"]["body"] or "").lower() and top_n > 5:
-            top_n = 5
-            r, lat = _request(model, tag, prompt, req_mode, max_tokens, reasoning, top_n, extra)
+        if top_n and "error" in r and (r["error"].get("status") == 400 or "logprob" in (r["error"].get("body") or "").lower()):
+            if top_n > 5:
+                top_n = 5
+                r, lat = _request(model, tag, prompt, req_mode, max_tokens, reasoning, top_n, extra)
+            if top_n and "error" in r and (r["error"].get("status") == 400 or "logprob" in (r["error"].get("body") or "").lower()):
+                top_n = 0
+                r, lat = _request(model, tag, prompt, req_mode, max_tokens, reasoning, top_n, extra)
         if "error" in r:
             errors += 1
             recs.append({"mode": mode, "prompt_idx": i, "error": r["error"]})

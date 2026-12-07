@@ -156,18 +156,19 @@ def sampling_diagnosis(
     st = sampler_test(segments) or {}
     truncs = {k: st[k]["bound"] for k in ("top_k", "top_p", "min_p") if st.get(k, {}).get("bound") is not None}
     t_eff = et.get("t_eff")
+    beta = et.get("beta")
     z_head = hp.get("z")
     t_lo, t_hi = et.get("lo"), et.get("hi")
 
-    if t_eff is None or et["n_tokens"] < 100:
+    if et["n_tokens"] < 100 or beta is None:
         label = "INSUFFICIENT_DATA"
-    elif t_lo is not None and t_lo > requested * 1.08:
+    elif beta <= 1e-6 or (t_lo is not None and t_lo > requested * 1.08):
         label = "MODEL_OR_QUANT_DRIFT"
     elif z_head is not None and z_head <= -3.5 and not truncs:
         label = "SILENT_LOW_TEMPERATURE"
     elif z_head is not None and z_head <= -3.5 and truncs:
         label = "LOW_TEMP_OR_TIGHT_TOPK"
-    elif truncs and (z_head is None or z_head > -3.0):
+    elif truncs:
         label = "PURE_TAIL_TRUNCATION"
     elif t_hi is not None and t_hi < requested * 0.92:
         label = "SILENT_LOW_TEMPERATURE"

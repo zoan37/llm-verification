@@ -171,6 +171,8 @@ tr.local-row { background: rgba(168,85,247,0.08); }
 .pill-WARN { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
 .pill-FAIL { background: var(--fail-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
 .pill-SKIP { background: var(--skip-bg); color: #94a3b8; border: 1px solid rgba(100,116,139,0.25); }
+.pill-UNAVAILABLE { background: rgba(100,116,139,0.18); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+.pill-INCOMPLETE { background: rgba(168,85,247,0.16); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.35); }
 .pill-ERROR { background: var(--fail-bg); color: #fda4af; border: 1px solid rgba(239,68,68,0.35); }
 .cell-sub { display: block; font: 10.5px/1.25 var(--mono); color: var(--muted); margin-top: 3px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drawer {
@@ -223,31 +225,29 @@ _JS = r"""
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const rootProvider = (tag) => String(tag || "").split("__")[0].split("/")[0].toLowerCase();
-  const statusColor = (st) => st === "PASS" ? "#22c55e" : st === "WARN" ? "#f59e0b" : (st === "FAIL" || st === "ERROR") ? "#ef4444" : "#64748b";
+  const statusColor = (st) => st === "PASS" ? "#22c55e" : st === "WARN" ? "#f59e0b" : (st === "FAIL" || st === "ERROR") ? "#ef4444" : st === "INCOMPLETE" ? "#c084fc" : "#94a3b8";
 
   function sparklineSvg(pts) {
     if (!pts || !pts.length) return `<span style="color:var(--muted);font-family:var(--mono);font-size:11px">—</span>`;
     const w = 86, h = 24, pad = 4;
     const recent = pts.slice(-14);
     const n = recent.length;
-    const hasReg = recent.some((p) => typeof p.regret === "number");
+    const regPts = recent.map((p, i) => ({ p, i })).filter((x) => typeof x.p.regret === "number");
     const stepX = n > 1 ? (w - pad * 2) / (n - 1) : 0;
     let body = "";
-    if (hasReg) {
-      const vals = recent.map((p) => typeof p.regret === "number" ? p.regret : 0);
+    if (regPts.length) {
+      const vals = regPts.map((x) => x.p.regret);
       const ymax = Math.max(0.08, ...vals) * 1.1;
-      const poly = recent.map((p, i) => {
+      const poly = regPts.map(({ p, i }) => {
         const x = n > 1 ? pad + i * stepX : w / 2;
-        const v = typeof p.regret === "number" ? p.regret : 0;
-        const y = h - pad - ((h - pad * 2) * Math.min(v, ymax) / ymax);
+        const y = h - pad - ((h - pad * 2) * Math.min(p.regret, ymax) / ymax);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(" ");
-      if (n > 1) body += `<polyline fill="none" stroke="#38bdf8" stroke-width="1.4" points="${poly}"/>`;
-      recent.forEach((p, i) => {
+      if (regPts.length > 1) body += `<polyline fill="none" stroke="#38bdf8" stroke-width="1.4" points="${poly}"/>`;
+      regPts.forEach(({ p, i }) => {
         const x = n > 1 ? pad + i * stepX : w / 2;
-        const v = typeof p.regret === "number" ? p.regret : 0;
-        const y = h - pad - ((h - pad * 2) * Math.min(v, ymax) / ymax);
-        body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${statusColor(p.status)}"><title>${esc(p.ts)}: ${esc(p.status)} regret=${v.toFixed(4)}</title></circle>`;
+        const y = h - pad - ((h - pad * 2) * Math.min(p.regret, ymax) / ymax);
+        body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${statusColor(p.status)}"><title>${esc(p.ts)}: ${esc(p.status)} regret=${p.regret.toFixed(4)} (lower is better)</title></circle>`;
       });
     } else {
       recent.forEach((p, i) => {
@@ -338,7 +338,7 @@ _JS = r"""
         <div style="margin-top:5px;font-size:12px;color:#e2e8f0">${esc(o.summary)}</div>
         ${o.flags && o.flags.length ? `<div style="margin-top:4px;font-family:var(--mono);font-size:11px;color:#fcd34d">flags: ${esc(o.flags.join(", "))}</div>` : ""}
         ${ev}
-        ${!ev ? met : ""}
+        ${met}
       </div>`;
     }).join("");
     d.innerHTML = `<div class="drawer-head">
@@ -362,7 +362,7 @@ _JS = r"""
       (rep.endpoints || []).forEach((ep) => {
         if (ep.is_local_baseline) return;
         const p = rootProvider(ep.tag);
-        if (!byProv[p]) byProv[p] = { name: p, eps: [], pass: 0, warn: 0, fail: 0, err: 0, kvBleeds: 0, lats: [], flags: new Set() };
+        if (!byProv[p]) byProv[p] = { name: p, eps: [], pass: 0, warn: 0, fail: 0, err: 0, kvTested: 0, kvBleeds: 0, lats: [], flags: new Set() };
         const rec = byProv[p];
         rec.eps.push({ model: rep.model, tag: ep.tag, status: ep.overall_status, flags: ep.flags || [] });
         if (ep.overall_status === "PASS") rec.pass++;
@@ -370,7 +370,10 @@ _JS = r"""
         else if (ep.overall_status === "FAIL") rec.fail++;
         else rec.err++;
         const kv = (ep.probes || {}).kv_cache_isolation;
-        if (kv && kv.status === "FAIL") rec.kvBleeds++;
+        if (kv && (kv.status === "PASS" || kv.status === "FAIL")) {
+          rec.kvTested++;
+          if (kv.status === "FAIL") rec.kvBleeds++;
+        }
         const lat = (((ep.probes || {}).latency_reliability || {}).metrics || {}).latency_p50_s;
         if (typeof lat === "number") rec.lats.push(lat);
         (ep.flags || []).forEach((f) => rec.flags.add(f));
@@ -380,13 +383,19 @@ _JS = r"""
     const filtered = rows.filter((r) => !searchTerm || r.name.includes(searchTerm.toLowerCase()));
     const tbody = filtered.map((r) => {
       const avgLat = r.lats.length ? (r.lats.reduce((a,b)=>a+b,0)/r.lats.length).toFixed(2) + "s" : "—";
-      const kvPill = r.kvBleeds > 0 ? `<span class="pill pill-FAIL">${r.kvBleeds} BLEED</span>` : `<span class="pill pill-PASS">0 bleed</span>`;
+      const kvPill = r.kvBleeds > 0
+        ? `<span class="pill pill-FAIL">${r.kvBleeds} BLEED</span>`
+        : r.kvTested > 0
+        ? `<span class="pill pill-PASS">0 bleed (${r.kvTested} tested)</span>`
+        : `<span class="pill pill-SKIP">not tested</span>`;
       const modelsHtml = r.eps.map((e) => `<span class="pill pill-${esc(e.status)}" style="margin:2px 4px 2px 0">${esc(e.model.split('/')[1] || e.model)} (${esc(e.tag.replace(/__/g,'/'))})</span>`).join("");
-      const topFlags = Array.from(r.flags).slice(0, 4).join(", ") || "—";
+      const allFlags = Array.from(r.flags);
+      const topFlags = allFlags.length ? (allFlags.slice(0, 4).join(", ") + (allFlags.length > 4 ? ` (+${allFlags.length - 4} more)` : "")) : "—";
+      const otherHtml = r.err > 0 ? ` / <span style="color:#cbd5e1">${r.err}∅</span>` : "";
       return `<tr>
         <td class="ep-name">${esc(r.name)}</td>
         <td style="font-family:var(--mono)">${r.eps.length}</td>
-        <td style="font-family:var(--mono)"><span style="color:#86efac">${r.pass}✓</span> / <span style="color:#fcd34d">${r.warn}!</span> / <span style="color:#fca5a5">${r.fail}✗</span></td>
+        <td style="font-family:var(--mono)"><span style="color:#86efac">${r.pass}✓</span> / <span style="color:#fcd34d">${r.warn}!</span> / <span style="color:#fca5a5">${r.fail}✗</span>${otherHtml}</td>
         <td>${kvPill}</td>
         <td style="font-family:var(--mono)">${avgLat}</td>
         <td>${modelsHtml}</td>
@@ -435,10 +444,11 @@ _JS = r"""
         </td>`;
       }).join("");
       const localBadge = ep.is_local_baseline ? `<span class="local-badge">LOCAL BASELINE</span>` : "";
+      const anchorBadge = (rep.anchor && ep.tag.replace(/__/g, "/") === rep.anchor) ? `<span class="local-badge">1P ANCHOR</span>` : "";
       const trendCell = `<td>${sparklineSvg(modelTs[ep.tag] || [])}</td>`;
       return `<tr class="ep-row ${ep.is_local_baseline?'local-row':''}" data-ep="${origIdx}">
         <td>
-          <div class="ep-name">${esc(ep.tag.replace(/__/g, "/"))}${localBadge}</div>
+          <div class="ep-name">${esc(ep.tag.replace(/__/g, "/"))}${localBadge}${anchorBadge}</div>
           <div class="ep-quant">quant=${esc(ep.quantization)}</div>
         </td>
         <td><span class="pill pill-${esc(ep.overall_status)}">${esc(ep.overall_status)}</span></td>
@@ -467,25 +477,26 @@ _JS = r"""
       </div>`).join("") : `<div class="sub">No matching WARN or FAIL incidents.</div>`;
 
     const clusters = (rep.shared_backend_clusters || []).filter((c) => c.cross_provider);
-    const clusterHtml = clusters.length ? `<h2>Cross-Provider Shared Backend Signatures (Tier B)</h2>
+    const clusterHtml = clusters.length ? `<h2>Cross-Provider Output Similarity Signatures (Tier B)</h2>
       <div class="inc-list">${clusters.map((c) => `
         <div class="inc-item">
           <b>${esc((c.members||[]).map(m => m.replace(/__/g, "/")).join(" ↔ "))}</b>
           <span class="pill pill-WARN" style="margin-left:8px">${esc(c.confidence)}</span>
-          <div class="sub">Exact match rate: ${((c.mean_exact_rate||0)*100).toFixed(1)}% · Mean LCP: ${(c.mean_lcp_chars||0).toFixed(1)} chars (${(c.lcp_ratio_vs_bg||0).toFixed(1)}× background)</div>
+          <div class="sub">Exact match rate: ${((c.mean_exact_rate||0)*100).toFixed(1)}% · Median LCP: ${(c.mean_lcp_chars||0).toFixed(1)} chars (${(c.lcp_ratio_vs_bg||0).toFixed(1)}× background)</div>
         </div>`).join("")}</div>` : "";
 
+    const extraCounts = (s.unavailable ? ` · ${s.unavailable} unavail` : "") + (s.incomplete ? ` · ${s.incomplete} incomplete` : "");
     mount.innerHTML = `
       <div class="caveat"><b>Epistemic boundary (${esc(rep.epistemic_tier)}):</b> ${esc(rep.epistemic_caveat)}</div>
       <div class="meta-bar">
         <span>Generated: <b>${esc(rep.generated_at)}</b></span>
         <span>${esc(refText)}</span>
         <span>${esc(rotText)}</span>
-        <span>Endpoints: <b>${s.total_endpoints||0}</b> (${s.pass||0} pass · ${s.warn||0} warn · ${s.fail||0} fail)</span>
+        <span>Endpoints: <b>${s.total_endpoints||0}</b> (${s.pass||0} pass · ${s.warn||0} warn · ${s.fail||0} fail${extraCounts})</span>
       </div>
       <div class="toolbar">
         <div class="chips">
-          ${["ALL","FAIL","WARN","PASS"].map((st) => `<button class="chip ${statusFilter===st?'active':''}" data-st="${st}">${st}</button>`).join("")}
+          ${["ALL","FAIL","WARN","PASS","UNAVAILABLE","INCOMPLETE"].map((st) => `<button class="chip ${statusFilter===st?'active':''}" data-st="${st}">${st}</button>`).join("")}
         </div>
         <input class="search" id="search-box" placeholder="Filter endpoint or flag..." value="${esc(searchTerm)}">
       </div>
@@ -646,7 +657,7 @@ def render_live_hub_html(
     <div class="kpis">
       <div class="kpi"><div class="val">{len(reps)}</div><div class="lbl">Models</div></div>
       <div class="kpi"><div class="val">{total_eps}</div><div class="lbl">Endpoints</div></div>
-      <div class="kpi"><div class="val" style="color:var(--pass)">{total_pass}</div><div class="lbl">Clean Pass</div></div>
+      <div class="kpi"><div class="val" style="color:var(--pass)">{total_pass}</div><div class="lbl">Pass (No Flags)</div></div>
       <div class="kpi"><div class="val" style="color:var(--warn)">{total_warn}</div><div class="lbl">Warnings</div></div>
       <div class="kpi"><div class="val" style="color:var(--fail)">{total_fail}</div><div class="lbl">Failures</div></div>
       <div class="kpi"><div class="val">{total_inc}</div><div class="lbl">Incidents</div></div>

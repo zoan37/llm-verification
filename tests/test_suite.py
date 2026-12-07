@@ -229,7 +229,7 @@ def test_kv_isolation_and_sampling_controls_and_rollup_html(monkeypatch):
     assert kv.status == "FAIL"
     assert "cross_account_kv_cache_bleed" in kv.flags
 
-    # Mock ignored top_p=1e-4 + dropped frequency_penalty -> FAIL
+    # Mock ignored top_p=1e-4 + dropped frequency_penalty -> WARN (API compatibility defect, not weight fraud)
     s_seq = iter([
         ({"choices": [{"message": {"content": "apple apple apple"}}]}, 0.2),
         ({"choices": [{"message": {"content": "apple apple apple"}}]}, 0.2),
@@ -240,7 +240,7 @@ def test_kv_isolation_and_sampling_controls_and_rollup_html(monkeypatch):
     ])
     monkeypatch.setattr(suite_mod, "_pinned_chat", lambda *a, **kw: next(s_seq))
     sc = suite_mod.probe_sampling_controls("test/m", "acme/fp8", ["frequency_penalty", "top_p"])
-    assert sc.status == "FAIL"
+    assert sc.status == "WARN"
     assert "frequency_penalty_dropped" in sc.flags
     assert "top_p_tiny_ignored" in sc.flags
 
@@ -345,14 +345,30 @@ def test_fairness_recalibration_vision_reasoning_sampling_and_referee():
     assert rec["clean_a"]["sampling_controls"].status == "PASS"
     assert rec["crushed_c"]["vision_acuity"].status == "FAIL"
 
-    # Baseline-calibrated Tier C thresholds for a sparse MoE where honest baseline is 0.020
+    # Baseline-calibrated Tier C thresholds gated on 95% CI lower bound
     refs = {
-        "local__spark-q4": ProbeOutcome("local_referee", "C", "PASS", "regret=0.020", metrics={"greedy_regret": 0.020}),
-        "honest_bf16": ProbeOutcome("local_referee", "C", "WARN", "regret=0.032", metrics={"greedy_regret": 0.032}, flags=["elevated_referee_regret"]),
-        "bad_endpoint": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.140", metrics={"greedy_regret": 0.140}, flags=["high_referee_regret"]),
+        "local__spark-q4": ProbeOutcome("local_referee", "C", "PASS", "regret=0.020", metrics={"greedy_regret": 0.020, "greedy_regret_lo": 0.010}),
+        "honest_bf16": ProbeOutcome("local_referee", "C", "WARN", "regret=0.032", metrics={"greedy_regret": 0.032, "greedy_regret_lo": 0.018}, flags=["elevated_referee_regret"]),
+        "straddling_ep": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.130", metrics={"greedy_regret": 0.130, "greedy_regret_lo": 0.060}, flags=["high_referee_regret"]),
+        "bad_endpoint": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.190", metrics={"greedy_regret": 0.190, "greedy_regret_lo": 0.140}, flags=["high_referee_regret"]),
     }
     rec_refs, info = _recalibrate_referee_outcomes(refs, {"spec": "test-moe"})
     assert info["warn_threshold"] == 0.05
     assert info["fail_threshold"] == 0.12
     assert rec_refs["honest_bf16"].status == "PASS"
+    assert rec_refs["straddling_ep"].status == "WARN"  # CI lower bound 0.060 < 0.12
     assert rec_refs["bad_endpoint"].status == "FAIL"
+
+    # Trailing empty-string EOS bytes=None must not trigger UTF-8 byte bug
+    from llmverify.forensics import check_utf8_logprob_bytes
+    ok_eos = check_utf8_logprob_bytes("café", [list(b"caf"), list("é".encode("utf-8")), None], step_tokens=["caf", "é", ""])
+    assert ok_eos.ok and ok_eos.utf8_valid
+
+    # >=2 ERROR probes must yield INCOMPLETE, never green PASS
+    from llmverify.suite import _overall_endpoint_status
+    st_inc, _, _, _ = _overall_endpoint_status({
+        "latency_reliability": ProbeOutcome("latency_reliability", "A", "PASS", "ok"),
+        "tool_calling": ProbeOutcome("tool_calling", "A", "ERROR", "429"),
+        "stop_honesty": ProbeOutcome("stop_honesty", "A", "ERROR", "429"),
+    })
+    assert st_inc == "INCOMPLETE"

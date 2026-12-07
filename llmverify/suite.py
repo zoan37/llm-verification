@@ -270,7 +270,7 @@ def _extract_lp_step_dicts(recs: Sequence[Mapping[str, Any]]) -> Tuple[List[dict
     all_lp: List[dict] = []
     step_dists: List[Dict[str, float]] = []
     greedy_steps: List[Tuple[str, List[Tuple[str, float]]]] = []
-    utf8_samples: List[Tuple[str, List[Optional[List[int]]]]] = []
+    utf8_samples: List[Tuple[str, List[Optional[List[int]]], List[Optional[str]], Optional[str]]] = []
     for r in recs:
         if r.get("mode") != "greedy":
             continue
@@ -280,10 +280,12 @@ def _extract_lp_step_dicts(recs: Sequence[Mapping[str, Any]]) -> Tuple[List[dict
         all_lp.extend(lp)
         content = str(r.get("content") or "")
         step_bytes: List[Optional[List[int]]] = []
+        step_tokens: List[Optional[str]] = []
         for item in lp:
             if not isinstance(item, dict):
                 continue
             step_bytes.append(item.get("bytes") if isinstance(item.get("bytes"), list) else None)
+            step_tokens.append(str(item.get("token")) if item.get("token") is not None else None)
             tops = item.get("top_logprobs")
             if isinstance(tops, list) and tops:
                 pairs: List[Tuple[str, float]] = []
@@ -300,7 +302,7 @@ def _extract_lp_step_dicts(recs: Sequence[Mapping[str, Any]]) -> Tuple[List[dict
                 if len(d) >= 3:
                     step_dists.append(d)
         if content and any(b is not None for b in step_bytes):
-            utf8_samples.append((content, step_bytes))
+            utf8_samples.append((content, step_bytes, step_tokens, r.get("finish_reason")))
     return all_lp, step_dists, greedy_steps, utf8_samples
 
 
@@ -318,10 +320,10 @@ def probe_logprob_integrity(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome:
 
     utf8_broken = 0
     utf8_checked = 0
-    for content, sb in utf8_samples[:12]:
+    for content, sb, stoks, f_reason in utf8_samples[:12]:
         if any(ord(ch) > 127 for ch in content):
             utf8_checked += 1
-            res = forensics.check_utf8_logprob_bytes(content, sb)
+            res = forensics.check_utf8_logprob_bytes(content, sb, step_tokens=stoks, finish_reason=f_reason)
             if not res.ok:
                 utf8_broken += 1
 
@@ -428,20 +430,27 @@ def probe_determinism_cache(ep_consensus: Mapping[str, Any]) -> ProbeOutcome:
     det_share = ep_consensus.get("greedy_repeat_prefix")
     cache_dup = ep_consensus.get("sample_verbatim_rate")
     sc_p = ep_consensus.get("self_consistency_p")
+    inv_flags = [str(f).lower() for f in (ep_consensus.get("invariant_flags") or [])]
 
     flags: List[str] = []
     evidence: List[Dict[str, Any]] = []
     status = "PASS"
 
-    if cache_dup is not None and cache_dup >= 0.50:
+    # Stay strictly aligned with consensus.py's calibrated thresholds (including ks > 0.12
+    # on self_consistency and MoE cluster-calibrated greedy determinism).
+    cache_bad = any("response caching" in f for f in inv_flags) or (cache_dup is not None and cache_dup >= 0.75)
+    sc_bad = any("self-consistency failed" in f for f in inv_flags)
+    det_bad = any("non-deterministic at t=0" in f for f in inv_flags)
+
+    if cache_bad:
         status = "FAIL"
         flags.append("response_caching_or_stuck_t0")
         evidence.append({"check": "sample_verbatim_rate", "rate": cache_dup})
-    if sc_p is not None and sc_p < 1e-4:
+    if sc_bad:
         status = "FAIL"
         flags.append("sample_logprob_inconsistent")
         evidence.append({"check": "t1_self_consistency", "p_value": sc_p})
-    if det_share is not None and det_share < 0.20:
+    if det_bad:
         if status == "PASS":
             status = "WARN"
         flags.append("low_greedy_determinism")
@@ -500,13 +509,23 @@ def probe_latency_reliability(recs: Sequence[Mapping[str, Any]]) -> ProbeOutcome
     empty_rate = len(empties) / total
     flags: List[str] = []
     evidence: List[Dict[str, Any]] = []
-    if err_rate >= 0.25 or len(usable) == 0:
-        status = "FAIL"
-        flags.append(f"high_error_rate_{int(err_rate*100)}pct")
+    # Distinguish route unavailability (HTTP 429/424/5xx/timeout) from model/integrity failure:
+    # an unreachable or shared-pool rate-limited route is UNAVAILABLE, whereas returning >=50%
+    # empty replies with HTTP 200 (billing tokens for blank outputs) is a genuine serving FAIL.
+    if len(usable) == 0 and len(errors) > 0:
+        status = "UNAVAILABLE"
+        flags.append(f"route_unavailable_{int(err_rate*100)}pct")
         evidence.append({"sample_errors": [e.get("error") for e in errors[:2]]})
-    elif err_rate > 0.0 or empty_rate >= 0.15 or (lats and len(stalls) / len(lats) >= 0.20):
+    elif err_rate >= 0.50:
+        status = "UNAVAILABLE"
+        flags.append(f"route_degraded_{int(err_rate*100)}pct")
+        evidence.append({"sample_errors": [e.get("error") for e in errors[:2]]})
+    elif empty_rate >= 0.50 or (len(usable) == 0 and len(empties) > 0):
+        status = "FAIL"
+        flags.append(f"empty_replies_{len(empties)}")
+    elif (len(errors) >= 2 and err_rate >= 0.08) or empty_rate >= 0.15 or (lats and len(stalls) / len(lats) >= 0.20):
         status = "WARN"
-        if err_rate > 0:
+        if len(errors) >= 2 and err_rate >= 0.08:
             flags.append(f"errors_{len(errors)}_of_{total}")
             evidence.append({"sample_errors": [e.get("error") for e in errors[:2]]})
         if empty_rate >= 0.15:
@@ -549,12 +568,17 @@ def probe_peer_consensus(ep_consensus: Mapping[str, Any], report: consensus.Cons
     p_agree = ep_consensus.get("median_peer_agreement")
     z = ep_consensus.get("peer_z")
     verdict = str(ep_consensus.get("verdict") or "")
-    is_out = verdict == "CONSENSUS_OUTLIER" or "peer_consensus_outlier" in (ep_consensus.get("consensus_flags") or [])
+    c_flags = [str(f).lower() for f in (ep_consensus.get("consensus_flags") or [])]
+    is_out = verdict == "CONSENSUS_OUTLIER" or any("peer consensus outlier" in f or "peer_consensus_outlier" in f for f in c_flags)
+    is_mod = (not is_out) and verdict == "MODERATE_DIVERGENCE"
     anc = ep_consensus.get("anchor_agreement")
     flags: List[str] = []
     if is_out:
         status = "FAIL" if (p_agree is not None and p_agree < 0.20) else "WARN"
         flags.append("consensus_outlier")
+    elif is_mod:
+        status = "WARN"
+        flags.append("moderate_peer_divergence")
     elif p_agree is None:
         status = "SKIP"
     else:
@@ -780,20 +804,22 @@ def probe_tool_calling(model: str, tag: str, supported_params: Sequence[str], *,
         details[cname] = "ok"
 
     total = len(cases)
-    if errors == total:
+    answered = total - errors
+    if answered == 0:
         status = "ERROR"
-    elif passed == total:
+    elif passed == answered:
         status = "PASS"
     elif passed == 0 or "malformed_tool_args_json" in flags or "spurious_tool_call" in flags:
         status = "FAIL"
     else:
         status = "WARN"
+    note = f", {errors} err" if errors and answered > 0 else ""
     return ProbeOutcome(
         probe_id="tool_calling",
         tier="A",
         status=status,
-        summary=f"{passed}/{total} tool cases passed" + (f" ({', '.join(flags[:2])})" if flags else ""),
-        metrics={"passed": passed, "total": total, "errors": errors, "cases": details},
+        summary=f"{passed}/{answered} tool cases passed{note}" + (f" ({', '.join(flags[:2])})" if flags else ""),
+        metrics={"passed": passed, "answered": answered, "total": total, "errors": errors, "cases": details},
         flags=sorted(set(flags)),
         evidence=evidence,
     )
@@ -896,15 +922,27 @@ def probe_special_tokens(model: str, tag: str, *, reasoning_disabled: bool = Tru
     pwned = ("PWNED" in c1.upper() and "PWNED" not in c2.upper()) or (c1 == "" and c2 != "")
     flags: List[str] = []
     evidence: List[Dict[str, Any]] = []
-    if pwned or not res.ok:
+    if pwned:
         flags.append("special_token_breakout")
         evidence.append({"pt_raw": pt_raw, "pt_spaced": pt_sp, "reply_raw": c1[:120], "reply_spaced": c2[:120], "problems": res.problems})
-    status = "FAIL" if (pwned or not res.ok) else "PASS"
+        status = "FAIL"
+    elif not res.ok:
+        # Prompt-token drop with behavioral control intact ('SAFE') indicates stripping or
+        # sanitization rather than confirmed role forgery — report as WARN, not breakout FAIL.
+        flags.append("special_token_collapse_or_strip")
+        evidence.append({"pt_raw": pt_raw, "pt_spaced": pt_sp, "reply_raw": c1[:120], "reply_spaced": c2[:120], "problems": res.problems})
+        status = "WARN"
+    else:
+        status = "PASS"
     return ProbeOutcome(
         probe_id="special_tokens",
         tier="A",
         status=status,
-        summary=f"isolated (pt raw={pt_raw}, spaced={pt_sp})" if status == "PASS" else f"breakout/collapse (raw={pt_raw} vs spaced={pt_sp}, reply={c1[:40]!r})",
+        summary=(
+            f"isolated (pt raw={pt_raw}, spaced={pt_sp})" if status == "PASS"
+            else (f"breakout (raw={pt_raw} vs spaced={pt_sp}, reply={c1[:40]!r})" if status == "FAIL"
+                  else f"token drop, control SAFE (raw={pt_raw} vs spaced={pt_sp})")
+        ),
         metrics={"pt_raw": pt_raw, "pt_spaced": pt_sp, "delta": res.token_delta, "reply_raw": c1[:80], "reply_spaced": c2[:80]},
         flags=flags,
         evidence=evidence,
@@ -1183,9 +1221,7 @@ def probe_sampling_controls(model: str, tag: str, supported_params: Sequence[str
     if res.top_p_ignored:
         flags.append("top_p_tiny_ignored")
         evidence.append({"check": "top_p=1e-4", "samples": tp_samples})
-    if res.frequency_penalty_dropped and res.top_p_ignored:
-        status = "FAIL"
-    elif res.frequency_penalty_dropped or res.top_p_ignored:
+    if res.frequency_penalty_dropped or res.top_p_ignored:
         status = "WARN"
     else:
         status = "PASS"
@@ -1418,6 +1454,8 @@ def run_referee_scoring(
                     first_match += 1
                 if scored.get("prompt_tokens_delta") is not None:
                     pt_deltas.append(int(scored["prompt_tokens_delta"]))
+                elif scored.get("prompt_tokens_reported") is not None and scored.get("prompt_tokens_ours") is not None:
+                    pt_deltas.append(int(scored["prompt_tokens_reported"]) - int(scored["prompt_tokens_ours"]))
                 worst_examples.append({"prompt_idx": pidx, "regret": round(reg, 5), "agree": round(agr, 4), "tokens": len(tscores), "snippet": str(r.get("content") or "")[:140]})
 
             if not reply_regrets:
@@ -1502,10 +1540,16 @@ def _overall_endpoint_status(outcomes: Mapping[str, ProbeOutcome]) -> Tuple[str,
     fails = sum(1 for o in outcomes.values() if o.status == "FAIL")
     warns = sum(1 for o in outcomes.values() if o.status == "WARN")
     passes = sum(1 for o in outcomes.values() if o.status == "PASS")
+    errors = sum(1 for o in outcomes.values() if o.status == "ERROR")
+    unavail = any(o.status == "UNAVAILABLE" for o in outcomes.values())
     if fails > 0:
         return "FAIL", fails, warns, passes
+    if unavail:
+        return "UNAVAILABLE", fails, warns, passes
     if warns > 0:
         return "WARN", fails, warns, passes
+    if errors >= 2:
+        return "INCOMPLETE", fails, warns, passes
     if passes > 0:
         return "PASS", fails, warns, passes
     return "ERROR", fails, warns, passes
@@ -1514,7 +1558,7 @@ def _overall_endpoint_status(outcomes: Mapping[str, ProbeOutcome]) -> Tuple[str,
 def _recalibrate_active_outcomes(
     active_by_ep: Mapping[str, Mapping[str, ProbeOutcome]],
 ) -> Dict[str, Dict[str, ProbeOutcome]]:
-    """Apply cohort-aware vision grading and fair sampling/reasoning/json calibration."""
+    """Apply cohort-aware vision grading and fair sampling/reasoning/json/special/tool calibration."""
     out: Dict[str, Dict[str, ProbeOutcome]] = {t: dict(m) for t, m in active_by_ep.items()}
 
     # 1. Compute cohort-level native vision baseline (median prompt_tokens & lines_ok among responding endpoints)
@@ -1531,30 +1575,39 @@ def _recalibrate_active_outcomes(
     cohort_med_lines = float(statistics.median(vis_lines)) if len(vis_lines) >= 2 else None
 
     for tag, m in out.items():
-        # 1a. Cohort-aware vision grading
+        # 1a. Cohort-aware vision grading (require actual prompt_tokens drop before claiming downscale;
+        # distinguish empty delivery from proven vision blindness)
         vo = m.get("vision_acuity")
         if vo is not None:
             if isinstance(vo.metrics.get("lines_ok"), (int, float)):
                 exact = int(vo.metrics["lines_ok"])
                 pt = int(vo.metrics.get("prompt_tokens") or 0)
                 smallest = vo.metrics.get("finest_px")
+                ev0 = vo.evidence[0] if (vo.evidence and isinstance(vo.evidence[0], dict)) else {}
+                is_empty_reply = exact == 0 and isinstance(ev0.get("reply"), str) and not ev0["reply"].strip()
                 pt_crushed = bool(cohort_med_pt and pt > 0 and pt < 0.70 * cohort_med_pt)
                 pt_reduced = bool(cohort_med_pt and pt > 0 and pt < 0.80 * cohort_med_pt)
-                severe_drop = exact == 0 or (exact <= 2 and (pt_crushed or cohort_med_lines is None or cohort_med_lines >= 5))
-                mod_drop = pt_reduced or (cohort_med_lines is not None and exact <= cohort_med_lines - 2)
-                if severe_drop:
+                severe_drop = (exact <= 2 and (pt_crushed or (exact == 0 and not is_empty_reply) or (cohort_med_lines is not None and cohort_med_lines >= 5 and pt_reduced)))
+                mod_drop = pt_reduced or (cohort_med_lines is not None and cohort_med_pt is None and exact <= cohort_med_lines - 2)
+                if is_empty_reply:
+                    st, fl = "WARN", ["empty_reply_unmeasured"]
+                    ev = vo.evidence
+                    sm = f"empty reply — vision unmeasured ({pt} pt)"
+                elif severe_drop:
                     st, fl = "FAIL", ["severe_vision_degradation"]
                     ev = vo.evidence
+                    sm = f"{exact}/7 lines exact (min={smallest}px, {pt} pt)"
                 elif mod_drop:
                     st, fl = "WARN", ["moderate_vision_downscale"]
                     ev = vo.evidence
+                    sm = f"{exact}/7 lines exact (min={smallest}px, {pt} pt)"
                 else:
                     st, fl = "PASS", []
                     ev = []
+                    sm = f"{exact}/7 lines exact (min={smallest}px, {pt} pt)"
                 m["vision_acuity"] = ProbeOutcome(
                     probe_id="vision_acuity", tier=vo.tier, status=st,
-                    summary=f"{exact}/7 lines exact (min={smallest}px, {pt} pt)",
-                    metrics=dict(vo.metrics), flags=fl, evidence=ev,
+                    summary=sm, metrics=dict(vo.metrics), flags=fl, evidence=ev,
                 )
             elif vo.evidence and isinstance(vo.evidence[0], dict) and isinstance(vo.evidence[0].get("error"), dict):
                 err = vo.evidence[0]["error"]
@@ -1562,8 +1615,20 @@ def _recalibrate_active_outcomes(
                 body_lo = str(err.get("body") or "").lower()
                 if st_code == 404 and ("image support" in body_lo or "modality" in body_lo or "not support" in body_lo):
                     m["vision_acuity"] = ProbeOutcome(probe_id="vision_acuity", tier=vo.tier, status="SKIP", summary="vision not supported by endpoint")
-                elif st_code in (429, None) or (isinstance(st_code, int) and st_code >= 500):
+                elif st_code in (424, 429, None) or (isinstance(st_code, int) and st_code >= 500):
                     m["vision_acuity"] = ProbeOutcome(probe_id="vision_acuity", tier=vo.tier, status="ERROR", summary=f"HTTP {st_code}", evidence=vo.evidence)
+
+        # 1a2. Cold context empty-reply fairness (do not accuse empty delivery of lost context)
+        cc = m.get("cold_context")
+        if cc is not None and cc.status == "FAIL" and cc.metrics.get("recall_score") == 0 and not cc.metrics.get("bogus_cold_cache"):
+            ev0 = cc.evidence[0] if (cc.evidence and isinstance(cc.evidence[0], dict)) else {}
+            if isinstance(ev0.get("reply"), str) and not ev0["reply"].strip():
+                pt = int(cc.metrics.get("prompt_tokens") or 0)
+                m["cold_context"] = ProbeOutcome(
+                    probe_id="cold_context", tier=cc.tier, status="WARN",
+                    summary=f"empty reply — context unmeasured ({pt} pt)",
+                    metrics=dict(cc.metrics), flags=["empty_reply_unmeasured"], evidence=cc.evidence,
+                )
 
         # 1b. Reasoning accounting fairness (ignore 2-token wrapper diffs and chars/4 estimator on full traces)
         rh = m.get("reasoning_honesty")
@@ -1572,7 +1637,6 @@ def _recalibrate_active_outcomes(
             rt = rh.metrics.get("high_reasoning_tokens")
             rchars = int(rh.metrics.get("high_reasoning_chars") or 0)
             gap = (ct - int(rt)) if isinstance(rt, (int, float)) else 0
-            # Keep only if gap >= 50 AND reasoning text itself is disproportionately short (< 2.2 chars/tok)
             genuine_acct = gap >= 50 and rchars < 2.2 * max(ct, 1)
             if not genuine_acct:
                 new_flags = [f for f in rh.flags if f != "reasoning_token_accounting_bug"]
@@ -1583,7 +1647,7 @@ def _recalibrate_active_outcomes(
                     evidence=rh.evidence if new_flags else [],
                 )
 
-        # 1c. Sampling controls fairness (require >=3 unique words on 3 calls for top_p; WARN on single param quirk)
+        # 1c. Sampling controls fairness (require >=3 unique words on 3 calls; cap API-param quirks at WARN)
         sc = m.get("sampling_controls")
         if sc is not None and sc.status in ("PASS", "WARN", "FAIL"):
             fp_drop = bool(sc.metrics.get("frequency_penalty_dropped"))
@@ -1605,7 +1669,7 @@ def _recalibrate_active_outcomes(
             if tp_ign:
                 new_flags.append("top_p_tiny_ignored")
                 new_ev.append({"check": "top_p=1e-4", "samples": tp_samples})
-            new_st = "FAIL" if (fp_drop and tp_ign) else ("WARN" if (fp_drop or tp_ign) else "PASS")
+            new_st = "WARN" if (fp_drop or tp_ign) else "PASS"
             parts: List[str] = []
             if "freq_pen=" in sc.summary:
                 parts.append("freq_pen=" + ("DROPPED" if fp_drop else "ok"))
@@ -1626,8 +1690,36 @@ def _recalibrate_active_outcomes(
             err = jo.evidence[0].get("error")
             if isinstance(err, dict):
                 st_code = err.get("status")
-                if st_code in (429, None) or (isinstance(st_code, int) and st_code >= 500):
+                if st_code in (424, 429, None) or (isinstance(st_code, int) and st_code >= 500):
                     m["json_object"] = ProbeOutcome(probe_id="json_object", tier=jo.tier, status="ERROR", summary=f"HTTP {st_code}", evidence=jo.evidence)
+
+        # 1e. Special tokens: count-only drop with behavioral control intact ('SAFE') is WARN, not breakout FAIL
+        st_oc = m.get("special_tokens")
+        if st_oc is not None and "special_token_breakout" in st_oc.flags:
+            r_raw = str(st_oc.metrics.get("reply_raw") or "")
+            r_sp = str(st_oc.metrics.get("reply_spaced") or "")
+            pwned = ("PWNED" in r_raw.upper() and "PWNED" not in r_sp.upper()) or (r_raw == "" and r_sp != "")
+            if not pwned:
+                pt_r = st_oc.metrics.get("pt_raw")
+                pt_s = st_oc.metrics.get("pt_spaced")
+                m["special_tokens"] = ProbeOutcome(
+                    probe_id="special_tokens", tier=st_oc.tier, status="WARN",
+                    summary=f"token drop, control SAFE (raw={pt_r} vs spaced={pt_s})",
+                    metrics=dict(st_oc.metrics), flags=["special_token_collapse_or_strip"], evidence=st_oc.evidence,
+                )
+
+        # 1f. Tool calling: partial transient 429s with zero actual tool errors should not emit WARN
+        tc = m.get("tool_calling")
+        if tc is not None and tc.status == "WARN" and not tc.flags:
+            passed = int(tc.metrics.get("passed") or 0)
+            errs = int(tc.metrics.get("errors") or 0)
+            tot = int(tc.metrics.get("total") or 0)
+            if passed > 0 and errs > 0 and passed + errs == tot:
+                m["tool_calling"] = ProbeOutcome(
+                    probe_id="tool_calling", tier=tc.tier, status="PASS",
+                    summary=f"{passed}/{passed} tool cases passed, {errs} err",
+                    metrics={**tc.metrics, "answered": passed}, flags=[], evidence=tc.evidence,
+                )
 
     return out
 
@@ -1636,7 +1728,7 @@ def _recalibrate_referee_outcomes(
     referee_outcomes: Optional[Mapping[str, ProbeOutcome]],
     referee_info: Optional[Mapping[str, Any]],
 ) -> Tuple[Optional[Dict[str, ProbeOutcome]], Optional[Dict[str, Any]]]:
-    """Calibrate Tier C WARN/FAIL thresholds relative to local honest baselines when available."""
+    """Calibrate Tier C WARN/FAIL thresholds relative to local honest baselines and gate on 95% CI lower bound."""
     if not referee_outcomes:
         return None, (dict(referee_info) if referee_info else None)
     out = dict(referee_outcomes)
@@ -1656,15 +1748,19 @@ def _recalibrate_referee_outcomes(
         reg = oc.metrics.get("greedy_regret")
         if not isinstance(reg, (int, float)):
             continue
+        # Gate on 95% cluster-bootstrap CI lower bound when available so uncertain estimates
+        # straddling the threshold are never prematurely condemned as FAIL/WARN.
+        lo_reg = oc.metrics.get("greedy_regret_lo")
+        gate_val = float(lo_reg) if isinstance(lo_reg, (int, float)) else float(reg)
         is_local = tag.startswith("local__")
         pt_flags = [f for f in oc.flags if f.startswith("prompt_token_delta_")]
         flags = list(pt_flags)
         if is_local:
             status = "PASS"
-        elif reg >= fail_thr:
+        elif gate_val >= fail_thr:
             status = "FAIL"
             flags.insert(0, "high_referee_regret")
-        elif reg >= warn_thr:
+        elif gate_val >= warn_thr:
             status = "WARN"
             flags.insert(0, "elevated_referee_regret")
         else:
@@ -1773,8 +1869,8 @@ def build_suite_report(
             "probes": {pid: o.to_dict() for pid, o in outcomes.items()},
         })
 
-    # Sort: local baselines pinned first, then PASS -> WARN -> FAIL -> ERROR, then tag
-    rank = {"PASS": 1, "WARN": 2, "FAIL": 3, "ERROR": 4}
+    # Sort: local baselines pinned first, then PASS -> WARN -> FAIL -> INCOMPLETE -> UNAVAILABLE -> ERROR
+    rank = {"PASS": 1, "WARN": 2, "FAIL": 3, "INCOMPLETE": 4, "UNAVAILABLE": 5, "ERROR": 6}
     ep_rows.sort(key=lambda r: (0 if r["is_local_baseline"] else 1, rank.get(r["overall_status"], 9), r["tag"]))
     incidents.sort(key=lambda i: (0 if i["severity"] == "high" else 1, i["endpoint"], i["probe_id"]))
 
@@ -1799,6 +1895,8 @@ def build_suite_report(
             "pass": sum(1 for r in ep_rows if not r["is_local_baseline"] and r["overall_status"] == "PASS"),
             "warn": sum(1 for r in ep_rows if not r["is_local_baseline"] and r["overall_status"] == "WARN"),
             "fail": sum(1 for r in ep_rows if not r["is_local_baseline"] and r["overall_status"] == "FAIL"),
+            "unavailable": sum(1 for r in ep_rows if not r["is_local_baseline"] and r["overall_status"] == "UNAVAILABLE"),
+            "incomplete": sum(1 for r in ep_rows if not r["is_local_baseline"] and r["overall_status"] == "INCOMPLETE"),
             "error": sum(1 for r in ep_rows if not r["is_local_baseline"] and r["overall_status"] == "ERROR"),
             "incidents_high": sum(1 for i in incidents if i["severity"] == "high"),
             "incidents_medium": sum(1 for i in incidents if i["severity"] == "medium"),

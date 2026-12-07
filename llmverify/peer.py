@@ -81,7 +81,7 @@ def self_consistency(raw: List[dict], seed: str = "self") -> Optional[dict]:
 
     from .stats import kolmogorov_sf
     us = []
-    for r in raw:
+    for rec_i, r in enumerate(raw):
         if r.get("mode") != "sample" or not r.get("logprobs"):
             continue
         for j, x in enumerate(r["logprobs"]):
@@ -89,16 +89,24 @@ def self_consistency(raw: List[dict], seed: str = "self") -> Optional[dict]:
             lp = finite_lp(x.get("logprob"))
             if len(top) < 5 or lp is None:
                 continue
-            m = max(lp, *(c["logprob"] for c in top))  # relative to the largest: no underflow or overflow
-            ps = {c["token"]: math.exp(c["logprob"] - m) for c in top}
-            z = sum(ps.values())
-            px = math.exp(lp - m)
-            if x["token"] not in ps:
-                z += px
-            above = sum(p for t, p in ps.items() if p > px and t != x["token"])
-            h = hashlib.sha256(f"{seed}:{r.get('prompt_idx')}:{j}".encode()).digest()
+            # Use unnormalized probabilities (exp(lp)) so honest draws outside top-K map uniformly
+            # onto [zk, 1.0] instead of collapsing into a Dirac spike at u ~= 1.0, and break ties
+            # deterministically by (-p, token) so tied probabilities don't overlap.
+            ps = {c["token"]: math.exp(min(0.0, float(c["logprob"]))) for c in top}
+            zk = min(1.0, sum(ps.values()))
+            px = math.exp(min(0.0, float(lp)))
+            tok = x["token"]
+            h = hashlib.sha256(f"{seed}:{rec_i}:{r.get('prompt_idx')}:{j}".encode()).digest()
             v = (int.from_bytes(h[:8], "big") + 0.5) / 2 ** 64
-            us.append(min(1.0, (above + v * px) / z))
+            if tok in ps:
+                p_tok = ps[tok]
+                above = sum(p for t, p in ps.items() if (p > p_tok) or (p == p_tok and t < tok))
+                scale = max(1.0, sum(ps.values()))
+                u = min(1.0, (above + v * p_tok) / scale)
+            else:
+                tail_mass = max(0.0, 1.0 - zk)
+                u = min(1.0, zk + v * tail_mass) if tail_mass > 1e-12 else 1.0
+            us.append(u)
     if len(us) < 50:
         return None
     us.sort()

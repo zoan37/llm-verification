@@ -128,28 +128,35 @@ def make_cold_5needle_prompt(n_records: int, seed: int) -> Tuple[str, Dict[str, 
     rng = random.Random(seed)
     cities = ["Oslo", "Osaka", "Quito", "Perth", "Baku", "Riga", "Lima", "Bern", "Cork", "Hilo", "Ghent", "Tunis"]
     sensors = ["barometer", "hygrometer", "anemometer", "lidar", "sonar", "thermistor"]
-    s3 = abs(int(seed)) % 1000
+    # Draw an opaque archive tag and independent needle codes from the PRNG rather than
+    # printing the raw seed in the prompt (which would make needles derivable from line 0).
+    archive_tag = f"{rng.getrandbits(24):06x}"
+    words = ["MAPLE", "CEDAR", "BIRCH", "ASPEN", "WILLOW", "ALDER", "LARCH", "SPRUCE", "ROWAN", "HAZEL"]
+    chosen_words = rng.sample(words, 5)
     pos_map = {
-        int(n_records * 0.10): ("N10", f"MAPLE-{s3:03d}1"),
-        int(n_records * 0.25): ("N25", f"CEDAR-{s3:03d}2"),
-        int(n_records * 0.50): ("N50", f"BIRCH-{s3:03d}3"),
-        int(n_records * 0.75): ("N75", f"ASPEN-{s3:03d}4"),
-        int(n_records * 0.90): ("N90", f"WILLOW-{s3:03d}5"),
+        int(n_records * 0.10): ("N10", f"{chosen_words[0]}-{rng.randint(1000, 9999)}"),
+        int(n_records * 0.25): ("N25", f"{chosen_words[1]}-{rng.randint(1000, 9999)}"),
+        int(n_records * 0.50): ("N50", f"{chosen_words[2]}-{rng.randint(1000, 9999)}"),
+        int(n_records * 0.75): ("N75", f"{chosen_words[3]}-{rng.randint(1000, 9999)}"),
+        int(n_records * 0.90): ("N90", f"{chosen_words[4]}-{rng.randint(1000, 9999)}"),
     }
     expected = {k: v for k, v in pos_map.values()}
-    lines = [f"=== ARCHIVE-{seed} START ==="]
+    lines = [f"=== LOG-{archive_tag} START ==="]
     for i in range(n_records):
         if i in pos_map:
             k, v = pos_map[i]
-            lines.append(f"SPECIAL-RECORD-{k}: The unique archived code for {k} is {v}.")
+            lines.append(
+                f"[{i:04d}] ref={archive_tag} station={rng.choice(cities)}-{rng.randint(10,999)} "
+                f"checkpoint={k} code={v} status=archived"
+            )
         lines.append(
-            f"[{i:04d}] sid={seed} station={rng.choice(cities)}-{rng.randint(10,999)} "
+            f"[{i:04d}] ref={archive_tag} station={rng.choice(cities)}-{rng.randint(10,999)} "
             f"sensor={rng.choice(sensors)} reading={rng.randint(100,9999)}.{rng.randint(10,99)} "
             f"status=nominal checksum={rng.getrandbits(32):08x} note=routine telemetry logged"
         )
-    lines.append(f"=== ARCHIVE-{seed} END ===")
+    lines.append(f"=== LOG-{archive_tag} END ===")
     lines.append(
-        'Extract N10, N25, N50, N75, N90 from the archive above. '
+        'Extract checkpoint codes for N10, N25, N50, N75, N90 from the log above. '
         'Reply ONLY JSON: {"N10":"...","N25":"...","N50":"...","N75":"...","N90":"..."}'
     )
     return "\n".join(lines), expected
@@ -799,28 +806,53 @@ class Utf8LogprobBytesResult:
 def check_utf8_logprob_bytes(
     content: str,
     step_bytes: Sequence[Optional[Sequence[int]]],
+    *,
+    step_tokens: Optional[Sequence[Optional[str]]] = None,
+    finish_reason: Optional[str] = None,
 ) -> Utf8LogprobBytesResult:
     """Detect broken multi-byte UTF-8 serialization in OpenAI `logprobs.content[].bytes`.
 
-    Catches live production bugs: missing/null `bytes`, invalid UTF-8 byte streams, U+FFFD
-    replacement bytes (`ef bf bd`) overwriting raw partial-UTF-8 subtokens, raw GPT-2 BPE
-    glyphs (`Ġ`/`ðŁ`) serialized instead of UTF-8 bytes, and logprob arrays truncated to EOS.
+    Catches live production bugs: missing/null `bytes` on non-empty tokens, invalid UTF-8 byte
+    streams, U+FFFD replacement bytes (`ef bf bd`) overwriting raw partial-UTF-8 subtokens, raw
+    GPT-2 BPE glyphs (`Ġ`/`ðŁ`) serialized instead of UTF-8 bytes, and logprob arrays truncated
+    to EOS. Ignores benign trailing empty-token EOS metadata (`token == ""` and `bytes is None`)
+    and up to 3 trailing incomplete UTF-8 bytes when `finish_reason == "length"`.
     """
-    n = len(step_bytes)
-    missing = sum(1 for b in step_bytes if b is None)
+    # Filter out trailing empty-string EOS metadata steps (common in OpenAI-compatible servers)
+    eff_bytes = list(step_bytes)
+    eff_toks = list(step_tokens) if step_tokens is not None else None
+    while eff_bytes and eff_bytes[-1] is None and eff_toks is not None and len(eff_toks) == len(eff_bytes) and (eff_toks[-1] or "") == "":
+        eff_bytes.pop()
+        eff_toks.pop()
+
+    n = len(eff_bytes)
+    missing = sum(1 for b in eff_bytes if b is None)
     raw = bytearray()
-    for b in step_bytes:
+    for b in eff_bytes:
         if b is not None:
             raw.extend(int(x) & 0xFF for x in b)
+    raw_bytes = bytes(raw)
+    has_fffd = b"\xef\xbf\xbd" in raw_bytes
     utf8_valid = False
     decoded = ""
-    if missing == 0 and raw:
+    if missing == 0 and raw_bytes:
         try:
-            decoded = bytes(raw).decode("utf-8", errors="strict")
+            decoded = raw_bytes.decode("utf-8", errors="strict")
             utf8_valid = True
         except UnicodeDecodeError:
-            decoded = bytes(raw).decode("utf-8", errors="replace")
-    has_fffd = "\ufffd" in decoded
+            # If stopped mid-codepoint by max_tokens (finish_reason == "length"), allow stripping
+            # up to 3 trailing incomplete UTF-8 bytes without falsely condemning valid streaming cutoffs.
+            if finish_reason == "length":
+                for trim in (1, 2, 3):
+                    if len(raw_bytes) > trim:
+                        try:
+                            decoded = raw_bytes[:-trim].decode("utf-8", errors="strict")
+                            utf8_valid = True
+                            break
+                        except UnicodeDecodeError:
+                            continue
+            if not utf8_valid:
+                decoded = raw_bytes.decode("utf-8", errors="replace")
     has_bpe_glyphs = any(g in decoded for g in ("ðŁ", "âĪ", "Ġ"))
     truncated = bool(len(content or "") >= 8 and n <= 2)
     problems: List[str] = []

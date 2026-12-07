@@ -233,7 +233,7 @@ class HttpLlamaReferee:
                 "n_predict": 0,
                 "n_probs": int(k),
                 "post_sampling_probs": False,
-                "cache_prompt": True,
+                "cache_prompt": False,
             })
             probs = r.get("completion_probabilities") or r.get("prompt_probabilities") or []
             if not probs:
@@ -330,9 +330,10 @@ class HttpVllmReferee:
                     tid = int(tid_s.split(":", 1)[1] if tid_s.startswith("token_id:") else tid_s)
                     lp = float(val)
                 pairs.append((tid, lp))
+            full_map = dict(pairs)
             top = sorted(pairs, key=lambda x: (-x[1], x[0]))[:k]
-            tmap = dict(top)
-            steps.append(RefStep(top=top, lp=float(tmap.get(tok, -20.0))))
+            fallback_lp = float(top[-1][1] - 1.0) if top else -20.0
+            steps.append(RefStep(top=top, lp=float(full_map.get(tok, fallback_lp))))
         return steps
 
 
