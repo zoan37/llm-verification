@@ -444,6 +444,65 @@ def _check_trace_reference_free(turns: Sequence[Mapping[str, Any]]) -> Dict[str,
     }
 
 
+def detect_context_drift(
+    per_turn: Sequence[Mapping[str, Any]],
+    *,
+    split_tokens: int = 1500,
+) -> Dict[str, Any]:
+    """Compare short-context turns (< split_tokens) vs deep/long-context turns (>= split_tokens).
+
+    Catches stealth dual-tier routing (serving honest FP8 on short single-turn prompts while
+    quietly swapping to quantized weights, compressed KV cache, or sliding-window truncation on
+    long multi-turn agent loops).
+    """
+    short_t = [t for t in per_turn if int(t.get("prompt_tokens_ours") or 0) < split_tokens]
+    long_t = [t for t in per_turn if int(t.get("prompt_tokens_ours") or 0) >= split_tokens]
+
+    s_g = [float(t["greedy_regret"]) for t in short_t if t.get("mode") == "greedy" and t.get("greedy_regret") is not None]
+    l_g = [float(t["greedy_regret"]) for t in long_t if t.get("mode") == "greedy" and t.get("greedy_regret") is not None]
+    s_w = [float(t["wgap"]) for t in short_t if t.get("wgap") is not None]
+    l_w = [float(t["wgap"]) for t in long_t if t.get("wgap") is not None]
+    s_z = [float(t["stochastic_z"]) for t in short_t if t.get("mode") == "stochastic" and t.get("stochastic_z") is not None]
+    l_z = [float(t["stochastic_z"]) for t in long_t if t.get("mode") == "stochastic" and t.get("stochastic_z") is not None]
+
+    short_reg = round(statistics.mean(s_g), 5) if s_g else None
+    long_reg = round(statistics.mean(l_g), 5) if l_g else None
+    reg_delta = round(long_reg - short_reg, 5) if (short_reg is not None and long_reg is not None) else None
+
+    short_wg = round(statistics.mean(s_w), 5) if s_w else None
+    long_wg = round(statistics.mean(l_w), 5) if l_w else None
+    wg_ratio = round(long_wg / max(short_wg, 1e-4), 2) if (short_wg is not None and long_wg is not None) else None
+
+    short_z = round(statistics.mean(s_z), 3) if s_z else None
+    long_z = round(statistics.mean(l_z), 3) if l_z else None
+    z_delta = round(long_z - short_z, 3) if (short_z is not None and long_z is not None) else None
+
+    reasons: List[str] = []
+    if reg_delta is not None and reg_delta >= 0.025:
+        reasons.append(f"long-context greedy regret jumped +{reg_delta:.4f} ({short_reg:.4f} -> {long_reg:.4f})")
+    if long_wg is not None and wg_ratio is not None and long_wg >= 0.06 and wg_ratio >= 2.5:
+        reasons.append(f"long-context wgap amplified {wg_ratio:.1f}x ({short_wg:.4f} -> {long_wg:.4f})")
+    if long_z is not None and z_delta is not None and long_z >= 3.5 and z_delta >= 3.0:
+        reasons.append(f"long-context stochastic Z-score spiked +{z_delta:.2f} ({short_z:+.2f} -> {long_z:+.2f})")
+
+    return {
+        "split_tokens": split_tokens,
+        "short_turns": len(short_t),
+        "long_turns": len(long_t),
+        "short_regret": short_reg,
+        "long_regret": long_reg,
+        "regret_delta": reg_delta,
+        "short_wgap": short_wg,
+        "long_wgap": long_wg,
+        "wgap_ratio": wg_ratio,
+        "short_z_stoch": short_z,
+        "long_z_stoch": long_z,
+        "z_delta": z_delta,
+        "degradation_detected": bool(reasons),
+        "reasons": reasons,
+    }
+
+
 def audit_production_trace(
     trace_path: Path,
     referee_spec: str,
@@ -604,13 +663,14 @@ def audit_production_trace(
                 "status": stoch_status,
             }
 
+        ctx_drift = detect_context_drift(per_turn)
         greedy_status = None if mean_reg is None else ("FAIL" if mean_reg >= 0.08 else ("WARN" if mean_reg >= 0.025 else "PASS"))
         mode_statuses = [s for s in (greedy_status, stoch_status) if s is not None]
         if not mode_statuses:
             status = "INCOMPLETE"
         elif "FAIL" in mode_statuses:
             status = "FAIL"
-        elif "WARN" in mode_statuses:
+        elif "WARN" in mode_statuses or ctx_drift["degradation_detected"]:
             status = "WARN"
         elif "PASS" in mode_statuses:
             status = "PASS"
@@ -628,6 +688,7 @@ def audit_production_trace(
             "greedy_regret_ci95": [round(lo_reg, 5), round(hi_reg, 5)] if (lo_reg is not None and hi_reg is not None) else None,
             "greedy_agreement": round(statistics.mean(reply_agrees), 4) if reply_agrees else None,
             "stochastic": stoch_summary,
+            "context_drift": ctx_drift,
             "wgap": round(statistics.mean(reply_wgaps), 5) if reply_wgaps else None,
             "prompt_tokens_delta_median": statistics.median(pt_deltas) if pt_deltas else None,
             "reference_free": ref_free,

@@ -816,3 +816,27 @@ def test_stochastic_excess_nll_and_trace_audit(monkeypatch, tmp_path):
     out_clm = det_mod.audit_production_trace(p_clm, "fake://ref", max_tokens=100)
     assert out_clm["status"] == "FAIL"
     assert out_clm["stochastic"]["direction"] == "under_dispersed_clamped"
+
+    # 5. Context-length stealth-routing / KV-quantization drift detector
+    clean_turns = [
+        {"mode": "greedy", "prompt_tokens_ours": 400, "greedy_regret": 0.001, "wgap": 0.015},
+        {"mode": "greedy", "prompt_tokens_ours": 6500, "greedy_regret": 0.002, "wgap": 0.019},
+    ]
+    d_ok = det_mod.detect_context_drift(clean_turns)
+    assert d_ok["degradation_detected"] is False
+
+    stealth_turns = [
+        {"mode": "greedy", "prompt_tokens_ours": 300, "greedy_regret": 0.001, "wgap": 0.015},
+        {"mode": "greedy", "prompt_tokens_ours": 8200, "greedy_regret": 0.042, "wgap": 0.095},
+    ]
+    d_bad = det_mod.detect_context_drift(stealth_turns)
+    assert d_bad["degradation_detected"] is True
+    assert len(d_bad["reasons"]) == 2
+
+    stoch_stealth = [
+        {"mode": "stochastic", "prompt_tokens_ours": 400, "stochastic_z": 0.3},
+        {"mode": "stochastic", "prompt_tokens_ours": 5000, "stochastic_z": 4.9},
+    ]
+    d_st = det_mod.detect_context_drift(stoch_stealth)
+    assert d_st["degradation_detected"] is True
+    assert any("stochastic Z-score" in r for r in d_st["reasons"])
