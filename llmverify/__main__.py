@@ -920,6 +920,45 @@ def cmd_live_site(a):
     print(f"  Timeseries: {ts_path}")
 
 
+def cmd_detective(a):
+    """Generate a zero-cost Layer 2 Detective Triage Brief from a Layer 1 suite JSON report."""
+    from .detective import format_detective_brief_markdown, generate_detective_brief
+
+    rep = json.loads(Path(a.report).read_text(encoding="utf-8"))
+    brief = generate_detective_brief(rep)
+    if a.out:
+        out_p = Path(a.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(brief, indent=2) + "\n", encoding="utf-8")
+    if a.json:
+        print(json.dumps(brief, indent=2))
+    else:
+        print(format_detective_brief_markdown(brief))
+
+
+def cmd_audit_trace(a):
+    """Teacher-force a random sample of real multi-turn OpenAI-format logs on a local referee GPU."""
+    from .detective import audit_production_trace
+
+    tkw = json.loads(a.template_kwargs) if getattr(a, "template_kwargs", None) else {}
+    res = audit_production_trace(
+        Path(a.trace),
+        a.referee,
+        chat=a.chat,
+        template_kwargs=tkw,
+        max_turns=a.n,
+        max_tokens=a.max_tokens,
+        seed=a.seed,
+    )
+    if a.out:
+        out_p = Path(a.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(res, indent=2))
+    if a.strict and res.get("status") == "FAIL":
+        sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="llmverify")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1140,6 +1179,22 @@ def main():
     ls.add_argument("--regrade-raw-root", help="optional root directory (e.g. data/live) to offline-regrade all reports before building")
     ls.add_argument("--strict-invariants", action="store_true", help="exit non-zero if any post-build Live Hub invariant fails")
     ls.set_defaults(fn=cmd_live_site)
+    dt_p = sub.add_parser("detective", help="generate a zero-cost Layer 2 Detective Triage Brief from a Layer 1 suite JSON report")
+    dt_p.add_argument("report", help="path to llmverify-live-suite-v1 JSON report")
+    dt_p.add_argument("--json", action="store_true", help="emit machine-readable JSON brief")
+    dt_p.add_argument("--out", help="optional path to write JSON brief")
+    dt_p.set_defaults(fn=cmd_detective)
+    at_p = sub.add_parser("audit-trace", help="shadow-verify a random sample of real multi-turn OpenAI-format logs on a local referee GPU")
+    at_p.add_argument("trace", help="path to JSONL (or .jsonl.gz) of OpenAI chat request/response turns")
+    at_p.add_argument("--referee", required=True, help="local referee spec: lv-engine command or http:// llama-server URL")
+    at_p.add_argument("--chat", default="jinja", choices=["jinja", "harmony"])
+    at_p.add_argument("--template-kwargs", default="{}")
+    at_p.add_argument("--n", type=int, default=8, help="max real turns to sample and teacher-force")
+    at_p.add_argument("--max-tokens", type=int, default=160, help="max assistant tokens scored per turn (0 = all)")
+    at_p.add_argument("--seed", type=int, default=42, help="sampling seed")
+    at_p.add_argument("--out", help="optional path to write JSON audit report")
+    at_p.add_argument("--strict", action="store_true", help="exit non-zero on FAIL")
+    at_p.set_defaults(fn=cmd_audit_trace)
     a = ap.parse_args()
     a.fn(a)
 

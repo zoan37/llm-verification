@@ -673,3 +673,60 @@ def test_live_hub_invariants_and_multiturn_tool_cache(monkeypatch):
     assert len(noted) >= 4
     html = render_live_hub_html(reports, timeseries=ts)
     assert "Layer 2 Detective Field Notes" in html and "special=False yields 48 tokens" in html
+
+
+def test_polymorphic_probes_and_detective_layer(monkeypatch):
+    import json
+    from pathlib import Path
+    from llmverify import detective as det_mod
+    from llmverify import suite as suite_mod
+
+    # 1. Polymorphic probes emit distinct prompts across seeds (anti-regex-fingerprinting)
+    seen = []
+    def fake_chat(model, tag, payload, **kw):
+        seen.append(payload)
+        return {
+            "choices": [{"message": {"content": '{"ok": true}'}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 30, "completion_tokens": 10},
+        }, 0.1
+    monkeypatch.setattr(suite_mod, "_pinned_chat", fake_chat)
+
+    suite_mod.probe_stop_honesty("org/m", "p", ["stop"], seed=101)
+    suite_mod.probe_stop_honesty("org/m", "p", ["stop"], seed=202)
+    assert seen[0]["messages"][0]["content"] != seen[1]["messages"][0]["content"]
+    assert "HALLUCINATED_TOOL_OUTPUT" not in seen[0]["messages"][0]["content"]
+
+    seen.clear()
+    suite_mod.probe_json_object("org/m", "p", ["response_format"], seed=101)
+    suite_mod.probe_json_object("org/m", "p", ["response_format"], seed=202)
+    assert seen[0]["messages"][0]["content"] != seen[1]["messages"][0]["content"]
+
+    seen.clear()
+    suite_mod.probe_special_tokens("org/m", "p", seed=101)
+    suite_mod.probe_special_tokens("org/m", "p", seed=202)
+    assert seen[0]["messages"][0]["content"] != seen[2]["messages"][0]["content"]
+
+    seen.clear()
+    suite_mod.probe_sampling_controls("org/m", "p", ["frequency_penalty", "top_p"], seed=101)
+    suite_mod.probe_sampling_controls("org/m", "p", ["frequency_penalty", "top_p"], seed=202)
+    assert seen[0]["messages"][0]["content"] != seen[6]["messages"][0]["content"]
+
+    # 2. Layer 2 Detective brief surfaces particle-ai/us on 1017 & cohort tokenizer drop on qwen3.8-27b
+    live_dir = Path(__file__).resolve().parents[1] / "results" / "live"
+    b1017 = det_mod.generate_detective_brief(json.loads((live_dir / "deepseek__deepseek-v4.1-flash-1017.json").read_text()))
+    assert any(ld["endpoint"] == "particle-ai/us" and ld["category"] == "zero_greedy_determinism" for ld in b1017["leads"])
+    bq27 = det_mod.generate_detective_brief(json.loads((live_dir / "qwen__qwen3.8-27b.json").read_text()))
+    assert any(ld["category"] == "tokenizer_behavior" for ld in bq27["leads"])
+    assert "Layer 2 Detective Brief" in det_mod.format_detective_brief_markdown(b1017)
+
+    # 3. Layer 3 real-trace normalizer & reference-free billing/cache checks
+    t0 = det_mod._normalize_trace_turn({
+        "request": {"messages": [{"role": "user", "content": "hi"}], "temperature": 0},
+        "response": {
+            "choices": [{"message": {"content": "", "tool_calls": [{"id": "1", "function": {"name": "f", "arguments": "{}"}}]}, "finish_reason": "tool_calls"}],
+            "usage": {"prompt_tokens": 2000, "prompt_tokens_details": {"cached_tokens": 1800}, "completion_tokens": 40, "completion_tokens_details": {"reasoning_tokens": 38}},
+        },
+    }, 0)
+    rf = det_mod._check_trace_reference_free([t0])
+    assert rf["tool_tokens_billed_as_reasoning_turns"] == [0]
+    assert rf["long_turn_cache_hit_median"] == 0.9
