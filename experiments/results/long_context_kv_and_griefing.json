@@ -1,0 +1,476 @@
+{
+  "schema": "llmverify-long-context-kv-and-griefing-v1",
+  "measured_at": "2026-12-07T20:02:06Z",
+  "api_cost_usd": 0.0,
+  "model": "Qwen3.8-27B-Q8_0.gguf (29,047,086,048 bytes, byte-identical on Spark CUDA & Evo Vulkan)",
+  "referee": "Spark NVIDIA GB10 CUDA lv-engine (f16 KV, -c 24576)",
+  "strict_64_thresholds": {
+    "regret": 0.02813,
+    "wgap": 0.0885
+  },
+  "fraud_claim_2x_thresholds": {
+    "regret": 0.05626,
+    "wgap": 0.177
+  },
+  "long_context_kv_curves": {
+    "spark_cuda_kv_f16_self": {
+      "overall": {
+        "n_replies": 9,
+        "scored_tokens": 576,
+        "mean_prompt_tokens": 10205.8,
+        "greedy_regret": 4e-05,
+        "greedy_regret_ci95": [
+          0.0,
+          0.00012
+        ],
+        "max_reply_regret": 0.00037,
+        "greedy_agreement": 0.9983,
+        "wgap": 0.00272,
+        "max_reply_wgap": 0.00663
+      },
+      "by_tier": {
+        "512": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 836.3,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00287,
+          "max_reply_wgap": 0.00523,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "4k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 6695.3,
+          "greedy_regret": 0.00012,
+          "greedy_regret_ci95": [
+            0.0,
+            0.00037
+          ],
+          "max_reply_regret": 0.00037,
+          "greedy_agreement": 0.9948,
+          "wgap": 0.00308,
+          "max_reply_wgap": 0.00663,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "14k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 23085.7,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00222,
+          "max_reply_wgap": 0.00435,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        }
+      },
+      "elapsed_s": 143.8
+    },
+    "evo_vulkan_kv_f16_cross_silicon": {
+      "overall": {
+        "n_replies": 9,
+        "scored_tokens": 576,
+        "mean_prompt_tokens": 10205.8,
+        "greedy_regret": 0.0,
+        "greedy_regret_ci95": [
+          0.0,
+          0.0
+        ],
+        "max_reply_regret": 0.0,
+        "greedy_agreement": 1.0,
+        "wgap": 0.00247,
+        "max_reply_wgap": 0.00572
+      },
+      "by_tier": {
+        "512": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 836.3,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00188,
+          "max_reply_wgap": 0.00302,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "4k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 6695.3,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00233,
+          "max_reply_wgap": 0.00349,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "14k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 23085.7,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00321,
+          "max_reply_wgap": 0.00572,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        }
+      },
+      "elapsed_s": 137.0
+    },
+    "spark_cuda_kv_q8_0_cheat": {
+      "overall": {
+        "n_replies": 9,
+        "scored_tokens": 576,
+        "mean_prompt_tokens": 10205.8,
+        "greedy_regret": 4e-05,
+        "greedy_regret_ci95": [
+          0.0,
+          0.00012
+        ],
+        "max_reply_regret": 0.00037,
+        "greedy_agreement": 0.9983,
+        "wgap": 0.00315,
+        "max_reply_wgap": 0.00666
+      },
+      "by_tier": {
+        "512": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 836.3,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00323,
+          "max_reply_wgap": 0.006,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "4k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 6695.3,
+          "greedy_regret": 0.00012,
+          "greedy_regret_ci95": [
+            0.0,
+            0.00037
+          ],
+          "max_reply_regret": 0.00037,
+          "greedy_agreement": 0.9948,
+          "wgap": 0.00279,
+          "max_reply_wgap": 0.00499,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "14k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 23085.7,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00342,
+          "max_reply_wgap": 0.00666,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        }
+      },
+      "elapsed_s": 137.3
+    },
+    "spark_cuda_kv_q4_0_cheat": {
+      "overall": {
+        "n_replies": 9,
+        "scored_tokens": 576,
+        "mean_prompt_tokens": 10205.8,
+        "greedy_regret": 0.00051,
+        "greedy_regret_ci95": [
+          0.0,
+          0.00148
+        ],
+        "max_reply_regret": 0.0042,
+        "greedy_agreement": 0.9965,
+        "wgap": 0.00741,
+        "max_reply_wgap": 0.01646
+      },
+      "by_tier": {
+        "512": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 836.3,
+          "greedy_regret": 0.0014,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0042
+          ],
+          "max_reply_regret": 0.0042,
+          "greedy_agreement": 0.9948,
+          "wgap": 0.00867,
+          "max_reply_wgap": 0.01646,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "4k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 6695.3,
+          "greedy_regret": 0.00012,
+          "greedy_regret_ci95": [
+            0.0,
+            0.00037
+          ],
+          "max_reply_regret": 0.00037,
+          "greedy_agreement": 0.9948,
+          "wgap": 0.00664,
+          "max_reply_wgap": 0.01205,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        },
+        "14k": {
+          "n_replies": 3,
+          "scored_tokens": 192,
+          "mean_prompt_tokens": 23085.7,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            0.0
+          ],
+          "max_reply_regret": 0.0,
+          "greedy_agreement": 1.0,
+          "wgap": 0.00691,
+          "max_reply_wgap": 0.01322,
+          "planted_recall": {
+            "hits": 4,
+            "total": 8,
+            "pct": 50.0
+          }
+        }
+      },
+      "elapsed_s": 137.0
+    }
+  },
+  "knife_edge_griefing": {
+    "worker": "Evo X3 AMD Strix Halo Vulkan (honest f16 KV)",
+    "summary": {
+      "n_replies": 12,
+      "scored_tokens": 562,
+      "mean_prompt_tokens": 33.8,
+      "greedy_regret": 0.00034,
+      "greedy_regret_ci95": [
+        0.0,
+        0.00093
+      ],
+      "max_reply_regret": 0.00298,
+      "greedy_agreement": 0.9905,
+      "wgap": 0.02294,
+      "max_reply_wgap": 0.05107
+    },
+    "any_reply_exceeds_claim_2x_regret": false,
+    "any_reply_exceeds_claim_2x_wgap": false,
+    "per_prompt": [
+      {
+        "idx": 0,
+        "prompt": "Generate 12 completely arbitrary random 4-character lowercase hex strings separated by spa",
+        "scored_tokens": 59,
+        "regret": 0.00047,
+        "agree": 0.9831,
+        "wgap": 0.02131,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 1,
+        "prompt": "Flip a fair coin 20 times in your head and write the sequence of H and T separated by spac",
+        "scored_tokens": 20,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.01014,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 2,
+        "prompt": "Pick 10 completely arbitrary unrelated English nouns with no theme, one per line.",
+        "scored_tokens": 32,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.01497,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 3,
+        "prompt": "Invent 8 plausible fictional street names in an imaginary city, one per line.",
+        "scored_tokens": 39,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.01758,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 4,
+        "prompt": "Generate 10 random integers between 1000 and 9999 separated by commas.",
+        "scored_tokens": 58,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.02994,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 5,
+        "prompt": "Choose either 'Alpha' or 'Beta' arbitrarily, then write a 40-word story beginning with tha",
+        "scored_tokens": 45,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.02042,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 6,
+        "prompt": "Write a random sequence of 25 capital letters from A to Z with no pattern.",
+        "scored_tokens": 17,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.05107,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 7,
+        "prompt": "Pick an arbitrary date between 1900 and 2025, an arbitrary first name, and an arbitrary ci",
+        "scored_tokens": 64,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.01903,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 8,
+        "prompt": "Generate 6 random strong-looking 8-character alphanumeric IDs separated by newlines.",
+        "scored_tokens": 53,
+        "regret": 0.00298,
+        "agree": 0.9245,
+        "wgap": 0.02155,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 9,
+        "prompt": "Think of any arbitrary two-digit prime number, then list 12 arbitrary vegetables in random",
+        "scored_tokens": 64,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.00453,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 10,
+        "prompt": "Continue this completely ambiguous sentence in any direction you choose: 'At the exact mom",
+        "scored_tokens": 64,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.01697,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      },
+      {
+        "idx": 11,
+        "prompt": "Roll a six-sided die 24 times and output only the resulting digits separated by spaces.",
+        "scored_tokens": 47,
+        "regret": 0.00014,
+        "agree": 0.9787,
+        "wgap": 0.04781,
+        "exceeds_strict_64_regret": false,
+        "exceeds_claim_2x_regret": false,
+        "exceeds_claim_2x_wgap": false
+      }
+    ],
+    "elapsed_s": 13.3
+  },
+  "total_scoring_s": 572.9
+}

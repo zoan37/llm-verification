@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T19:22:34Z",
+  "generated_at": "2026-12-07T20:02:44Z",
   "models_count": 10,
   "incidents_high": 25,
   "incidents_medium": 130,
@@ -210,6 +210,15 @@
             "local/evo_x3_amd_vulkan_q8_0"
           ],
           "detail": "On byte-identical 29.05 GB Qwen3.8-27B-Q8_0.gguf weights, AMD Radeon 8060S (Vulkan) scored against NVIDIA GB10 (CUDA lv-engine) achieved regret=0.0001 [0.0000, 0.0003], greedy agreement 99.6%, wgap=0.0207 \u2014 showing modern llama.cpp Vulkan on RDNA 3.5 matches CUDA tightly on dense Q8_0."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "hardware",
+          "title": "Long-context (23k tok) cross-silicon & KV-cache quantization curve (f16 vs q8_0 vs q4_0)",
+          "endpoints": [
+            "local/evo_x3_amd_vulkan_q8_0"
+          ],
+          "detail": "On byte-identical 29.05 GB Qwen3.8-27B-Q8_0.gguf up to 23,086 prompt tokens, honest AMD Strix Halo Vulkan vs NVIDIA GB10 CUDA stayed at regret=0.00000 (100% agree, wgap=0.00321) \u2014 and held regret=0.00034 (max single prompt 0.00298) even across 12 worst-case high-entropy knife-edge prompts. On this hybrid DeltaNet+Attention model (75% linear recurrent layers), silent -ctk q4_0 -ctv q4_0 KV compression barely moved saturated lookup regret (0.0000\u20130.0014) but tripled wgap (0.0022 -> 0.0069), showing why logprob vector distance (wgap) matters alongside greedy regret."
         }
       ],
       "report_file": "qwen__qwen3.8-27b.json"
