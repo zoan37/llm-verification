@@ -38,6 +38,7 @@ Never stay trapped inside `prompts/general.json`. Write small targeted scripts w
   - Tool-call JSON mis-billed inside `reasoning_tokens`.
   - Sustained decode TPS vs short-reply TTFT.
   - 80-token greedy self-consistency (`6×2` repeats) on non-deterministic endpoints.
+- **High-entropy KV-compression amplifier:** On pure-attention models (like `gemma-4-26b-a4b`), 33-token high-entropy prompts (random hex, coin flips, arbitrary nouns) amplify silent `-ctk q4_0 -ctv q4_0` KV compression **~15×** (`regret=0.0349`, `wgap=0.1263`) while keeping honest cross-vendor hardware near zero (`regret=0.00034`). Always inspect `wgap` alongside `regret` on hybrid DeltaNet+Attention models where KV compression triples `wgap` even when low-entropy lookup regret barely moves.
 
 ### 3. Verify Real Production Traffic Locally (`$0.00` API Cost)
 Whenever you have local weights (NVIDIA CUDA, Apple Metal, or AMD Vulkan — remember `-ub 8` on NVIDIA Blackwell CUDA for MXFP4 models!):

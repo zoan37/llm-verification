@@ -1,0 +1,352 @@
+{
+  "schema": "llmverify-pure-attn-kv-and-4domain-v1",
+  "measured_at": "2026-12-07T20:14:42Z",
+  "api_cost_usd": 0.0,
+  "part_a_gemma4_pure_attention_kv": {
+    "model": "gemma-4-26B-A4B-it-Q8_0.gguf (26.86 GB, 100% attention / SWA+global KV)",
+    "referee": "Spark NVIDIA GB10 CUDA lv-engine (f16 KV, -c 20480)",
+    "results": {
+      "gemma4_kv_f16": {
+        "overall": {
+          "n_replies": 12,
+          "scored_tokens": 619,
+          "mean_prompt_tokens": 4317.2,
+          "greedy_regret": 0.00262,
+          "greedy_regret_ci95": [
+            0.00034,
+            0.00555
+          ],
+          "max_reply_regret": 0.0128,
+          "greedy_agreement": 0.9882,
+          "wgap": 0.02228,
+          "max_reply_wgap": 0.05154
+        },
+        "by_tier": {
+          "800": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 912,
+            "greedy_regret": 0.00729,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.0128,
+            "greedy_agreement": 0.9844,
+            "wgap": 0.00706,
+            "max_reply_wgap": 0.00724
+          },
+          "6k": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 6901.5,
+            "greedy_regret": 0.0,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.0,
+            "greedy_agreement": 1.0,
+            "wgap": 0.00394,
+            "max_reply_wgap": 0.00488
+          },
+          "16k": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 17990,
+            "greedy_regret": 0.001,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.002,
+            "greedy_agreement": 0.9922,
+            "wgap": 0.00385,
+            "max_reply_wgap": 0.00473
+          },
+          "high_entropy": {
+            "n_replies": 6,
+            "scored_tokens": 235,
+            "mean_prompt_tokens": 33.3,
+            "greedy_regret": 0.00239,
+            "greedy_regret_ci95": [
+              0.0,
+              0.00651
+            ],
+            "max_reply_regret": 0.0106,
+            "greedy_agreement": 0.9843,
+            "wgap": 0.0396,
+            "max_reply_wgap": 0.05154
+          }
+        }
+      },
+      "gemma4_kv_q8_0": {
+        "overall": {
+          "n_replies": 12,
+          "scored_tokens": 624,
+          "mean_prompt_tokens": 4317.2,
+          "greedy_regret": 0.00329,
+          "greedy_regret_ci95": [
+            0.00089,
+            0.00618
+          ],
+          "max_reply_regret": 0.0128,
+          "greedy_agreement": 0.9852,
+          "wgap": 0.02571,
+          "max_reply_wgap": 0.0666
+        },
+        "by_tier": {
+          "800": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 912,
+            "greedy_regret": 0.00729,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.0128,
+            "greedy_agreement": 0.9844,
+            "wgap": 0.00861,
+            "max_reply_wgap": 0.00964
+          },
+          "6k": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 6901.5,
+            "greedy_regret": 0.0,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.0,
+            "greedy_agreement": 1.0,
+            "wgap": 0.00105,
+            "max_reply_wgap": 0.00144
+          },
+          "16k": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 17990,
+            "greedy_regret": 0.001,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.002,
+            "greedy_agreement": 0.9922,
+            "wgap": 0.00507,
+            "max_reply_wgap": 0.00836
+          },
+          "high_entropy": {
+            "n_replies": 6,
+            "scored_tokens": 240,
+            "mean_prompt_tokens": 33.3,
+            "greedy_regret": 0.00414,
+            "greedy_regret_ci95": [
+              0.00037,
+              0.00778
+            ],
+            "max_reply_regret": 0.01127,
+            "greedy_agreement": 0.9783,
+            "wgap": 0.04651,
+            "max_reply_wgap": 0.0666
+          }
+        }
+      },
+      "gemma4_kv_q4_0": {
+        "overall": {
+          "n_replies": 12,
+          "scored_tokens": 604,
+          "mean_prompt_tokens": 4317.2,
+          "greedy_regret": 0.01979,
+          "greedy_regret_ci95": [
+            0.00903,
+            0.03379
+          ],
+          "max_reply_regret": 0.06447,
+          "greedy_agreement": 0.9535,
+          "wgap": 0.07359,
+          "max_reply_wgap": 0.19286
+        },
+        "by_tier": {
+          "800": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 912,
+            "greedy_regret": 0.01176,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.01751,
+            "greedy_agreement": 0.9766,
+            "wgap": 0.01329,
+            "max_reply_wgap": 0.01551
+          },
+          "6k": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 6901.5,
+            "greedy_regret": 0.02064,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.04129,
+            "greedy_agreement": 0.9922,
+            "wgap": 0.03405,
+            "max_reply_wgap": 0.06666
+          },
+          "16k": {
+            "n_replies": 2,
+            "scored_tokens": 128,
+            "mean_prompt_tokens": 17990,
+            "greedy_regret": 0.001,
+            "greedy_regret_ci95": null,
+            "max_reply_regret": 0.002,
+            "greedy_agreement": 0.9922,
+            "wgap": 0.01536,
+            "max_reply_wgap": 0.01696
+          },
+          "high_entropy": {
+            "n_replies": 6,
+            "scored_tokens": 220,
+            "mean_prompt_tokens": 33.3,
+            "greedy_regret": 0.0349,
+            "greedy_regret_ci95": [
+              0.01742,
+              0.05437
+            ],
+            "max_reply_regret": 0.06447,
+            "greedy_agreement": 0.9199,
+            "wgap": 0.12627,
+            "max_reply_wgap": 0.19286
+          }
+        }
+      }
+    },
+    "elapsed_s": 115.1
+  },
+  "part_b_qwen38_4domain_quant": {
+    "referee": "Qwen3.8-27B-Q8_0.gguf (Spark NVIDIA GB10 CUDA lv-engine)",
+    "workers": "Evo X3 AMD Strix Halo Vulkan (Q8_0 byte-identical control vs UD-Q4_K_XL 4-bit)",
+    "results": {
+      "evo_qwen38_q8_0": {
+        "overall": {
+          "n_replies": 16,
+          "scored_tokens": 1536,
+          "greedy_regret": 0.0,
+          "greedy_regret_ci95": [
+            0.0,
+            1e-05
+          ],
+          "max_reply_regret": 5e-05,
+          "greedy_agreement": 0.9987,
+          "wgap": 0.0057,
+          "max_reply_wgap": 0.01743
+        },
+        "by_domain": {
+          "prose": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 1e-05,
+            "greedy_regret_ci95": [
+              0.0,
+              4e-05
+            ],
+            "max_reply_regret": 5e-05,
+            "greedy_agreement": 0.9948,
+            "wgap": 0.01274,
+            "max_reply_wgap": 0.01743
+          },
+          "code": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.0,
+            "greedy_regret_ci95": [
+              0.0,
+              0.0
+            ],
+            "max_reply_regret": 0.0,
+            "greedy_agreement": 1.0,
+            "wgap": 0.004,
+            "max_reply_wgap": 0.00768
+          },
+          "json_tools": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.0,
+            "greedy_regret_ci95": [
+              0.0,
+              0.0
+            ],
+            "max_reply_regret": 0.0,
+            "greedy_agreement": 1.0,
+            "wgap": 0.00197,
+            "max_reply_wgap": 0.00364
+          },
+          "math": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.0,
+            "greedy_regret_ci95": [
+              0.0,
+              0.0
+            ],
+            "max_reply_regret": 0.0,
+            "greedy_agreement": 1.0,
+            "wgap": 0.00408,
+            "max_reply_wgap": 0.00588
+          }
+        }
+      },
+      "evo_qwen38_ud_q4_k_xl": {
+        "overall": {
+          "n_replies": 16,
+          "scored_tokens": 1536,
+          "greedy_regret": 0.00229,
+          "greedy_regret_ci95": [
+            0.00138,
+            0.00317
+          ],
+          "max_reply_regret": 0.00527,
+          "greedy_agreement": 0.9876,
+          "wgap": 0.02562,
+          "max_reply_wgap": 0.06074
+        },
+        "by_domain": {
+          "prose": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.0044,
+            "greedy_regret_ci95": [
+              0.00332,
+              0.00525
+            ],
+            "max_reply_regret": 0.00527,
+            "greedy_agreement": 0.9792,
+            "wgap": 0.05323,
+            "max_reply_wgap": 0.06074
+          },
+          "code": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.00231,
+            "greedy_regret_ci95": [
+              0.00062,
+              0.00389
+            ],
+            "max_reply_regret": 0.0044,
+            "greedy_agreement": 0.9896,
+            "wgap": 0.01888,
+            "max_reply_wgap": 0.03219
+          },
+          "json_tools": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.00038,
+            "greedy_regret_ci95": [
+              0.0,
+              0.00114
+            ],
+            "max_reply_regret": 0.00152,
+            "greedy_agreement": 0.9948,
+            "wgap": 0.00908,
+            "max_reply_wgap": 0.01624
+          },
+          "math": {
+            "n_replies": 4,
+            "scored_tokens": 384,
+            "greedy_regret": 0.00207,
+            "greedy_regret_ci95": [
+              0.00064,
+              0.00321
+            ],
+            "max_reply_regret": 0.00358,
+            "greedy_agreement": 0.987,
+            "wgap": 0.0213,
+            "max_reply_wgap": 0.0267
+          }
+        }
+      }
+    },
+    "elapsed_s": 72.7
+  }
+}
