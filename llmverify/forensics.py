@@ -1038,7 +1038,9 @@ def check_json_object_edge(content: str) -> JsonObjectEdgeResult:
     raw = content or ""
     stripped = raw.strip()
     ws_loop = bool(raw and not stripped and len(raw) >= 16)
-    harmony = bool('{"final{"' in raw or '{"analysis{"' in raw or "<|channel|>" in raw)
+    harmony = bool(
+        '{"final' in raw or '{"analysis' in raw or "<|channel|>" in raw or "<|message|>" in raw
+    )
     valid = False
     if stripped:
         try:

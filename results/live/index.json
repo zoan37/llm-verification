@@ -1,13 +1,13 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T16:44:31Z",
-  "models_count": 6,
-  "incidents_high": 13,
-  "incidents_medium": 68,
+  "generated_at": "2026-12-07T18:04:15Z",
+  "models_count": 8,
+  "incidents_high": 19,
+  "incidents_medium": 76,
   "models": [
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "generated_at": "2026-12-07T16:44:16Z",
+      "generated_at": "2026-12-07T18:03:54Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.18949,
       "summary": {
@@ -43,7 +43,7 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "generated_at": "2026-12-07T16:44:25Z",
+      "generated_at": "2026-12-07T18:04:03Z",
       "epistemic_tier": "anchored_consensus",
       "cost_usd": 0.46296,
       "summary": {
@@ -78,8 +78,83 @@
       "report_file": "deepseek__deepseek-v4.1-flash-1017.json"
     },
     {
+      "model": "google/gemma-4-26b-a4b-it",
+      "generated_at": "2026-12-07T18:04:06Z",
+      "epistemic_tier": "local_referee",
+      "cost_usd": 1.4997,
+      "summary": {
+        "total_endpoints": 16,
+        "local_baselines": 1,
+        "pass": 14,
+        "warn": 1,
+        "fail": 1,
+        "unavailable": 0,
+        "incomplete": 0,
+        "error": 0,
+        "incidents_high": 1,
+        "incidents_medium": 1,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "local_referee",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "google__gemma-4-26b-a4b-it.json"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-07T18:04:10Z",
+      "epistemic_tier": "local_referee",
+      "cost_usd": 0.68,
+      "summary": {
+        "total_endpoints": 21,
+        "local_baselines": 1,
+        "pass": 9,
+        "warn": 2,
+        "fail": 6,
+        "unavailable": 1,
+        "incomplete": 3,
+        "error": 0,
+        "incidents_high": 6,
+        "incidents_medium": 6,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "local_referee",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling"
+      ],
+      "report_file": "openai__gpt-oss-120b.json"
+    },
+    {
       "model": "qwen/qwen4-35b-a3b",
-      "generated_at": "2026-12-07T16:44:27Z",
+      "generated_at": "2026-12-07T18:04:12Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 0.0,
       "summary": {
@@ -117,7 +192,7 @@
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
-      "generated_at": "2026-12-07T16:44:28Z",
+      "generated_at": "2026-12-07T18:04:13Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 0.0,
       "summary": {
@@ -129,8 +204,8 @@
         "unavailable": 1,
         "incomplete": 0,
         "error": 0,
-        "incidents_high": 4,
-        "incidents_medium": 13,
+        "incidents_high": 3,
+        "incidents_medium": 14,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -155,7 +230,7 @@
     },
     {
       "model": "thinkingmachines/inkling-2-small",
-      "generated_at": "2026-12-07T16:44:30Z",
+      "generated_at": "2026-12-07T18:04:14Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.02789,
       "summary": {
@@ -192,7 +267,7 @@
     },
     {
       "model": "z-ai/glm-5.4",
-      "generated_at": "2026-12-07T16:44:31Z",
+      "generated_at": "2026-12-07T18:04:15Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.33462,
       "summary": {
@@ -456,6 +531,126 @@
       ]
     },
     {
+      "model": "google/gemma-4-26b-a4b-it",
+      "endpoint": "siliconflow__fp8",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "hi=103 tok (rs=74, 290ch), lo=205 tok",
+      "flags": [
+        "early_reasoning_cap"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 103,
+          "high_reasoning_tokens": 74,
+          "high_reasoning_chars": 290,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 205,
+          "problems": [
+            "finish_reason='length' at 103/512 (0.20x) with content_len=0 (silent max_tokens cap)",
+            "reasoning_tokens=74 is only 72% of completion_tokens=103 despite 290-char reasoning and short visible answer"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "baseten__fp4",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 0.0% (z=-2.39), anchor 0.0%",
+      "flags": [
+        "anchor_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "baseten__fp4__us",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 0.0% (z=-2.39), anchor 0.0%",
+      "flags": [
+        "anchor_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "cerebras__fp16",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 16.5% (z=-0.98), anchor 14.5%",
+      "flags": [
+        "anchor_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "google-vertex__global",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "Harmony reasoning channel header collided with json_object grammar FSM",
+      "flags": [
+        "harmony_fsm_collision"
+      ],
+      "evidence": [
+        {
+          "reply": "{\"final{\"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+          "finish_reason": "length",
+          "problems": [
+            "Harmony reasoning channel header collided with json_object grammar FSM"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "nebius__fp4",
+      "probe_id": "tool_calling",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "2/3 tool cases passed (malformed_tool_args_json)",
+      "flags": [
+        "malformed_tool_args_json"
+      ],
+      "evidence": [
+        {
+          "case": "order_int_arg",
+          "name": "lookup_order",
+          "raw_arguments": "{\n  \"order_id\": 48219,\n  \"category\": \"",
+          "problems": [
+            "tool_calls JSON arguments truncated before closing brace/bracket"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "siliconflow__fp8",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 1.9% (z=-2.23), anchor 1.9%",
+      "flags": [
+        "anchor_divergence"
+      ],
+      "evidence": []
+    },
+    {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "chutes__fp4",
       "probe_id": "latency_reliability",
@@ -488,41 +683,6 @@
         {
           "case": "order_int_arg",
           "content": "I can help with that. Let me look up order 48219 in the electronics category."
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "io-net__nvfp4",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "regret=0.1783 [0.1185, 0.2544], agree=87.1%",
-      "flags": [
-        "high_referee_regret"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 11,
-          "regret": 0.5291,
-          "agree": 0.8148,
-          "tokens": 27,
-          "snippet": "In the Monty Hall problem, there are 3 doors: behind one is a car, behind the other two are goats"
-        },
-        {
-          "prompt_idx": 3,
-          "regret": 0.31682,
-          "agree": 0.7424,
-          "tokens": 66,
-          "snippet": "- Housing bubble and risky subprime mortgages: easy credit and rising home prices fueled loans to borrowers who could not reliably repay.\n- "
-        },
-        {
-          "prompt_idx": 7,
-          "regret": 0.3163,
-          "agree": 0.8,
-          "tokens": 100,
-          "snippet": "Public-key cryptography lets two strangers agree on a secret by using a pair of mathematically linked keys: a public key anyone can see and "
         }
       ]
     },
@@ -1332,6 +1492,230 @@
       "evidence": []
     },
     {
+      "model": "google/gemma-4-26b-a4b-it",
+      "endpoint": "cloudflare",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 32/32, p50=23.7s p95=26.7s",
+      "flags": [
+        "stalls_gt20s_22"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "baseten__fp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0368 [0.0232, 0.0499], agree=96.6%",
+      "flags": [
+        "prompt_token_delta_+11"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 6,
+          "regret": 0.0663,
+          "agree": 0.9625,
+          "tokens": 160,
+          "snippet": "**Simple Vegetarian Chili \u2013 Quick, Hearty, and Delicious**\n\n---\n\n### Ingredients (serves\u202f4\u20116)\n\n| Ingredient | Amount |\n|------------|-------"
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.04899,
+          "agree": 0.95,
+          "tokens": 160,
+          "snippet": "### What a **race condition** is  \n\nA *race condition* happens when two (or more) pieces of code run **concurrently** and they both try to r"
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.04623,
+          "agree": 0.9437,
+          "tokens": 160,
+          "snippet": "**Short answer:**  \nPublic\u2011key (asymmetric) cryptography gives each participant a *public* value that anyone can see and a *private* value t"
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "baseten__fp4__us",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0425 [0.0235, 0.0624], agree=96.1%",
+      "flags": [
+        "prompt_token_delta_+11"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 6,
+          "regret": 0.08887,
+          "agree": 0.9375,
+          "tokens": 160,
+          "snippet": "**Simple Vegetarian Chili \u2013 Quick, Hearty, and Delicious**\n\n---\n\n### Ingredients (serves 4\u20136)\n\n| Ingredient | Amount |\n|------------|-------"
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.06926,
+          "agree": 0.925,
+          "tokens": 160,
+          "snippet": "**Short answer:**  \nPublic\u2011key (asymmetric) cryptography lets two people who have never met before create a shared secret by each applying a"
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.03275,
+          "agree": 0.95,
+          "tokens": 160,
+          "snippet": "### What a **race condition** is  \n\nA *race condition* happens when two (or more) pieces of code run **concurrently** and they both try to r"
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "cerebras__fp16",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0418 [0.0264, 0.0601], agree=92.3%, wgap=0.5352",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 4,
+          "regret": 0.23393,
+          "agree": 0.6842,
+          "tokens": 19,
+          "snippet": "Misty peaks whisper,  \nsilver glass drinks sunrise light\u2014  \nsilence drifts awake."
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.06523,
+          "agree": 0.9437,
+          "tokens": 160,
+          "snippet": "- **Housing bubble and subprime mortgages** \u2013 Lax lending standards and cheap credit fueled a rapid rise in home prices; banks packaged risk"
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.05448,
+          "agree": 0.9313,
+          "tokens": 160,
+          "snippet": "## Short answer  \n\nPublic\u2011key (asymmetric) cryptography lets two people who have never met **exchange a secret value** without ever sending "
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "deepinfra__bf16",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0390 [0.0251, 0.0556], agree=95.2%",
+      "flags": [
+        "elevated_referee_regret",
+        "prompt_token_delta_-13"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 4,
+          "regret": 0.13212,
+          "agree": 0.875,
+          "tokens": 24,
+          "snippet": "Mist clings to the shore,  \nSun lifts gold from silent peaks\u2014  \nLake breathes dawn\u2019s first sigh."
+        },
+        {
+          "prompt_idx": 1,
+          "regret": 0.07196,
+          "agree": 0.925,
+          "tokens": 160,
+          "snippet": "## What a **race condition** Is (in plain English)\n\nA *race condition* happens when two (or more) pieces of code run **concurrently** and th"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.04379,
+          "agree": 0.9375,
+          "tokens": 160,
+          "snippet": "- **Excessive subprime mortgage lending** \u2013 Banks and mortgage originators issued large numbers of high\u2011risk home loans to borrowers with we"
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "digitalocean",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.0898 [0.0111, 0.1923], agree=96.5%, wgap=0.1425",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 1,
+          "regret": 0.29648,
+          "agree": 0.925,
+          "tokens": 160,
+          "snippet": "## What a **race condition** is (in plain English)\n\nA *race condition* happens when two (or more) pieces of code run **concurrently** and th"
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.20382,
+          "agree": 0.9375,
+          "tokens": 160,
+          "snippet": "**Simple Vegetarian Chili  \n*(Makes about 4\u20136 servings. One\u2011pot, budget\u2011friendly, and ready in ~35\u202fminutes.)*  \n\n---\n\n### Ingredients  \n\n| C"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.02248,
+          "agree": 0.9688,
+          "tokens": 160,
+          "snippet": "- **Subprime mortgage boom and lax lending standards** \u2013 Banks issued high\u2011risk home loans to borrowers with poor credit, often with little "
+        }
+      ]
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "endpoint": "siliconflow__fp8",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.1861 [0.0287, 0.4159], agree=92.6%",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 0,
+          "regret": 0.70241,
+          "agree": 0.9563,
+          "tokens": 160,
+          "snippet": "<|end|><|start|><|end|><|start|>assistant<|channel|>final<|message|>``````python\ndef merge_sorted(a: list[int], b: list[int]) -> list[int]:\n"
+        },
+        {
+          "prompt_idx": 4,
+          "regret": 0.41855,
+          "agree": 0.7222,
+          "tokens": 18,
+          "snippet": "Mountain mist lifts\u2014  \nthe lake mirrors sunrise gold,  \nsilence wakes the peaks."
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.30043,
+          "agree": 0.9437,
+          "tokens": 160,
+          "snippet": "- **Excessive subprime mortgage lending** \u2013 Banks and mortgage originators extended risky, low\u2011down\u2011payment<|end|><|start|>assistant<|channe"
+        }
+      ]
+    },
+    {
       "model": "qwen/qwen4-35b-a3b",
       "endpoint": "alibaba",
       "probe_id": "local_referee",
@@ -1723,6 +2107,41 @@
         "empty_replies_7"
       ],
       "evidence": []
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "regret=0.1783 [0.1185, 0.2544], agree=87.1% (disclosed 4-bit; vs high-prec referee)",
+      "flags": [
+        "elevated_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 11,
+          "regret": 0.5291,
+          "agree": 0.8148,
+          "tokens": 27,
+          "snippet": "In the Monty Hall problem, there are 3 doors: behind one is a car, behind the other two are goats"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.31682,
+          "agree": 0.7424,
+          "tokens": 66,
+          "snippet": "- Housing bubble and risky subprime mortgages: easy credit and rising home prices fueled loans to borrowers who could not reliably repay.\n- "
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.3163,
+          "agree": 0.8,
+          "tokens": 100,
+          "snippet": "Public-key cryptography lets two strangers agree on a secret by using a pair of mathematically linked keys: a public key anyone can see and "
+        }
+      ]
     },
     {
       "model": "thinkingmachines/inkling-2-mini",

@@ -12,6 +12,7 @@ import json
 import re
 import subprocess
 import threading
+import time
 from typing import List, Optional, Protocol, Sequence
 
 from .metrics import RefStep
@@ -149,25 +150,52 @@ class HttpLlamaReferee:
     but lets anyone audit endpoints immediately against an existing `llama-server` instance.
     """
 
-    def __init__(self, base_url: str, *, timeout: float = 120.0):
+    def __init__(self, base_url: str, *, timeout: float = 180.0, retries: int = 3):
         self.base = base_url.rstrip("/")
         self.timeout = float(timeout)
+        self.retries = max(1, int(retries))
         self._meta: Optional[dict] = None
+        self._conn = None
+
+    def _http_req(self, method: str, path: str, payload: Optional[dict] = None) -> dict:
+        import http.client
+        from urllib.parse import urlparse
+        body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        headers = {"Connection": "keep-alive"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        u = urlparse(self.base)
+        cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+        port = u.port or (443 if u.scheme == "https" else 80)
+        base_path = u.path.rstrip("/")
+        last_exc: Optional[Exception] = None
+        for attempt in range(self.retries):
+            try:
+                if self._conn is None:
+                    self._conn = cls(u.hostname, port, timeout=self.timeout)
+                self._conn.request(method, f"{base_path}{path}", body=body, headers=headers)
+                resp = self._conn.getresponse()
+                raw = resp.read()
+                if resp.status >= 400:
+                    raise RuntimeError(f"HTTP {resp.status} from {self.base}{path}: {raw[:240]!r}")
+                return json.loads(raw)
+            except Exception as exc:
+                last_exc = exc
+                try:
+                    if self._conn is not None:
+                        self._conn.close()
+                except Exception:
+                    pass
+                self._conn = None
+                if attempt + 1 < self.retries:
+                    time.sleep(min(4.0, 1.0 * (attempt + 1)))
+        raise RuntimeError(f"HttpLlamaReferee {method} {path} failed after {self.retries} tries: {last_exc}")
 
     def _post(self, path: str, payload: dict) -> dict:
-        import urllib.request
-        req = urllib.request.Request(
-            f"{self.base}{path}",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            return json.loads(resp.read())
+        return self._http_req("POST", path, payload)
 
     def _get(self, path: str) -> dict:
-        import urllib.request
-        with urllib.request.urlopen(f"{self.base}{path}", timeout=self.timeout) as resp:
-            return json.loads(resp.read())
+        return self._http_req("GET", path)
 
     @property
     def meta(self) -> dict:
@@ -233,7 +261,8 @@ class HttpLlamaReferee:
                 "n_predict": 0,
                 "n_probs": int(k),
                 "post_sampling_probs": False,
-                "cache_prompt": False,
+                "cache_prompt": True,
+                "id_slot": 0,
             })
             probs = r.get("completion_probabilities") or r.get("prompt_probabilities") or []
             if not probs:
