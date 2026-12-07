@@ -235,6 +235,14 @@ vision_html = f"""<section class="coop" aria-label="Image inputs">
     <div class="ledger"><table class="small">
       <thead><tr><th>Model</th><th>Endpoints</th><th>Median prompt tokens</th><th>Problems</th></tr></thead>
       <tbody>{''.join(vision_rows)}</tbody></table></div>
+    <p class="lede" style="font-size:14px;max-width:80ch"><b>Expanded 28 November follow-up (4-step resolution ladder,
+      512×384 → 2400×1800, 120 endpoints across 9 models):</b> mapped exact per-provider vision-token ceilings up to a
+      <b>7.5×</b> spread on Qwen3.8-27B (<code>tenstorrent/fp8</code> 575 vs. 4,300 tokens; also caught
+      <code>nebius/fp4</code> at 2,128 and <code>cerebras/fp16</code> at 1,828), showed <code>detail: "high"</code> is
+      ignored by <b>119 of 120</b> endpoints (only Alibaba on Qwen3.8-27B honored it), and caught soft preprocessing on
+      <code>google-vertex/global</code> Gemma-4-26B despite its fixed 256-token encoder.
+      <a href="case-studies.html#vision-eye-chart">Vision downscaling case study →</a> ·
+      <a href="explorer.html#vision">Interactive explorer →</a></p>
   </section>
 """ if vision_rows else ""
 

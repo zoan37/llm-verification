@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-suite-v1",
-  "generated_at": "2026-12-07T04:11:38Z",
+  "generated_at": "2026-12-07T15:52:19Z",
   "model": "deepseek/deepseek-v4.1-flash",
   "model_capabilities": {
     "vision": true,
@@ -212,7 +212,7 @@
     "incomplete": 0,
     "error": 0,
     "incidents_high": 4,
-    "incidents_medium": 14,
+    "incidents_medium": 15,
     "shared_backend_clusters": 0
   },
   "shared_backend_clusters": [],
@@ -275,17 +275,11 @@
       "tier": "A",
       "severity": "high",
       "status": "FAIL",
-      "summary": "7.49% own-mismatch (1001 tok); stale MTP streak=2",
+      "summary": "7.49% own-mismatch (1001 tok)",
       "flags": [
-        "stale_mtp_logprobs",
         "greedy_logprob_mismatch"
       ],
       "evidence": [
-        {
-          "check": "stale_mtp",
-          "max_frozen_top1_streak": 2,
-          "own_mismatch_pct": 7.49
-        },
         {
           "check": "own_mismatch",
           "pct": 7.49,
@@ -527,6 +521,19 @@
           "prompt_tokens": 320
         }
       ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "ionstream",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "peer pfx 19.4% (z=-2.68)",
+      "flags": [
+        "moderate_peer_divergence"
+      ],
+      "evidence": []
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
@@ -773,12 +780,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 35.2% (z=+0.22)",
+          "summary": "peer pfx 35.2% (z=+0.28)",
           "metrics": {
             "median_peer_agreement": 0.3516666666666666,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": 0.01879509224403865,
-            "peer_z": 0.2248302531588651,
+            "peer_z": 0.28234496908322515,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -1024,12 +1031,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 37.6% (z=+0.67)",
+          "summary": "peer pfx 34.2% (z=+0.09)",
           "metrics": {
-            "median_peer_agreement": 0.3758333333333333,
+            "median_peer_agreement": 0.3416666666666666,
             "median_peer_lcp_chars": 54.0,
             "median_peer_lp_l1": null,
-            "peer_z": 0.6744907594765952,
+            "peer_z": 0.0941149896944077,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -1275,12 +1282,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 32.2% (z=-0.33)",
+          "summary": "peer pfx 32.2% (z=-0.28)",
           "metrics": {
             "median_peer_agreement": 0.32166666666666666,
             "median_peer_lcp_chars": 51.5,
             "median_peer_lp_l1": null,
-            "peer_z": -0.3333689960631442,
+            "peer_z": -0.2823449690832262,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -1526,12 +1533,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 38.7% (z=+0.88)",
+          "summary": "peer pfx 35.7% (z=+0.38)",
           "metrics": {
-            "median_peer_agreement": 0.38666666666666666,
+            "median_peer_agreement": 0.3566666666666667,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": null,
-            "peer_z": 0.8760627105845438,
+            "peer_z": 0.37645995877763494,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -1797,12 +1804,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 37.6% (z=+0.67)",
+          "summary": "peer pfx 39.4% (z=+1.08)",
           "metrics": {
-            "median_peer_agreement": 0.3758333333333333,
+            "median_peer_agreement": 0.3941666666666667,
             "median_peer_lcp_chars": 51.5,
             "median_peer_lp_l1": 0.024414134975394852,
-            "peer_z": 0.6744907594765952,
+            "peer_z": 1.0823223814857004,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -2040,12 +2047,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 24.5% (z=-1.76)",
+          "summary": "peer pfx 27.0% (z=-1.26)",
           "metrics": {
-            "median_peer_agreement": 0.245,
+            "median_peer_agreement": 0.26958333333333334,
             "median_peer_lcp_chars": 43.0,
             "median_peer_lp_l1": null,
-            "peer_z": -1.7598781885193913,
+            "peer_z": -1.2627094450666494,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -2312,12 +2319,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 34.8% (z=+0.15)",
+          "summary": "peer pfx 34.2% (z=+0.09)",
           "metrics": {
-            "median_peer_agreement": 0.3475,
+            "median_peer_agreement": 0.3416666666666666,
             "median_peer_lcp_chars": 43.5,
             "median_peer_lp_l1": 0.02355579602391761,
-            "peer_z": 0.14730257965580845,
+            "peer_z": 0.0941149896944077,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -2589,12 +2596,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 34.8% (z=+0.15)",
+          "summary": "peer pfx 34.2% (z=+0.09)",
           "metrics": {
-            "median_peer_agreement": 0.3475,
+            "median_peer_agreement": 0.3416666666666666,
             "median_peer_lcp_chars": 43.5,
             "median_peer_lp_l1": 0.024657175756521467,
-            "peer_z": 0.14730257965580845,
+            "peer_z": 0.0941149896944077,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -2866,12 +2873,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 38.6% (z=+0.86)",
+          "summary": "peer pfx 35.4% (z=+0.33)",
           "metrics": {
-            "median_peer_agreement": 0.3858333333333333,
+            "median_peer_agreement": 0.35416666666666663,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": 0.023461053343708786,
-            "peer_z": 0.860557175883932,
+            "peer_z": 0.32940246393042955,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -3117,12 +3124,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 37.6% (z=+0.67)",
+          "summary": "peer pfx 37.6% (z=+0.74)",
           "metrics": {
             "median_peer_agreement": 0.3758333333333333,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": null,
-            "peer_z": 0.6744907594765952,
+            "peer_z": 0.7372340859395337,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -3368,12 +3375,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 43.8% (z=+1.82)",
+          "summary": "peer pfx 41.8% (z=+1.52)",
           "metrics": {
-            "median_peer_agreement": 0.4375,
+            "median_peer_agreement": 0.4175,
             "median_peer_lcp_chars": 56.25,
             "median_peer_lp_l1": null,
-            "peer_z": 1.8219003273218384,
+            "peer_z": 1.5215256667262729,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -3647,12 +3654,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 32.8% (z=-0.22)",
+          "summary": "peer pfx 29.8% (z=-0.74)",
           "metrics": {
-            "median_peer_agreement": 0.3275,
+            "median_peer_agreement": 0.2975,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": 0.025424923800288095,
-            "peer_z": -0.22483025315886404,
+            "peer_z": -0.7372340859395348,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -3891,12 +3898,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 27.3% (z=-1.23)",
+          "summary": "peer pfx 29.6% (z=-0.77)",
           "metrics": {
-            "median_peer_agreement": 0.2733333333333334,
+            "median_peer_agreement": 0.29583333333333334,
             "median_peer_lcp_chars": 53.0,
             "median_peer_lp_l1": null,
-            "peer_z": -1.2326900086986035,
+            "peer_z": -0.768605749171004,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -4169,12 +4176,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 31.6% (z=-0.44)",
+          "summary": "peer pfx 30.8% (z=-0.55)",
           "metrics": {
-            "median_peer_agreement": 0.31583333333333335,
+            "median_peer_agreement": 0.3075,
             "median_peer_lcp_chars": 43.5,
             "median_peer_lp_l1": 0.024015144935383655,
-            "peer_z": -0.44190773896742325,
+            "peer_z": -0.5490041065507173,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -4419,12 +4426,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 34.4% (z=+0.09)",
+          "summary": "peer pfx 34.2% (z=+0.09)",
           "metrics": {
-            "median_peer_agreement": 0.3441666666666667,
+            "median_peer_agreement": 0.3416666666666666,
             "median_peer_lcp_chars": 54.0,
             "median_peer_lp_l1": null,
-            "peer_z": 0.08528044085336355,
+            "peer_z": 0.0941149896944077,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -4695,12 +4702,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 34.2% (z=+0.04)",
+          "summary": "peer pfx 33.8% (z=+0.03)",
           "metrics": {
-            "median_peer_agreement": 0.3416666666666666,
+            "median_peer_agreement": 0.3383333333333333,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": 0.032107084088563026,
-            "peer_z": 0.03876383675152832,
+            "peer_z": 0.031371663231469234,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -4943,12 +4950,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 30.9% (z=-0.57)",
+          "summary": "peer pfx 31.3% (z=-0.44)",
           "metrics": {
-            "median_peer_agreement": 0.30916666666666665,
+            "median_peer_agreement": 0.31333333333333335,
             "median_peer_lcp_chars": 47.5,
             "median_peer_lp_l1": null,
-            "peer_z": -0.5659520165723151,
+            "peer_z": -0.4392032852405734,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -5222,12 +5229,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 27.3% (z=-1.25)",
+          "summary": "peer pfx 29.6% (z=-0.77)",
           "metrics": {
-            "median_peer_agreement": 0.2725,
+            "median_peer_agreement": 0.29583333333333334,
             "median_peer_lcp_chars": 45.75,
             "median_peer_lp_l1": 0.029489170664586086,
-            "peer_z": -1.2481955433992151,
+            "peer_z": -0.768605749171004,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -5473,12 +5480,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 31.0% (z=-0.55)",
+          "summary": "peer pfx 29.9% (z=-0.71)",
           "metrics": {
-            "median_peer_agreement": 0.31,
+            "median_peer_agreement": 0.29916666666666664,
             "median_peer_lcp_chars": 42.0,
             "median_peer_lp_l1": null,
-            "peer_z": -0.5504464818717034,
+            "peer_z": -0.7058624227080655,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -5739,12 +5746,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 25.3% (z=-1.60)",
+          "summary": "peer pfx 25.3% (z=-1.57)",
           "metrics": {
             "median_peer_agreement": 0.25333333333333335,
             "median_peer_lcp_chars": 43.5,
             "median_peer_lp_l1": null,
-            "peer_z": -1.604822841513277,
+            "peer_z": -1.568583161573477,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -5941,7 +5948,7 @@
       "counts": {
         "fail": 0,
         "warn": 1,
-        "pass": 7
+        "pass": 6
       },
       "flags": [
         "errors_3_of_24"
@@ -6018,12 +6025,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 26.0% (z=-1.48)",
+          "summary": "peer pfx 26.0% (z=-1.44)",
           "metrics": {
             "median_peer_agreement": 0.26,
             "median_peer_lcp_chars": 29.0,
             "median_peer_lp_l1": null,
-            "peer_z": -1.4807785639083861,
+            "peer_z": -1.4430965086475993,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -6044,8 +6051,8 @@
         "tool_calling": {
           "probe_id": "tool_calling",
           "tier": "A",
-          "status": "PASS",
-          "summary": "1/1 tool cases passed, 2 err",
+          "status": "ERROR",
+          "summary": "1/1 tool cases passed, 2 err (0 positive tool cases answered)",
           "metrics": {
             "passed": 1,
             "total": 3,
@@ -6055,7 +6062,9 @@
               "order_int_arg": "error:429",
               "no_tool_control": "ok"
             },
-            "answered": 1
+            "answered": 1,
+            "pos_passed": 0,
+            "pos_answered": 0
           },
           "flags": [],
           "evidence": [
@@ -6269,12 +6278,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 41.4% (z=+1.39)",
+          "summary": "peer pfx 40.1% (z=+1.22)",
           "metrics": {
-            "median_peer_agreement": 0.4141666666666666,
+            "median_peer_agreement": 0.40125,
             "median_peer_lcp_chars": 54.0,
             "median_peer_lp_l1": null,
-            "peer_z": 1.3877453557047188,
+            "peer_z": 1.215651950219445,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -6522,12 +6531,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 39.1% (z=+0.95)",
+          "summary": "peer pfx 40.1% (z=+1.22)",
           "metrics": {
-            "median_peer_agreement": 0.39083333333333337,
+            "median_peer_agreement": 0.40125,
             "median_peer_lcp_chars": 54.0,
             "median_peer_lp_l1": null,
-            "peer_z": 0.9535903840876014,
+            "peer_z": 1.215651950219445,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -6784,12 +6793,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 33.5% (z=-0.09)",
+          "summary": "peer pfx 33.5% (z=-0.03)",
           "metrics": {
             "median_peer_agreement": 0.33499999999999996,
             "median_peer_lcp_chars": 50.75,
             "median_peer_lp_l1": null,
-            "peer_z": -0.0852804408533625,
+            "peer_z": -0.031371663231470275,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -7046,12 +7055,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 33.8% (z=-0.04)",
+          "summary": "peer pfx 32.6% (z=-0.20)",
           "metrics": {
-            "median_peer_agreement": 0.33749999999999997,
+            "median_peer_agreement": 0.32625,
             "median_peer_lcp_chars": 53.0,
             "median_peer_lp_l1": null,
-            "peer_z": -0.03876383675152832,
+            "peer_z": -0.19607289519668505,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -7308,12 +7317,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 31.0% (z=-0.55)",
+          "summary": "peer pfx 30.2% (z=-0.64)",
           "metrics": {
-            "median_peer_agreement": 0.31,
+            "median_peer_agreement": 0.3025,
             "median_peer_lcp_chars": 43.5,
             "median_peer_lp_l1": null,
-            "peer_z": -0.5504464818717034,
+            "peer_z": -0.643119096245126,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -7569,12 +7578,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 30.2% (z=-0.69)",
+          "summary": "peer pfx 29.6% (z=-0.77)",
           "metrics": {
-            "median_peer_agreement": 0.3025,
+            "median_peer_agreement": 0.29583333333333334,
             "median_peer_lcp_chars": 46.5,
             "median_peer_lp_l1": null,
-            "peer_z": -0.689996294177206,
+            "peer_z": -0.768605749171004,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -7852,12 +7861,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 39.3% (z=+1.00)",
+          "summary": "peer pfx 37.2% (z=+0.67)",
           "metrics": {
-            "median_peer_agreement": 0.3933333333333333,
+            "median_peer_agreement": 0.3725,
             "median_peer_lcp_chars": 57.5,
             "median_peer_lp_l1": 0.024533881091885132,
-            "peer_z": 1.0001069881894347,
+            "peer_z": 0.6744907594765952,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -8144,12 +8153,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 39.3% (z=+1.00)",
+          "summary": "peer pfx 37.2% (z=+0.67)",
           "metrics": {
-            "median_peer_agreement": 0.3933333333333333,
+            "median_peer_agreement": 0.3725,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": 0.027135204535158032,
-            "peer_z": 1.0001069881894347,
+            "peer_z": 0.6744907594765952,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -8747,12 +8756,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 43.1% (z=+1.70)",
+          "summary": "peer pfx 41.2% (z=+1.43)",
           "metrics": {
-            "median_peer_agreement": 0.43083333333333335,
+            "median_peer_agreement": 0.41250000000000003,
             "median_peer_lcp_chars": 57.25,
             "median_peer_lp_l1": 0.030275057911102604,
-            "peer_z": 1.6978560497169475,
+            "peer_z": 1.427410677031865,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
@@ -8970,12 +8979,12 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 0,
-        "pass": 13
+        "warn": 1,
+        "pass": 12
       },
       "flags": [
         "greedy_logprob_mismatch",
-        "stale_mtp_logprobs"
+        "moderate_peer_divergence"
       ],
       "probes": {
         "latency_reliability": {
@@ -9002,26 +9011,20 @@
           "probe_id": "logprob_integrity",
           "tier": "A",
           "status": "FAIL",
-          "summary": "7.49% own-mismatch (1001 tok); stale MTP streak=2",
+          "summary": "7.49% own-mismatch (1001 tok)",
           "metrics": {
             "n_tokens": 1001,
             "own_mismatches": 75,
             "own_mismatch_pct": 7.49,
             "mean_own_regret": 0.2529,
-            "max_frozen_top1_streak": 2,
-            "stale_mtp_suspected": true,
+            "max_frozen_top1_streak": 1,
+            "stale_mtp_suspected": false,
             "utf8_broken": 0
           },
           "flags": [
-            "stale_mtp_logprobs",
             "greedy_logprob_mismatch"
           ],
           "evidence": [
-            {
-              "check": "stale_mtp",
-              "max_frozen_top1_streak": 2,
-              "own_mismatch_pct": 7.49
-            },
             {
               "check": "own_mismatch",
               "pct": 7.49,
@@ -9074,17 +9077,19 @@
         "peer_consensus": {
           "probe_id": "peer_consensus",
           "tier": "B",
-          "status": "PASS",
-          "summary": "peer pfx 21.0% (z=-2.41)",
+          "status": "WARN",
+          "summary": "peer pfx 19.4% (z=-2.68)",
           "metrics": {
-            "median_peer_agreement": 0.21,
+            "median_peer_agreement": 0.19416666666666668,
             "median_peer_lcp_chars": 43.5,
             "median_peer_lp_l1": 0.021595523274400417,
-            "peer_z": -2.4111106459450693,
+            "peer_z": -2.6822772062906464,
             "consensus_outlier": false,
             "anchor_agreement": null
           },
-          "flags": [],
+          "flags": [
+            "moderate_peer_divergence"
+          ],
           "evidence": []
         },
         "shared_backends": {
@@ -9323,12 +9328,12 @@
           "probe_id": "peer_consensus",
           "tier": "B",
           "status": "PASS",
-          "summary": "peer pfx 33.7% (z=-0.05)",
+          "summary": "peer pfx 33.5% (z=-0.03)",
           "metrics": {
-            "median_peer_agreement": 0.33666666666666667,
+            "median_peer_agreement": 0.335,
             "median_peer_lcp_chars": 53.5,
             "median_peer_lp_l1": null,
-            "peer_z": -0.05426937145213903,
+            "peer_z": -0.031371663231469234,
             "consensus_outlier": false,
             "anchor_agreement": null
           },

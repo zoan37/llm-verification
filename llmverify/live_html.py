@@ -15,7 +15,7 @@ from __future__ import annotations
 import html
 import json
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Mapping, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from .suite import PROBE_CATALOG
 
@@ -25,7 +25,12 @@ def _esc(val: Any) -> str:
 
 
 def _safe_json_for_script(obj: Any) -> str:
-    return json.dumps(obj, separators=(",", ":"), default=str).replace("</", "<\\/")
+    return (
+        json.dumps(obj, separators=(",", ":"), default=str)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
 
 
 _ZOAN_NAV = """<header class="lv-top"><nav>
@@ -361,8 +366,8 @@ _JS = r"""
     } else {
       recent.forEach((p, i) => {
         const x = n > 1 ? pad + i * stepX : w / 2;
-        const y = p.status === "PASS" ? 6 : p.status === "WARN" ? 12 : 18;
-        body += `<circle cx="${x.toFixed(1)}" cy="${y}" r="3" fill="${statusColor(p.status)}"><title>${esc(p.ts)}: ${esc(p.status)}${p.p50_s!=null?' p50='+p.p50_s+'s':''}</title></circle>`;
+        const y = p.status === "PASS" ? 6 : (p.status === "WARN" || p.status === "UNAVAILABLE" || p.status === "INCOMPLETE") ? 12 : 18;
+        body += `<circle cx="${x.toFixed(1)}" cy="${y}" r="3" fill="${statusColor(p.status)}"><title>${esc(p.ts)}: ${esc(p.status)}${p.p50_s!=null?' p50='+esc(p.p50_s)+'s':''}</title></circle>`;
       });
     }
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle">${body}</svg><span class="cell-sub">${n} pt${n===1?'':'s'}</span>`;
@@ -405,7 +410,9 @@ _JS = r"""
         : isAnc
         ? `<span class="tier-pill tier-roll">Tier B Anchored</span>`
         : `<span class="tier-pill tier-ab">Tier A+B</span>`;
-      const counts = `<span class="cnt-pass">${s.pass||0}✓</span> <span class="cnt-warn">${s.warn||0}!</span> <span class="cnt-fail">${s.fail||0}✗</span>`;
+      const otherCnt = (s.unavailable||0) + (s.incomplete||0) + (s.error||0);
+      const otherBit = otherCnt > 0 ? ` <span class="cnt-other">${otherCnt}∅</span>` : "";
+      const counts = `<span class="cnt-pass">${s.pass||0}✓</span> <span class="cnt-warn">${s.warn||0}!</span> <span class="cnt-fail">${s.fail||0}✗</span>${otherBit}`;
       return `<button class="tab ${activeTab===i?'active':''}" data-tab="${i}">
         <span><b>${esc(r.model)}</b></span> ${tierBadge} <span style="font-family:var(--mono);font-size:11px">${counts}</span>
       </button>`;
@@ -489,40 +496,48 @@ _JS = r"""
       });
     });
     const rows = Object.values(byProv).sort((a, b) => (b.fail - a.fail) || (b.warn - a.warn) || (b.eps.length - a.eps.length) || a.name.localeCompare(b.name));
-    const filtered = rows.filter((r) => !searchTerm || r.name.includes(searchTerm.toLowerCase()));
-    const tbody = filtered.map((r) => {
-      const avgLat = r.lats.length ? (r.lats.reduce((a,b)=>a+b,0)/r.lats.length).toFixed(2) + "s" : "—";
-      const kvPill = r.kvBleeds > 0
-        ? `<span class="pill pill-FAIL">${r.kvBleeds} BLEED</span>`
-        : r.kvTested > 0
-        ? `<span class="pill pill-PASS">0 bleed (${r.kvTested} tested)</span>`
-        : `<span class="pill pill-SKIP">not tested</span>`;
-      const modelsHtml = r.eps.map((e) => `<span class="pill pill-${esc(e.status)}" style="margin:2px 4px 2px 0">${esc(e.model.split('/')[1] || e.model)} (${esc(e.tag.replace(/__/g,'/'))})</span>`).join("");
-      const allFlags = Array.from(r.flags);
-      const topFlags = allFlags.length ? (allFlags.slice(0, 4).join(", ") + (allFlags.length > 4 ? ` (+${allFlags.length - 4} more)` : "")) : "—";
-      const otherHtml = r.err > 0 ? ` / <span class="cnt-other">${r.err}∅</span>` : "";
-      return `<tr>
-        <td class="ep-name">${esc(r.name)}</td>
-        <td style="font-family:var(--mono)">${r.eps.length}</td>
-        <td style="font-family:var(--mono)"><span class="cnt-pass">${r.pass}✓</span> / <span class="cnt-warn">${r.warn}!</span> / <span class="cnt-fail">${r.fail}✗</span>${otherHtml}</td>
-        <td>${kvPill}</td>
-        <td style="font-family:var(--mono)">${avgLat}</td>
-        <td>${modelsHtml}</td>
-        <td style="font:11px var(--mono);color:var(--muted)">${esc(topFlags)}</td>
-      </tr>`;
-    }).join("");
-
     mount.innerHTML = `
       <div class="caveat"><b>Cross-Model Provider Rollup:</b> Aggregates every audited endpoint by root provider family across all ${REPORTS.length} live models. Sorted with active failures first so recurring infrastructure or privacy issues stand out immediately.</div>
       <div class="toolbar">
-        <div class="sub">${filtered.length} provider families across ${REPORTS.length} models</div>
-        <input class="search" id="search-box" placeholder="Filter provider..." value="${esc(searchTerm)}">
+        <div class="sub" id="rollup-count"></div>
+        <input class="search" id="search-box" placeholder="Filter provider or flag..." value="${esc(searchTerm)}">
       </div>
       <div class="table-wrap"><table>
         <thead><tr><th>Provider</th><th>Endpoints</th><th>Pass / Warn / Fail</th><th>Cross-Acct KV</th><th>Avg p50</th><th>Endpoints Audited</th><th>Flags Observed</th></tr></thead>
-        <tbody>${tbody}</tbody>
+        <tbody id="rollup-tbody"></tbody>
       </table></div>`;
-    document.getElementById("search-box").oninput = (e) => { searchTerm = e.target.value; renderProvidersRollup(); };
+
+    const drawRollupRows = () => {
+      const q = searchTerm.trim().toLowerCase().replace(/__/g, "/");
+      const filtered = rows.filter((r) => !q || r.name.includes(q) || Array.from(r.flags).join(" ").toLowerCase().includes(q));
+      const cntEl = document.getElementById("rollup-count");
+      if (cntEl) cntEl.textContent = `${filtered.length} provider families across ${REPORTS.length} models`;
+      const tbodyEl = document.getElementById("rollup-tbody");
+      if (!tbodyEl) return;
+      tbodyEl.innerHTML = filtered.map((r) => {
+        const avgLat = r.lats.length ? (r.lats.reduce((a,b)=>a+b,0)/r.lats.length).toFixed(2) + "s" : "—";
+        const kvPill = r.kvBleeds > 0
+          ? `<span class="pill pill-FAIL">${r.kvBleeds} BLEED</span>`
+          : r.kvTested > 0
+          ? `<span class="pill pill-PASS">0 bleed (${r.kvTested} tested)</span>`
+          : `<span class="pill pill-SKIP">not tested</span>`;
+        const modelsHtml = r.eps.map((e) => `<span class="pill pill-${esc(e.status)}" style="margin:2px 4px 2px 0">${esc(e.model.split('/')[1] || e.model)} (${esc(e.tag.replace(/__/g,'/'))})</span>`).join("");
+        const allFlags = Array.from(r.flags);
+        const topFlags = allFlags.length ? (allFlags.slice(0, 4).join(", ") + (allFlags.length > 4 ? ` (+${allFlags.length - 4} more)` : "")) : "—";
+        const otherHtml = r.err > 0 ? ` / <span class="cnt-other">${r.err}∅</span>` : "";
+        return `<tr>
+          <td class="ep-name">${esc(r.name)}</td>
+          <td style="font-family:var(--mono)">${r.eps.length}</td>
+          <td style="font-family:var(--mono)"><span class="cnt-pass">${r.pass}✓</span> / <span class="cnt-warn">${r.warn}!</span> / <span class="cnt-fail">${r.fail}✗</span>${otherHtml}</td>
+          <td>${kvPill}</td>
+          <td style="font-family:var(--mono)">${avgLat}</td>
+          <td>${modelsHtml}</td>
+          <td style="font:11px var(--mono);color:var(--muted)">${esc(topFlags)}</td>
+        </tr>`;
+      }).join("");
+    };
+    drawRollupRows();
+    document.getElementById("search-box").oninput = (e) => { searchTerm = e.target.value; drawRollupRows(); };
   }
 
   function renderModel(rep) {
@@ -532,65 +547,16 @@ _JS = r"""
     const s = rep.summary || {};
     const refText = rep.referee ? `Referee: ${rep.referee.spec}` : "No local referee (Tier A invariants + Tier B consensus)";
     const rotText = (rep.prompt_rotation && rep.prompt_rotation.rotated) ? `Rotated prompts (commit ${(rep.prompt_rotation.seed_sha256||"").slice(0,12)}…)` : "Standard prompt set";
-
     const epsAll = rep.endpoints || [];
-    const eps = epsAll.filter((ep) => {
-      if (statusFilter !== "ALL" && ep.overall_status !== statusFilter && !ep.is_local_baseline) return false;
-      if (searchTerm && !ep.tag.toLowerCase().includes(searchTerm.toLowerCase()) && !(ep.flags||[]).join(" ").toLowerCase().includes(searchTerm.toLowerCase())) return false;
-      return true;
-    });
-
-    let thead = `<tr><th>Endpoint</th><th>Overall</th><th>Trend</th>${cols.map((c) => `<th>${esc(SHORT_COL[c]||c)}</th>`).join("")}</tr>`;
     const modelTs = (TIMESERIES.models || {})[rep.model] || {};
-    let tbody = eps.map((ep) => {
-      const origIdx = epsAll.indexOf(ep);
-      const cells = cols.map((c) => {
-        const o = (ep.probes || {})[c];
-        if (!o) return `<td><span class="pill pill-SKIP">—</span></td>`;
-        return `<td title="${esc(o.summary)}">
-          <span class="pill pill-${esc(o.status)}">${esc(o.status)}</span>
-          <span class="cell-sub">${esc(o.summary)}</span>
-        </td>`;
-      }).join("");
-      const localBadge = ep.is_local_baseline ? `<span class="local-badge">LOCAL BASELINE</span>` : "";
-      const anchorBadge = (rep.anchor && ep.tag.replace(/__/g, "/") === rep.anchor) ? `<span class="local-badge">1P ANCHOR</span>` : "";
-      const trendCell = `<td>${sparklineSvg(modelTs[ep.tag] || [])}</td>`;
-      return `<tr class="ep-row ${ep.is_local_baseline?'local-row':''}" data-ep="${origIdx}">
-        <td>
-          <div class="ep-name">${esc(ep.tag.replace(/__/g, "/"))}${localBadge}${anchorBadge}</div>
-          <div class="ep-quant">quant=${esc(ep.quantization)}</div>
-        </td>
-        <td><span class="pill pill-${esc(ep.overall_status)}">${esc(ep.overall_status)}</span></td>
-        ${trendCell}
-        ${cells}
-      </tr>`;
-    }).join("");
-
-    const incs = (rep.incidents || []).filter((inc) => {
-      if (statusFilter !== "ALL" && inc.status !== statusFilter) return false;
-      if (searchTerm && !inc.endpoint.toLowerCase().includes(searchTerm.toLowerCase()) && !inc.probe_id.toLowerCase().includes(searchTerm.toLowerCase())) return false;
-      return true;
-    });
-    const incHtml = incs.length ? incs.map((inc) => `
-      <div class="inc-item ${esc(inc.severity)}">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
-          <div>
-            <span class="pill pill-${esc(inc.status)}">${esc(inc.status)}</span>
-            <b style="font-family:var(--mono);margin-left:6px">${esc(inc.endpoint.replace(/__/g, "/"))}</b>
-            <span style="color:var(--muted);margin-left:6px">· ${esc(SHORT_COL[inc.probe_id] || inc.probe_id)} (Tier ${esc(inc.tier)})</span>
-          </div>
-          <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc((inc.flags||[]).join(", "))}</span>
-        </div>
-        <div style="margin-top:5px">${esc(inc.summary)}</div>
-        ${inc.evidence && inc.evidence.length ? `<details><summary style="cursor:pointer;color:var(--accent);font-size:12px">Inspect reproducible evidence</summary><pre>${esc(JSON.stringify(inc.evidence, null, 2))}</pre></details>` : ""}
-      </div>`).join("") : `<div class="sub">No matching WARN or FAIL incidents.</div>`;
+    const thead = `<tr><th>Endpoint</th><th>Overall</th><th>Trend</th>${cols.map((c) => `<th>${esc(SHORT_COL[c]||c)}</th>`).join("")}</tr>`;
 
     const clusters = (rep.shared_backend_clusters || []).filter((c) => c.cross_provider);
-    const clusterHtml = clusters.length ? `<h2>Cross-Provider Output Similarity Signatures (Tier B)</h2>
+    const clusterHtml = clusters.length ? `<h2>Cross-Provider Output Similarity Signatures (Tier B · Informational)</h2>
       <div class="inc-list">${clusters.map((c) => `
         <div class="inc-item">
           <b>${esc((c.members||[]).map(m => m.replace(/__/g, "/")).join(" ↔ "))}</b>
-          <span class="pill pill-WARN" style="margin-left:8px">${esc(c.confidence)}</span>
+          <span class="pill pill-SKIP" style="margin-left:8px">${esc(c.confidence)}</span>
           <div class="sub">Exact match rate: ${((c.mean_exact_rate||0)*100).toFixed(1)}% · Median LCP: ${(c.mean_lcp_chars||0).toFixed(1)} chars (${(c.lcp_ratio_vs_bg||0).toFixed(1)}× background)</div>
         </div>`).join("")}</div>` : "";
 
@@ -609,24 +575,93 @@ _JS = r"""
         </div>
         <input class="search" id="search-box" placeholder="Filter endpoint or flag..." value="${esc(searchTerm)}">
       </div>
-      <div class="table-wrap"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+      <div class="table-wrap"><table><thead>${thead}</thead><tbody id="model-tbody"></tbody></table></div>
       <div class="sub" style="margin-top:6px">Click any row to inspect full per-probe metrics and reproducible receipts.</div>
       <div id="ep-drawer" class="drawer"></div>
       ${clusterHtml}
-      <h2>Findings &amp; Reproducible Incident Receipts (${incs.length})</h2>
-      <div class="inc-list">${incHtml}</div>
+      <h2 id="inc-heading">Findings &amp; Reproducible Incident Receipts</h2>
+      <div id="inc-mount" class="inc-list"></div>
     `;
+
+    const drawModelBody = () => {
+      const q = searchTerm.trim().toLowerCase().replace(/__/g, "/");
+      const eps = epsAll.filter((ep) => {
+        if (statusFilter !== "ALL" && ep.overall_status !== statusFilter && !ep.is_local_baseline) return false;
+        const normTag = String(ep.tag || "").toLowerCase().replace(/__/g, "/");
+        if (q && !normTag.includes(q) && !(ep.flags||[]).join(" ").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const tbodyEl = document.getElementById("model-tbody");
+      if (tbodyEl) {
+        tbodyEl.innerHTML = eps.map((ep) => {
+          const origIdx = epsAll.indexOf(ep);
+          const cells = cols.map((c) => {
+            const o = (ep.probes || {})[c];
+            if (!o) return `<td><span class="pill pill-SKIP">—</span></td>`;
+            return `<td title="${esc(o.summary)}">
+              <span class="pill pill-${esc(o.status)}">${esc(o.status)}</span>
+              <span class="cell-sub">${esc(o.summary)}</span>
+            </td>`;
+          }).join("");
+          const localBadge = ep.is_local_baseline ? `<span class="local-badge">LOCAL BASELINE</span>` : "";
+          const anchorBadge = (rep.anchor && ep.tag.replace(/__/g, "/") === rep.anchor) ? `<span class="local-badge">1P ANCHOR</span>` : "";
+          const lpSkipped = ep.overall_status === "PASS" && !ep.is_local_baseline && ((ep.probes || {}).logprob_integrity || {}).status === "SKIP";
+          const noLpSub = lpSkipped ? `<span class="cell-sub">no logprobs</span>` : "";
+          const trendCell = `<td>${sparklineSvg(modelTs[ep.tag] || [])}</td>`;
+          return `<tr class="ep-row ${ep.is_local_baseline?'local-row':''}" data-ep="${origIdx}">
+            <td>
+              <div class="ep-name">${esc(ep.tag.replace(/__/g, "/"))}${localBadge}${anchorBadge}</div>
+              <div class="ep-quant">quant=${esc(ep.quantization)}</div>
+            </td>
+            <td><span class="pill pill-${esc(ep.overall_status)}">${esc(ep.overall_status)}</span>${noLpSub}</td>
+            ${trendCell}
+            ${cells}
+          </tr>`;
+        }).join("");
+        tbodyEl.querySelectorAll("tr.ep-row").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            const ep = epsAll[Number(tr.dataset.ep)];
+            openDrawer(rep, ep);
+          });
+        });
+      }
+
+      const incs = (rep.incidents || []).filter((inc) => {
+        if (statusFilter !== "ALL" && inc.status !== statusFilter) return false;
+        const normEp = String(inc.endpoint || "").toLowerCase().replace(/__/g, "/");
+        if (q && !normEp.includes(q) && !String(inc.probe_id||"").toLowerCase().includes(q) && !(inc.flags||[]).join(" ").toLowerCase().includes(q) && !String(inc.summary||"").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const incHead = document.getElementById("inc-heading");
+      if (incHead) incHead.textContent = `Findings & Reproducible Incident Receipts (${incs.length})`;
+      const incMount = document.getElementById("inc-mount");
+      if (incMount) {
+        incMount.innerHTML = incs.length ? incs.map((inc) => `
+          <div class="inc-item ${esc(inc.severity)}">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
+              <div>
+                <span class="pill pill-${esc(inc.status)}">${esc(inc.status)}</span>
+                <b style="font-family:var(--mono);margin-left:6px">${esc(inc.endpoint.replace(/__/g, "/"))}</b>
+                <span style="color:var(--muted);margin-left:6px">· ${esc(SHORT_COL[inc.probe_id] || inc.probe_id)} (Tier ${esc(inc.tier)})</span>
+              </div>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc((inc.flags||[]).join(", "))}</span>
+            </div>
+            <div style="margin-top:5px">${esc(inc.summary)}</div>
+            ${inc.evidence && inc.evidence.length ? `<details><summary style="cursor:pointer;color:var(--accent);font-size:12px">Inspect reproducible evidence</summary><pre>${esc(JSON.stringify(inc.evidence, null, 2))}</pre></details>` : ""}
+          </div>`).join("") : `<div class="sub">No matching WARN or FAIL incidents.</div>`;
+      }
+    };
+
+    drawModelBody();
     mount.querySelectorAll(".chip").forEach((b) => {
-      b.onclick = () => { statusFilter = b.dataset.st; renderModel(rep); };
+      b.onclick = () => {
+        statusFilter = b.dataset.st;
+        mount.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x.dataset.st === statusFilter));
+        drawModelBody();
+      };
     });
     const sb = document.getElementById("search-box");
-    sb.oninput = (e) => { searchTerm = e.target.value; renderModel(rep); };
-    mount.querySelectorAll("tr.ep-row").forEach((tr) => {
-      tr.addEventListener("click", () => {
-        const ep = epsAll[Number(tr.dataset.ep)];
-        openDrawer(rep, ep);
-      });
-    });
+    sb.oninput = (e) => { searchTerm = e.target.value; drawModelBody(); };
   }
 
   function renderCatalog() {
@@ -655,12 +690,14 @@ _JS = r"""
         const col = (s.fail || 0) > 0 ? "var(--fail)" : (s.warn || 0) > 0 ? "var(--warn)" : "var(--pass)";
         return `<span title="${esc(s.ts)}: ${s.pass}✓ ${s.warn}! ${s.fail}✗" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:3px"></span>`;
       }).join("");
+      const otherCnt = Math.max(0, (latest.total||0) - (latest.pass||0) - (latest.warn||0) - (latest.fail||0));
+      const otherHtml = otherCnt > 0 ? ` / <span class="cnt-other">${otherCnt}∅</span>` : "";
       return `<tr>
         <td class="ep-name">${esc(m)}</td>
         <td style="font-family:var(--mono)">${arr.length}</td>
         <td style="font-family:var(--mono)">${esc(latest.ts || "—")}</td>
         <td>${dots}</td>
-        <td style="font-family:var(--mono)"><span class="cnt-pass">${latest.pass||0}✓</span> / <span class="cnt-warn">${latest.warn||0}!</span> / <span class="cnt-fail">${latest.fail||0}✗</span></td>
+        <td style="font-family:var(--mono)"><span class="cnt-pass">${latest.pass||0}✓</span> / <span class="cnt-warn">${latest.warn||0}!</span> / <span class="cnt-fail">${latest.fail||0}✗</span>${otherHtml}</td>
       </tr>`;
     }).join("");
 
@@ -740,6 +777,7 @@ def render_live_hub_html(
     total_pass = sum(int((r.get("summary") or {}).get("pass") or 0) for r in reps)
     total_warn = sum(int((r.get("summary") or {}).get("warn") or 0) for r in reps)
     total_fail = sum(int((r.get("summary") or {}).get("fail") or 0) for r in reps)
+    total_other = max(0, total_eps - total_pass - total_warn - total_fail)
     total_inc = sum(len(r.get("incidents") or []) for r in reps)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     catalog_data = [p.to_dict() for p in PROBE_CATALOG]
@@ -772,6 +810,7 @@ def render_live_hub_html(
       <div class="kpi"><div class="val" style="color:var(--pass)">{total_pass}</div><div class="lbl">Pass (No Flags)</div></div>
       <div class="kpi"><div class="val" style="color:var(--warn)">{total_warn}</div><div class="lbl">Warnings</div></div>
       <div class="kpi"><div class="val" style="color:var(--fail)">{total_fail}</div><div class="lbl">Failures</div></div>
+      <div class="kpi"><div class="val" style="color:var(--muted)">{total_other}</div><div class="lbl">Unavail / Incomp</div></div>
       <div class="kpi"><div class="val">{total_inc}</div><div class="lbl">Incidents</div></div>
     </div>
   </header>

@@ -372,3 +372,65 @@ def test_fairness_recalibration_vision_reasoning_sampling_and_referee():
         "stop_honesty": ProbeOutcome("stop_honesty", "A", "ERROR", "429"),
     })
     assert st_inc == "INCOMPLETE"
+
+
+def test_sprint3b_fairness_and_soundness_regressions():
+    from llmverify.consensus import analyze_provider_consensus
+    from llmverify.forensics import check_logprobs_consistency, check_utf8_logprob_bytes
+    from llmverify.live_html import render_live_hub_html
+    from llmverify.suite import ProbeOutcome, _recalibrate_active_outcomes, _recalibrate_referee_outcomes
+
+    # 1. Synthetic local__substitute-* excluded from honest_floor; sporadic swap blocked from PASS; hidden reasoning skipped
+    refs = {
+        "local__mbp-q8": ProbeOutcome("local_referee", "C", "PASS", "regret=0.015", metrics={"greedy_regret": 0.015, "greedy_regret_lo": 0.008, "scored_replies": 12, "scored_tokens": 1200}),
+        "local__substitute-q2": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.800", metrics={"greedy_regret": 0.800, "greedy_regret_lo": 0.650, "scored_replies": 12, "scored_tokens": 1200}),
+        "sporadic_swap": ProbeOutcome("local_referee", "C", "WARN", "regret=0.060", metrics={"greedy_regret": 0.060, "greedy_regret_lo": 0.010, "max_reply_regret": 0.45, "scored_replies": 8, "scored_tokens": 800}, evidence=[{"regret": 0.45}]),
+        "tiny_sample_bad": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.200", metrics={"greedy_regret": 0.200, "greedy_regret_lo": 0.150, "scored_replies": 2, "scored_tokens": 120}),
+        "hidden_reasoner": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.270", metrics={"greedy_regret": 0.270, "greedy_regret_lo": 0.180, "scored_replies": 8, "scored_tokens": 600}),
+    }
+    raw_by_ep = {
+        "hidden_reasoner": [
+            {"mode": "greedy", "prompt_idx": i, "content": "42", "reasoning": None, "usage": {"completion_tokens": 180}}
+            for i in range(6)
+        ]
+    }
+    rec_refs, info = _recalibrate_referee_outcomes(refs, {"spec": "ref"}, raw_by_endpoint=raw_by_ep)
+    assert info["honest_baseline_regret"] == 0.015  # NOT 0.800!
+    assert rec_refs["sporadic_swap"].status == "WARN"  # never PASS when mean >= warn_thr or max_reply spike
+    assert rec_refs["tiny_sample_bad"].status == "WARN" and "low_sample_referee" in rec_refs["tiny_sample_bad"].flags
+    assert rec_refs["hidden_reasoner"].status == "SKIP" and "hidden_reasoning_unscorable" in rec_refs["hidden_reasoner"].flags
+
+    # 2. Active recalibration: truncated cold_context JSON stub -> WARN, blank json_object -> WARN, 0/2 positive tool -> FAIL
+    act = {
+        "ep1": {
+            "cold_context": ProbeOutcome("cold_context", "A", "FAIL", "0/5 needles", metrics={"recall_score": 0, "prompt_tokens": 3000, "bogus_cold_cache": False, "middle_out_suspected": False}, evidence=[{"reply": '{"N10":"'}]),
+            "json_object": ProbeOutcome("json_object", "A", "FAIL", "empty", metrics={"ok": False}, flags=["json_object_broken"], evidence=[{"reply": "   "}]),
+            "tool_calling": ProbeOutcome("tool_calling", "A", "WARN", "1/3 tool cases passed", metrics={"passed": 1, "answered": 3, "total": 3, "errors": 0, "cases": {"weather_typed": "no_tool_call", "order_int_arg": "no_tool_call", "no_tool_control": "ok"}}, flags=["missed_tool_weather_typed"]),
+        }
+    }
+    rec_act = _recalibrate_active_outcomes(act)
+    assert rec_act["ep1"]["cold_context"].status == "WARN" and "truncated_reply_unmeasured" in rec_act["ep1"]["cold_context"].flags
+    assert rec_act["ep1"]["json_object"].status == "WARN" and "empty_reply_unmeasured" in rec_act["ep1"]["json_object"].flags
+    assert rec_act["ep1"]["tool_calling"].status == "FAIL"
+
+    # 3. Positive/NaN logprobs rejected & named trailing EOS token accepted in UTF-8 check
+    bad_lp = check_logprobs_consistency([{"token": "a", "logprob": 0.5, "top_logprobs": [{"token": "a", "logprob": 0.5}]}])
+    assert not bad_lp.ok and any("invalid logprob" in p for p in bad_lp.problems)
+    ok_named_eos = check_utf8_logprob_bytes("café", [list(b"caf"), list("é".encode("utf-8")), None], step_tokens=["caf", "é", "<|im_end|>"])
+    assert ok_named_eos.ok
+
+    # 4. Pinned anchor catches poisoned majority & is never itself flagged
+    poison_raw = {
+        "anchor__1p": [{"mode": "greedy", "prompt_idx": i, "content": f"True answer {i} " + "alpha " * 40} for i in range(6)],
+        "bad1__fp8": [{"mode": "greedy", "prompt_idx": i, "content": f"Wrong model {i} " + "omega " * 40} for i in range(6)],
+        "bad2__fp8": [{"mode": "greedy", "prompt_idx": i, "content": f"Wrong model {i} " + "omega " * 40} for i in range(6)],
+        "bad3__fp8": [{"mode": "greedy", "prompt_idx": i, "content": f"Wrong model {i} " + "omega " * 40} for i in range(6)],
+    }
+    crep = analyze_provider_consensus(poison_raw, model="org/test", anchor="anchor__1p")
+    assert crep.endpoints["anchor__1p"].verdict == "CONSENSUS_CLEAN"
+    assert crep.endpoints["bad1__fp8"].verdict == "CONSENSUS_OUTLIER"
+
+    # 5. Live hub HTML renders Unavail / Incomp KPI and escapes script JSON safely
+    hub = render_live_hub_html([{"model": "org/m", "summary": {"total_endpoints": 5, "pass": 2, "warn": 1, "fail": 1, "unavailable": 1}, "endpoints": [], "incidents": []}])
+    assert "Unavail / Incomp" in hub
+    assert "\\u003c" not in hub or "</script>" not in hub.split("window.__LLMVERIFY_REPORTS__")[1].split("</script>")[0]

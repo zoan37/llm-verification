@@ -60,12 +60,15 @@ def prefix_agreement(replies: Dict[str, Dict[int, str]], min_len: int = 200) -> 
     return out
 
 
-def greedy_texts(raw: List[dict]) -> Dict[int, str]:
-    """First greedy reply per prompt: the generated stream, i.e. reasoning (if returned) followed by the answer."""
+def greedy_texts(raw: List[dict], *, include_reasoning: bool = True) -> Dict[int, str]:
+    """First greedy reply per prompt: reasoning + answer (or answer-only when reasoning presence varies across peers)."""
     out: Dict[int, str] = {}
     for r in raw:
         if r.get("mode") == "greedy" and r.get("content") and r["prompt_idx"] not in out:
-            out[r["prompt_idx"]] = ((r.get("reasoning") or "") + "\n\n" + r["content"]).lstrip()
+            if include_reasoning and r.get("reasoning"):
+                out[r["prompt_idx"]] = (str(r["reasoning"]) + "\n\n" + str(r["content"])).lstrip()
+            else:
+                out[r["prompt_idx"]] = str(r["content"]).lstrip()
     return out
 
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import io
+import math
 import random
 import re
 import statistics
@@ -47,21 +48,38 @@ def check_logprobs_consistency(
     """Inspect OpenAI-format `choices[0].logprobs.content` for greedy self-mismatches or stale MTP top_logprobs."""
     n_tok = 0
     mismatches = 0
+    invalid_lps = 0
     regrets: List[float] = []
-    # Track streaks where top1 stays identical while emitted tokens change (frozen MTP burst signature).
-    prev_stale_top1: Optional[str] = None
+    # Track streaks where top1 (token + quantized logprob) stays frozen while emitted tokens change.
+    prev_stale_top1: Optional[Tuple[str, float]] = None
     cur_streak = 0
     max_streak = 0
 
     for item in lp_content or ():
+        if item is None:
+            # Explicit reply boundary marker so streaks never span independent replies
+            prev_stale_top1 = None
+            cur_streak = 0
+            continue
         if not isinstance(item, dict):
             continue
         emitted = item.get("token")
         em_lp = item.get("logprob")
         tops = item.get("top_logprobs")
+        if isinstance(em_lp, (int, float)) and (not math.isfinite(float(em_lp)) or float(em_lp) > 1e-4):
+            invalid_lps += 1
+            continue
         if not isinstance(em_lp, (int, float)) or not isinstance(tops, list) or not tops:
             continue
-        valid_tops = [t for t in tops if isinstance(t, dict) and isinstance(t.get("logprob"), (int, float))]
+        valid_tops = []
+        for t in tops:
+            if not isinstance(t, dict) or not isinstance(t.get("logprob"), (int, float)):
+                continue
+            tlp = float(t["logprob"])
+            if not math.isfinite(tlp) or tlp > 1e-4:
+                invalid_lps += 1
+                continue
+            valid_tops.append(t)
         if not valid_tops:
             continue
         best = max(valid_tops, key=lambda t: float(t["logprob"]))
@@ -70,7 +88,7 @@ def check_logprobs_consistency(
         regrets.append(gap)
         if best.get("token") != emitted and gap > gap_eps:
             mismatches += 1
-            t1 = str(best.get("token"))
+            t1 = (str(best.get("token")), round(float(best["logprob"]), 4))
             if t1 == prev_stale_top1:
                 cur_streak += 1
             else:
@@ -84,9 +102,11 @@ def check_logprobs_consistency(
     pct = round(100.0 * mismatches / n_tok, 2) if n_tok else 0.0
     mean_reg = round(statistics.mean(regrets), 5) if regrets else 0.0
     max_reg = round(max(regrets), 4) if regrets else 0.0
-    stale_mtp = max_streak >= 2 or (pct >= 10.0 and mean_reg < 0.25)
+    stale_mtp = max_streak >= 3 or (pct >= 10.0 and mean_reg < 0.25)
 
     problems: List[str] = []
+    if invalid_lps > 0:
+        problems.append(f"{invalid_lps} invalid logprob value(s) (NaN/Inf/positive)")
     if n_tok == 0:
         problems.append("no valid logprob entries found")
     else:
@@ -818,10 +838,17 @@ def check_utf8_logprob_bytes(
     to EOS. Ignores benign trailing empty-token EOS metadata (`token == ""` and `bytes is None`)
     and up to 3 trailing incomplete UTF-8 bytes when `finish_reason == "length"`.
     """
-    # Filter out trailing empty-string EOS metadata steps (common in OpenAI-compatible servers)
+    # Filter out trailing empty-string or named special-EOS metadata steps (common in OpenAI-compatible servers)
     eff_bytes = list(step_bytes)
     eff_toks = list(step_tokens) if step_tokens is not None else None
-    while eff_bytes and eff_bytes[-1] is None and eff_toks is not None and len(eff_toks) == len(eff_bytes) and (eff_toks[-1] or "") == "":
+    def _is_special_eos(tok: Optional[str]) -> bool:
+        s = (tok or "").strip()
+        if s == "":
+            return True
+        if s in ("</s>", "<eos>", "<end_of_turn>", "<|eot_id|>", "<|im_end|>", "<|endoftext|>", "<|return|>"):
+            return True
+        return bool(s.startswith("<|") and s.endswith("|>") and len(s) <= 36)
+    while eff_bytes and eff_bytes[-1] is None and eff_toks is not None and len(eff_toks) == len(eff_bytes) and _is_special_eos(eff_toks[-1]):
         eff_bytes.pop()
         eff_toks.pop()
 

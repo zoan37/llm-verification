@@ -339,14 +339,28 @@ def analyze_provider_consensus(
     stall_threshold_s: float = 20.0,
 ) -> ConsensusReport:
     """Analyze multi-provider raw records with strict separation of absolute invariants vs peer consensus."""
+    _SYNTHETIC_LOCAL_PREFIXES = ("local__substitute-", "local__cheat-", "local__kv4-")
     filtered: Dict[str, List[Mapping[str, Any]]] = {}
     for tag, recs in raw_by_endpoint.items():
+        if tag != anchor and tag.startswith(_SYNTHETIC_LOCAL_PREFIXES):
+            continue
         if not include_local and tag.startswith("local__") and tag != anchor:
             continue
         filtered[tag] = list(recs)
 
     names = sorted(filtered.keys())
-    g_texts: Dict[str, Dict[int, str]] = {t: greedy_texts(list(filtered[t])) for t in names}
+    # If some endpoints emit `reasoning` on greedy replies while others do not, compare answer `content`
+    # across all endpoints so formatting/reasoning-visibility differences do not create false outliers.
+    ep_has_reasoning = [
+        any(r.get("mode") == "greedy" and r.get("reasoning") for r in filtered[t])
+        for t in names
+        if any(r.get("mode") == "greedy" and r.get("content") for r in filtered[t])
+    ]
+    mixed_reasoning = bool(ep_has_reasoning) and any(ep_has_reasoning) and not all(ep_has_reasoning)
+    g_texts: Dict[str, Dict[int, str]] = {
+        t: greedy_texts(list(filtered[t]), include_reasoning=not mixed_reasoning)
+        for t in names
+    }
     # Adapt min_prefix_len if typical replies are shorter than 200 chars so one verbose outlier
     # cannot zero out pairwise comparisons among shorter replies.
     all_lens = [len(txt) for m in g_texts.values() for txt in m.values() if txt]
@@ -358,6 +372,24 @@ def analyze_provider_consensus(
 
     # Build pairwise prefix agreement, LCP chars, and exact match rates
     pa_raw = prefix_agreement(g_texts, min_len=eff_min_len)
+    # Deduplicate peer voting by provider root so a single provider with many endpoints
+    # cannot outvote honest peers.
+    dedup_med_agr: Dict[str, Optional[float]] = {}
+    for tag in names:
+        my_root = _provider_root(tag)
+        by_root: Dict[str, List[float]] = {}
+        all_vals: List[float] = []
+        for other, val in (pa_raw[tag].get("pairs") or {}).items():
+            if val is None:
+                continue
+            all_vals.append(float(val))
+            oroot = _provider_root(other)
+            if oroot != my_root:
+                by_root.setdefault(oroot, []).append(float(val))
+        if len(by_root) >= 2:
+            dedup_med_agr[tag] = float(statistics.median(statistics.median(vs) for vs in by_root.values()))
+        else:
+            dedup_med_agr[tag] = float(statistics.median(all_vals)) if all_vals else None
     pair_lcp: Dict[Tuple[str, str], float] = {}
     pair_exact: Dict[Tuple[str, str], Tuple[float, int]] = {}
     bg_lcps: List[float] = []
@@ -391,11 +423,11 @@ def analyze_provider_consensus(
             if d is not None:
                 pair_lp_l1[(a, b)] = pair_lp_l1[(b, a)] = d
 
-    # Peer cluster robust center (median & MAD of per-endpoint median_peer_agreement)
+    # Peer cluster robust center (median & MAD of provider-root-deduplicated median_peer_agreement)
     peer_agrs = [
-        float(pa_raw[t]["median_peer_agreement"])
+        float(dedup_med_agr[t])
         for t in names
-        if pa_raw[t]["median_peer_agreement"] is not None
+        if dedup_med_agr.get(t) is not None
     ]
     cluster_med = float(statistics.median(peer_agrs)) if peer_agrs else None
     cluster_mad = (
@@ -488,7 +520,7 @@ def analyze_provider_consensus(
             inv_flags.append(f"latency stalls ({stalls}/{len(lats)} requests >= {stall_threshold_s:.0f}s)")
 
         # Tier B: peer consensus + optional anchor + cross-endpoint logprob divergence
-        med_agr = pa_raw[tag]["median_peer_agreement"]
+        med_agr = dedup_med_agr.get(tag)
         peer_lcps = [pair_lcp[(tag, other)] for other in names if other != tag and (tag, other) in pair_lcp]
         med_lcp_t = float(statistics.median(peer_lcps)) if peer_lcps else None
         lp_l1s = [pair_lp_l1[(tag, other)] for other in names if other != tag and (tag, other) in pair_lp_l1]
@@ -507,31 +539,33 @@ def analyze_provider_consensus(
             scale = max(0.02, 1.4826 * (cluster_mad or 0.0))
             peer_z = (med_agr - cluster_med) / scale
 
-            if peer_ratio < 0.45 or (cluster_med >= 0.20 and med_agr < 0.08):
-                cons_flags.append(
-                    f"peer consensus outlier (agreement={med_agr * 100:.1f}% vs cluster {cluster_med * 100:.1f}%, {peer_ratio:.2f}x)"
-                )
-            elif peer_ratio < 0.65 and (peer_z is not None and peer_z <= -2.5):
-                cons_flags.append(
-                    f"moderate peer divergence (agreement={med_agr * 100:.1f}% vs cluster {cluster_med * 100:.1f}%, z={peer_z:.1f})"
-                )
+            if tag != anchor:
+                if peer_ratio < 0.45 or (cluster_med >= 0.20 and med_agr < 0.08):
+                    cons_flags.append(
+                        f"peer consensus outlier (agreement={med_agr * 100:.1f}% vs cluster {cluster_med * 100:.1f}%, {peer_ratio:.2f}x)"
+                    )
+                elif peer_ratio < 0.65 and (peer_z is not None and peer_z <= -2.5):
+                    cons_flags.append(
+                        f"moderate peer divergence (agreement={med_agr * 100:.1f}% vs cluster {cluster_med * 100:.1f}%, z={peer_z:.1f})"
+                    )
 
-        if anchor_agr is not None and anchor != tag and anchor_agr < 0.10 and (cluster_med or 0.0) >= 0.20:
+        if anchor_agr is not None and anchor != tag and anchor_agr < 0.15:
             cons_flags.append(f"diverges sharply from anchor '{anchor}' ({anchor_agr * 100:.1f}% prefix agreement)")
 
         if med_lp_l1 is not None and med_lp_l1 > 0.25:
             cons_flags.append(f"elevated cross-endpoint logprob L1 ({med_lp_l1:.3f} nats)")
 
-        # Final verdict assignment
-        if len(g_texts[tag]) < 5 and err_rate < 0.25:
-            verdict = "INSUFFICIENT_DATA"
-        elif any(f.startswith(("peer consensus outlier", "diverges sharply from anchor")) for f in cons_flags):
-            verdict = "CONSENSUS_OUTLIER"
-        elif any(
+        # Final verdict assignment (evaluate hard Tier A invariant failures BEFORE INSUFFICIENT_DATA!)
+        has_inv_fail = any(
             f.startswith(("high error rate", "high empty-reply", "logprob alignment", "T=1 logprob", "suspected response caching", "non-deterministic"))
             for f in inv_flags
-        ):
+        )
+        if any(f.startswith(("peer consensus outlier", "diverges sharply from anchor")) for f in cons_flags):
+            verdict = "CONSENSUS_OUTLIER"
+        elif has_inv_fail:
             verdict = "INVARIANT_FAIL"
+        elif len(g_texts[tag]) < 5:
+            verdict = "INSUFFICIENT_DATA"
         elif any(f.startswith("latency stalls") for f in inv_flags):
             verdict = "DEGRADED_OR_STALLING"
         elif cons_flags:

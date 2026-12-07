@@ -95,14 +95,15 @@ code { font: 13px var(--mono); }
       (Qwen3.5, Qwen3.8), Darkbloom (Gemma-4). Labelled fp4, so disclosed: Darkbloom (Qwen), AkashML (Gemma-4).
       Distance, not proof of intent.</p></div>
     <div class="finding"><span class="pill warn">sampling not as requested</span><p>Asked for temperature 1 and top_p 1,
-      six of seven Qwen3.5 endpoints (and Groq on gpt-oss-20b) almost never sample long-tail tokens, likely an unrequested
+      all seven Qwen3.5 endpoints (and Groq on gpt-oss-20b) almost never sample long-tail tokens, likely an unrequested
       top-k. Darkbloom on gpt-oss-20b injected near-impossible junk tokens (about one per 200) when sampling, a sampler
       bug fixed after this report (v0.10.18, 25 November).</p></div>
-    <div class="finding"><span class="pill bad">not the released model</span><p>Venice's Qwen3.8-27B is 165× an honest
+    <div class="finding"><span class="pill bad">large divergence</span><p>Venice's Qwen3.8-27B is 165× an honest
       machine's distance from the real weights (a 2-bit copy: 75×), fluent, with no hidden prompt and not an older Qwen. It
       tells a dark joke where the released model deflects. Most consistent with modified (e.g. uncensored) weights.</p></div>
-    <div class="finding"><span class="pill bad">broken outputs</span><p>Misaligned logprobs (DekaLLM, Wafer on Qwen3.8),
-      dropped tokens (DekaLLM on gpt-oss), and prompts that differ from the published template (several gpt-oss hosts).</p></div>
+    <div class="finding"><span class="pill bad">broken outputs</span><p>Misaligned logprobs (DekaLLM, Wafer on Qwen3.8)
+      and dropped tokens (DekaLLM on gpt-oss). Prompt-template differences on gpt-oss are tagged separately as
+      <b>template diff</b>.</p></div>
   </section>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Model"></nav>
   <section id="model"></section>
@@ -134,7 +135,8 @@ code { font: 13px var(--mono); }
       after it are the evidence.</p></div>
     <div><h3>Verdict</h3><p><b>consistent</b> (close to the real model), <b>lossy</b> (measurably further than honest
       serving), <b>far off</b> (as far as the substitute or further), <b>broken output</b> (model looks fine but what
-      it returns is wrong), <b>check</b> (an outlier or missing data). Distance, not intent.</p></div>
+      it returns is wrong), <b>template diff</b> (prompt template differs from the published one), <b>check</b> (an
+      outlier or missing data). Distance, not intent.</p></div>
     <div><h3>Regret</h3><p>At temperature 0 the referee (the real model) replays every reply and asks: how much less likely was
       the endpoint's token than the real model's own first choice? In nats per token; 0 when they match. Bracket: 95%
       interval. Bar: log scale with ticks at the honest and substitute levels.</p></div>
@@ -197,7 +199,7 @@ function verdict(r, m) {
     cls = 'warn'; label = `disclosed ${q}`;
     text = `${text}; the provider labels it ${q}, so a loss is expected`;
   }
-  return `<span class="pill ${cls}">${label}</span><div class="why">${esc(text)}</div>`;
+  return `<span class="pill ${esc(cls)}">${esc(label)}</span><div class="why">${esc(text)}</div>`;
 }
 
 // The precision the provider declares on OpenRouter, and whether the measured fidelity fits it. A bf16/fp16 label, or

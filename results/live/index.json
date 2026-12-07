@@ -1,18 +1,18 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T05:39:10Z",
+  "generated_at": "2026-12-07T15:52:49Z",
   "models_count": 6,
-  "incidents_high": 15,
-  "incidents_medium": 60,
+  "incidents_high": 13,
+  "incidents_medium": 59,
   "models": [
     {
       "model": "qwen/qwen4-35b-a3b",
-      "generated_at": "2026-12-07T03:46:38Z",
+      "generated_at": "2026-12-07T15:52:21Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 0.0,
       "summary": {
         "total_endpoints": 10,
-        "local_baselines": 1,
+        "local_baselines": 3,
         "pass": 2,
         "warn": 6,
         "fail": 0,
@@ -45,20 +45,20 @@
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
-      "generated_at": "2026-12-07T02:39:29Z",
+      "generated_at": "2026-12-07T15:51:17Z",
       "epistemic_tier": "local_referee",
       "cost_usd": 0.0,
       "summary": {
         "total_endpoints": 8,
         "local_baselines": 2,
         "pass": 1,
-        "warn": 4,
-        "fail": 2,
+        "warn": 3,
+        "fail": 3,
         "unavailable": 1,
         "incomplete": 0,
         "error": 0,
-        "incidents_high": 6,
-        "incidents_medium": 9,
+        "incidents_high": 4,
+        "incidents_medium": 10,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -83,7 +83,7 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
-      "generated_at": "2026-12-07T04:11:38Z",
+      "generated_at": "2026-12-07T15:52:19Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.18949,
       "summary": {
@@ -96,7 +96,7 @@
         "incomplete": 0,
         "error": 0,
         "incidents_high": 4,
-        "incidents_medium": 14,
+        "incidents_medium": 15,
         "shared_backend_clusters": 0
       },
       "probes_executed": [
@@ -119,20 +119,20 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "generated_at": "2026-12-07T04:25:46Z",
+      "generated_at": "2026-12-07T15:51:11Z",
       "epistemic_tier": "anchored_consensus",
       "cost_usd": 0.46296,
       "summary": {
         "total_endpoints": 55,
         "local_baselines": 0,
-        "pass": 32,
-        "warn": 15,
+        "pass": 35,
+        "warn": 12,
         "fail": 3,
         "unavailable": 4,
         "incomplete": 1,
         "error": 0,
         "incidents_high": 5,
-        "incidents_medium": 22,
+        "incidents_medium": 19,
         "shared_backend_clusters": 1
       },
       "probes_executed": [
@@ -155,7 +155,7 @@
     },
     {
       "model": "thinkingmachines/inkling-2-small",
-      "generated_at": "2026-12-07T02:42:52Z",
+      "generated_at": "2026-12-07T15:51:19Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.02789,
       "summary": {
@@ -192,7 +192,7 @@
     },
     {
       "model": "z-ai/glm-5.4",
-      "generated_at": "2026-12-07T02:42:08Z",
+      "generated_at": "2026-12-07T15:51:20Z",
       "epistemic_tier": "consensus_and_invariants",
       "cost_usd": 0.33462,
       "summary": {
@@ -287,17 +287,11 @@
       "tier": "A",
       "severity": "high",
       "status": "FAIL",
-      "summary": "7.49% own-mismatch (1001 tok); stale MTP streak=2",
+      "summary": "7.49% own-mismatch (1001 tok)",
       "flags": [
-        "stale_mtp_logprobs",
         "greedy_logprob_mismatch"
       ],
       "evidence": [
-        {
-          "check": "stale_mtp",
-          "max_frozen_top1_streak": 2,
-          "own_mismatch_pct": 7.49
-        },
         {
           "check": "own_mismatch",
           "pct": 7.49,
@@ -464,26 +458,6 @@
     {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "chutes__fp4",
-      "probe_id": "json_object",
-      "tier": "A",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "response_format=json_object returned invalid/non-object JSON",
-      "flags": [
-        "json_object_broken"
-      ],
-      "evidence": [
-        {
-          "reply": "",
-          "problems": [
-            "response_format=json_object returned invalid/non-object JSON"
-          ]
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "chutes__fp4",
       "probe_id": "latency_reliability",
       "tier": "A",
       "severity": "high",
@@ -496,63 +470,24 @@
     },
     {
       "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "chutes__fp4",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "high",
-      "status": "FAIL",
-      "summary": "regret=0.2659 [0.1581, 0.4451], agree=83.4%",
-      "flags": [
-        "high_referee_regret"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 3,
-          "regret": 0.44513,
-          "agree": 0.7593,
-          "tokens": 54,
-          "snippet": "- Housing bubble and risky lending: low interest rates and easy credit fueled rapid home-price growth and widespread subprime mortgages to b"
-        },
-        {
-          "prompt_idx": 10,
-          "regret": 0.26264,
-          "agree": 0.8667,
-          "tokens": 60,
-          "snippet": "Subject: Re: [Meeting Name] \u2014 Scheduling Conflict\n\nHi [Name],\n\nThank you for the invitation to [Meeting Name] on [Date/Time]. I\u2019m sorry, but"
-        },
-        {
-          "prompt_idx": 6,
-          "regret": 0.1581,
-          "agree": 0.875,
-          "tokens": 88,
-          "snippet": "Here\u2019s a simple vegetarian chili:\n\n**Ingredients**\n- 1 tbsp olive oil\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 1 red bell pepper, chop"
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "io-net__nvfp4",
-      "probe_id": "cold_context",
+      "endpoint": "darkbloom__nvfp4",
+      "probe_id": "tool_calling",
       "tier": "A",
       "severity": "high",
       "status": "FAIL",
-      "summary": "0/5 needles (5234 pt, 0 cached)",
+      "summary": "1/3 tool cases passed (missed_tool_weather_typed, missed_tool_order_int_arg)",
       "flags": [
-        "needles_0_of_5"
+        "missed_tool_order_int_arg",
+        "missed_tool_weather_typed"
       ],
       "evidence": [
         {
-          "recall_score": 0,
-          "hits": {
-            "N10": false,
-            "N25": false,
-            "N50": false,
-            "N75": false,
-            "N90": false
-          },
-          "prompt_tokens": 5234,
-          "cached_tokens": 0,
-          "reply": "{\"N10\":\""
+          "case": "weather_typed",
+          "content": "I'll check the weather in Tokyo for you."
+        },
+        {
+          "case": "order_int_arg",
+          "content": "I can help with that. Let me look up order 48219 in the electronics category."
         }
       ]
     },
@@ -598,7 +533,7 @@
       "tier": "B",
       "severity": "high",
       "status": "FAIL",
-      "summary": "peer pfx 7.0% (z=-11.75)",
+      "summary": "peer pfx 7.0% (z=-5.75)",
       "flags": [
         "consensus_outlier"
       ],
@@ -816,6 +751,19 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "ionstream",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "peer pfx 19.4% (z=-2.68)",
+      "flags": [
+        "moderate_peer_divergence"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
       "endpoint": "relace__fp4",
       "probe_id": "sampling_controls",
       "tier": "A",
@@ -966,19 +914,6 @@
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "baidu__fp8",
-      "probe_id": "peer_consensus",
-      "tier": "B",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "peer pfx 31.7% (z=-2.57), anchor 34.8%",
-      "flags": [
-        "moderate_peer_divergence"
-      ],
-      "evidence": []
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
       "endpoint": "baseten",
       "probe_id": "sampling_controls",
       "tier": "A",
@@ -1014,30 +949,6 @@
           "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
           "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
           "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
-        }
-      ]
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "crusoe__fp8__fast",
-      "probe_id": "shared_backends",
-      "tier": "B",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "shares backend signature with morph__fast (6.3x bg LCP)",
-      "flags": [
-        "cross_provider_shared_backend"
-      ],
-      "evidence": [
-        {
-          "pair": {
-            "endpoint_a": "crusoe__fp8__fast",
-            "endpoint_b": "morph__fast",
-            "exact_match_rate": 0.375,
-            "median_lcp_chars": 400.0,
-            "lcp_ratio_vs_background": 6.35,
-            "n_shared_prompts": 8
-          }
         }
       ]
     },
@@ -1117,7 +1028,7 @@
       "tier": "B",
       "severity": "medium",
       "status": "WARN",
-      "summary": "peer pfx 25.2% (z=-3.23), anchor 17.8%",
+      "summary": "peer pfx 25.2% (z=-2.95), anchor 17.8%",
       "flags": [
         "consensus_outlier"
       ],
@@ -1150,35 +1061,11 @@
       "tier": "B",
       "severity": "medium",
       "status": "WARN",
-      "summary": "peer pfx 26.6% (z=-3.08), anchor 39.1%",
+      "summary": "peer pfx 26.3% (z=-2.84), anchor 39.1%",
       "flags": [
         "moderate_peer_divergence"
       ],
       "evidence": []
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "endpoint": "morph__fast",
-      "probe_id": "shared_backends",
-      "tier": "B",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "shares backend signature with crusoe__fp8__fast (6.3x bg LCP)",
-      "flags": [
-        "cross_provider_shared_backend"
-      ],
-      "evidence": [
-        {
-          "pair": {
-            "endpoint_a": "crusoe__fp8__fast",
-            "endpoint_b": "morph__fast",
-            "exact_match_rate": 0.375,
-            "median_lcp_chars": 400.0,
-            "lcp_ratio_vs_background": 6.35,
-            "n_shared_prompts": 8
-          }
-        }
-      ]
     },
     {
       "model": "deepseek/deepseek-v4.1-flash-1017",
@@ -1219,7 +1106,7 @@
       "tier": "B",
       "severity": "medium",
       "status": "WARN",
-      "summary": "peer pfx 21.5% (z=-3.60), anchor 18.8%",
+      "summary": "peer pfx 21.5% (z=-3.29), anchor 18.8%",
       "flags": [
         "consensus_outlier"
       ],
@@ -1265,7 +1152,7 @@
       "tier": "B",
       "severity": "medium",
       "status": "WARN",
-      "summary": "peer pfx 27.8% (z=-2.96), anchor 21.0%",
+      "summary": "peer pfx 27.8% (z=-2.70), anchor 21.0%",
       "flags": [
         "moderate_peer_divergence"
       ],
@@ -1307,7 +1194,7 @@
       "tier": "B",
       "severity": "medium",
       "status": "WARN",
-      "summary": "peer pfx 30.2% (z=-2.71), anchor 27.7%",
+      "summary": "peer pfx 29.3% (z=-2.56), anchor 27.7%",
       "flags": [
         "moderate_peer_divergence"
       ],
@@ -1666,6 +1553,26 @@
     {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "chutes__fp4",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "empty reply \u2014 JSON mode unmeasured",
+      "flags": [
+        "empty_reply_unmeasured"
+      ],
+      "evidence": [
+        {
+          "reply": "",
+          "problems": [
+            "response_format=json_object returned invalid/non-object JSON"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
       "probe_id": "vision_acuity",
       "tier": "A",
       "severity": "medium",
@@ -1694,29 +1601,6 @@
     {
       "model": "thinkingmachines/inkling-2-mini",
       "endpoint": "darkbloom__nvfp4",
-      "probe_id": "tool_calling",
-      "tier": "A",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "1/3 tool cases passed (missed_tool_weather_typed, missed_tool_order_int_arg)",
-      "flags": [
-        "missed_tool_order_int_arg",
-        "missed_tool_weather_typed"
-      ],
-      "evidence": [
-        {
-          "case": "weather_typed",
-          "content": "I'll check the weather in Tokyo for you."
-        },
-        {
-          "case": "order_int_arg",
-          "content": "I can help with that. Let me look up order 48219 in the electronics category."
-        }
-      ]
-    },
-    {
-      "model": "thinkingmachines/inkling-2-mini",
-      "endpoint": "darkbloom__nvfp4",
       "probe_id": "vision_acuity",
       "tier": "A",
       "severity": "medium",
@@ -1739,6 +1623,33 @@
           "parsed": {},
           "prompt_tokens": 2759,
           "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "cold_context",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "truncated reply \u2014 context unmeasured (5234 pt)",
+      "flags": [
+        "truncated_reply_unmeasured"
+      ],
+      "evidence": [
+        {
+          "recall_score": 0,
+          "hits": {
+            "N10": false,
+            "N25": false,
+            "N50": false,
+            "N75": false,
+            "N90": false
+          },
+          "prompt_tokens": 5234,
+          "cached_tokens": 0,
+          "reply": "{\"N10\":\""
         }
       ]
     },
