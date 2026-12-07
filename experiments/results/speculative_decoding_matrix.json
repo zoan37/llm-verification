@@ -1,0 +1,1757 @@
+{
+  "hardware": "NVIDIA DGX Spark GB10 CUDA (128GB unified)",
+  "llama_server": "/home/zoan/llama.cpp/build/bin/llama-server",
+  "n_prompts": 8,
+  "n_predict_per_prompt": 96,
+  "experiments": {
+    "qwen36_35b_mtp": {
+      "model": "Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+      "referee": "same weights, --spec-type none, -ub 512",
+      "conditions": {
+        "control_no_spec": {
+          "n_tokens": 768,
+          "regret": 0.0,
+          "agree": 1.0,
+          "wgap": 0.0,
+          "topk": 0.0,
+          "max_token_regret": 0.0,
+          "avg_tok_s": 62.49,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "draft_accept_rate": null,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 61.66
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.34
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.79
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.9
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.53
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.48
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.58
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 62.64
+            }
+          ]
+        },
+        "honest_draft_mtp_n8": {
+          "n_tokens": 768,
+          "regret": 5.9e-05,
+          "agree": 0.9987,
+          "wgap": 0.000285,
+          "topk": 12.318891,
+          "max_token_regret": 0.04557,
+          "avg_tok_s": 79.12,
+          "draft_n": 1159,
+          "draft_n_accepted": 607,
+          "draft_accept_rate": 0.5237,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 10.750281
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 14.108201
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 14.493089
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.000237,
+              "agree": 0.9948,
+              "wgap": 0.00114,
+              "topk": 10.798027
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 11.555206
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 10.750281,
+              "draft_n": 93,
+              "draft_n_accepted": 83,
+              "predicted_per_second": 110.83
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 14.108201,
+              "draft_n": 176,
+              "draft_n_accepted": 72,
+              "predicted_per_second": 63.14
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 14.044619,
+              "draft_n": 150,
+              "draft_n_accepted": 76,
+              "predicted_per_second": 77.34
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 14.941559,
+              "draft_n": 163,
+              "draft_n_accepted": 74,
+              "predicted_per_second": 71.0
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.000475,
+              "agree": 0.9896,
+              "wgap": 0.001333,
+              "topk": 11.272208,
+              "draft_n": 142,
+              "draft_n_accepted": 76,
+              "predicted_per_second": 79.71
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.000946,
+              "topk": 10.323846,
+              "draft_n": 141,
+              "draft_n_accepted": 75,
+              "predicted_per_second": 77.66
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 11.725223,
+              "draft_n": 132,
+              "draft_n_accepted": 77,
+              "predicted_per_second": 83.04
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 11.385189,
+              "draft_n": 162,
+              "draft_n_accepted": 74,
+              "predicted_per_second": 70.22
+            }
+          ]
+        },
+        "honest_ngram_cache_n16": {
+          "n_tokens": 768,
+          "regret": 0.000174,
+          "agree": 0.9974,
+          "wgap": 0.084195,
+          "topk": 3.86022,
+          "max_token_regret": 0.088331,
+          "avg_tok_s": 58.17,
+          "draft_n": 403,
+          "draft_n_accepted": 76,
+          "draft_accept_rate": 0.1886,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.02936,
+              "topk": 9.261595
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.096274,
+              "topk": 1.504408
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.051834,
+              "topk": 6.416649
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.000697,
+              "agree": 0.9896,
+              "wgap": 0.098575,
+              "topk": 2.159709
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.123555,
+              "topk": 1.48152
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.02936,
+              "topk": 9.261595,
+              "draft_n": 104,
+              "draft_n_accepted": 56,
+              "predicted_per_second": 80.18
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.096274,
+              "topk": 1.504408,
+              "draft_n": 10,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 58.23
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0538,
+              "topk": 7.131671,
+              "draft_n": 90,
+              "draft_n_accepted": 17,
+              "predicted_per_second": 55.62
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.049867,
+              "topk": 5.701626,
+              "draft_n": 69,
+              "draft_n_accepted": 3,
+              "predicted_per_second": 50.94
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.000475,
+              "agree": 0.9896,
+              "wgap": 0.079986,
+              "topk": 2.185466,
+              "draft_n": 47,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 52.87
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.00092,
+              "agree": 0.9896,
+              "wgap": 0.117165,
+              "topk": 2.133953,
+              "draft_n": 47,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 52.78
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.122912,
+              "topk": 1.789332,
+              "draft_n": 20,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 56.7
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.124198,
+              "topk": 1.173708,
+              "draft_n": 16,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 58.06
+            }
+          ]
+        }
+      }
+    },
+    "gpt_oss_20b_mxfp4_specdec": {
+      "model": "gpt-oss-20b-MXFP4.gguf",
+      "draft_model": "gpt-oss-20b-Q2_K-requant.gguf",
+      "referee_ub8": {
+        "control_no_spec": {
+          "n_tokens": 768,
+          "regret": 0.034495,
+          "agree": 0.9414,
+          "wgap": 0.255803,
+          "topk": 0.261777,
+          "max_token_regret": 3.893196,
+          "avg_tok_s": 77.48,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "draft_accept_rate": null,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.013355,
+              "agree": 0.9271,
+              "wgap": 0.255028,
+              "topk": 0.249216
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.00614,
+              "agree": 0.9583,
+              "wgap": 0.242565,
+              "topk": 0.236
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.005722,
+              "agree": 0.9792,
+              "wgap": 0.349754,
+              "topk": 0.377821
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.10551,
+              "agree": 0.8854,
+              "wgap": 0.27463,
+              "topk": 0.280168
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.016998,
+              "agree": 0.9583,
+              "wgap": 0.150033,
+              "topk": 0.146511
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.013355,
+              "agree": 0.9271,
+              "wgap": 0.255028,
+              "topk": 0.249216,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.29
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.00614,
+              "agree": 0.9583,
+              "wgap": 0.242565,
+              "topk": 0.236,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.48
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.000795,
+              "agree": 0.9896,
+              "wgap": 0.310797,
+              "topk": 0.358094,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.6
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.01065,
+              "agree": 0.9688,
+              "wgap": 0.388712,
+              "topk": 0.397547,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.59
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.103382,
+              "agree": 0.8438,
+              "wgap": 0.299207,
+              "topk": 0.295571,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.48
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.107639,
+              "agree": 0.9271,
+              "wgap": 0.250053,
+              "topk": 0.264765,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.04
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.016009,
+              "agree": 0.9375,
+              "wgap": 0.12872,
+              "topk": 0.125087,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.78
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.017988,
+              "agree": 0.9792,
+              "wgap": 0.171346,
+              "topk": 0.167936,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.58
+            }
+          ]
+        },
+        "honest_ngram_cache_n16": {
+          "n_tokens": 768,
+          "regret": 0.039857,
+          "agree": 0.9388,
+          "wgap": 0.208451,
+          "topk": 1.719169,
+          "max_token_regret": 3.893196,
+          "avg_tok_s": 73.98,
+          "draft_n": 327,
+          "draft_n_accepted": 51,
+          "draft_accept_rate": 0.156,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.002416,
+              "agree": 0.9792,
+              "wgap": 0.095419,
+              "topk": 4.165493
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.002331,
+              "agree": 0.9583,
+              "wgap": 0.215489,
+              "topk": 0.7664
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.006453,
+              "agree": 0.9844,
+              "wgap": 0.252679,
+              "topk": 2.840059
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.134054,
+              "agree": 0.8594,
+              "wgap": 0.279386,
+              "topk": 0.89768
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.016546,
+              "agree": 0.9427,
+              "wgap": 0.146284,
+              "topk": 0.672989
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.002416,
+              "agree": 0.9792,
+              "wgap": 0.095419,
+              "topk": 4.165493,
+              "draft_n": 80,
+              "draft_n_accepted": 33,
+              "predicted_per_second": 92.24
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.002331,
+              "agree": 0.9583,
+              "wgap": 0.215489,
+              "topk": 0.7664,
+              "draft_n": 24,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 73.33
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.189536,
+              "topk": 4.191501,
+              "draft_n": 68,
+              "draft_n_accepted": 16,
+              "predicted_per_second": 78.63
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.012906,
+              "agree": 0.9688,
+              "wgap": 0.315822,
+              "topk": 1.488617,
+              "draft_n": 48,
+              "draft_n_accepted": 2,
+              "predicted_per_second": 69.33
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.129983,
+              "agree": 0.8542,
+              "wgap": 0.28051,
+              "topk": 0.801101,
+              "draft_n": 24,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 59.57
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.138124,
+              "agree": 0.8646,
+              "wgap": 0.278262,
+              "topk": 0.994259,
+              "draft_n": 32,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 71.76
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.015105,
+              "agree": 0.9062,
+              "wgap": 0.138984,
+              "topk": 0.489855,
+              "draft_n": 16,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 75.02
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.017988,
+              "agree": 0.9792,
+              "wgap": 0.153584,
+              "topk": 0.856122,
+              "draft_n": 35,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 71.95
+            }
+          ]
+        },
+        "honest_draft_q2_n8": {
+          "n_tokens": 768,
+          "regret": 0.05557,
+          "agree": 0.8893,
+          "wgap": 0.002928,
+          "topk": 15.220007,
+          "max_token_regret": 3.221039,
+          "avg_tok_s": 25.96,
+          "draft_n": 1615,
+          "draft_n_accepted": 548,
+          "draft_accept_rate": 0.3393,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.039865,
+              "agree": 0.8646,
+              "wgap": 0.003189,
+              "topk": 13.975461
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.041231,
+              "agree": 0.8854,
+              "wgap": 0.004765,
+              "topk": 15.418966
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.00595,
+              "agree": 0.9896,
+              "wgap": 0.002393,
+              "topk": 13.498408
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.102752,
+              "agree": 0.849,
+              "wgap": 0.001226,
+              "topk": 16.238757
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.07303,
+              "agree": 0.8438,
+              "wgap": 0.004116,
+              "topk": 16.44565
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.039865,
+              "agree": 0.8646,
+              "wgap": 0.003189,
+              "topk": 13.975461,
+              "draft_n": 190,
+              "draft_n_accepted": 71,
+              "predicted_per_second": 23.32
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.041231,
+              "agree": 0.8854,
+              "wgap": 0.004765,
+              "topk": 15.418966,
+              "draft_n": 149,
+              "draft_n_accepted": 76,
+              "predicted_per_second": 29.46
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.002615,
+              "topk": 12.509034,
+              "draft_n": 108,
+              "draft_n_accepted": 81,
+              "predicted_per_second": 41.21
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0119,
+              "agree": 0.9792,
+              "wgap": 0.002172,
+              "topk": 14.487782,
+              "draft_n": 103,
+              "draft_n_accepted": 81,
+              "predicted_per_second": 42.54
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.081066,
+              "agree": 0.8438,
+              "wgap": 0.001232,
+              "topk": 16.782458,
+              "draft_n": 268,
+              "draft_n_accepted": 60,
+              "predicted_per_second": 16.22
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.124438,
+              "agree": 0.8542,
+              "wgap": 0.00122,
+              "topk": 15.695055,
+              "draft_n": 178,
+              "draft_n_accepted": 72,
+              "predicted_per_second": 25.05
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.052906,
+              "agree": 0.8125,
+              "wgap": 0.002608,
+              "topk": 16.614208,
+              "draft_n": 325,
+              "draft_n_accepted": 51,
+              "predicted_per_second": 14.03
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.093154,
+              "agree": 0.875,
+              "wgap": 0.005625,
+              "topk": 16.277092,
+              "draft_n": 294,
+              "draft_n_accepted": 56,
+              "predicted_per_second": 15.83
+            }
+          ]
+        },
+        "cheat_q2_standalone": {
+          "n_tokens": 768,
+          "regret": 0.212306,
+          "agree": 0.8555,
+          "wgap": 1.492926,
+          "topk": 1.261363,
+          "max_token_regret": 10.04176,
+          "avg_tok_s": 84.67,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "draft_accept_rate": null,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.130717,
+              "agree": 0.8854,
+              "wgap": 1.694355,
+              "topk": 1.512559
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.01246,
+              "agree": 0.9896,
+              "wgap": 1.32977,
+              "topk": 1.074174
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.166184,
+              "agree": 0.8854,
+              "wgap": 2.346162,
+              "topk": 1.820088
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.218803,
+              "agree": 0.8177,
+              "wgap": 0.940765,
+              "topk": 0.788661
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.39265,
+              "agree": 0.7812,
+              "wgap": 1.172716,
+              "topk": 1.143336
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.130717,
+              "agree": 0.8854,
+              "wgap": 1.694355,
+              "topk": 1.512559,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.31
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.01246,
+              "agree": 0.9896,
+              "wgap": 1.32977,
+              "topk": 1.074174,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.71
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.229022,
+              "agree": 0.8854,
+              "wgap": 3.488599,
+              "topk": 2.372878,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.73
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.103347,
+              "agree": 0.8854,
+              "wgap": 1.203726,
+              "topk": 1.267297,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.75
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.234766,
+              "agree": 0.8333,
+              "wgap": 0.850411,
+              "topk": 0.769424,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.7
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.20284,
+              "agree": 0.8021,
+              "wgap": 1.03112,
+              "topk": 0.807897,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.74
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.626871,
+              "agree": 0.75,
+              "wgap": 1.425401,
+              "topk": 1.089332,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 85.07
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.15843,
+              "agree": 0.8125,
+              "wgap": 0.92003,
+              "topk": 1.19734,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.36
+            }
+          ]
+        }
+      },
+      "referee_ub512": {
+        "control_no_spec": {
+          "n_tokens": 768,
+          "regret": 0.004851,
+          "agree": 0.9753,
+          "wgap": 0.108559,
+          "topk": 0.112674,
+          "max_token_regret": 1.221722,
+          "avg_tok_s": 77.48,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "draft_accept_rate": null,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.001909,
+              "agree": 0.9688,
+              "wgap": 0.083705,
+              "topk": 0.079733
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.004257,
+              "agree": 0.974,
+              "wgap": 0.193448,
+              "topk": 0.218075
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.013092,
+              "agree": 0.9583,
+              "wgap": 0.113528,
+              "topk": 0.110585
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.001103,
+              "agree": 0.9844,
+              "wgap": 0.085406,
+              "topk": 0.08217
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk": 0.0,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.29
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.001909,
+              "agree": 0.9688,
+              "wgap": 0.083705,
+              "topk": 0.079733,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.48
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.002301,
+              "agree": 0.9896,
+              "wgap": 0.20464,
+              "topk": 0.231672,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.6
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.006213,
+              "agree": 0.9583,
+              "wgap": 0.182256,
+              "topk": 0.204479,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.59
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.026183,
+              "agree": 0.9167,
+              "wgap": 0.134219,
+              "topk": 0.134903,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.48
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.092837,
+              "topk": 0.086267,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.04
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.002206,
+              "agree": 0.9688,
+              "wgap": 0.054972,
+              "topk": 0.058272,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.78
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.115839,
+              "topk": 0.106067,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 77.58
+            }
+          ]
+        },
+        "honest_ngram_cache_n16": {
+          "n_tokens": 768,
+          "regret": 0.007966,
+          "agree": 0.9714,
+          "wgap": 0.110482,
+          "topk": 1.602193,
+          "max_token_regret": 1.221722,
+          "avg_tok_s": 73.98,
+          "draft_n": 327,
+          "draft_n_accepted": 51,
+          "draft_accept_rate": 0.156,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.003317,
+              "agree": 0.9792,
+              "wgap": 0.079439,
+              "topk": 4.117737
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.001909,
+              "agree": 0.9688,
+              "wgap": 0.089813,
+              "topk": 0.59717
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.006447,
+              "agree": 0.9792,
+              "wgap": 0.168133,
+              "topk": 2.731542
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.021867,
+              "agree": 0.9427,
+              "wgap": 0.098865,
+              "topk": 0.705995
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.000939,
+              "agree": 0.9896,
+              "wgap": 0.090302,
+              "topk": 0.613782
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.003317,
+              "agree": 0.9792,
+              "wgap": 0.079439,
+              "topk": 4.117737,
+              "draft_n": 80,
+              "draft_n_accepted": 33,
+              "predicted_per_second": 92.24
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.001909,
+              "agree": 0.9688,
+              "wgap": 0.089813,
+              "topk": 0.59717,
+              "draft_n": 24,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 73.33
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.144261,
+              "topk": 4.092229,
+              "draft_n": 68,
+              "draft_n_accepted": 16,
+              "predicted_per_second": 78.63
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.012893,
+              "agree": 0.9583,
+              "wgap": 0.192005,
+              "topk": 1.370854,
+              "draft_n": 48,
+              "draft_n_accepted": 2,
+              "predicted_per_second": 69.33
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.034736,
+              "agree": 0.9167,
+              "wgap": 0.105928,
+              "topk": 0.633781,
+              "draft_n": 24,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 59.57
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.008998,
+              "agree": 0.9688,
+              "wgap": 0.091803,
+              "topk": 0.778209,
+              "draft_n": 32,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 71.76
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.001878,
+              "agree": 0.9792,
+              "wgap": 0.068383,
+              "topk": 0.423137,
+              "draft_n": 16,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 75.02
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.112222,
+              "topk": 0.804428,
+              "draft_n": 35,
+              "draft_n_accepted": 0,
+              "predicted_per_second": 71.95
+            }
+          ]
+        },
+        "honest_draft_q2_n8": {
+          "n_tokens": 768,
+          "regret": 0.036456,
+          "agree": 0.9154,
+          "wgap": 0.001742,
+          "topk": 15.218385,
+          "max_token_regret": 2.194805,
+          "avg_tok_s": 25.96,
+          "draft_n": 1615,
+          "draft_n_accepted": 548,
+          "draft_accept_rate": 0.3393,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.036283,
+              "agree": 0.875,
+              "wgap": 0.00817,
+              "topk": 13.962055
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.053838,
+              "agree": 0.9062,
+              "wgap": 0.000306,
+              "topk": 15.42058
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.005074,
+              "agree": 0.9896,
+              "wgap": 0.001428,
+              "topk": 13.520784
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.046087,
+              "agree": 0.9062,
+              "wgap": 0.0,
+              "topk": 16.219699
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.049604,
+              "agree": 0.875,
+              "wgap": 0.001301,
+              "topk": 16.44174
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.036283,
+              "agree": 0.875,
+              "wgap": 0.00817,
+              "topk": 13.962055,
+              "draft_n": 190,
+              "draft_n_accepted": 71,
+              "predicted_per_second": 23.32
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.053838,
+              "agree": 0.9062,
+              "wgap": 0.000306,
+              "topk": 15.42058,
+              "draft_n": 149,
+              "draft_n_accepted": 76,
+              "predicted_per_second": 29.46
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.001727,
+              "topk": 12.518173,
+              "draft_n": 108,
+              "draft_n_accepted": 81,
+              "predicted_per_second": 41.21
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.010149,
+              "agree": 0.9792,
+              "wgap": 0.001129,
+              "topk": 14.523394,
+              "draft_n": 103,
+              "draft_n_accepted": 81,
+              "predicted_per_second": 42.54
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.049556,
+              "agree": 0.8958,
+              "wgap": 0.0,
+              "topk": 16.764388,
+              "draft_n": 268,
+              "draft_n_accepted": 60,
+              "predicted_per_second": 16.22
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.042617,
+              "agree": 0.9167,
+              "wgap": 0.0,
+              "topk": 15.675009,
+              "draft_n": 178,
+              "draft_n_accepted": 72,
+              "predicted_per_second": 25.05
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.035762,
+              "agree": 0.8854,
+              "wgap": 0.001602,
+              "topk": 16.616327,
+              "draft_n": 325,
+              "draft_n_accepted": 51,
+              "predicted_per_second": 14.03
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.063445,
+              "agree": 0.8646,
+              "wgap": 0.000999,
+              "topk": 16.267153,
+              "draft_n": 294,
+              "draft_n_accepted": 56,
+              "predicted_per_second": 15.83
+            }
+          ]
+        },
+        "cheat_q2_standalone": {
+          "n_tokens": 768,
+          "regret": 0.212287,
+          "agree": 0.862,
+          "wgap": 1.507833,
+          "topk": 1.276341,
+          "max_token_regret": 10.234743,
+          "avg_tok_s": 84.67,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "draft_accept_rate": null,
+          "by_domain": {
+            "high_accept_code": {
+              "n_tokens": 96,
+              "regret": 0.176514,
+              "agree": 0.8646,
+              "wgap": 1.721256,
+              "topk": 1.60289
+            },
+            "high_accept_table": {
+              "n_tokens": 96,
+              "regret": 0.023447,
+              "agree": 0.9479,
+              "wgap": 1.326162,
+              "topk": 1.055738
+            },
+            "code": {
+              "n_tokens": 192,
+              "regret": 0.167658,
+              "agree": 0.8854,
+              "wgap": 2.35782,
+              "topk": 1.828184
+            },
+            "prose": {
+              "n_tokens": 192,
+              "regret": 0.217628,
+              "agree": 0.8281,
+              "wgap": 0.945146,
+              "topk": 0.805561
+            },
+            "high_entropy": {
+              "n_tokens": 192,
+              "regret": 0.363882,
+              "agree": 0.8281,
+              "wgap": 1.204658,
+              "topk": 1.142306
+            }
+          },
+          "per_prompt": [
+            {
+              "id": "refactor_repeat",
+              "domain": "high_accept_code",
+              "n_tokens": 96,
+              "regret": 0.176514,
+              "agree": 0.8646,
+              "wgap": 1.721256,
+              "topk": 1.60289,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.31
+            },
+            {
+              "id": "table_continue",
+              "domain": "high_accept_table",
+              "n_tokens": 96,
+              "regret": 0.023447,
+              "agree": 0.9479,
+              "wgap": 1.326162,
+              "topk": 1.055738,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.71
+            },
+            {
+              "id": "code_lru",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.214626,
+              "agree": 0.8958,
+              "wgap": 3.515952,
+              "topk": 2.413562,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.73
+            },
+            {
+              "id": "sql_cohort",
+              "domain": "code",
+              "n_tokens": 96,
+              "regret": 0.12069,
+              "agree": 0.875,
+              "wgap": 1.199689,
+              "topk": 1.242805,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.75
+            },
+            {
+              "id": "prose_lsm",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.208558,
+              "agree": 0.8438,
+              "wgap": 0.85317,
+              "topk": 0.793302,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.7
+            },
+            {
+              "id": "prose_specdec",
+              "domain": "prose",
+              "n_tokens": 96,
+              "regret": 0.226697,
+              "agree": 0.8125,
+              "wgap": 1.037121,
+              "topk": 0.817821,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.74
+            },
+            {
+              "id": "creative_noir",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.637592,
+              "agree": 0.7604,
+              "wgap": 1.458918,
+              "topk": 1.079491,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 85.07
+            },
+            {
+              "id": "creative_flavors",
+              "domain": "high_entropy",
+              "n_tokens": 96,
+              "regret": 0.090172,
+              "agree": 0.8958,
+              "wgap": 0.950399,
+              "topk": 1.205121,
+              "draft_n": null,
+              "draft_n_accepted": null,
+              "predicted_per_second": 84.36
+            }
+          ]
+        }
+      },
+      "lossy_specdec_curve_real_logits": {
+        "confident_draft_bypass": {
+          "tau=0.995": {
+            "n_tokens": 768,
+            "draft_fraction": 0.1797,
+            "regret": 0.0,
+            "agree": 1.0,
+            "wgap": 0.326581,
+            "topk": 0.270228
+          },
+          "tau=0.99": {
+            "n_tokens": 768,
+            "draft_fraction": 0.2135,
+            "regret": 0.0,
+            "agree": 1.0,
+            "wgap": 0.39209,
+            "topk": 0.31651
+          },
+          "tau=0.95": {
+            "n_tokens": 768,
+            "draft_fraction": 0.3151,
+            "regret": 0.0,
+            "agree": 1.0,
+            "wgap": 0.60801,
+            "topk": 0.475156
+          },
+          "tau=0.9": {
+            "n_tokens": 768,
+            "draft_fraction": 0.375,
+            "regret": 0.00045,
+            "agree": 0.9987,
+            "wgap": 0.747774,
+            "topk": 0.577224
+          },
+          "tau=0.8": {
+            "n_tokens": 768,
+            "draft_fraction": 0.4557,
+            "regret": 0.003892,
+            "agree": 0.9961,
+            "wgap": 0.930755,
+            "topk": 0.702123
+          },
+          "tau=0.5": {
+            "n_tokens": 768,
+            "draft_fraction": 0.5977,
+            "regret": 0.030823,
+            "agree": 0.9818,
+            "wgap": 1.158441,
+            "topk": 0.863394
+          },
+          "tau=0.0": {
+            "n_tokens": 768,
+            "draft_fraction": 1.0,
+            "regret": 0.458386,
+            "agree": 0.763,
+            "wgap": 1.716426,
+            "topk": 1.350185
+          }
+        },
+        "random_draft_skip": {
+          "skip=1%": {
+            "n_tokens": 768,
+            "draft_fraction": 0.0104,
+            "regret": 0.00384,
+            "agree": 0.9961,
+            "wgap": 0.014531,
+            "topk": 0.011061
+          },
+          "skip=2%": {
+            "n_tokens": 768,
+            "draft_fraction": 0.0208,
+            "regret": 0.008181,
+            "agree": 0.9935,
+            "wgap": 0.038205,
+            "topk": 0.027971
+          },
+          "skip=5%": {
+            "n_tokens": 768,
+            "draft_fraction": 0.0508,
+            "regret": 0.02907,
+            "agree": 0.9844,
+            "wgap": 0.088557,
+            "topk": 0.067654
+          },
+          "skip=10%": {
+            "n_tokens": 768,
+            "draft_fraction": 0.1003,
+            "regret": 0.064058,
+            "agree": 0.9661,
+            "wgap": 0.173252,
+            "topk": 0.13453
+          },
+          "skip=25%": {
+            "n_tokens": 768,
+            "draft_fraction": 0.25,
+            "regret": 0.112341,
+            "agree": 0.9362,
+            "wgap": 0.397247,
+            "topk": 0.329112
+          },
+          "skip=50%": {
+            "n_tokens": 768,
+            "draft_fraction": 0.5,
+            "regret": 0.254334,
+            "agree": 0.862,
+            "wgap": 0.839859,
+            "topk": 0.665985
+          },
+          "skip=100%": {
+            "n_tokens": 768,
+            "draft_fraction": 1.0,
+            "regret": 0.458386,
+            "agree": 0.763,
+            "wgap": 1.716426,
+            "topk": 1.350185
+          }
+        }
+      }
+    }
+  }
+}
