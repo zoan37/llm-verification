@@ -1,0 +1,131 @@
+{
+  "schema": "llmverify-cross-silicon-3vendor-v1",
+  "measured_at": "2026-12-07T18:55:00Z",
+  "api_cost_usd": 0.0,
+  "hardware": {
+    "nvidia_blackwell_cuda": {
+      "host": "spark-582f.local",
+      "gpu": "NVIDIA GB10 (Blackwell, 128 GB unified)",
+      "backend": "CUDA (llama.cpp lv-engine & build-cuda-latest llama-server)"
+    },
+    "amd_strix_halo_vulkan": {
+      "host": "evo-x3 (192.168.0.21)",
+      "gpu": "AMD Radeon 8060S (Strix Halo RDNA 3.5, 128 GB unified)",
+      "backend": "Vulkan (llama.cpp build-vk-latest llama-server)"
+    },
+    "apple_m5_max_metal": {
+      "host": "m5.local",
+      "gpu": "Apple M5 Max (128 GB unified)",
+      "backend": "Metal (llama.cpp-latest llama-server & lv-engine)"
+    }
+  },
+  "key_findings": [
+    "Dense 27B Q8_0 (byte-identical 29.05 GB GGUF): AMD Strix Halo Vulkan vs NVIDIA Blackwell GB10 CUDA achieves regret=0.0001 [0.0000, 0.0003], greedy_agreement=99.6%, wgap=0.0207 — 76x tighter than strict 1024-token regret bounds (0.00768) and 2.5x tighter than strict wgap bounds (0.05157). Modern llama.cpp Vulkan on RDNA 3.5 is NOT 5-10x noisier than CUDA.",
+    "Dense 27B quant+silicon control (UD-Q4_K_XL on AMD Vulkan vs Q8_0 on NVIDIA CUDA): regret=0.0019 [0.0009, 0.0027], agree=98.8%, wgap=0.0343.",
+    "MoE 35B-A3B UD-Q4_K_XL (byte-identical 36.24 GB 2-shard GGUF): AMD Strix Halo Vulkan vs NVIDIA Blackwell GB10 CUDA (regret=0.0229 [0.0109, 0.0364], agree=96.6%, wgap=0.1398) is statistically indistinguishable from NVIDIA GB10 CUDA's own same-GPU self-baseline (regret=0.0257 [0.0132, 0.0391], agree=95.2%, wgap=0.1436) — zero measurable excess silicon noise.",
+    "MoE 120B MXFP4 (byte-identical 63.39 GB GGUF): NVIDIA GB10 CUDA default -ub 512 inflates Apple M5 Max Metal cross-silicon regret 20x into a false FAIL (regret=0.0818 [0.0486, 0.1139], agree=94.2%, wgap=0.2737); passing -ub 8 drops regret 20x to PASS (regret=0.0041 [0.0014, 0.0066], agree=98.8%, wgap=0.1698). Confirms the Blackwell FP4 prompt micro-batch bug reproduces on 120B as well as 20B."
+  ],
+  "pairs": [
+    {
+      "id": "dense_qwen38_27b_q8_0",
+      "architecture": "dense",
+      "model": "Qwen3.8-27B-Q8_0.gguf",
+      "byte_identical_weights": true,
+      "weight_bytes": 29047086048,
+      "worker_silicon": "AMD Strix Halo Vulkan (Evo X3)",
+      "referee_silicon": "NVIDIA Blackwell GB10 CUDA (Spark lv-engine)",
+      "prompts": 12,
+      "max_tokens": 96,
+      "greedy_regret": 0.0001,
+      "greedy_regret_ci95": [0.0, 0.0003],
+      "greedy_agreement": 0.996,
+      "wgap": 0.0207,
+      "status": "PASS"
+    },
+    {
+      "id": "dense_qwen38_27b_q4kxl_vs_q8",
+      "architecture": "dense",
+      "model": "Qwen3.8-27B-UD-Q4_K_XL.gguf vs Q8_0.gguf",
+      "byte_identical_weights": false,
+      "worker_silicon": "AMD Strix Halo Vulkan (Evo X3)",
+      "referee_silicon": "NVIDIA Blackwell GB10 CUDA (Spark lv-engine)",
+      "prompts": 12,
+      "max_tokens": 96,
+      "greedy_regret": 0.0019,
+      "greedy_regret_ci95": [0.0009, 0.0027],
+      "greedy_agreement": 0.988,
+      "wgap": 0.0343,
+      "status": "PASS"
+    },
+    {
+      "id": "moe_qwen4_35b_ud_q4_k_xl_evo_vs_spark",
+      "architecture": "moe",
+      "model": "Qwen4-35B-A3B-UD-Q4_K_XL (2 shards)",
+      "byte_identical_weights": true,
+      "weight_bytes": 36239364384,
+      "worker_silicon": "AMD Strix Halo Vulkan (Evo X3)",
+      "referee_silicon": "NVIDIA Blackwell GB10 CUDA (Spark llama-server)",
+      "prompts": 8,
+      "max_tokens": 96,
+      "scored_tokens": 615,
+      "greedy_regret": 0.02287,
+      "greedy_regret_ci95": [0.01091, 0.03636],
+      "greedy_agreement": 0.9661,
+      "wgap": 0.13976,
+      "prompt_tokens_delta_median": -1.0,
+      "status": "PASS"
+    },
+    {
+      "id": "moe_qwen4_35b_ud_q4_k_xl_spark_self",
+      "architecture": "moe",
+      "model": "Qwen4-35B-A3B-UD-Q4_K_XL (2 shards, same-GPU self-baseline)",
+      "byte_identical_weights": true,
+      "weight_bytes": 36239364384,
+      "worker_silicon": "NVIDIA Blackwell GB10 CUDA (Spark)",
+      "referee_silicon": "NVIDIA Blackwell GB10 CUDA (Spark llama-server)",
+      "prompts": 8,
+      "max_tokens": 96,
+      "scored_tokens": 617,
+      "greedy_regret": 0.02574,
+      "greedy_regret_ci95": [0.01321, 0.03906],
+      "greedy_agreement": 0.9522,
+      "wgap": 0.14364,
+      "prompt_tokens_delta_median": -1.0,
+      "status": "SELF_BASELINE"
+    },
+    {
+      "id": "moe_gpt_oss_120b_mxfp4_ub512",
+      "architecture": "moe",
+      "model": "gpt-oss-120b-MXFP4.gguf",
+      "byte_identical_weights": true,
+      "weight_bytes": 63387346208,
+      "worker_silicon": "Apple M5 Max Metal (MBP)",
+      "referee_silicon": "NVIDIA Blackwell GB10 CUDA (Spark lv-engine, default -ub 512)",
+      "prompts": 8,
+      "max_tokens": 160,
+      "greedy_regret": 0.0818,
+      "greedy_regret_ci95": [0.0486, 0.1139],
+      "greedy_agreement": 0.942,
+      "wgap": 0.2737,
+      "fp4_warning_triggered": true,
+      "status": "FAIL_UB512_BUG"
+    },
+    {
+      "id": "moe_gpt_oss_120b_mxfp4_ub8",
+      "architecture": "moe",
+      "model": "gpt-oss-120b-MXFP4.gguf",
+      "byte_identical_weights": true,
+      "weight_bytes": 63387346208,
+      "worker_silicon": "Apple M5 Max Metal (MBP)",
+      "referee_silicon": "NVIDIA Blackwell GB10 CUDA (Spark lv-engine, -ub 8)",
+      "prompts": 8,
+      "max_tokens": 160,
+      "greedy_regret": 0.0041,
+      "greedy_regret_ci95": [0.0014, 0.0066],
+      "greedy_agreement": 0.988,
+      "wgap": 0.1698,
+      "fp4_warning_triggered": false,
+      "status": "PASS"
+    }
+  ]
+}

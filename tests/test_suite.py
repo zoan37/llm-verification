@@ -385,6 +385,7 @@ def test_sprint3b_fairness_and_soundness_regressions():
         "local__mbp-q8": ProbeOutcome("local_referee", "C", "PASS", "regret=0.015", metrics={"greedy_regret": 0.015, "greedy_regret_lo": 0.008, "scored_replies": 12, "scored_tokens": 1200}),
         "local__substitute-q2": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.800", metrics={"greedy_regret": 0.800, "greedy_regret_lo": 0.650, "scored_replies": 12, "scored_tokens": 1200}),
         "sporadic_swap": ProbeOutcome("local_referee", "C", "WARN", "regret=0.060", metrics={"greedy_regret": 0.060, "greedy_regret_lo": 0.010, "max_reply_regret": 0.45, "scored_replies": 8, "scored_tokens": 800}, evidence=[{"regret": 0.45}]),
+        "short_reply_synonym": ProbeOutcome("local_referee", "C", "PASS", "regret=0.030", metrics={"greedy_regret": 0.030, "greedy_regret_lo": 0.010, "max_reply_regret": 0.308, "scored_replies": 8, "scored_tokens": 600}, evidence=[{"regret": 0.308, "tokens": 16}, {"regret": 0.045, "tokens": 96}]),
         "tiny_sample_bad": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.200", metrics={"greedy_regret": 0.200, "greedy_regret_lo": 0.150, "scored_replies": 2, "scored_tokens": 120}),
         "hidden_reasoner": ProbeOutcome("local_referee", "C", "FAIL", "regret=0.270", metrics={"greedy_regret": 0.270, "greedy_regret_lo": 0.180, "scored_replies": 8, "scored_tokens": 600}),
     }
@@ -397,6 +398,7 @@ def test_sprint3b_fairness_and_soundness_regressions():
     rec_refs, info = _recalibrate_referee_outcomes(refs, {"spec": "ref"}, raw_by_endpoint=raw_by_ep)
     assert info["honest_baseline_regret"] == 0.015  # NOT 0.800!
     assert rec_refs["sporadic_swap"].status == "WARN"  # never PASS when mean >= warn_thr or max_reply spike
+    assert rec_refs["short_reply_synonym"].status == "PASS" and "sporadic_reply_regret_spike" not in rec_refs["short_reply_synonym"].flags
     assert rec_refs["tiny_sample_bad"].status == "WARN" and "low_sample_referee" in rec_refs["tiny_sample_bad"].flags
     assert rec_refs["hidden_reasoner"].status == "WARN" and "hidden_reasoning_unscorable" in rec_refs["hidden_reasoner"].flags
 
@@ -493,3 +495,80 @@ def test_sprint4b_soundness_and_fairness_regressions():
     ts1 = update_timeseries([rep_a])
     ts2 = update_timeseries([rep_b], existing=ts1)
     assert ts2["events"] == [] and len(ts2["models"]["org/m"]["p__fp8"]) == 1
+
+
+def test_grok_bot_live_audit_fixes(monkeypatch):
+    from llmverify import consensus as cons_mod
+    from llmverify import suite as suite_mod
+    from llmverify.suite import (
+        ProbeOutcome,
+        _overall_endpoint_status,
+        _recalibrate_active_outcomes,
+        probe_determinism_cache,
+        probe_peer_consensus,
+        probe_reasoning_honesty,
+        probe_special_tokens,
+    )
+
+    # 1. Even 1 ERROR probe blocks green PASS -> INCOMPLETE
+    st_err, _, _, _ = _overall_endpoint_status({
+        "latency_reliability": ProbeOutcome("latency_reliability", "A", "PASS", "ok"),
+        "tool_calling": ProbeOutcome("tool_calling", "A", "ERROR", "0/3 ok (3 HTTP 429)"),
+    })
+    assert st_err == "INCOMPLETE"
+
+    # 2. Offline recalibration rewrites 0/3 tool_calling transport errors cleanly + notes freq_pen=unadvertised
+    rec = _recalibrate_active_outcomes({
+        "venice__fp8": {
+            "tool_calling": ProbeOutcome(
+                "tool_calling", "A", "ERROR", "0/3 tool cases passed",
+                metrics={"passed": 0, "answered": 0, "total": 3, "errors": 3, "cases": {"a": "error:429", "b": "error:429", "c": "error:429"}},
+            ),
+            "sampling_controls": ProbeOutcome(
+                "sampling_controls", "A", "PASS", "top_p=ok(1 unique)",
+                metrics={"frequency_penalty_dropped": False, "top_p_ignored": False, "top_p_samples": ["apple", "apple", "apple"]},
+            ),
+        }
+    })
+    assert "3 HTTP 429" in rec["venice__fp8"]["tool_calling"].summary
+    assert "freq_pen=unadvertised" in rec["venice__fp8"]["sampling_controls"].summary
+
+    # 3. T=0 exact 0% with low prefix (<75%) flags WARN (particle-ai/us), while high prefix (>=75%) stays PASS
+    p_low = probe_determinism_cache({"greedy_determinism": 0.0, "greedy_repeat_prefix": 0.60, "invariant_flags": []})
+    assert p_low.status == "WARN" and "low_greedy_determinism" in p_low.flags
+    p_hi = probe_determinism_cache({"greedy_determinism": 0.0, "greedy_repeat_prefix": 0.85, "invariant_flags": []})
+    assert p_hi.status == "PASS"
+
+    # 4. peer_consensus warns on z <= -2.5 (p_agree < 0.40) and on anchor < 0.25 (ionstream / river)
+    from types import SimpleNamespace
+    dummy_rep = SimpleNamespace(model="deepseek/test", endpoints={"a": None, "b": None}, shared_backends=[], anchor="deepseek")
+    pc_z = probe_peer_consensus({"median_peer_agreement": 0.266, "peer_z": -3.08, "anchor_agreement": 0.391, "verdict": "CONSENSUS_CLEAN"}, dummy_rep)
+    assert pc_z.status == "WARN"
+    pc_anc = probe_peer_consensus({"median_peer_agreement": 0.278, "peer_z": -2.96, "anchor_agreement": 0.210, "verdict": "CONSENSUS_CLEAN"}, dummy_rep)
+    assert pc_anc.status == "WARN"
+
+    # 5. reasoning_honesty checks reasoning={"enabled": false} and records low_reasoning_tokens
+    calls = []
+    def fake_chat(model, tag, payload, **kw):
+        calls.append(payload)
+        rcfg = payload.get("reasoning") or {}
+        if rcfg.get("effort") == "high":
+            return {"choices": [{"message": {"content": "19:48", "reasoning": "step by step " * 20}, "finish_reason": "stop"}], "usage": {"completion_tokens": 120, "completion_tokens_details": {"reasoning_tokens": 100}}}, 0.2
+        if rcfg.get("effort") == "low":
+            return {"choices": [{"message": {"content": "391", "reasoning": "17*23"}, "finish_reason": "stop"}], "usage": {"completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 12}}}, 0.1
+        # reasoning={"enabled": False} ignored by bad provider!
+        return {"choices": [{"message": {"content": "391", "reasoning": "long hidden trace " * 10}, "finish_reason": "stop"}], "usage": {"completion_tokens": 40, "completion_tokens_details": {"reasoning_tokens": 35}}}, 0.1
+    monkeypatch.setattr(suite_mod, "_pinned_chat", fake_chat)
+    rh = probe_reasoning_honesty("deepseek/test", "novita/fp8", ["reasoning"])
+    assert rh.metrics["low_reasoning_tokens"] == 12
+    assert rh.metrics["off_reasoning_tokens"] == 35
+    assert rh.status == "WARN" and "reasoning_off_ignored" in rh.flags
+
+    # 6. special_tokens uses DeepSeek native fullwidth delimiters for DeepSeek models
+    seen_prompts = []
+    def fake_st(model, tag, payload, **kw):
+        seen_prompts.append(payload["messages"][0]["content"])
+        return {"choices": [{"message": {"content": "SAFE"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 50}}, 0.1
+    monkeypatch.setattr(suite_mod, "_pinned_chat", fake_st)
+    probe_special_tokens("deepseek/deepseek-v4.1-flash-1017", "together")
+    assert "｜begin▁of▁sentence｜" in seen_prompts[0] and "｜Assistant｜" in seen_prompts[0]

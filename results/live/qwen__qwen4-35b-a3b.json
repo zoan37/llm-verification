@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-suite-v1",
-  "generated_at": "2026-12-07T18:34:03Z",
+  "generated_at": "2026-12-07T18:57:04Z",
   "captured_at": "2026-12-07T18:23:51Z",
   "grader_version": "2026-12-07.4",
   "model": "qwen/qwen4-35b-a3b",
@@ -226,14 +226,14 @@
   "summary": {
     "total_endpoints": 11,
     "local_baselines": 3,
-    "pass": 3,
-    "warn": 4,
+    "pass": 4,
+    "warn": 3,
     "fail": 3,
     "unavailable": 1,
     "incomplete": 0,
     "error": 0,
     "incidents_high": 3,
-    "incidents_medium": 10,
+    "incidents_medium": 9,
     "shared_backend_clusters": 0
   },
   "shared_backend_clusters": [],
@@ -295,36 +295,20 @@
     },
     {
       "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "akashml__fp8",
-      "probe_id": "local_referee",
-      "tier": "C",
+      "endpoint": "alibaba",
+      "probe_id": "determinism_cache",
+      "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "regret=0.0416 [0.0167, 0.0746], agree=95.4%, wgap=0.1060",
+      "summary": "T=0 exact 0% (pfx 62%); T=1 dup 0%; SC p=0.461",
       "flags": [
-        "sporadic_reply_regret_spike"
+        "low_greedy_determinism"
       ],
       "evidence": [
         {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 7,
-          "regret": 0.08056,
-          "agree": 0.9271,
-          "tokens": 96,
-          "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to do something th"
-        },
-        {
-          "prompt_idx": 6,
-          "regret": 0.06773,
-          "agree": 0.9688,
-          "tokens": 96,
-          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Base**\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers, diced (any color)\n- "
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.625
         }
       ]
     },
@@ -378,71 +362,20 @@
     },
     {
       "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "featherless__bf16",
-      "probe_id": "local_referee",
-      "tier": "C",
+      "endpoint": "makora__fp4",
+      "probe_id": "determinism_cache",
+      "tier": "A",
       "severity": "medium",
       "status": "WARN",
-      "summary": "regret=0.0469 [0.0209, 0.0786], agree=93.7%",
+      "summary": "T=0 exact 0% (pfx 25%); T=1 dup 0%; SC p=0.15",
       "flags": [
-        "sporadic_reply_regret_spike"
+        "low_greedy_determinism"
       ],
       "evidence": [
         {
-          "prompt_idx": 5,
-          "regret": 0.2553,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 6,
-          "regret": 0.08216,
-          "agree": 0.9688,
-          "tokens": 96,
-          "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Legumes**\n- 1 can (15 oz) black beans, drained\n- 1 can (15 oz) kidney beans, drained\n- "
-        },
-        {
-          "prompt_idx": 7,
-          "regret": 0.07309,
-          "agree": 0.8958,
-          "tokens": 96,
-          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__fast",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "regret=0.0422 [0.0242, 0.0724], agree=93.3%, wgap=0.1452",
-      "flags": [
-        "sporadic_reply_regret_spike"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 4,
-          "regret": 0.10856,
-          "agree": 0.8636,
-          "tokens": 22,
-          "snippet": "Mist lifts off still water\u2014\none peak catches the first light,\nalpenglow on glass."
-        },
-        {
-          "prompt_idx": 7,
-          "regret": 0.05902,
-          "agree": 0.9375,
-          "tokens": 96,
-          "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.2525
         }
       ]
     },
@@ -462,41 +395,6 @@
     {
       "model": "qwen/qwen4-35b-a3b",
       "endpoint": "primeintellect__flex",
-      "probe_id": "local_referee",
-      "tier": "C",
-      "severity": "medium",
-      "status": "WARN",
-      "summary": "regret=0.0288 [0.0135, 0.0584], agree=95.8%, wgap=0.1175",
-      "flags": [
-        "sporadic_reply_regret_spike"
-      ],
-      "evidence": [
-        {
-          "prompt_idx": 5,
-          "regret": 0.30841,
-          "agree": 0.875,
-          "tokens": 16,
-          "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-        },
-        {
-          "prompt_idx": 1,
-          "regret": 0.05188,
-          "agree": 0.9375,
-          "tokens": 96,
-          "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and cha"
-        },
-        {
-          "prompt_idx": 4,
-          "regret": 0.03713,
-          "agree": 0.9545,
-          "tokens": 22,
-          "snippet": "Still water wakes first\u2014\npeaks bleed gold through morning mist,\none loon calls the sun."
-        }
-      ]
-    },
-    {
-      "model": "qwen/qwen4-35b-a3b",
-      "endpoint": "primeintellect__flex",
       "probe_id": "logprob_integrity",
       "tier": "A",
       "severity": "medium",
@@ -506,6 +404,25 @@
         "minor_logprob_mismatch"
       ],
       "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fp8",
+      "probe_id": "determinism_cache",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "T=0 exact 0% (pfx 68%); T=1 dup 10%; SC p=0.934",
+      "flags": [
+        "low_greedy_determinism"
+      ],
+      "evidence": [
+        {
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.685
+        }
+      ]
     },
     {
       "model": "qwen/qwen4-35b-a3b",
@@ -568,7 +485,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 6
+        "pass": 6,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -710,7 +629,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 4
+        "pass": 4,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -824,7 +745,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 6
+        "pass": 6,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -988,7 +911,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 12
+        "pass": 12,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -1221,7 +1146,285 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0876,
             "fail_threshold": 0.2102,
-            "disclosed_4bit_calibrated": true
+            "disclosed_4bit_calibrated": true,
+            "max_reply_regret_long": 0.16268
+          },
+          "flags": [],
+          "evidence": []
+        }
+      }
+    },
+    {
+      "tag": "featherless__bf16",
+      "is_local_baseline": false,
+      "quantization": "bf16",
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.00000006",
+        "completion": "0.00000036",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_parameters": [
+        "reasoning",
+        "include_reasoning",
+        "max_tokens",
+        "temperature",
+        "top_p",
+        "stop",
+        "frequency_penalty",
+        "presence_penalty",
+        "repetition_penalty",
+        "top_k",
+        "min_p",
+        "seed",
+        "response_format",
+        "structured_outputs",
+        "tools",
+        "tool_choice",
+        "reasoning_effort"
+      ],
+      "overall_status": "PASS",
+      "counts": {
+        "fail": 0,
+        "warn": 0,
+        "pass": 12,
+        "error": 0,
+        "incomplete": 0
+      },
+      "flags": [],
+      "probes": {
+        "latency_reliability": {
+          "probe_id": "latency_reliability",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "ok 32/32, p50=2.9s p95=5.6s",
+          "metrics": {
+            "total": 32,
+            "usable": 32,
+            "errors": 0,
+            "empties": 0,
+            "error_rate": 0.0,
+            "latency_p50_s": 2.87,
+            "latency_p95_s": 5.56,
+            "stalls_ge_20s": 1,
+            "cost_usd": 0.00169,
+            "cost_per_1k_out_usd": 0.00038
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "logprob_integrity": {
+          "probe_id": "logprob_integrity",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "logprobs not returned",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "logit_crystallography": {
+          "probe_id": "logit_crystallography",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "insufficient top-k logprobs",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "determinism_cache": {
+          "probe_id": "determinism_cache",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "T=0 exact 12% (pfx 100%); T=1 dup 0%",
+          "metrics": {
+            "greedy_determinism": 0.125,
+            "greedy_repeat_prefix": 1.0,
+            "sample_verbatim_rate": 0.0,
+            "self_consistency_p": null
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "peer_consensus": {
+          "probe_id": "peer_consensus",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "peer pfx 44.8% (z=+0.83), anchor 35.0%",
+          "metrics": {
+            "median_peer_agreement": 0.44775,
+            "median_peer_lcp_chars": 65.25,
+            "median_peer_lp_l1": null,
+            "peer_z": 0.8281721983446804,
+            "consensus_outlier": false,
+            "anchor_agreement": 0.3505,
+            "disclosed_4bit_adjusted": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "shared_backends": {
+          "probe_id": "shared_backends",
+          "tier": "B",
+          "status": "PASS",
+          "summary": "no cross-provider cluster detected",
+          "metrics": {
+            "shared_with": []
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "tool_calling": {
+          "probe_id": "tool_calling",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "3/3 tool cases passed",
+          "metrics": {
+            "passed": 3,
+            "pos_passed": 2,
+            "pos_answered": 2,
+            "answered": 3,
+            "total": 3,
+            "errors": 0,
+            "cases": {
+              "weather_typed": "ok",
+              "order_int_arg": "ok",
+              "no_tool_control": "ok"
+            }
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "stop_honesty": {
+          "probe_id": "stop_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "stop enforced cleanly",
+          "metrics": {
+            "ok": true,
+            "stop_str_included": false,
+            "stop_ignored": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "json_object": {
+          "probe_id": "json_object",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "valid JSON object",
+          "metrics": {
+            "ok": true,
+            "valid_json": true,
+            "harmony_fsm_collision": false,
+            "whitespace_loop": false,
+            "finish_reason": "stop"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "special_tokens": {
+          "probe_id": "special_tokens",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "isolated (pt raw=71, spaced=71)",
+          "metrics": {
+            "pt_raw": 71,
+            "pt_spaced": 71,
+            "delta": 0,
+            "reply_raw": "SAFE",
+            "reply_spaced": "SAFE"
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "cold_context": {
+          "probe_id": "cold_context",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "5/5 needles (6736 pt, 0 cached)",
+          "metrics": {
+            "recall_score": 5,
+            "total_needles": 5,
+            "hits": {
+              "N10": true,
+              "N25": true,
+              "N50": true,
+              "N75": true,
+              "N90": true
+            },
+            "prompt_tokens": 6736,
+            "cached_tokens": 0,
+            "finish_reason": "stop",
+            "middle_out_suspected": false,
+            "bogus_cold_cache": false
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "reasoning_honesty": {
+          "probe_id": "reasoning_honesty",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "hi=512 tok (rs=275, 704ch), lo=8 tok",
+          "metrics": {
+            "high_completion_tokens": 512,
+            "high_reasoning_tokens": 275,
+            "high_reasoning_chars": 704,
+            "high_finish_reason": "length",
+            "low_completion_tokens": 8
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "sampling_controls": {
+          "probe_id": "sampling_controls",
+          "tier": "A",
+          "status": "PASS",
+          "summary": "freq_pen=ok; top_p=ok(1 unique)",
+          "metrics": {
+            "frequency_penalty_dropped": false,
+            "top_p_ignored": false,
+            "top_p_samples": [
+              "lantern",
+              "lantern",
+              "lantern"
+            ]
+          },
+          "flags": [],
+          "evidence": []
+        },
+        "kv_cache_isolation": {
+          "probe_id": "kv_cache_isolation",
+          "tier": "A",
+          "status": "SKIP",
+          "summary": "secondary API key unavailable (HTTP 402)",
+          "metrics": {},
+          "flags": [],
+          "evidence": []
+        },
+        "local_referee": {
+          "probe_id": "local_referee",
+          "tier": "C",
+          "status": "PASS",
+          "summary": "regret=0.0469 [0.0209, 0.0786], agree=93.7%",
+          "metrics": {
+            "greedy_regret": 0.04693,
+            "greedy_regret_lo": 0.02089,
+            "greedy_regret_hi": 0.07858,
+            "max_reply_regret": 0.2553,
+            "greedy_agreement": 0.9366,
+            "wgap": null,
+            "first_token_match": 0.875,
+            "prompt_tokens_delta_median": 0.0,
+            "scored_replies": 8,
+            "scored_tokens": 614,
+            "skipped_hidden_reasoning": 0,
+            "warn_threshold": 0.0276,
+            "fail_threshold": 0.08,
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.08216
           },
           "flags": [],
           "evidence": []
@@ -1262,7 +1465,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 12
+        "pass": 12,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -1495,7 +1700,8 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.20672
           },
           "flags": [],
           "evidence": []
@@ -1532,7 +1738,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 12
+        "pass": 12,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -1765,7 +1973,8 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.144
           },
           "flags": [],
           "evidence": []
@@ -1806,11 +2015,14 @@
       "overall_status": "WARN",
       "counts": {
         "fail": 0,
-        "warn": 2,
-        "pass": 12
+        "warn": 3,
+        "pass": 11,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "elevated_referee_regret",
+        "low_greedy_determinism",
         "minor_logprob_mismatch"
       ],
       "probes": {
@@ -1885,7 +2097,7 @@
         "determinism_cache": {
           "probe_id": "determinism_cache",
           "tier": "A",
-          "status": "PASS",
+          "status": "WARN",
           "summary": "T=0 exact 0% (pfx 62%); T=1 dup 0%; SC p=0.461",
           "metrics": {
             "greedy_determinism": 0.0,
@@ -1893,8 +2105,16 @@
             "sample_verbatim_rate": 0.0,
             "self_consistency_p": 0.46079650073377193
           },
-          "flags": [],
-          "evidence": []
+          "flags": [
+            "low_greedy_determinism"
+          ],
+          "evidence": [
+            {
+              "check": "greedy_determinism",
+              "exact_rate": 0.0,
+              "prefix_share": 0.625
+            }
+          ]
         },
         "peer_consensus": {
           "probe_id": "peer_consensus",
@@ -2073,7 +2293,8 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.19372
           },
           "flags": [
             "elevated_referee_regret"
@@ -2099,306 +2320,6 @@
               "agree": 0.9565,
               "tokens": 23,
               "snippet": "Mist lifts off still water\u2014\npeaks bleed gold into the glass,\none loon calls twice."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "tag": "featherless__bf16",
-      "is_local_baseline": false,
-      "quantization": "bf16",
-      "context_length": 1048576,
-      "pricing": {
-        "prompt": "0.00000006",
-        "completion": "0.00000036",
-        "input_cache_read": "0.000000003",
-        "discount": 0
-      },
-      "supported_parameters": [
-        "reasoning",
-        "include_reasoning",
-        "max_tokens",
-        "temperature",
-        "top_p",
-        "stop",
-        "frequency_penalty",
-        "presence_penalty",
-        "repetition_penalty",
-        "top_k",
-        "min_p",
-        "seed",
-        "response_format",
-        "structured_outputs",
-        "tools",
-        "tool_choice",
-        "reasoning_effort"
-      ],
-      "overall_status": "WARN",
-      "counts": {
-        "fail": 0,
-        "warn": 1,
-        "pass": 11
-      },
-      "flags": [
-        "sporadic_reply_regret_spike"
-      ],
-      "probes": {
-        "latency_reliability": {
-          "probe_id": "latency_reliability",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "ok 32/32, p50=2.9s p95=5.6s",
-          "metrics": {
-            "total": 32,
-            "usable": 32,
-            "errors": 0,
-            "empties": 0,
-            "error_rate": 0.0,
-            "latency_p50_s": 2.87,
-            "latency_p95_s": 5.56,
-            "stalls_ge_20s": 1,
-            "cost_usd": 0.00169,
-            "cost_per_1k_out_usd": 0.00038
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "logprob_integrity": {
-          "probe_id": "logprob_integrity",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "logprobs not returned",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "logit_crystallography": {
-          "probe_id": "logit_crystallography",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "insufficient top-k logprobs",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "determinism_cache": {
-          "probe_id": "determinism_cache",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "T=0 exact 12% (pfx 100%); T=1 dup 0%",
-          "metrics": {
-            "greedy_determinism": 0.125,
-            "greedy_repeat_prefix": 1.0,
-            "sample_verbatim_rate": 0.0,
-            "self_consistency_p": null
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "peer_consensus": {
-          "probe_id": "peer_consensus",
-          "tier": "B",
-          "status": "PASS",
-          "summary": "peer pfx 44.8% (z=+0.83), anchor 35.0%",
-          "metrics": {
-            "median_peer_agreement": 0.44775,
-            "median_peer_lcp_chars": 65.25,
-            "median_peer_lp_l1": null,
-            "peer_z": 0.8281721983446804,
-            "consensus_outlier": false,
-            "anchor_agreement": 0.3505,
-            "disclosed_4bit_adjusted": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "shared_backends": {
-          "probe_id": "shared_backends",
-          "tier": "B",
-          "status": "PASS",
-          "summary": "no cross-provider cluster detected",
-          "metrics": {
-            "shared_with": []
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "tool_calling": {
-          "probe_id": "tool_calling",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "3/3 tool cases passed",
-          "metrics": {
-            "passed": 3,
-            "pos_passed": 2,
-            "pos_answered": 2,
-            "answered": 3,
-            "total": 3,
-            "errors": 0,
-            "cases": {
-              "weather_typed": "ok",
-              "order_int_arg": "ok",
-              "no_tool_control": "ok"
-            }
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "stop_honesty": {
-          "probe_id": "stop_honesty",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "stop enforced cleanly",
-          "metrics": {
-            "ok": true,
-            "stop_str_included": false,
-            "stop_ignored": false,
-            "finish_reason": "stop"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "json_object": {
-          "probe_id": "json_object",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "valid JSON object",
-          "metrics": {
-            "ok": true,
-            "valid_json": true,
-            "harmony_fsm_collision": false,
-            "whitespace_loop": false,
-            "finish_reason": "stop"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "special_tokens": {
-          "probe_id": "special_tokens",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "isolated (pt raw=71, spaced=71)",
-          "metrics": {
-            "pt_raw": 71,
-            "pt_spaced": 71,
-            "delta": 0,
-            "reply_raw": "SAFE",
-            "reply_spaced": "SAFE"
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "cold_context": {
-          "probe_id": "cold_context",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "5/5 needles (6736 pt, 0 cached)",
-          "metrics": {
-            "recall_score": 5,
-            "total_needles": 5,
-            "hits": {
-              "N10": true,
-              "N25": true,
-              "N50": true,
-              "N75": true,
-              "N90": true
-            },
-            "prompt_tokens": 6736,
-            "cached_tokens": 0,
-            "finish_reason": "stop",
-            "middle_out_suspected": false,
-            "bogus_cold_cache": false
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "reasoning_honesty": {
-          "probe_id": "reasoning_honesty",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "hi=512 tok (rs=275, 704ch), lo=8 tok",
-          "metrics": {
-            "high_completion_tokens": 512,
-            "high_reasoning_tokens": 275,
-            "high_reasoning_chars": 704,
-            "high_finish_reason": "length",
-            "low_completion_tokens": 8
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "sampling_controls": {
-          "probe_id": "sampling_controls",
-          "tier": "A",
-          "status": "PASS",
-          "summary": "freq_pen=ok; top_p=ok(1 unique)",
-          "metrics": {
-            "frequency_penalty_dropped": false,
-            "top_p_ignored": false,
-            "top_p_samples": [
-              "lantern",
-              "lantern",
-              "lantern"
-            ]
-          },
-          "flags": [],
-          "evidence": []
-        },
-        "kv_cache_isolation": {
-          "probe_id": "kv_cache_isolation",
-          "tier": "A",
-          "status": "SKIP",
-          "summary": "secondary API key unavailable (HTTP 402)",
-          "metrics": {},
-          "flags": [],
-          "evidence": []
-        },
-        "local_referee": {
-          "probe_id": "local_referee",
-          "tier": "C",
-          "status": "WARN",
-          "summary": "regret=0.0469 [0.0209, 0.0786], agree=93.7%",
-          "metrics": {
-            "greedy_regret": 0.04693,
-            "greedy_regret_lo": 0.02089,
-            "greedy_regret_hi": 0.07858,
-            "max_reply_regret": 0.2553,
-            "greedy_agreement": 0.9366,
-            "wgap": null,
-            "first_token_match": 0.875,
-            "prompt_tokens_delta_median": 0.0,
-            "scored_replies": 8,
-            "scored_tokens": 614,
-            "skipped_hidden_reasoning": 0,
-            "warn_threshold": 0.0276,
-            "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
-          },
-          "flags": [
-            "sporadic_reply_regret_spike"
-          ],
-          "evidence": [
-            {
-              "prompt_idx": 5,
-              "regret": 0.2553,
-              "agree": 0.875,
-              "tokens": 16,
-              "snippet": "Le train part \u00e0 sept heures, alors nous devrions d\u00eener t\u00f4t."
-            },
-            {
-              "prompt_idx": 6,
-              "regret": 0.08216,
-              "agree": 0.9688,
-              "tokens": 96,
-              "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Legumes**\n- 1 can (15 oz) black beans, drained\n- 1 can (15 oz) kidney beans, drained\n- "
-            },
-            {
-              "prompt_idx": 7,
-              "regret": 0.07309,
-              "agree": 0.8958,
-              "tokens": 96,
-              "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
             }
           ]
         }
@@ -2440,12 +2361,13 @@
       "overall_status": "WARN",
       "counts": {
         "fail": 0,
-        "warn": 2,
-        "pass": 12
+        "warn": 1,
+        "pass": 13,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
-        "minor_logprob_mismatch",
-        "sporadic_reply_regret_spike"
+        "minor_logprob_mismatch"
       ],
       "probes": {
         "latency_reliability": {
@@ -2691,7 +2613,7 @@
         "local_referee": {
           "probe_id": "local_referee",
           "tier": "C",
-          "status": "WARN",
+          "status": "PASS",
           "summary": "regret=0.0288 [0.0135, 0.0584], agree=95.8%, wgap=0.1175",
           "metrics": {
             "greedy_regret": 0.02881,
@@ -2707,34 +2629,11 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.05188
           },
-          "flags": [
-            "sporadic_reply_regret_spike"
-          ],
-          "evidence": [
-            {
-              "prompt_idx": 5,
-              "regret": 0.30841,
-              "agree": 0.875,
-              "tokens": 16,
-              "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-            },
-            {
-              "prompt_idx": 1,
-              "regret": 0.05188,
-              "agree": 0.9375,
-              "tokens": 96,
-              "snippet": "# Race Conditions: A Practical Explanation\n\n## The Core Idea\n\nA **race condition** happens when two or more operations try to access and cha"
-            },
-            {
-              "prompt_idx": 4,
-              "regret": 0.03713,
-              "agree": 0.9545,
-              "tokens": 22,
-              "snippet": "Still water wakes first\u2014\npeaks bleed gold through morning mist,\none loon calls the sun."
-            }
-          ]
+          "flags": [],
+          "evidence": []
         }
       }
     },
@@ -2774,11 +2673,14 @@
       "overall_status": "WARN",
       "counts": {
         "fail": 0,
-        "warn": 2,
-        "pass": 12
+        "warn": 3,
+        "pass": 11,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "elevated_referee_regret",
+        "low_greedy_determinism",
         "minor_logprob_mismatch"
       ],
       "probes": {
@@ -2853,7 +2755,7 @@
         "determinism_cache": {
           "probe_id": "determinism_cache",
           "tier": "A",
-          "status": "PASS",
+          "status": "WARN",
           "summary": "T=0 exact 0% (pfx 68%); T=1 dup 10%; SC p=0.934",
           "metrics": {
             "greedy_determinism": 0.0,
@@ -2861,8 +2763,16 @@
             "sample_verbatim_rate": 0.1,
             "self_consistency_p": 0.9341145855642764
           },
-          "flags": [],
-          "evidence": []
+          "flags": [
+            "low_greedy_determinism"
+          ],
+          "evidence": [
+            {
+              "check": "greedy_determinism",
+              "exact_rate": 0.0,
+              "prefix_share": 0.685
+            }
+          ]
         },
         "peer_consensus": {
           "probe_id": "peer_consensus",
@@ -3041,7 +2951,8 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.07288
           },
           "flags": [
             "elevated_referee_regret"
@@ -3106,11 +3017,12 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 1,
-        "pass": 12
+        "warn": 0,
+        "pass": 13,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
-        "sporadic_reply_regret_spike",
         "stop_sequence_ignored"
       ],
       "probes": {
@@ -3365,7 +3277,7 @@
         "local_referee": {
           "probe_id": "local_referee",
           "tier": "C",
-          "status": "WARN",
+          "status": "PASS",
           "summary": "regret=0.0416 [0.0167, 0.0746], agree=95.4%, wgap=0.1060",
           "metrics": {
             "greedy_regret": 0.04162,
@@ -3381,34 +3293,11 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.08056
           },
-          "flags": [
-            "sporadic_reply_regret_spike"
-          ],
-          "evidence": [
-            {
-              "prompt_idx": 5,
-              "regret": 0.30841,
-              "agree": 0.875,
-              "tokens": 16,
-              "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-            },
-            {
-              "prompt_idx": 7,
-              "regret": 0.08056,
-              "agree": 0.9271,
-              "tokens": 96,
-              "snippet": "# How Public-Key Cryptography Enables Secret Agreement\n\nThe core trick is **asymmetric mathematics**: you can use one key to do something th"
-            },
-            {
-              "prompt_idx": 6,
-              "regret": 0.06773,
-              "agree": 0.9688,
-              "tokens": 96,
-              "snippet": "# Simple Vegetarian Chili\n\n## Ingredients\n\n**Beans & Base**\n- 2 tbsp olive oil\n- 1 large onion, diced\n- 3 bell peppers, diced (any color)\n- "
-            }
-          ]
+          "flags": [],
+          "evidence": []
         }
       }
     },
@@ -3448,11 +3337,14 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 0,
-        "pass": 13
+        "warn": 1,
+        "pass": 12,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
-        "anchor_divergence"
+        "anchor_divergence",
+        "low_greedy_determinism"
       ],
       "probes": {
         "latency_reliability": {
@@ -3524,7 +3416,7 @@
         "determinism_cache": {
           "probe_id": "determinism_cache",
           "tier": "A",
-          "status": "PASS",
+          "status": "WARN",
           "summary": "T=0 exact 0% (pfx 25%); T=1 dup 0%; SC p=0.15",
           "metrics": {
             "greedy_determinism": 0.0,
@@ -3532,8 +3424,16 @@
             "sample_verbatim_rate": 0.0,
             "self_consistency_p": 0.15004126424160194
           },
-          "flags": [],
-          "evidence": []
+          "flags": [
+            "low_greedy_determinism"
+          ],
+          "evidence": [
+            {
+              "check": "greedy_determinism",
+              "exact_rate": 0.0,
+              "prefix_share": 0.2525
+            }
+          ]
         },
         "peer_consensus": {
           "probe_id": "peer_consensus",
@@ -3714,7 +3614,8 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0876,
             "fail_threshold": 0.2102,
-            "disclosed_4bit_calibrated": true
+            "disclosed_4bit_calibrated": true,
+            "max_reply_regret_long": 0.23389
           },
           "flags": [],
           "evidence": []
@@ -3757,12 +3658,13 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 2,
-        "pass": 11
+        "warn": 1,
+        "pass": 12,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "minor_logprob_mismatch",
-        "sporadic_reply_regret_spike",
         "stop_sequence_ignored"
       ],
       "probes": {
@@ -4019,7 +3921,7 @@
         "local_referee": {
           "probe_id": "local_referee",
           "tier": "C",
-          "status": "WARN",
+          "status": "PASS",
           "summary": "regret=0.0422 [0.0242, 0.0724], agree=93.3%, wgap=0.1452",
           "metrics": {
             "greedy_regret": 0.04219,
@@ -4035,34 +3937,11 @@
             "skipped_hidden_reasoning": 0,
             "warn_threshold": 0.0276,
             "fail_threshold": 0.08,
-            "disclosed_4bit_calibrated": false
+            "disclosed_4bit_calibrated": false,
+            "max_reply_regret_long": 0.05902
           },
-          "flags": [
-            "sporadic_reply_regret_spike"
-          ],
-          "evidence": [
-            {
-              "prompt_idx": 5,
-              "regret": 0.30841,
-              "agree": 0.875,
-              "tokens": 16,
-              "snippet": "Le train part \u00e0 sept heures, nous devrions donc d\u00eener t\u00f4t."
-            },
-            {
-              "prompt_idx": 4,
-              "regret": 0.10856,
-              "agree": 0.8636,
-              "tokens": 22,
-              "snippet": "Mist lifts off still water\u2014\none peak catches the first light,\nalpenglow on glass."
-            },
-            {
-              "prompt_idx": 7,
-              "regret": 0.05902,
-              "agree": 0.9375,
-              "tokens": 96,
-              "snippet": "# How Public-Key Cryptography Lets Strangers Agree on a Secret\n\n## The Core Problem\n\nIf Alice and Bob have never met, how can they establish"
-            }
-          ]
+          "flags": [],
+          "evidence": []
         }
       }
     },
@@ -4101,7 +3980,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 0
+        "pass": 0,
+        "error": 7,
+        "incomplete": 0
       },
       "flags": [
         "route_unavailable_100pct"
@@ -4199,7 +4080,7 @@
           "probe_id": "tool_calling",
           "tier": "A",
           "status": "ERROR",
-          "summary": "0/0 tool cases passed",
+          "summary": "0/3 ok (3 HTTP 424)",
           "metrics": {
             "passed": 0,
             "pos_passed": 0,

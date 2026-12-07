@@ -503,7 +503,7 @@ _JS = r"""
         <input class="search" id="search-box" placeholder="Filter provider or flag..." value="${esc(searchTerm)}">
       </div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Provider</th><th>Endpoints</th><th>Pass / Warn / Fail</th><th>Cross-Acct KV</th><th>Avg p50</th><th>Endpoints Audited</th><th>Flags Observed</th></tr></thead>
+        <thead><tr><th>Provider</th><th>Endpoints</th><th>Pass / Warn / Fail</th><th>Cross-Acct KV</th><th>Avg p50 (short reply)</th><th>Endpoints Audited</th><th>Flags Observed</th></tr></thead>
         <tbody id="rollup-tbody"></tbody>
       </table></div>`;
 

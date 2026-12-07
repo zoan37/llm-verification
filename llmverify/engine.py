@@ -250,15 +250,16 @@ class HttpLlamaReferee:
         toks = [int(t) for t in tokens]
         if not toks:
             return []
-        # Stock llama-server `/completion` with `n_predict=0` returns next-token probabilities for the final
-        # prompt position only; enabling `cache_prompt=True` reuses the KV cache across positions so step 0
+        # Stock llama-server `/completion` with `n_predict=1` returns next-token probabilities for the final
+        # prompt position; enabling `cache_prompt=True` reuses the KV cache across positions so step 0
         # prefills `ctx` once and steps 1..len(toks)-1 each evaluate a single cached token.
         steps: List[RefStep] = []
         prefix = list(ctx)
         for tok in toks:
             r = self._post("/completion", {
                 "prompt": prefix,
-                "n_predict": 0,
+                "n_predict": 1,
+                "temperature": 0.0,
                 "n_probs": int(k),
                 "post_sampling_probs": False,
                 "cache_prompt": True,
@@ -267,7 +268,7 @@ class HttpLlamaReferee:
             probs = r.get("completion_probabilities") or r.get("prompt_probabilities") or []
             if not probs:
                 raise RuntimeError("llama-server returned no completion_probabilities")
-            entry = probs[-1]
+            entry = probs[0]
             raw_top = entry.get("top_logprobs") or []
             top = sorted(((int(x["id"]), float(x["logprob"])) for x in raw_top), key=lambda x: (-x[1], x[0]))[:k]
             tmap = dict(top)

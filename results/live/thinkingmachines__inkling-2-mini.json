@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-suite-v1",
-  "generated_at": "2026-12-07T18:34:03Z",
+  "generated_at": "2026-12-07T18:57:04Z",
   "captured_at": "2026-12-07T02:41:30Z",
   "grader_version": "2026-12-07.4",
   "model": "thinkingmachines/inkling-2-mini",
@@ -18,7 +18,7 @@
     "fail_threshold": 0.08
   },
   "anchor": null,
-  "cost_usd": 0.0,
+  "cost_usd": 0.00797,
   "prompt_rotation": {
     "rotated": false
   },
@@ -246,7 +246,7 @@
     "incomplete": 0,
     "error": 0,
     "incidents_high": 3,
-    "incidents_medium": 14,
+    "incidents_medium": 15,
     "shared_backend_clusters": 0
   },
   "shared_backend_clusters": [],
@@ -324,6 +324,25 @@
           "prompt_tokens": 5256,
           "cached_tokens": 0,
           "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "determinism_cache",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "T=0 exact 0% (pfx 10%)",
+      "flags": [
+        "low_greedy_determinism"
+      ],
+      "evidence": [
+        {
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.105
         }
       ]
     },
@@ -618,7 +637,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 6
+        "pass": 6,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -760,7 +781,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 6
+        "pass": 6,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -926,7 +949,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 13
+        "pass": 13,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [],
       "probes": {
@@ -1211,7 +1236,9 @@
       "counts": {
         "fail": 0,
         "warn": 1,
-        "pass": 14
+        "pass": 14,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "frequency_penalty_dropped"
@@ -1535,7 +1562,9 @@
       "counts": {
         "fail": 0,
         "warn": 1,
-        "pass": 14
+        "pass": 14,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "frequency_penalty_dropped"
@@ -1859,7 +1888,9 @@
       "counts": {
         "fail": 0,
         "warn": 1,
-        "pass": 14
+        "pass": 14,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "frequency_penalty_dropped"
@@ -2178,13 +2209,16 @@
       "overall_status": "FAIL",
       "counts": {
         "fail": 1,
-        "warn": 5,
-        "pass": 5
+        "warn": 6,
+        "pass": 4,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "empty_replies_27",
         "empty_reply_unmeasured",
-        "hidden_reasoning_unscorable"
+        "hidden_reasoning_unscorable",
+        "low_greedy_determinism"
       ],
       "probes": {
         "latency_reliability": {
@@ -2230,7 +2264,7 @@
         "determinism_cache": {
           "probe_id": "determinism_cache",
           "tier": "A",
-          "status": "PASS",
+          "status": "WARN",
           "summary": "T=0 exact 0% (pfx 10%)",
           "metrics": {
             "greedy_determinism": 0.0,
@@ -2238,8 +2272,16 @@
             "sample_verbatim_rate": null,
             "self_consistency_p": null
           },
-          "flags": [],
-          "evidence": []
+          "flags": [
+            "low_greedy_determinism"
+          ],
+          "evidence": [
+            {
+              "check": "greedy_determinism",
+              "exact_rate": 0.0,
+              "prefix_share": 0.105
+            }
+          ]
         },
         "peer_consensus": {
           "probe_id": "peer_consensus",
@@ -2507,7 +2549,9 @@
       "counts": {
         "fail": 1,
         "warn": 1,
-        "pass": 11
+        "pass": 11,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "empty_reply_unmeasured",
@@ -2825,7 +2869,9 @@
       "counts": {
         "fail": 1,
         "warn": 5,
-        "pass": 9
+        "pass": 9,
+        "error": 0,
+        "incomplete": 0
       },
       "flags": [
         "consensus_outlier",
@@ -3135,7 +3181,8 @@
             "scored_tokens": 773,
             "warn_threshold": 0.08,
             "fail_threshold": 0.2,
-            "disclosed_4bit_calibrated": true
+            "disclosed_4bit_calibrated": true,
+            "max_reply_regret_long": 0.31682
           },
           "flags": [
             "elevated_referee_regret"
@@ -3200,7 +3247,9 @@
       "counts": {
         "fail": 0,
         "warn": 0,
-        "pass": 0
+        "pass": 0,
+        "error": 9,
+        "incomplete": 0
       },
       "flags": [
         "route_unavailable_100pct"
@@ -3298,7 +3347,7 @@
           "probe_id": "tool_calling",
           "tier": "A",
           "status": "ERROR",
-          "summary": "0/3 tool cases passed",
+          "summary": "0/3 ok (3 HTTP 429)",
           "metrics": {
             "passed": 0,
             "total": 3,
