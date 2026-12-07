@@ -1,0 +1,200 @@
+{
+  "hardware": "NVIDIA DGX Spark GB10 CUDA",
+  "n_prompts": 8,
+  "n_predict": 96,
+  "top_k_ref": 64,
+  "experiments": {
+    "gpt_oss_20b_mxfp4_vs_q2k": {
+      "honest_T0.7": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 1.0,
+        "z_stoch": 0.206,
+        "excess_nll": 0.00858,
+        "mean_nll": 1.09282,
+        "expected_entropy": 1.08424,
+        "oob_rate": 0.013,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 0.41965,
+        "naive_greedy_agree": 0.7044
+      },
+      "honest_T1.0": {
+        "n_tokens": 766,
+        "claimed_T": 1.0,
+        "claimed_top_p": 1.0,
+        "z_stoch": 13.954,
+        "excess_nll": 0.70403,
+        "mean_nll": 2.80735,
+        "expected_entropy": 2.10332,
+        "oob_rate": 0.1854,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 1.69574,
+        "naive_greedy_agree": 0.4112
+      },
+      "honest_T0.7_top_p0.9": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 0.9,
+        "z_stoch": 4.888,
+        "excess_nll": 0.11695,
+        "mean_nll": 0.88617,
+        "expected_entropy": 0.76922,
+        "oob_rate": 0.0495,
+        "outside_top_p_rate": 0.0495,
+        "naive_greedy_regret": 0.36212,
+        "naive_greedy_agree": 0.7135
+      },
+      "cheat_clamp_T0.2_claimed_0.8": {
+        "n_tokens": 768,
+        "claimed_T": 0.8,
+        "claimed_top_p": 1.0,
+        "z_stoch": -15.639,
+        "excess_nll": -0.67232,
+        "mean_nll": 0.65065,
+        "expected_entropy": 1.32297,
+        "oob_rate": 0.0,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 0.03334,
+        "naive_greedy_agree": 0.8984
+      },
+      "cheat_hot_T1.2_claimed_0.7": {
+        "n_tokens": 767,
+        "claimed_T": 0.7,
+        "claimed_top_p": 1.0,
+        "z_stoch": 60.71,
+        "excess_nll": 3.09088,
+        "mean_nll": 5.07982,
+        "expected_entropy": 1.98894,
+        "oob_rate": 0.4654,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 2.68674,
+        "naive_greedy_agree": 0.219
+      },
+      "cheat_Q2_T0.7": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 1.0,
+        "z_stoch": 14.207,
+        "excess_nll": 0.62947,
+        "mean_nll": 1.86883,
+        "expected_entropy": 1.23937,
+        "oob_rate": 0.0456,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 0.89938,
+        "naive_greedy_agree": 0.5729
+      },
+      "cheat_Q2_T0.7_top_p0.9": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 0.9,
+        "z_stoch": 18.965,
+        "excess_nll": 0.50838,
+        "mean_nll": 1.45777,
+        "expected_entropy": 0.94939,
+        "oob_rate": 0.1471,
+        "outside_top_p_rate": 0.1471,
+        "naive_greedy_regret": 0.85134,
+        "naive_greedy_agree": 0.5443
+      }
+    },
+    "qwen38_27b_q8_vs_q6k": {
+      "honest_Q8_T0.7": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 1.0,
+        "z_stoch": 0.961,
+        "excess_nll": 0.02721,
+        "mean_nll": 0.54145,
+        "expected_entropy": 0.51424,
+        "oob_rate": 0.0,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 0.21241,
+        "naive_greedy_agree": 0.8359
+      },
+      "honest_Q8_T0.7_top_p0.9": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 0.9,
+        "z_stoch": -0.645,
+        "excess_nll": -0.00803,
+        "mean_nll": 0.2456,
+        "expected_entropy": 0.25363,
+        "oob_rate": 0.013,
+        "outside_top_p_rate": 0.013,
+        "naive_greedy_regret": 0.08026,
+        "naive_greedy_agree": 0.8893
+      },
+      "cheat_clamp_T0.2_claimed_0.8": {
+        "n_tokens": 768,
+        "claimed_T": 0.8,
+        "claimed_top_p": 1.0,
+        "z_stoch": -8.605,
+        "excess_nll": -0.23263,
+        "mean_nll": 0.2271,
+        "expected_entropy": 0.45973,
+        "oob_rate": 0.0,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 0.01094,
+        "naive_greedy_agree": 0.9531
+      },
+      "subtle_Q6K_T0.7": {
+        "n_tokens": 768,
+        "claimed_T": 0.7,
+        "claimed_top_p": 1.0,
+        "z_stoch": -0.627,
+        "excess_nll": -0.01506,
+        "mean_nll": 0.33935,
+        "expected_entropy": 0.35441,
+        "oob_rate": 0.0,
+        "outside_top_p_rate": 0.0,
+        "naive_greedy_regret": 0.12461,
+        "naive_greedy_agree": 0.8698
+      }
+    }
+  },
+  "collapsed_tail_sampler_order_validation": {
+    "model": "gpt-oss-20b-MXFP4.gguf",
+    "cheat_model": "gpt-oss-20b-Q2_K-requant.gguf",
+    "method": "(K+1) collapsed tail bucket + conservative min(|Z|) across top_p_first (llama.cpp) and temp_first (vLLM/SGLang)",
+    "conditions": {
+      "honest_T1.0": {
+        "z_cons": -0.51,
+        "z_top_p_first": -0.51,
+        "z_temp_first": -0.51,
+        "oob_rate": 0.185
+      },
+      "honest_T0.7": {
+        "z_cons": -0.94,
+        "z_top_p_first": -0.94,
+        "z_temp_first": -0.94,
+        "oob_rate": 0.013
+      },
+      "honest_T0.7_top_p0.9": {
+        "z_cons": -0.06,
+        "z_top_p_first": -0.06,
+        "z_temp_first": 3.38,
+        "oob_top_p_first": 0.01,
+        "oob_temp_first": 0.042
+      },
+      "cheat_clamp_T0.2_claimed_0.8": {
+        "z_cons": -12.98,
+        "z_top_p_first": -12.98,
+        "z_temp_first": -12.98,
+        "oob_rate": 0.0
+      },
+      "cheat_Q2_T1.0": {
+        "z_cons": 1.72,
+        "z_top_p_first": 1.72,
+        "z_temp_first": 1.72,
+        "oob_rate": 0.221
+      },
+      "cheat_Q2_T0.7_top_p0.9": {
+        "z_cons": 13.12,
+        "z_top_p_first": 13.12,
+        "z_temp_first": 17.05,
+        "oob_top_p_first": 0.057,
+        "oob_temp_first": 0.128
+      }
+    }
+  }
+}

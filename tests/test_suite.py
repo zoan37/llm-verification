@@ -730,3 +730,89 @@ def test_polymorphic_probes_and_detective_layer(monkeypatch):
     rf = det_mod._check_trace_reference_free([t0])
     assert rf["tool_tokens_billed_as_reasoning_turns"] == [0]
     assert rf["long_turn_cache_hit_median"] == 0.9
+
+
+def test_stochastic_excess_nll_and_trace_audit(monkeypatch, tmp_path):
+    """Layer 3 stochastic audit-trace verifies unseeded T>0 traffic without false-failing honest sampling."""
+    import math as _math
+    import random as _random
+    from llmverify import detective as det_mod
+    from llmverify.engine import RefStep
+
+    rng = _random.Random(12345)
+    # Build 200 synthetic steps with realistic non-trivial entropy + 10% tail mass at T=1.0
+    raw_dist = [(i, _math.log(p)) for i, p in enumerate([0.35, 0.22, 0.14, 0.09, 0.05, 0.03, 0.02])]
+    ref_tops = [raw_dist for _ in range(200)]
+
+    # 1. Honest T=1.0 sampling (including 10% OOB tail draws!) stays centered near 0
+    hon_t10 = []
+    for _ in range(200):
+        u = rng.random()
+        cum = 0.0
+        picked = 999  # OOB tail token
+        for tid, lp in raw_dist:
+            cum += _math.exp(lp)
+            if u <= cum:
+                picked = tid
+                break
+        hon_t10.append(picked)
+    r_hon = det_mod.stochastic_excess_nll(hon_t10, ref_tops, temperature=1.0, top_p=1.0)
+    assert abs(r_hon["z_stoch"]) < 2.5
+
+    # 2. Secret temperature clamping (always emitting top-1 when claimed T=0.8) -> strongly negative Z
+    clamped = [0] * 200
+    r_clamp = det_mod.stochastic_excess_nll(clamped, ref_tops, temperature=0.8, top_p=1.0)
+    assert r_clamp["z_stoch"] < -6.0
+
+    # 3. Corrupted / wrong-model tokens (emitting low-prob token 6 at T=0.7) -> strongly positive Z
+    corrupt = [6] * 200
+    r_bad = det_mod.stochastic_excess_nll(corrupt, ref_tops, temperature=0.7, top_p=1.0)
+    assert r_bad["z_stoch"] > 6.0
+
+    # 4. End-to-end audit_production_trace on honest stochastic T=0.7 trace passes (no greedy false-fail!)
+    class _FakeEng:
+        meta = {"chat_template": "", "add_bos": False, "bos": -1, "eos": [], "n_vocab": 1000, "desc": "fake-ref"}
+        def tokenize(self, text, special=False):
+            return [int(x) for x in text.split()] if text.strip() and text.strip()[0].isdigit() else [1, 2, 3]
+        def detokenize(self, toks):
+            return " ".join(str(t) for t in toks)
+        def score(self, ctx, toks, k=64, temperature=1.0, stats=False):
+            return [RefStep(top=raw_dist, lp=dict(raw_dist).get(t, -8.0)) for t in toks]
+        def close(self):
+            pass
+
+    monkeypatch.setattr(det_mod, "_open_referee", lambda spec: _FakeEng())
+    monkeypatch.setattr(det_mod.blackbox, "reply_ids", lambda eng, tmap, text, rep_lps: ([int(x) for x in text.split()], True, None, None))
+
+    # Sample 100 tokens honestly from T=0.7 over raw_dist
+    ws = [_math.exp(lp / 0.7) for _, lp in raw_dist]
+    z_w = sum(ws)
+    probs07 = [(tid, w / z_w) for (tid, _), w in zip(raw_dist, ws)]
+    hon07 = []
+    for _ in range(100):
+        u = rng.random()
+        cum = 0.0
+        for tid, p in probs07:
+            cum += p
+            if u <= cum:
+                hon07.append(tid)
+                break
+
+    p_hon = tmp_path / "hon07.jsonl"
+    p_hon.write_text(json.dumps({
+        "request": {"messages": [{"role": "user", "content": "hi"}], "temperature": 0.7, "top_p": 1.0},
+        "response": {"choices": [{"message": {"content": " ".join(str(t) for t in hon07)}}]},
+    }) + "\n")
+    out_hon = det_mod.audit_production_trace(p_hon, "fake://ref", max_tokens=100)
+    assert out_hon["status"] == "PASS"
+    assert out_hon["stochastic"]["direction"] == "consistent"
+    assert out_hon["greedy_regret"] is None  # stochastic turns aren't mis-graded by greedy regret!
+
+    p_clm = tmp_path / "clamped.jsonl"
+    p_clm.write_text(json.dumps({
+        "request": {"messages": [{"role": "user", "content": "hi"}], "temperature": 0.8, "top_p": 1.0},
+        "response": {"choices": [{"message": {"content": " ".join(["0"] * 100)}}]},
+    }) + "\n")
+    out_clm = det_mod.audit_production_trace(p_clm, "fake://ref", max_tokens=100)
+    assert out_clm["status"] == "FAIL"
+    assert out_clm["stochastic"]["direction"] == "under_dispersed_clamped"

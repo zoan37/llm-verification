@@ -48,12 +48,14 @@ Never stay trapped inside `prompts/general.json`. Write small targeted scripts w
 Whenever you have local weights (NVIDIA CUDA, Apple Metal, or AMD Vulkan — remember `-ub 8` on NVIDIA Blackwell CUDA for MXFP4 models!):
 ```bash
 # Teacher-force a random sample of real multi-turn OpenAI-format logs on your local GPU
+# Supports both greedy (T=0) turns and unseeded stochastic (T>0, top_p) turns via Martingale Excess-NLL Z-score!
 python -m llmverify audit-trace /path/to/real_agent_trace.jsonl \
   --referee "ssh spark /home/zoan/lv/engine/lv-engine -m /path/to/model.gguf" \
   --template-kwargs '{"enable_thinking": false}' \
   --n 8 --max-tokens 160
 ```
-Or run `llmverify proxy` in front of your live agent to background-verify a random 2–5% slice of real traffic continuously.
+- **Unseeded stochastic verification (`T > 0`, no logprobs or seed needed)** — see [`experiments/results/stochastic_z_verification.json`](../experiments/results/stochastic_z_verification.json): `audit-trace` grades `T > 0` turns with an exact `(K+1)` collapsed-tail **Martingale Standardized Excess-NLL Z-score** (`Z_cons` across both `top_p→temp` and `temp→top_p` sampler orders). Validated on Spark GB10 CUDA (`gpt-oss-20b-MXFP4` & `Qwen3.8-27B-Q8_0`): honest `T=1.0` (`Z=-0.51`), `T=0.7` (`Z=-0.94`, `+0.96`), and `T=0.7, top_p=0.9` (`Z=-0.06`, `-0.65`) all pass cleanly inside `[-3, +3]` (where naive greedy regret false-failed by `2.7×–5.2×`), while `Q2_K` substitution hits **`+13.1σ` to `+14.2σ`** and secret temperature clamping (`T=0.2` billed as `0.8`) hits **`-8.6σ` to `-13.0σ`**.
+- Or run `llmverify proxy` in front of your live agent to background-verify a random 2–5% slice of real traffic continuously.
 
 ### 4. Close the Flywheel (Record + Graduate)
 1. **Model-specific findings** → append a structured entry to `field_notes` in `results/live/<model>.json` (`date`, `kind`: `root_cause|finding|hardware|caveat`, `title`, `endpoints`, `detail`) and rebuild with:

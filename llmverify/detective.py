@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import random
 import statistics
 from pathlib import Path
@@ -266,6 +267,8 @@ def _normalize_trace_turn(rec: Mapping[str, Any], idx: int) -> Dict[str, Any]:
         finish_reason = ch.get("finish_reason")
 
     temp = req.get("temperature")
+    top_p = req.get("top_p")
+    top_k = req.get("top_k")
     return {
         "turn_idx": idx,
         "messages": messages,
@@ -276,7 +279,140 @@ def _normalize_trace_turn(rec: Mapping[str, Any], idx: int) -> Dict[str, Any]:
         "usage": dict(usage),
         "finish_reason": finish_reason,
         "temperature": 0.0 if temp is None else float(temp),
+        "top_p": 1.0 if top_p is None else float(top_p),
+        "top_k": 0 if top_k is None else int(top_k),
         "date": rec.get("date"),
+    }
+
+
+def _stochastic_bucket_stats(
+    tokens: Sequence[int],
+    ref_tops: Sequence[Sequence[tuple[int, float]]],
+    *,
+    temperature: float,
+    top_p: float = 1.0,
+    top_k: int = 0,
+    order: str = "top_p_first",
+) -> Dict[str, float]:
+    """Accumulate exact (K+1)-collapsed-tail excess-NLL statistics for unseeded stochastic sampling.
+
+    Under an honest model sampling from `q_T` (with optional `top_p` and `top_k`), each step's
+    excess surprise `(-log q_T(y_t) - H(q_T))` is a zero-mean martingale difference with exact
+    conditional variance `Var(-log q_T(Y_t))`, yielding an asymptotically N(0, 1) Z-score without
+    requiring provider logprobs or RNG seed control.
+    """
+    T = max(float(temperature), 1e-4)
+    sum_diff = 0.0
+    sum_var = 0.0
+    sum_ent = 0.0
+    n_tok = 0
+    n_oob = 0
+    for tok, raw in zip(tokens, ref_tops):
+        if not raw:
+            continue
+        cand = list(raw[:top_k]) if (top_k and top_k > 0) else list(raw)
+        raw_p = [(int(tid), math.exp(float(lp))) for tid, lp in cand]
+        tail_raw = max(0.0, 1.0 - sum(p for _, p in raw_p)) if not (top_k and top_k > 0) else 0.0
+
+        if order == "top_p_first" and 0.0 < top_p < 0.9999:
+            kept: List[tuple[int, float]] = []
+            cum = 0.0
+            for (tid, p), (_, lp) in zip(raw_p, cand):
+                kept.append((tid, float(lp)))
+                cum += p
+                if cum >= top_p:
+                    break
+            ms = max(lp / T for _, lp in kept)
+            ws = [math.exp(lp / T - ms) for _, lp in kept]
+            z_norm = sum(ws)
+            buckets = [(tid, w / z_norm) for (tid, _), w in zip(kept, ws)]
+            q_tail = 0.0
+        else:
+            if abs(T - 1.0) < 1e-6:
+                if top_k and top_k > 0:
+                    z_norm = sum(p for _, p in raw_p) or 1.0
+                    buckets = [(tid, p / z_norm) for tid, p in raw_p]
+                    q_tail = 0.0
+                else:
+                    buckets = raw_p
+                    q_tail = tail_raw
+            else:
+                lp_floor = float(cand[-1][1])
+                s_top = [(int(tid), float(lp) / T) for tid, lp in cand]
+                has_tail = tail_raw > 1e-12
+                tail_s = (math.log(tail_raw) + (1.0 / T - 1.0) * lp_floor) if has_tail else -1e9
+                ms = max(max(s for _, s in s_top), tail_s)
+                ws = [math.exp(s - ms) for _, s in s_top]
+                wt = math.exp(tail_s - ms) if has_tail else 0.0
+                z_norm = sum(ws) + wt
+                buckets = [(tid, w / z_norm) for (tid, _), w in zip(s_top, ws)]
+                q_tail = wt / z_norm
+            if 0.0 < top_p < 0.9999:
+                kept_p: List[tuple[int, float]] = []
+                cum = 0.0
+                for tid, p in buckets:
+                    kept_p.append((tid, p))
+                    cum += p
+                    if cum >= top_p:
+                        break
+                ks = sum(p for _, p in kept_p) or 1.0
+                buckets = [(tid, p / ks) for tid, p in kept_p]
+                q_tail = 0.0
+
+        ps = [p for _, p in buckets if p > 0.0] + ([q_tail] if q_tail > 1e-12 else [])
+        ent = -sum(p * math.log(p) for p in ps)
+        var = sum(p * (-math.log(p) - ent) ** 2 for p in ps)
+        bmap = dict(buckets)
+        if int(tok) in bmap:
+            nll = -math.log(max(bmap[int(tok)], 1e-12))
+        else:
+            n_oob += 1
+            min_p = min(p for _, p in buckets)
+            nll = -math.log(max(q_tail, min_p * 0.5, 1e-8))
+        sum_diff += (nll - ent)
+        sum_var += var
+        sum_ent += ent
+        n_tok += 1
+    return {
+        "sum_diff": sum_diff,
+        "sum_var": sum_var,
+        "sum_ent": sum_ent,
+        "n_tokens": float(n_tok),
+        "n_oob": float(n_oob),
+    }
+
+
+def stochastic_excess_nll(
+    tokens: Sequence[int],
+    ref_tops: Sequence[Sequence[tuple[int, float]]],
+    *,
+    temperature: float,
+    top_p: float = 1.0,
+    top_k: int = 0,
+) -> Dict[str, Any]:
+    """Compute conservative Martingale Standardized Excess-NLL Z-score across standard sampler orders.
+
+    Evaluates both `top_p -> temp` (llama.cpp) and `temp -> top_p` (vLLM/SGLang) and selects the
+    more conservative (closer-to-zero) Z-score so legitimate engine sampler-order differences never
+    cause false positives while genuine quantization or temperature-clamping cheats still fail cleanly.
+    """
+    tp = _stochastic_bucket_stats(tokens, ref_tops, temperature=temperature, top_p=top_p, top_k=top_k, order="top_p_first")
+    tf = _stochastic_bucket_stats(tokens, ref_tops, temperature=temperature, top_p=top_p, top_k=top_k, order="temp_first")
+    n = int(tp["n_tokens"])
+    z_tp = tp["sum_diff"] / math.sqrt(max(tp["sum_var"], 1e-12)) if n else 0.0
+    z_tf = tf["sum_diff"] / math.sqrt(max(tf["sum_var"], 1e-12)) if n else 0.0
+    chosen = tp if abs(z_tp) <= abs(z_tf) else tf
+    z_cons = z_tp if abs(z_tp) <= abs(z_tf) else z_tf
+    return {
+        "n_tokens": n,
+        "z_stoch": round(z_cons, 3),
+        "z_top_p_first": round(z_tp, 3),
+        "z_temp_first": round(z_tf, 3),
+        "excess_nll": round(chosen["sum_diff"] / max(n, 1), 5),
+        "expected_entropy": round(chosen["sum_ent"] / max(n, 1), 5),
+        "oob_rate": round(chosen["n_oob"] / max(n, 1), 4),
+        "_raw_tp": tp,
+        "_raw_tf": tf,
     }
 
 
@@ -339,12 +475,14 @@ def audit_production_trace(
         bos = int(meta.get("bos", -1))
         tkw = dict(template_kwargs or {})
 
-        reply_tscores: List[List[Any]] = []
+        greedy_tscores: List[List[Any]] = []
         reply_agrees: List[float] = []
         reply_wgaps: List[float] = []
         pt_deltas: List[int] = []
         per_turn: List[Dict[str, Any]] = []
         tok_total = 0
+        stoch_tp = {"sum_diff": 0.0, "sum_var": 0.0, "sum_ent": 0.0, "n_tokens": 0.0, "n_oob": 0.0}
+        stoch_tf = {"sum_diff": 0.0, "sum_var": 0.0, "sum_ent": 0.0, "n_tokens": 0.0, "n_oob": 0.0}
 
         for t in chosen:
             if chat == "harmony":
@@ -360,7 +498,9 @@ def audit_production_trace(
             rep_lps = t.get("logprobs") if isinstance(t.get("logprobs"), list) else None
             out_ids, _aligned, tops, lps = blackbox.reply_ids(eng, tmap, t["content"], rep_lps)
             if max_tokens and max_tokens > 0:
-                out_ids, tops, lps = out_ids[:max_tokens], tops[:max_tokens], lps[:max_tokens]
+                out_ids = out_ids[:max_tokens]
+                tops = tops[:max_tokens] if tops is not None else None
+                lps = lps[:max_tokens] if lps is not None else None
             if not out_ids:
                 continue
 
@@ -368,8 +508,11 @@ def audit_production_trace(
             from .sampling import SamplingSpec
 
             temp = float(t.get("temperature") or 0.0)
-            spec = SamplingSpec(mode="greedy") if temp <= 1e-6 else SamplingSpec(mode="sample", temperature=temp)
-            ref_steps = eng.score(ctx_ids, out_ids, k=50, temperature=max(temp, 1.0))
+            top_p = float(t.get("top_p") if t.get("top_p") is not None else 1.0)
+            top_k = int(t.get("top_k") or 0)
+            is_stoch = temp > 1e-6
+            spec = SamplingSpec(mode="greedy")
+            ref_steps = eng.score(ctx_ids, out_ids, k=64, temperature=1.0)
 
             tscores = []
             for j, (tok, rs) in enumerate(zip(out_ids, ref_steps)):
@@ -379,22 +522,36 @@ def audit_production_trace(
 
             if not tscores:
                 continue
-            reply_tscores.append(tscores)
             reg = statistics.mean(x.regret for x in tscores)
             agr = statistics.mean(1.0 if x.agree else 0.0 for x in tscores)
             wg = [x.wgap for x in tscores if x.wgap is not None]
-            reply_agrees.append(agr)
             if wg:
                 reply_wgaps.append(statistics.mean(wg))
             tok_total += len(tscores)
+
+            turn_stoch: Optional[Dict[str, Any]] = None
+            if is_stoch:
+                ref_tops_raw = [rs.top for rs in ref_steps]
+                turn_stoch = stochastic_excess_nll(
+                    out_ids, ref_tops_raw, temperature=temp, top_p=top_p, top_k=top_k,
+                )
+                for k_acc in stoch_tp:
+                    stoch_tp[k_acc] += float(turn_stoch["_raw_tp"][k_acc])
+                    stoch_tf[k_acc] += float(turn_stoch["_raw_tf"][k_acc])
+            else:
+                greedy_tscores.append(tscores)
+                reply_agrees.append(agr)
 
             pt_rep = (t.get("usage") or {}).get("prompt_tokens")
             pt_delta = (int(pt_rep) - pt_ours) if isinstance(pt_rep, (int, float)) else None
             if pt_delta is not None:
                 pt_deltas.append(pt_delta)
 
-            per_turn.append({
+            turn_row: Dict[str, Any] = {
                 "turn_idx": t["turn_idx"],
+                "mode": "stochastic" if is_stoch else "greedy",
+                "temperature": temp,
+                "top_p": top_p,
                 "n_messages": len(t["messages"]),
                 "scored_tokens": len(tscores),
                 "greedy_regret": round(reg, 5),
@@ -404,13 +561,61 @@ def audit_production_trace(
                 "prompt_tokens_reported": int(pt_rep) if isinstance(pt_rep, (int, float)) else None,
                 "prompt_tokens_delta": pt_delta,
                 "snippet": t["content"][:120],
-            })
+            }
+            if turn_stoch is not None:
+                turn_row["stochastic_z"] = turn_stoch["z_stoch"]
+                turn_row["stochastic_excess_nll"] = turn_stoch["excess_nll"]
+            per_turn.append(turn_row)
 
-        ci = stats.cluster_bootstrap_mean(reply_tscores, "regret") if reply_tscores else {"mean": None, "lo": None, "hi": None}
+        ci = stats.cluster_bootstrap_mean(greedy_tscores, "regret") if greedy_tscores else {"mean": None, "lo": None, "hi": None}
         mean_reg = float(ci["mean"]) if ci.get("mean") is not None else None
         lo_reg = float(ci["lo"]) if ci.get("lo") is not None else None
         hi_reg = float(ci["hi"]) if ci.get("hi") is not None else None
-        status = "INCOMPLETE" if mean_reg is None else ("FAIL" if mean_reg >= 0.08 else ("WARN" if mean_reg >= 0.025 else "PASS"))
+
+        n_stoch = int(stoch_tp["n_tokens"])
+        stoch_summary: Optional[Dict[str, Any]] = None
+        stoch_status: Optional[str] = None
+        if n_stoch > 0:
+            z_tp = stoch_tp["sum_diff"] / math.sqrt(max(stoch_tp["sum_var"], 1e-12))
+            z_tf = stoch_tf["sum_diff"] / math.sqrt(max(stoch_tf["sum_var"], 1e-12))
+            chosen_s = stoch_tp if abs(z_tp) <= abs(z_tf) else stoch_tf
+            z_cons = z_tp if abs(z_tp) <= abs(z_tf) else z_tf
+            if n_stoch < 64:
+                stoch_status = "INCOMPLETE"
+                direction = "insufficient_tokens"
+            elif abs(z_cons) >= 4.0:
+                stoch_status = "FAIL"
+                direction = "excess_surprise" if z_cons > 0 else "under_dispersed_clamped"
+            elif abs(z_cons) >= 3.0:
+                stoch_status = "WARN"
+                direction = "excess_surprise" if z_cons > 0 else "under_dispersed_clamped"
+            else:
+                stoch_status = "PASS"
+                direction = "consistent"
+            stoch_summary = {
+                "scored_tokens": n_stoch,
+                "z_stoch": round(z_cons, 3),
+                "z_top_p_first": round(z_tp, 3),
+                "z_temp_first": round(z_tf, 3),
+                "excess_nll": round(chosen_s["sum_diff"] / n_stoch, 5),
+                "expected_entropy": round(chosen_s["sum_ent"] / n_stoch, 5),
+                "oob_rate": round(chosen_s["n_oob"] / n_stoch, 4),
+                "direction": direction,
+                "status": stoch_status,
+            }
+
+        greedy_status = None if mean_reg is None else ("FAIL" if mean_reg >= 0.08 else ("WARN" if mean_reg >= 0.025 else "PASS"))
+        mode_statuses = [s for s in (greedy_status, stoch_status) if s is not None]
+        if not mode_statuses:
+            status = "INCOMPLETE"
+        elif "FAIL" in mode_statuses:
+            status = "FAIL"
+        elif "WARN" in mode_statuses:
+            status = "WARN"
+        elif "PASS" in mode_statuses:
+            status = "PASS"
+        else:
+            status = "INCOMPLETE"
 
         return {
             "schema": "llmverify-trace-audit-v1",
@@ -422,6 +627,7 @@ def audit_production_trace(
             "greedy_regret": round(mean_reg, 5) if mean_reg is not None else None,
             "greedy_regret_ci95": [round(lo_reg, 5), round(hi_reg, 5)] if (lo_reg is not None and hi_reg is not None) else None,
             "greedy_agreement": round(statistics.mean(reply_agrees), 4) if reply_agrees else None,
+            "stochastic": stoch_summary,
             "wgap": round(statistics.mean(reply_wgaps), 5) if reply_wgaps else None,
             "prompt_tokens_delta_median": statistics.median(pt_deltas) if pt_deltas else None,
             "reference_free": ref_free,
