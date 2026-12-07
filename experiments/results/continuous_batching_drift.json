@@ -1,0 +1,115 @@
+{
+  "hardware": "NVIDIA DGX Spark GB10 CUDA",
+  "n_prompts": 8,
+  "n_predict": 96,
+  "suites": {
+    "mxfp4_20b_ub512": {
+      "model": "gpt-oss-20b-MXFP4.gguf",
+      "worker_flags": [
+        "-ub",
+        "512"
+      ],
+      "referee_flags": [
+        "-ub",
+        "512"
+      ],
+      "conc_1": {
+        "n_tokens": 768,
+        "agg_tok_s": 60.45,
+        "regret": 0.009518,
+        "agree": 0.9779,
+        "wgap": 0.098876,
+        "topk": 0.10642,
+        "max_token_regret": 3.066268
+      },
+      "conc_8_cont_batching": {
+        "n_tokens": 768,
+        "agg_tok_s": 134.84,
+        "regret": 0.017626,
+        "agree": 0.9518,
+        "wgap": 0.181929,
+        "topk": 0.18717,
+        "max_token_regret": 2.891499
+      },
+      "throughput_speedup": 2.23
+    },
+    "mxfp4_20b_ub8": {
+      "model": "gpt-oss-20b-MXFP4.gguf",
+      "worker_flags": [
+        "-ub",
+        "8"
+      ],
+      "referee_flags": [
+        "-ub",
+        "8"
+      ],
+      "conc_1": {
+        "n_tokens": 768,
+        "agg_tok_s": 70.49,
+        "regret": 0.005134,
+        "agree": 0.9792,
+        "wgap": 0.087484,
+        "topk": 0.084854,
+        "max_token_regret": 1.593126
+      },
+      "conc_8_cont_batching": {
+        "n_tokens": 768,
+        "agg_tok_s": 124.22,
+        "regret": 0.018383,
+        "agree": 0.957,
+        "wgap": 0.108617,
+        "topk": 0.107223,
+        "max_token_regret": 2.163147
+      },
+      "throughput_speedup": 1.76
+    },
+    "qwen36_35b_moe_q4kxl": {
+      "model": "Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+      "worker_flags": [],
+      "referee_flags": [],
+      "conc_1": {
+        "n_tokens": 768,
+        "agg_tok_s": 57.08,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.0,
+        "topk": 0.0,
+        "max_token_regret": 0.0
+      },
+      "conc_8_cont_batching": {
+        "n_tokens": 768,
+        "agg_tok_s": 131.6,
+        "regret": 0.001282,
+        "agree": 0.9922,
+        "wgap": 0.13767,
+        "topk": 0.13975,
+        "max_token_regret": 0.471226
+      },
+      "throughput_speedup": 2.31
+    },
+    "qwen38_27b_dense_q8": {
+      "model": "Qwen3.8-27B-Q8_0.gguf",
+      "worker_flags": [],
+      "referee_flags": [],
+      "conc_1": {
+        "n_tokens": 768,
+        "agg_tok_s": 7.4,
+        "regret": 0.0,
+        "agree": 1.0,
+        "wgap": 0.0,
+        "topk": 0.0,
+        "max_token_regret": 0.0
+      },
+      "conc_8_cont_batching": {
+        "n_tokens": 768,
+        "agg_tok_s": 33.42,
+        "regret": 0.00021,
+        "agree": 0.9948,
+        "wgap": 0.047855,
+        "topk": 0.048099,
+        "max_token_regret": 0.097998
+      },
+      "throughput_speedup": 4.52
+    }
+  }
+}
