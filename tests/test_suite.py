@@ -1,0 +1,253 @@
+"""Tests for the unified Probe Catalog, Live Audit Suite, HTML Hub, and relative OpenRouter budget cap."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from llmverify import openrouter
+from llmverify.live_html import render_live_hub_html, render_suite_html
+from llmverify.suite import (
+    HUB_INDEX_SCHEMA,
+    PROBE_CATALOG,
+    SUITE_SCHEMA,
+    ProbeOutcome,
+    analyze_saved_suite,
+    build_hub_index,
+    build_suite_report,
+    list_catalog,
+    probe_latency_reliability,
+    probe_logprob_integrity,
+)
+
+
+def _make_fake_records(text_prefix: str = "The quick brown fox jumps over the lazy dog.", *, mismatch: bool = False):
+    lp = []
+    for i, tok in enumerate(["The", " quick", " brown", " fox", " jumps", " over", " the", " lazy"]):
+        if mismatch and i % 2 == 0:
+            top = [{"token": " WRONG", "logprob": -0.05}, {"token": tok, "logprob": -1.5}]
+            em_lp = -1.5
+        else:
+            top = [{"token": tok, "logprob": -0.05}, {"token": " alt", "logprob": -2.5}]
+            em_lp = -0.05
+        lp.append({"token": tok, "logprob": em_lp, "bytes": list(tok.encode("utf-8")), "top_logprobs": top})
+
+    recs = []
+    for pidx in range(4):
+        txt = f"{text_prefix} Item {pidx} with enough length to exceed eighty characters for cache checks easily."
+        recs.append({
+            "mode": "greedy",
+            "prompt_idx": pidx,
+            "content": txt,
+            "logprobs": lp,
+            "latency_s": 0.8 + pidx * 0.1,
+            "usage": {"prompt_tokens": 20, "completion_tokens": 30, "cost": 0.0001},
+            "quantization": "fp8",
+        })
+        recs.append({
+            "mode": "sample",
+            "prompt_idx": pidx,
+            "content": f"Sampled distinct variation {pidx} for {text_prefix} — different every time to prove no cache.",
+            "latency_s": 0.9,
+            "usage": {"prompt_tokens": 20, "completion_tokens": 30, "cost": 0.0001},
+            "quantization": "fp8",
+        })
+    for rep in range(2):
+        recs.append({
+            "mode": "repeat",
+            "prompt_idx": 0,
+            "content": f"{text_prefix} Item 0 with enough length to exceed eighty characters for cache checks easily.",
+            "latency_s": 0.7,
+            "usage": {"prompt_tokens": 20, "completion_tokens": 30, "cost": 0.0001},
+            "quantization": "fp8",
+        })
+    return recs
+
+
+def test_openrouter_budget_is_relative_to_start(tmp_path: Path, monkeypatch):
+    """Regression test: lifetime usage ($62.88) must NOT block a $2.00 per-run budget."""
+    usage_val = {"v": 62.88}
+
+    def fake_usage():
+        return usage_val["v"]
+
+    def fake_request(model, tag, prompt, mode, max_tokens, reasoning, top_n, extra=None):
+        usage_val["v"] += 0.05
+        return {
+            "provider": tag,
+            "model": model,
+            "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 2, "cost": 0.05},
+        }, 0.2
+
+    monkeypatch.setattr(openrouter, "usage_usd", fake_usage)
+    monkeypatch.setattr(openrouter, "_request", fake_request)
+
+    ep = {"tag": "acme/fp8", "quantization": "fp8", "supported_parameters": []}
+    out = openrouter.collect_endpoint(
+        "test/model", ep, ["p1", "p2", "p3"], tmp_path,
+        modes=("greedy",), max_tokens=16, budget_usd=2.0, start_usage_usd=62.88, log=lambda *_: None,
+    )
+    assert out is not None and out.exists()
+    assert len(openrouter.load(out)) == 3
+
+    # Now verify it DOES stop when delta >= budget_usd
+    usage_val["v"] = 65.00
+    out2 = openrouter.collect_endpoint(
+        "test/model", {"tag": "acme/fp4", "quantization": "fp4", "supported_parameters": []},
+        ["p1", "p2"], tmp_path,
+        modes=("greedy",), max_tokens=16, budget_usd=2.0, start_usage_usd=62.88, log=lambda *_: None,
+    )
+    assert out2 is None
+
+
+def test_probe_catalog_completeness():
+    cat = list_catalog()
+    assert len(cat) == len(PROBE_CATALOG) >= 12
+    ids = [p["id"] for p in cat]
+    assert len(ids) == len(set(ids))
+    tiers = {p["tier"] for p in cat}
+    assert tiers == {"A", "B", "C"}
+    for p in cat:
+        assert p["proves"] and p["does_not_prove"]
+
+
+def test_posthoc_probes_and_suite_report_and_html():
+    good_a = _make_fake_records("The quick brown fox jumps over the lazy dog.")
+    good_b = _make_fake_records("The quick brown fox jumps over the lazy dog.")
+    bad_c = _make_fake_records("Completely unrelated divergent model output talking about submarines.", mismatch=True)
+
+    assert probe_logprob_integrity(good_a).status == "PASS"
+    assert probe_logprob_integrity(bad_c).status == "FAIL"
+    assert probe_latency_reliability(good_a).status == "PASS"
+
+    rep = build_suite_report(
+        model="test/new-model",
+        raw_by_endpoint={"prov_a__fp8": good_a, "prov_b__fp8": good_b, "prov_bad__fp4": bad_c},
+        endpoints_meta={
+            "prov_a__fp8": {"quantization": "fp8", "context_length": 131072},
+            "prov_b__fp8": {"quantization": "fp8", "context_length": 131072},
+            "prov_bad__fp4": {"quantization": "fp4", "context_length": 65536},
+        },
+        active_outcomes_by_ep={
+            "prov_a__fp8": {"tool_calling": ProbeOutcome("tool_calling", "A", "PASS", "3/3 tool cases passed")},
+            "prov_bad__fp4": {"tool_calling": ProbeOutcome("tool_calling", "A", "FAIL", "0/3 tool cases passed", flags=["malformed_tool_args_json"])},
+        },
+        cost_usd=0.1234,
+    )
+    assert rep["schema"] == SUITE_SCHEMA
+    assert rep["summary"]["total_endpoints"] == 3
+    assert rep["summary"]["fail"] >= 1
+    assert any(i["endpoint"] == "prov_bad__fp4" for i in rep["incidents"])
+
+    idx = build_hub_index([rep])
+    assert idx["schema"] == HUB_INDEX_SCHEMA
+    assert idx["models_count"] == 1
+    assert idx["incidents_high"] >= 1
+
+    single_html = render_suite_html(rep)
+    hub_html = render_live_hub_html([rep])
+    assert "test/new-model" in single_html
+    assert "prov_bad/fp4" not in single_html or "prov_bad__fp4" in single_html
+    assert "window.__LLMVERIFY_REPORTS__" in hub_html
+    assert "Probe Catalog Reference" in hub_html
+
+
+def test_offline_analyze_saved_suite_and_cli_catalog(tmp_path: Path):
+    raw_dir = tmp_path / "demo__model"
+    raw_dir.mkdir()
+    for tag, recs in [("alpha__fp8", _make_fake_records("Consistent output text.")), ("beta__fp8", _make_fake_records("Consistent output text."))]:
+        with gzip.open(raw_dir / f"{tag}.jsonl.gz", "wt") as f:
+            for r in recs:
+                f.write(json.dumps(r) + "\n")
+    rep = analyze_saved_suite(raw_dir, model="demo/model")
+    assert rep["model"] == "demo/model"
+    assert rep["summary"]["total_endpoints"] == 2
+
+    proc = subprocess.run([sys.executable, "-m", "llmverify", "catalog", "--json"], capture_output=True, text=True, check=True)
+    payload = json.loads(proc.stdout)
+    assert payload["schema"] == "llmverify-probe-catalog-v1"
+    assert payload["count"] >= 12
+
+
+def test_templates_strips_hf_generation_tags_and_supports_tojson_kwargs():
+    from llmverify.templates import render_chat
+
+    tmpl = (
+        "{%- for m in messages -%}"
+        "{%- if m.role == 'assistant' -%}{%- generation -%}{{ m.content }}{%- endgeneration -%}"
+        "{%- else -%}{{ m.role }}:{{ m.content }}|{{ {'b': 1, 'a': 2} | tojson(sort_keys=true, separators=(',', ':')) }}{%- endif -%}"
+        "{%- endfor -%}"
+    )
+    rendered = render_chat(tmpl, [{"role": "user", "content": "hi"}], True)
+    assert rendered == 'user:hi|{"a":2,"b":1}'
+
+
+def test_http_llama_referee_modern_props_and_parse_special(monkeypatch):
+    from llmverify.engine import HttpLlamaReferee
+
+    calls = []
+    ref = HttpLlamaReferee("http://127.0.0.1:18089")
+    monkeypatch.setattr(ref, "_get", lambda path: {
+        "chat_template": "TMPL",
+        "bos_token": "",
+        "eos_token": "<|content_model_end_sampling|>",
+        "model_alias": "Inkling-2-Mini",
+    })
+
+    def fake_post(path, payload):
+        calls.append((path, payload))
+        if path == "/tokenize":
+            assert payload["parse_special"] is True
+            assert payload["add_special"] is False
+            return {"tokens": [200006]}
+        raise AssertionError(path)
+
+    monkeypatch.setattr(ref, "_post", fake_post)
+    meta = ref.meta
+    assert meta["add_bos"] is False
+    assert meta["bos"] == -1
+    assert meta["eos"] == [200006]
+    assert calls[0][0] == "/tokenize"
+
+
+def test_kv_isolation_and_sampling_controls_and_rollup_html(monkeypatch):
+    from llmverify import suite as suite_mod
+
+    # Mock cross-account KV bleed: Account A cold=0, Account B cross=2100 -> FAIL
+    monkeypatch.setattr(suite_mod, "_second_openrouter_key", lambda: "sk-or-fake-b")
+    seq = iter([
+        ({"usage": {"prompt_tokens": 2400, "prompt_tokens_details": {"cached_tokens": 0}}, "choices": [{"message": {"content": "OK"}}]}, 0.9),
+        ({"usage": {"prompt_tokens": 2400, "prompt_tokens_details": {"cached_tokens": 2100}}, "choices": [{"message": {"content": "OK"}}]}, 0.3),
+        ({"usage": {"prompt_tokens": 2400, "prompt_tokens_details": {"cached_tokens": 2100}}, "choices": [{"message": {"content": "OK"}}]}, 0.3),
+    ])
+    monkeypatch.setattr(suite_mod, "_pinned_chat", lambda *a, **kw: next(seq))
+    kv = suite_mod.probe_kv_cache_isolation("test/m", "acme/fp8", seed=42)
+    assert kv.status == "FAIL"
+    assert "cross_account_kv_cache_bleed" in kv.flags
+
+    # Mock ignored top_p=1e-4 + dropped frequency_penalty -> FAIL
+    s_seq = iter([
+        ({"choices": [{"message": {"content": "apple apple apple"}}]}, 0.2),
+        ({"choices": [{"message": {"content": "apple apple apple"}}]}, 0.2),
+        ({"choices": [{"message": {"content": "apple apple apple"}}]}, 0.2),
+        ({"choices": [{"message": {"content": "mountain"}}]}, 0.2),
+        ({"choices": [{"message": {"content": "lantern"}}]}, 0.2),
+        ({"choices": [{"message": {"content": "river"}}]}, 0.2),
+    ])
+    monkeypatch.setattr(suite_mod, "_pinned_chat", lambda *a, **kw: next(s_seq))
+    sc = suite_mod.probe_sampling_controls("test/m", "acme/fp8", ["frequency_penalty", "top_p"])
+    assert sc.status == "FAIL"
+    assert "frequency_penalty_dropped" in sc.flags
+    assert "top_p_tiny_ignored" in sc.flags
+
+    # Verify multi-model Hub HTML renders Providers Rollup + zoan_nav + JSON feed link
+    r1 = build_suite_report(model="org/m1", raw_by_endpoint={"p1__fp8": _make_fake_records("A")}, endpoints_meta={}, active_outcomes_by_ep={})
+    r2 = build_suite_report(model="org/m2", raw_by_endpoint={"p1__fp8": _make_fake_records("B")}, endpoints_meta={}, active_outcomes_by_ep={})
+    hub = render_live_hub_html([r1, r2], zoan_nav=True, json_feed_href="live/index.json")
+    assert "Providers Rollup" in hub
+    assert "zoan.space" in hub
+    assert "live/index.json" in hub

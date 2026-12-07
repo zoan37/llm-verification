@@ -36,6 +36,7 @@ class ChatFormat:
     template_kwargs: Dict = field(default_factory=dict)
     add_bos: bool = False
     bos: int = -1
+    gen_suffix: str = ""
 
     def context(self, engine, prompt: str, rec: dict, segment: str) -> List[int]:
         date = rec.get("date")
@@ -45,6 +46,8 @@ class ChatFormat:
         else:
             text = render_chat(self.template, [{"role": "user", "content": prompt}], True, date=date,
                                **self.template_kwargs)
+            if self.gen_suffix and not text.endswith(self.gen_suffix):
+                text += self.gen_suffix
         ids = engine.tokenize(text, special=True)
         return with_bos(self.bos if self.add_bos else None, ids)
 

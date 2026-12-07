@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import datetime as _dt
 import functools
+import json as _json
+import re as _re
 from typing import List, Optional
 
 import jinja2
@@ -25,14 +27,19 @@ def _raise(msg):
     raise jinja2.TemplateError(msg)
 
 
+_GEN_TAG = _re.compile(r"\{%-?\s*(?:end)?generation\s*-?%\}")
+
+
 @functools.lru_cache(maxsize=32)
 def _compiled(template: str):
     """Compiling a chat template takes tens of milliseconds (gpt-oss's is large): do it once per template."""
+    # Strip HuggingFace assistant-masking `{% generation %}` / `{% endgeneration %}` tags unsupported by stock Jinja2.
+    clean = _GEN_TAG.sub("", template)
     env = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
-    env.filters["tojson"] = lambda x, indent=None, ensure_ascii=False, **_: __import__("json").dumps(
-        x, indent=indent, ensure_ascii=ensure_ascii)
+    env.filters["tojson"] = lambda x, indent=None, ensure_ascii=False, sort_keys=False, separators=None, **_: _json.dumps(
+        x, indent=indent, ensure_ascii=ensure_ascii, sort_keys=sort_keys, separators=separators)
     env.globals["raise_exception"] = _raise
-    return env.from_string(template)
+    return env.from_string(clean)
 
 
 def with_bos(bos, ids: List[int]) -> List[int]:

@@ -104,6 +104,11 @@ def _request(model, tag, prompt, mode, max_tokens, reasoning, top_n, extra=None)
         payload.update(extra)
     t0 = time.time()
     r = call("/chat/completions", payload)
+    if "error" in r and r["error"]["status"] == 400 and "reasoning is mandatory" in (r["error"].get("body") or "").lower():
+        payload["reasoning"] = {"effort": "low"}
+        payload["max_tokens"] = max(int(max_tokens), 512)
+        t0 = time.time()
+        r = call("/chat/completions", payload)
     if "error" in r and r["error"]["status"] == 429:
         time.sleep(20)
         r = call("/chat/completions", payload)
@@ -112,7 +117,8 @@ def _request(model, tag, prompt, mode, max_tokens, reasoning, top_n, extra=None)
 
 def collect_endpoint(model: str, e: dict, prompts: List[str], out_dir: Path, modes=("greedy", "sample", "repeat"),
                      max_tokens: int = 160, reasoning: Optional[dict] = None, n_repeat: int = 4,
-                     budget_usd: float = 5.0, log=print, extra: Optional[dict] = None) -> Optional[Path]:
+                     budget_usd: float = 5.0, log=print, extra: Optional[dict] = None,
+                     start_usage_usd: Optional[float] = None) -> Optional[Path]:
     tag = endpoint_tag(e)
     out = out_dir / f"{tag.replace('/', '__')}.jsonl.gz"
     if out.exists():
@@ -120,6 +126,7 @@ def collect_endpoint(model: str, e: dict, prompts: List[str], out_dir: Path, mod
     has_lp = "top_logprobs" in (e.get("supported_parameters") or [])
     reasoning = reasoning if reasoning is not None else {"enabled": False}
     date = dt.date.today().isoformat()
+    start_usage = usage_usd() if start_usage_usd is None else float(start_usage_usd)
     recs, errors, top_n = [], 0, (20 if has_lp else 0)
     jobs = []
     for m in modes:
@@ -130,10 +137,12 @@ def collect_endpoint(model: str, e: dict, prompts: List[str], out_dir: Path, mod
     for mode, i, prompt in jobs:
         if errors >= 4 and not any(r.get("content") for r in recs):
             break  # unusable endpoint: stop paying for errors
-        if len(recs) % 16 == 0 and usage_usd() >= budget_usd:
-            # not written: a partial file would make every later run skip this endpoint (review, rounds 9/13)
-            log(f"{tag}: budget ${budget_usd} reached; not writing a partial file")
-            return None
+        if len(recs) % 8 == 0:
+            spent = usage_usd() - start_usage
+            if spent >= budget_usd:
+                # not written: a partial file would make every later run skip this endpoint (review, rounds 9/13)
+                log(f"{tag}: run budget ${budget_usd:.2f} reached (spent ${spent:.4f}); not writing a partial file")
+                return None
         req_mode = mode if mode == "sample" or mode.startswith("temp") else "greedy"  # repeat is greedy
         r, lat = _request(model, tag, prompt, req_mode, max_tokens, reasoning, top_n, extra)
         if top_n and "error" in r and "logprob" in (r["error"]["body"] or "").lower() and top_n > 5:
@@ -173,6 +182,8 @@ def collect(model: str, prompts: List[str], root: Path, workers: int = 6, only: 
         eps = [e for e in eps if endpoint_tag(e) in only]
     start = usage_usd()
     print(f"{model}: {len(eps)} endpoints; key usage ${start:.4f}")
+    kw = dict(kw)
+    kw.setdefault("start_usage_usd", start)
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(lambda e: collect_endpoint(model, e, prompts, out_dir, **kw), eps))
     print(f"{model}: spent ${usage_usd() - start:.4f}")

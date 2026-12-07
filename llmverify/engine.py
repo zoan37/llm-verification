@@ -173,11 +173,24 @@ class HttpLlamaReferee:
     def meta(self) -> dict:
         if self._meta is None:
             props = self._get("/props")
+            bos_id = int(props["bos_token_id"]) if props.get("bos_token_id") is not None else -1
+            if bos_id < 0 and props.get("bos_token"):
+                toks = self.tokenize(str(props["bos_token"]), special=True)
+                if len(toks) == 1:
+                    bos_id = toks[0]
+            eos_ids: List[int] = []
+            if props.get("eos_token_id") is not None:
+                eos_ids = [int(props["eos_token_id"])]
+            elif props.get("eos_token"):
+                toks = self.tokenize(str(props["eos_token"]), special=True)
+                if len(toks) == 1:
+                    eos_ids = toks
+            add_bos = bool(props["add_bos_token"]) if "add_bos_token" in props else (bos_id >= 0)
             self._meta = {
                 "chat_template": props.get("chat_template") or "",
-                "add_bos": bool(props.get("add_bos_token", True)),
-                "bos": int(props.get("bos_token_id", -1)),
-                "eos": [int(props["eos_token_id"])] if props.get("eos_token_id") is not None else [],
+                "add_bos": add_bos,
+                "bos": bos_id,
+                "eos": eos_ids,
                 "n_vocab": int(props.get("n_vocab") or 0),
                 "desc": str(props.get("model_alias") or "llama-server"),
             }
@@ -192,7 +205,11 @@ class HttpLlamaReferee:
         return int(self.meta.get("n_vocab") or 0)
 
     def tokenize(self, text: str, special: bool = False) -> List[int]:
-        r = self._post("/tokenize", {"content": text, "add_special": bool(special)})
+        r = self._post("/tokenize", {
+            "content": text,
+            "add_special": False,
+            "parse_special": bool(special),
+        })
         return [int(t) for t in r.get("tokens") or []]
 
     def detokenize(self, tokens: Sequence[int]) -> str:
@@ -225,7 +242,13 @@ class HttpLlamaReferee:
             raw_top = entry.get("top_logprobs") or []
             top = sorted(((int(x["id"]), float(x["logprob"])) for x in raw_top), key=lambda x: (-x[1], x[0]))[:k]
             tmap = dict(top)
-            lp = float(tmap[tok]) if tok in tmap else float(entry.get("logprob", -20.0))
+            if tok in tmap:
+                lp = float(tmap[tok])
+            elif entry.get("id") == tok and entry.get("logprob") is not None:
+                lp = float(entry["logprob"])
+            else:
+                # Token fell outside top-k; bound conservatively below the k-th logprob.
+                lp = float(top[-1][1] - 1.0) if top else -20.0
             steps.append(RefStep(top=top, lp=lp))
             prefix.append(tok)
         return steps

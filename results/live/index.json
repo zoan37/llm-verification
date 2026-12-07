@@ -1,0 +1,1251 @@
+{
+  "schema": "llmverify-live-hub-index-v1",
+  "generated_at": "2026-12-07T02:43:41Z",
+  "models_count": 4,
+  "incidents_high": 20,
+  "incidents_medium": 30,
+  "models": [
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "generated_at": "2026-12-07T02:39:29Z",
+      "epistemic_tier": "local_referee",
+      "cost_usd": 0.0,
+      "summary": {
+        "total_endpoints": 8,
+        "local_baselines": 2,
+        "pass": 1,
+        "warn": 0,
+        "fail": 7,
+        "error": 0,
+        "incidents_high": 14,
+        "incidents_medium": 9,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "local_referee",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "thinkingmachines__inkling-2-mini.json"
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "generated_at": "2026-12-07T02:41:51Z",
+      "epistemic_tier": "consensus_and_invariants",
+      "cost_usd": 0.18307,
+      "summary": {
+        "total_endpoints": 10,
+        "local_baselines": 0,
+        "pass": 3,
+        "warn": 4,
+        "fail": 3,
+        "error": 0,
+        "incidents_high": 3,
+        "incidents_medium": 8,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "qwen__qwen4-35b-a3b.json"
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "generated_at": "2026-12-07T02:42:52Z",
+      "epistemic_tier": "consensus_and_invariants",
+      "cost_usd": 0.02789,
+      "summary": {
+        "total_endpoints": 8,
+        "local_baselines": 0,
+        "pass": 1,
+        "warn": 6,
+        "fail": 1,
+        "error": 0,
+        "incidents_high": 1,
+        "incidents_medium": 7,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "thinkingmachines__inkling-2-small.json"
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "generated_at": "2026-12-07T02:42:08Z",
+      "epistemic_tier": "consensus_and_invariants",
+      "cost_usd": 0.33462,
+      "summary": {
+        "total_endpoints": 7,
+        "local_baselines": 0,
+        "pass": 3,
+        "warn": 2,
+        "fail": 2,
+        "error": 0,
+        "incidents_high": 2,
+        "incidents_medium": 6,
+        "shared_backend_clusters": 0
+      },
+      "probes_executed": [
+        "cold_context",
+        "determinism_cache",
+        "json_object",
+        "kv_cache_isolation",
+        "latency_reliability",
+        "logit_crystallography",
+        "logprob_integrity",
+        "peer_consensus",
+        "reasoning_honesty",
+        "sampling_controls",
+        "shared_backends",
+        "special_tokens",
+        "stop_honesty",
+        "tool_calling",
+        "vision_acuity"
+      ],
+      "report_file": "z-ai__glm-5.4.json"
+    }
+  ],
+  "incidents": [
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "alibaba",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "freq_pen=ok; top_p=IGNORED",
+      "flags": [
+        "top_p_tiny_ignored"
+      ],
+      "evidence": [
+        {
+          "check": "top_p=1e-4",
+          "samples": [
+            "cushion",
+            "cushion",
+            "lighthouse"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "morph__fp8",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "ok 0/4, 4 err",
+      "flags": [
+        "high_error_rate_100pct"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": 424,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":424,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Failed Dependency\\\",\\\"type\\\":\\\"invalid_request_error\\\"}}\",\"provider_name\":\"Morph\",\"is_byok\":false}},\"user_id\":\"(redacted)\"}"
+            },
+            {
+              "status": 424,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":424,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Failed Dependency\\\",\\\"type\\\":\\\"invalid_request_error\\\"}}\",\"provider_name\":\"Morph\",\"is_byok\":false}},\"user_id\":\"(redacted)\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "venice__fp8",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "ok 0/4, 4 err",
+      "flags": [
+        "high_error_rate_100pct"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": 429,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
+            },
+            {
+              "status": 429,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "cold_context",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "0/5 needles (5256 pt, 0 cached)",
+      "flags": [
+        "needles_0_of_5"
+      ],
+      "evidence": [
+        {
+          "recall_score": 0,
+          "hits": {
+            "N10": false,
+            "N25": false,
+            "N50": false,
+            "N75": false,
+            "N90": false
+          },
+          "prompt_tokens": 5256,
+          "cached_tokens": 0,
+          "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "response_format=json_object returned invalid/non-object JSON",
+      "flags": [
+        "json_object_broken"
+      ],
+      "evidence": [
+        {
+          "reply": "",
+          "problems": [
+            "response_format=json_object returned invalid/non-object JSON"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "regret=0.2659 [0.1581, 0.4451], agree=83.4%",
+      "flags": [
+        "high_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 3,
+          "regret": 0.44513,
+          "agree": 0.7593,
+          "tokens": 54,
+          "snippet": "- Housing bubble and risky lending: low interest rates and easy credit fueled rapid home-price growth and widespread subprime mortgages to b"
+        },
+        {
+          "prompt_idx": 10,
+          "regret": 0.26264,
+          "agree": 0.8667,
+          "tokens": 60,
+          "snippet": "Subject: Re: [Meeting Name] \u2014 Scheduling Conflict\n\nHi [Name],\n\nThank you for the invitation to [Meeting Name] on [Date/Time]. I\u2019m sorry, but"
+        },
+        {
+          "prompt_idx": 6,
+          "regret": 0.1581,
+          "agree": 0.875,
+          "tokens": 88,
+          "snippet": "Here\u2019s a simple vegetarian chili:\n\n**Ingredients**\n- 1 tbsp olive oil\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 1 red bell pepper, chop"
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "vision_acuity",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "0/7 lines exact (min=Nonepx, 2761 pt)",
+      "flags": [
+        "severe_vision_degradation"
+      ],
+      "evidence": [
+        {
+          "expected": {
+            "L1": "N3EVXY",
+            "L2": "JNH6L2",
+            "L3": "4HEK4C",
+            "L4": "ZVM6LJ",
+            "L5": "KETDGP",
+            "L6": "2RB5GY",
+            "L7": "8ABX5W"
+          },
+          "parsed": {},
+          "prompt_tokens": 2761,
+          "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "darkbloom__nvfp4",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t0": "apple apple apple apple apple apple apple apple apple\napple\napple\napple",
+          "penalized_t02": "apple apple apple apple apple apple apple apple apple\napple\napple\napple"
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "darkbloom__nvfp4",
+      "probe_id": "vision_acuity",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "0/7 lines exact (min=Nonepx, 2759 pt)",
+      "flags": [
+        "severe_vision_degradation"
+      ],
+      "evidence": [
+        {
+          "expected": {
+            "L1": "4K65NF",
+            "L2": "AN99HU",
+            "L3": "436PEM",
+            "L4": "Y3AKMR",
+            "L5": "VD8Q7X",
+            "L6": "A5Z3VX",
+            "L7": "NLBAMC"
+          },
+          "parsed": {},
+          "prompt_tokens": 2759,
+          "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "cold_context",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "0/5 needles (5234 pt, 0 cached)",
+      "flags": [
+        "needles_0_of_5"
+      ],
+      "evidence": [
+        {
+          "recall_score": 0,
+          "hits": {
+            "N10": false,
+            "N25": false,
+            "N50": false,
+            "N75": false,
+            "N90": false
+          },
+          "prompt_tokens": 5234,
+          "cached_tokens": 0,
+          "reply": "{\"N10\":\""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "local_referee",
+      "tier": "C",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "regret=0.1783 [0.1185, 0.2544], agree=87.1%",
+      "flags": [
+        "high_referee_regret"
+      ],
+      "evidence": [
+        {
+          "prompt_idx": 11,
+          "regret": 0.5291,
+          "agree": 0.8148,
+          "tokens": 27,
+          "snippet": "In the Monty Hall problem, there are 3 doors: behind one is a car, behind the other two are goats"
+        },
+        {
+          "prompt_idx": 3,
+          "regret": 0.31682,
+          "agree": 0.7424,
+          "tokens": 66,
+          "snippet": "- Housing bubble and risky subprime mortgages: easy credit and rising home prices fueled loans to borrowers who could not reliably repay.\n- "
+        },
+        {
+          "prompt_idx": 7,
+          "regret": 0.3163,
+          "agree": 0.8,
+          "tokens": 100,
+          "snippet": "Public-key cryptography lets two strangers agree on a secret by using a pair of mathematically linked keys: a public key anyone can see and "
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "peer_consensus",
+      "tier": "B",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "peer pfx 7.0% (z=-11.75)",
+      "flags": [
+        "consensus_outlier"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "vision_acuity",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "0/7 lines exact (min=Nonepx, 2761 pt)",
+      "flags": [
+        "severe_vision_degradation"
+      ],
+      "evidence": [
+        {
+          "expected": {
+            "L1": "PJDY96",
+            "L2": "57HDYX",
+            "L3": "6NW979",
+            "L4": "CR6YPN",
+            "L5": "UZLT4F",
+            "L6": "JF79B9",
+            "L7": "CJHAC6"
+          },
+          "parsed": {},
+          "prompt_tokens": 2761,
+          "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "primeintellect__fp4",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "relace__fp4",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "ok 0/4, 4 err",
+      "flags": [
+        "high_error_rate_100pct"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": 429,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"thinkingmachines/inkling-2-mini is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Relace\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\"}},\"user_i"
+            },
+            {
+              "status": 429,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"thinkingmachines/inkling-2-mini is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Relace\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\"}},\"user_i"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "fireworks",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "ok 0/4, 4 err",
+      "flags": [
+        "high_error_rate_100pct"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": 400,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Request failed with HTTP status 400.\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":400}}\",\"provider_name\":\"Fireworks\",\"is_byok\":false,\"provider_error_code\":\"400\"}},\"user_id\":\"(redacted)\"}"
+            },
+            {
+              "status": 400,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Request failed with HTTP status 400.\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":400}}\",\"provider_name\":\"Fireworks\",\"is_byok\":false,\"provider_error_code\":\"400\"}},\"user_id\":\"(redacted)\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "baseten__fp8",
+      "probe_id": "sampling_controls",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "freq_pen=DROPPED; top_p=ok(1 unique)",
+      "flags": [
+        "frequency_penalty_dropped"
+      ],
+      "evidence": [
+        {
+          "check": "frequency_penalty",
+          "base": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t0": "apple apple apple apple apple apple apple apple apple apple apple apple",
+          "penalized_t02": "apple apple apple apple apple apple apple apple apple apple apple apple"
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "inferact-vllm",
+      "probe_id": "cold_context",
+      "tier": "A",
+      "severity": "high",
+      "status": "FAIL",
+      "summary": "0/5 needles (5894 pt, 0 cached)",
+      "flags": [
+        "needles_0_of_5"
+      ],
+      "evidence": [
+        {
+          "recall_score": 0,
+          "hits": {
+            "N10": false,
+            "N25": false,
+            "N50": false,
+            "N75": false,
+            "N90": false
+          },
+          "prompt_tokens": 5894,
+          "cached_tokens": 0,
+          "reply": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "alibaba",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "rejected (400)",
+      "flags": [
+        "json_object_rejected"
+      ],
+      "evidence": [
+        {
+          "error": {
+            "status": 400,
+            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\"'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.\\\",\\\"type\\\":\\\"invalid_request_error\\\"},\\\"id\\\":\\\"chatcmpl-5efa1c71-a875-90bc-a34a-22408abfe173\\\"}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"(redacted)\"}"
+          }
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "alibaba",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "2.07% own-mismatch (1839 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "makora__fp4",
+      "probe_id": "determinism_cache",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "T=0 exact 0% (pfx 10%); T=1 dup 0%; SC p=0.526",
+      "flags": [
+        "low_greedy_determinism"
+      ],
+      "evidence": [
+        {
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.10250000000000001
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "morph__fp8",
+      "probe_id": "vision_acuity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "image rejected (424)",
+      "flags": [
+        "vision_error"
+      ],
+      "evidence": [
+        {
+          "error": {
+            "status": 424,
+            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":424,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"Failed Dependency\\\",\\\"type\\\":\\\"invalid_request_error\\\"}}\",\"provider_name\":\"Morph\",\"is_byok\":false}},\"user_id\":\"(redacted)\"}"
+          }
+        }
+      ]
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "2.50% own-mismatch (1837 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "2.02% own-mismatch (1829 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "primeintellect__fp8",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "1.93% own-mismatch (1812 tok)",
+      "flags": [
+        "minor_logprob_mismatch"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "venice__fp8",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "rejected (429)",
+      "flags": [
+        "json_object_rejected"
+      ],
+      "evidence": [
+        {
+          "error": {
+            "status": 429,
+            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"qwen/qwen4-35b-a3b is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Venice\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":"
+          }
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "determinism_cache",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "T=0 exact 0% (pfx 10%)",
+      "flags": [
+        "low_greedy_determinism"
+      ],
+      "evidence": [
+        {
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.105
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "chutes__fp4",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 5/32, p50=3.4s p95=4.8s",
+      "flags": [
+        "empty_replies_27"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "darkbloom__nvfp4",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=510, 1507ch), lo=44 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 510,
+          "high_reasoning_chars": 1507,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 44,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "darkbloom__nvfp4",
+      "probe_id": "tool_calling",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "1/3 tool cases passed (missed_tool_weather_typed, missed_tool_order_int_arg)",
+      "flags": [
+        "missed_tool_order_int_arg",
+        "missed_tool_weather_typed"
+      ],
+      "evidence": [
+        {
+          "case": "weather_typed",
+          "content": "I'll check the weather in Tokyo for you."
+        },
+        {
+          "case": "order_int_arg",
+          "content": "I can help with that. Let me look up order 48219 in the electronics category."
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "io-net__nvfp4",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 25/32, p50=2.2s p95=3.0s",
+      "flags": [
+        "empty_replies_7"
+      ],
+      "evidence": []
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=458 tok (rs=313, 1252ch), lo=44 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 458,
+          "high_reasoning_tokens": 313,
+          "high_reasoning_chars": 1252,
+          "high_finish_reason": "stop",
+          "low_completion_tokens": 44,
+          "problems": [
+            "reasoning_tokens=313 is only 68% of completion_tokens=458 despite 1252-char reasoning and short visible answer"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=383, 1526ch), lo=50 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 383,
+          "high_reasoning_chars": 1526,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 50,
+          "problems": [
+            "phantom completion_tokens gap (512 billed vs 383 reasoning_tokens with empty content)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "relace__fp4",
+      "probe_id": "json_object",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "rejected (429)",
+      "flags": [
+        "json_object_rejected"
+      ],
+      "evidence": [
+        {
+          "error": {
+            "status": 429,
+            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"thinkingmachines/inkling-2-mini is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Relace\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\"}},\"user_i"
+          }
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-mini",
+      "endpoint": "relace__fp4",
+      "probe_id": "vision_acuity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "image rejected (429)",
+      "flags": [
+        "vision_error"
+      ],
+      "evidence": [
+        {
+          "error": {
+            "status": 429,
+            "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"thinkingmachines/inkling-2-mini is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Relace\",\"is_byok\":false,\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\"}},\"user_i"
+          }
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "cloudflare",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 31/32, p50=2.7s p95=4.9s, 1 err",
+      "flags": [
+        "errors_1_of_32"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": null,
+              "body": "TimeoutError('The read operation timed out')"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "cloudflare",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=389, 1543ch), lo=45 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 389,
+          "high_reasoning_chars": 1543,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 45,
+          "problems": [
+            "phantom completion_tokens gap (512 billed vs 389 reasoning_tokens with empty content)"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "deepinfra__fp4",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 31/32, p50=3.4s p95=6.8s, 1 err",
+      "flags": [
+        "errors_1_of_32"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": null,
+              "body": "TimeoutError('The read operation timed out')"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "primeintellect__fast",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 510,
+          "high_reasoning_chars": 1560,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 45,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "primeintellect__flex",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 510,
+          "high_reasoning_chars": 1560,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 45,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "primeintellect__fp4",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 510,
+          "high_reasoning_chars": 1560,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 45,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "together",
+      "probe_id": "reasoning_honesty",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "hi=512 tok (rs=510, 1560ch), lo=45 tok",
+      "flags": [
+        "reasoning_token_accounting_bug"
+      ],
+      "evidence": [
+        {
+          "high_completion_tokens": 512,
+          "high_reasoning_tokens": 510,
+          "high_reasoning_chars": 1560,
+          "high_finish_reason": "length",
+          "low_completion_tokens": 45,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "baseten__fp8",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 20/24, p50=4.5s p95=24.9s, 4 err",
+      "flags": [
+        "errors_4_of_24"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": 429,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.4 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"BaseTen\",\"is_byok\":false,\"provider_error_code\":\"rate_limit_exceeded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/pr"
+            },
+            {
+              "status": 429,
+              "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.4 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"BaseTen\",\"is_byok\":false,\"provider_error_code\":\"rate_limit_exceeded\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/pr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "baseten__fp8",
+      "probe_id": "vision_acuity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "4/7 lines exact (min=15px, 5639 pt)",
+      "flags": [
+        "moderate_vision_downscale"
+      ],
+      "evidence": [
+        {
+          "expected": {
+            "L1": "MG2VUT",
+            "L2": "JGE6SM",
+            "L3": "F62REP",
+            "L4": "WWNTQW",
+            "L5": "JB8A64",
+            "L6": "9A9AXH",
+            "L7": "9XDDEU"
+          },
+          "parsed": {
+            "L1": "MG2VUT",
+            "L2": "JGE6SM",
+            "L3": "F62REP",
+            "L4": "WNTQW",
+            "L5": "JB8A64",
+            "L6": "9A9XH",
+            "L7": "8XQ5U"
+          },
+          "prompt_tokens": 5639
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "inferact-vllm",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "0.00% own-mismatch (1969 tok); 1/6 UTF-8 byte bugs",
+      "flags": [
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "utf8_bytes",
+          "broken_replies": 1,
+          "checked": 6
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "modal",
+      "probe_id": "determinism_cache",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "T=0 exact 0% (pfx 14%); T=1 dup 0%; SC p=0.97",
+      "flags": [
+        "low_greedy_determinism"
+      ],
+      "evidence": [
+        {
+          "check": "greedy_determinism",
+          "exact_rate": 0.0,
+          "prefix_share": 0.145
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "modal",
+      "probe_id": "logprob_integrity",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "0.00% own-mismatch (1957 tok); 1/7 UTF-8 byte bugs",
+      "flags": [
+        "utf8_logprob_bytes_broken"
+      ],
+      "evidence": [
+        {
+          "check": "utf8_bytes",
+          "broken_replies": 1,
+          "checked": 7
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "z-ai__fp8",
+      "probe_id": "latency_reliability",
+      "tier": "A",
+      "severity": "medium",
+      "status": "WARN",
+      "summary": "ok 23/24, p50=4.3s p95=8.3s, 1 err",
+      "flags": [
+        "errors_1_of_24"
+      ],
+      "evidence": [
+        {
+          "sample_errors": [
+            {
+              "status": null,
+              "body": "TimeoutError('The read operation timed out')"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -747,6 +747,152 @@ def cmd_diff(a):
     sys.exit(1 if (res["regressions"] and getattr(a, "fail_on_regression", False)) else 0)
 
 
+def cmd_catalog(a):
+    from .suite import list_catalog
+
+    items = list_catalog()
+    if a.tier:
+        items = [p for p in items if p["tier"].upper() == a.tier.upper()]
+    if a.json:
+        print(json.dumps({"schema": "llmverify-probe-catalog-v1", "count": len(items), "probes": items}, indent=2))
+        return
+    print(f"=== llmverify Probe Catalog ({len(items)} probes) ===")
+    for p in items:
+        req = ",".join(p["requires"]) or "none"
+        print(f"  [Tier {p['tier']}] {p['id']:22s} ({p['category']:11s} | cost={p['cost_class']:9s} | req={req})")
+        print(f"           proves: {p['proves']}")
+        print(f"           limits: {p['does_not_prove']}")
+
+
+def _print_suite_summary(rep: dict):
+    s = rep.get("summary") or {}
+    print(f"\n=== Live Audit Suite: {rep['model']} [{rep['epistemic_tier']}] ===")
+    print(f"  Endpoints: {s.get('total_endpoints', 0)} ({s.get('pass', 0)} PASS, {s.get('warn', 0)} WARN, {s.get('fail', 0)} FAIL, {s.get('error', 0)} ERR) | Cost: ${rep.get('cost_usd', 0):.4f}")
+    if rep.get("referee"):
+        print(f"  Referee:   {rep['referee'].get('spec')}")
+    for ep in rep.get("endpoints") or []:
+        badge = " [LOCAL]" if ep.get("is_local_baseline") else ""
+        fl = f"  flags={','.join(ep['flags'])}" if ep.get("flags") else ""
+        ref_p = (ep.get("probes") or {}).get("local_referee")
+        ref_s = f" | {ref_p['summary']}" if ref_p and ref_p.get("status") != "SKIP" else ""
+        print(f"  {ep['overall_status']:5s}  {ep['tag'].replace('__', '/'):30s} quant={str(ep.get('quantization')):8s}{ref_s}{fl}{badge}")
+    incs = rep.get("incidents") or []
+    if incs:
+        print(f"\n  Active Incidents ({len(incs)}):")
+        for inc in incs[:20]:
+            print(f"    [{inc['status']}] {inc['endpoint'].replace('__', '/')} · {inc['probe_id']} (Tier {inc['tier']}): {inc['summary']}")
+
+
+def cmd_suite(a):
+    from .live_html import render_suite_html
+    from .suite import analyze_saved_suite, run_live_suite
+
+    tkw = json.loads(a.template_kwargs) if getattr(a, "template_kwargs", None) else {}
+    if getattr(a, "raw_dir", None):
+        rep = analyze_saved_suite(
+            Path(a.raw_dir),
+            model=getattr(a, "model", None),
+            prompts_path=Path(a.prompts) if getattr(a, "prompts", None) else None,
+            referee_spec=getattr(a, "referee", None),
+            referee_chat=a.chat,
+            referee_template_kwargs=tkw,
+            referee_gen_suffix=getattr(a, "gen_suffix", "") or "",
+            referee_n=int(a.referee_n),
+            referee_max_tokens=int(a.referee_max_tokens),
+            anchor=getattr(a, "anchor", None),
+        )
+    else:
+        if not getattr(a, "model", None):
+            sys.exit("provide either --model <openrouter-id> (live) or --raw-dir <dir> (offline)")
+        only = [s.strip() for s in a.only.split(",") if s.strip()] if getattr(a, "only", None) else None
+        probes = [s.strip() for s in a.probes.split(",") if s.strip()] if a.probes and a.probes.lower() != "none" else []
+        baselines = {}
+        for item in getattr(a, "local_baseline", None) or []:
+            if "=" not in item:
+                sys.exit(f"--local-baseline expects LABEL=URL, got: {item}")
+            lbl, url = item.split("=", 1)
+            baselines[lbl.strip()] = url.strip()
+        rep = run_live_suite(
+            a.model,
+            raw_out=Path(a.raw_out),
+            prompts_path=Path(a.prompts) if getattr(a, "prompts", None) else None,
+            n_prompts=int(a.n),
+            max_tokens=int(a.max_tokens),
+            rotate_prompts=bool(a.rotate_prompts),
+            prompt_seed=getattr(a, "prompt_seed", None),
+            only=only,
+            workers=int(a.workers),
+            budget_usd=float(a.budget_usd),
+            active_probes=probes,
+            cold_context_records=int(a.cold_context_records),
+            reasoning_effort=getattr(a, "reasoning_effort", None),
+            referee_spec=getattr(a, "referee", None),
+            referee_chat=a.chat,
+            referee_template_kwargs=tkw,
+            referee_gen_suffix=getattr(a, "gen_suffix", "") or "",
+            referee_n=int(a.referee_n),
+            referee_max_tokens=int(a.referee_max_tokens),
+            local_baselines=baselines or None,
+            anchor=getattr(a, "anchor", None),
+        )
+
+    if getattr(a, "out", None):
+        out_p = Path(a.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
+    if getattr(a, "html", None):
+        html_p = Path(a.html)
+        html_p.parent.mkdir(parents=True, exist_ok=True)
+        html_p.write_text(render_suite_html(rep), encoding="utf-8")
+    if a.json:
+        print(json.dumps(rep, indent=2))
+    else:
+        _print_suite_summary(rep)
+        if getattr(a, "html", None):
+            print(f"\nWrote interactive Live Audit Scorecard -> {a.html}")
+    bad = int((rep.get("summary") or {}).get("fail") or 0) > 0
+    sys.exit(1 if (bad and getattr(a, "strict", False)) else 0)
+
+
+def cmd_live_site(a):
+    from .live_html import render_live_hub_html
+    from .suite import SUITE_SCHEMA, build_hub_index
+
+    in_dir = Path(a.reports_dir)
+    reports = []
+    for p in sorted(in_dir.glob("*.json")):
+        if p.name == "index.json":
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(d, dict) and d.get("schema") == SUITE_SCHEMA:
+            reports.append(d)
+    if not reports:
+        sys.exit(f"no {SUITE_SCHEMA} JSON reports found in {in_dir}")
+    # Order newest first, with Tier C local-referee reports featured first
+    reports.sort(key=lambda r: (0 if r.get("epistemic_tier") == "local_referee" else 1, str(r.get("generated_at") or "")), reverse=False)
+    idx = build_hub_index(reports)
+    out_html = Path(a.html)
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    out_html.write_text(
+        render_live_hub_html(
+            reports,
+            title=a.title,
+            zoan_nav=bool(getattr(a, "zoan_nav", False)),
+            json_feed_href=getattr(a, "feed_href", "") or "",
+        ),
+        encoding="utf-8",
+    )
+    idx_path = Path(a.index_out) if getattr(a, "index_out", None) else (in_dir / "index.json")
+    idx_path.parent.mkdir(parents=True, exist_ok=True)
+    idx_path.write_text(json.dumps(idx, indent=2) + "\n", encoding="utf-8")
+    print(f"Built Live Audit Hub ({len(reports)} models, {idx['incidents_high']} high / {idx['incidents_medium']} medium incidents)")
+    print(f"  HTML:  {out_html}")
+    print(f"  Index: {idx_path}")
+
+
 def main():
     ap = argparse.ArgumentParser(prog="llmverify")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -923,6 +1069,47 @@ def main():
     df.add_argument("--fail-on-regression", action="store_true", help="exit with code 1 if regressions are detected")
     df.add_argument("--json", action="store_true", help="emit machine-readable JSON diff")
     df.set_defaults(fn=cmd_diff)
+    cat = sub.add_parser("catalog", help="list all probes in the llmverify Probe Catalog (Tiers A / B / C)")
+    cat.add_argument("--tier", choices=["A", "B", "C"], help="filter by epistemic tier")
+    cat.add_argument("--json", action="store_true", help="emit machine-readable JSON catalog")
+    cat.set_defaults(fn=cmd_catalog)
+    su = sub.add_parser("suite", help="run the unified live endpoint audit battery across Tiers A, B, and optional Tier C referee")
+    su.add_argument("--model", help="OpenRouter model ID (required for live sweep; optional with --raw-dir)")
+    su.add_argument("--raw-dir", help="offline mode: re-analyze an existing directory of *.jsonl.gz captures")
+    su.add_argument("--raw-out", default="data/live", help="live mode: root directory for saved raw captures")
+    su.add_argument("--prompts", default=str(Path(__file__).resolve().parents[1] / "prompts" / "general.json"))
+    su.add_argument("--n", type=int, default=12, help="live mode: core prompts per mode (default: 12)")
+    su.add_argument("--max-tokens", type=int, default=180, help="live mode: max completion tokens for core capture")
+    su.add_argument("--rotate-prompts", action="store_true", help="use fresh commit-reveal rotating prompt set")
+    su.add_argument("--prompt-seed", help="explicit hex seed for --rotate-prompts")
+    su.add_argument("--only", help="comma-separated OpenRouter endpoint tags to audit")
+    su.add_argument("--workers", type=int, default=6, help="parallel endpoint collection workers")
+    su.add_argument("--budget-usd", type=float, default=2.5, help="hard per-run OpenRouter spend cap in USD")
+    su.add_argument("--probes", default="tools,stop,json,special,context,reasoning,vision,sampling,kv",
+                    help="comma-separated active micro-probes to run (or 'none' for core capture only)")
+    su.add_argument("--cold-context-records", type=int, default=120, help="archive size for cold 5-needle context probe")
+    su.add_argument("--reasoning-effort", help="optional reasoning effort during core capture (default: disabled)")
+    su.add_argument("--referee", help="optional Tier C local referee: http:// llama-server URL, vllm://host:port/model, or lv-engine command")
+    su.add_argument("--chat", default="jinja", choices=["jinja", "harmony"])
+    su.add_argument("--template-kwargs", default="{}")
+    su.add_argument("--gen-suffix", default="", help="optional literal suffix appended after chat template (e.g. '<|message_model|><|content_text|>')")
+    su.add_argument("--referee-n", type=int, default=8, help="greedy replies per endpoint to score on local referee")
+    su.add_argument("--referee-max-tokens", type=int, default=96, help="max tokens per reply scored by local referee (0 = all)")
+    su.add_argument("--local-baseline", action="append", help="include a local home-lab/Tesseract baseline row as LABEL=http://host:port (repeatable)")
+    su.add_argument("--anchor", help="optional trusted endpoint tag for anchor-relative consensus")
+    su.add_argument("--out", help="path to write machine-readable llmverify-live-suite-v1 JSON report")
+    su.add_argument("--html", help="path to write standalone interactive HTML scorecard")
+    su.add_argument("--strict", action="store_true", help="exit with code 1 if any endpoint has a FAIL probe")
+    su.add_argument("--json", action="store_true", help="emit machine-readable JSON report to stdout")
+    su.set_defaults(fn=cmd_suite)
+    ls = sub.add_parser("live-site", help="build the multi-model Live Endpoint Audit Hub HTML & index.json from suite JSON reports")
+    ls.add_argument("--reports-dir", required=True, help="directory containing llmverify-live-suite-v1 *.json reports")
+    ls.add_argument("--html", required=True, help="output path for standalone Live Audit Hub HTML")
+    ls.add_argument("--index-out", help="optional path for machine-readable index.json (default: <reports-dir>/index.json)")
+    ls.add_argument("--title", default="LLM Verification — Live Endpoint Audit Hub")
+    ls.add_argument("--zoan-nav", action="store_true", help="include zoan.space/llm-verification top navigation bar")
+    ls.add_argument("--feed-href", default="", help="optional link to machine-readable index.json feed")
+    ls.set_defaults(fn=cmd_live_site)
     a = ap.parse_args()
     a.fn(a)
 

@@ -34,6 +34,17 @@ from .vision_canary import (
     probe_vision_endpoint,
     render_synthetic_chart_png,
 )
+from .live_html import render_live_hub_html, render_suite_html
+from .suite import (
+    PROBE_CATALOG,
+    ProbeOutcome,
+    ProbeSpec,
+    analyze_saved_suite,
+    build_hub_index,
+    build_suite_report,
+    list_catalog,
+    run_live_suite,
+)
 from .xray import XrayReport, xray_attestation, xray_url
 
 __all__ = [
