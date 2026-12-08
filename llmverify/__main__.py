@@ -925,7 +925,8 @@ def cmd_detective(a):
     from .detective import format_detective_brief_markdown, generate_detective_brief
 
     rep = json.loads(Path(a.report).read_text(encoding="utf-8"))
-    brief = generate_detective_brief(rep)
+    raw_dir = Path(a.raw_dir) if getattr(a, "raw_dir", None) else None
+    brief = generate_detective_brief(rep, raw_dir=raw_dir)
     if a.out:
         out_p = Path(a.out)
         out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -1181,6 +1182,7 @@ def main():
     ls.set_defaults(fn=cmd_live_site)
     dt_p = sub.add_parser("detective", help="generate a zero-cost Layer 2 Detective Triage Brief from a Layer 1 suite JSON report")
     dt_p.add_argument("report", help="path to llmverify-live-suite-v1 JSON report")
+    dt_p.add_argument("--raw-dir", help="optional directory of <endpoint>.jsonl.gz raw captures for per-request bimodal-fleet ULP detection")
     dt_p.add_argument("--json", action="store_true", help="emit machine-readable JSON brief")
     dt_p.add_argument("--out", help="optional path to write JSON brief")
     dt_p.set_defaults(fn=cmd_detective)

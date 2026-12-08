@@ -13,6 +13,7 @@ import re
 import subprocess
 import threading
 import time
+import warnings
 from typing import List, Optional, Protocol, Sequence
 
 from .metrics import RefStep
@@ -156,6 +157,7 @@ class HttpLlamaReferee:
         self.retries = max(1, int(retries))
         self._meta: Optional[dict] = None
         self._conn = None
+        self._swa_warned: bool = False
 
     def _http_req(self, method: str, path: str, payload: Optional[dict] = None) -> dict:
         import http.client
@@ -244,15 +246,32 @@ class HttpLlamaReferee:
         r = self._post("/detokenize", {"tokens": [int(t) for t in tokens]})
         return str(r.get("content") or "")
 
+    def _is_swa_model(self) -> bool:
+        """Detect Sliding-Window Attention models (e.g. Gemma-4) where stock llama-server `/completion`
+        with `cache_prompt=True` suffers severe KV self-drift (~0.75 nats)."""
+        desc = str(self.meta.get("desc") or "").lower()
+        tpl = str(self.meta.get("chat_template") or "")
+        return ("gemma-4" in desc) or ("gemma4" in desc) or ("<|turn>" in tpl)
+
     def score(self, context: Sequence[int], tokens: Sequence[int], k: int = 20,
               temperature: float = 1.0, stats: bool = False) -> List[RefStep]:
         ctx = [int(t) for t in context]
         toks = [int(t) for t in tokens]
         if not toks:
             return []
+        use_cache_prompt = not self._is_swa_model()
+        if not use_cache_prompt and not self._swa_warned:
+            self._swa_warned = True
+            warnings.warn(
+                "HttpLlamaReferee detected a Sliding-Window Attention model (e.g. Gemma-4): "
+                "disabling cache_prompt=True on llama-server /completion to avoid ~0.75-nat KV cache "
+                "self-drift. For exact zero-drift scoring on SWA models, use native single-pass `lv-engine`.",
+                UserWarning,
+                stacklevel=2,
+            )
         # Stock llama-server `/completion` with `n_predict=1` returns next-token probabilities for the final
-        # prompt position; enabling `cache_prompt=True` reuses the KV cache across positions so step 0
-        # prefills `ctx` once and steps 1..len(toks)-1 each evaluate a single cached token.
+        # prompt position; enabling `cache_prompt=True` reuses the KV cache across positions on non-SWA models
+        # so step 0 prefills `ctx` once and steps 1..len(toks)-1 each evaluate a single cached token.
         steps: List[RefStep] = []
         prefix = list(ctx)
         for tok in toks:
@@ -262,7 +281,7 @@ class HttpLlamaReferee:
                 "temperature": 0.0,
                 "n_probs": int(k),
                 "post_sampling_probs": False,
-                "cache_prompt": True,
+                "cache_prompt": use_cache_prompt,
                 "id_slot": 0,
             })
             probs = r.get("completion_probabilities") or r.get("prompt_probabilities") or []

@@ -850,3 +850,67 @@ def test_stochastic_excess_nll_and_trace_audit(monkeypatch, tmp_path):
     assert het["c128_hi_lo"] == [3, 5]
     unif = det_mod.detect_heterogeneous_fleet([{"turn_idx": i, "logprobs": fp16_lps} for i in range(6)])
     assert unif["heterogeneous_detected"] is False
+
+    # 7. generate_detective_brief(..., raw_dir=...) automatically emits HIGH heterogeneous_multi_backend lead
+    raw_dir = tmp_path / "raw_het"
+    raw_dir.mkdir()
+    with gzip.open(raw_dir / "mixed__fp8.jsonl.gz", "wt", encoding="utf-8") as f:
+        for row in mixed_turns:
+            f.write(json.dumps(row) + "\n")
+    with gzip.open(raw_dir / "clean__fp8.jsonl.gz", "wt", encoding="utf-8") as f:
+        for i in range(6):
+            f.write(json.dumps({"turn_idx": i, "logprobs": fp16_lps}) + "\n")
+    synth_rep = {
+        "model": "org/test-het",
+        "epistemic_tier": "local_referee",
+        "endpoints": [
+            {"tag": "mixed__fp8", "overall_status": "PASS", "probes": {}, "counts": {}},
+            {"tag": "clean__fp8", "overall_status": "PASS", "probes": {}, "counts": {}},
+        ],
+    }
+    b_het = det_mod.generate_detective_brief(synth_rep, raw_dir=raw_dir)
+    het_leads = [ld for ld in b_het["leads"] if ld["category"] == "heterogeneous_multi_backend"]
+    assert len(het_leads) == 1
+    assert het_leads[0]["endpoint"] == "mixed/fp8"
+    assert het_leads[0]["priority"] == "high"
+
+    # Also verify against live captured Gemma-4 cloudflare data when present in checkout
+    live_gemma_raw = Path(__file__).resolve().parents[1] / "data" / "live" / "2026-12-07" / "google__gemma-4-26b-a4b-it"
+    live_gemma_rep = Path(__file__).resolve().parents[1] / "results" / "live" / "google__gemma-4-26b-a4b-it.json"
+    if live_gemma_raw.exists() and live_gemma_rep.exists():
+        b_live = det_mod.generate_detective_brief(json.loads(live_gemma_rep.read_text()), raw_dir=live_gemma_raw)
+        assert any(
+            ld["endpoint"] == "cloudflare" and ld["category"] == "heterogeneous_multi_backend" and ld["priority"] == "high"
+            for ld in b_live["leads"]
+        )
+
+
+def test_http_llama_referee_gemma4_swa_guard(monkeypatch):
+    import warnings as _warnings
+    from llmverify.engine import HttpLlamaReferee
+
+    # 1. Gemma-4 SWA model disables cache_prompt=True and emits one-time UserWarning
+    ref_swa = HttpLlamaReferee("http://127.0.0.1:18099")
+    ref_swa._meta = {"chat_template": "<|turn>user\n", "add_bos": True, "bos": 2, "eos": [1], "n_vocab": 262144, "desc": "gemma-4-26b-a4b-it"}
+    seen_payloads = []
+    def fake_post(path, payload):
+        seen_payloads.append(payload)
+        return {"completion_probabilities": [{"id": 10, "logprob": -0.1, "top_logprobs": [{"id": 10, "logprob": -0.1}]}]}
+    monkeypatch.setattr(ref_swa, "_post", fake_post)
+    with _warnings.catch_warnings(record=True) as caught:
+        _warnings.simplefilter("always")
+        ref_swa.score([1, 2], [10, 11], k=5)
+        ref_swa.score([1, 2], [10], k=5)
+    assert len(caught) == 1 and "Sliding-Window Attention" in str(caught[0].message)
+    assert all(p["cache_prompt"] is False for p in seen_payloads)
+
+    # 2. Non-SWA model keeps cache_prompt=True with zero warnings
+    ref_std = HttpLlamaReferee("http://127.0.0.1:18099")
+    ref_std._meta = {"chat_template": "<|im_start|>user\n", "add_bos": False, "bos": -1, "eos": [151645], "n_vocab": 151936, "desc": "Qwen3.8-27B"}
+    seen_std = []
+    monkeypatch.setattr(ref_std, "_post", lambda path, payload: (seen_std.append(payload) or {"completion_probabilities": [{"id": 10, "logprob": -0.1, "top_logprobs": [{"id": 10, "logprob": -0.1}]}]}))
+    with _warnings.catch_warnings(record=True) as caught_std:
+        _warnings.simplefilter("always")
+        ref_std.score([1, 2], [10, 11], k=5)
+    assert caught_std == []
+    assert all(p["cache_prompt"] is True for p in seen_std)

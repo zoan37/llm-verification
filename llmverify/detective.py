@@ -31,8 +31,17 @@ from .templates import harmony_context, harmony_prompt_only, render_chat, with_b
 # Layer 2: Automated Detective Triage Brief (zero API cost)
 # ---------------------------------------------------------------------------
 
-def generate_detective_brief(report: Mapping[str, Any]) -> Dict[str, Any]:
-    """Extract subtle anomalies & Layer 2 investigation leads from a Layer 1 suite report."""
+def generate_detective_brief(
+    report: Mapping[str, Any],
+    *,
+    raw_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Extract subtle anomalies & Layer 2 investigation leads from a Layer 1 suite report.
+
+    When `raw_dir` (the directory containing `<tag>.jsonl.gz` raw captures for this model)
+    is provided, also runs per-request Bragg ULP-lattice heterogeneity detection across each
+    endpoint's logprobs to catch bimodal multi-backend load balancers.
+    """
     model = str(report.get("model") or "unknown")
     eps = [e for e in (report.get("endpoints") or []) if not e.get("is_local_baseline")]
     ref_info = report.get("referee") or {}
@@ -189,6 +198,28 @@ def generate_detective_brief(report: Mapping[str, Any]) -> Dict[str, Any]:
                 "Transient upstream 429/5xx rate limiting prevented full verification.",
                 "Re-run only the errored probes with backoff before shortlisting for production.",
             )
+
+        # 6. Per-request Bragg ULP-lattice bimodal fleet detection over captured raw logprobs
+        if raw_dir is not None:
+            raw_base = Path(raw_dir)
+            cand = raw_base / f"{tag}.jsonl.gz"
+            if not cand.exists():
+                cand = raw_base / f"{tag.replace('/', '__')}.jsonl.gz"
+            if cand.exists():
+                try:
+                    raw_recs = _load_jsonl(cand)
+                    het = detect_heterogeneous_fleet(raw_recs)
+                except Exception:
+                    het = None
+                if het and het.get("heterogeneous_detected"):
+                    _add(
+                        "high",
+                        tag,
+                        "heterogeneous_multi_backend",
+                        str(het.get("reason") or "bimodal per-request ULP lattice detected"),
+                        "Endpoint load-balances across distinct hardware/precision pools (e.g. FP16-casting vs FP32 backends) behind one API slug.",
+                        "Split requests by per-request C(128)/C(16) lattice cluster and compare throughput, latency, and referee regret per pool.",
+                    )
 
     prio_rank = {"high": 0, "medium": 1, "low": 2}
     leads.sort(key=lambda x: (prio_rank.get(x["priority"], 9), x["endpoint"], x["category"]))
