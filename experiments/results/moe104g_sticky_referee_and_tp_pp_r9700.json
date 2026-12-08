@@ -1,0 +1,66 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB discrete RDNA4 VRAM, ROCm HIP)",
+  "model": "Qwen3.8-Flash-Next-UD-Q4_K_XL (104 GB 512-Expert Top-10 MoE)",
+  "date": "2026-12-08",
+  "sticky_referee_104gb_moe": {
+    "n_turns": 8,
+    "span_tokens_per_turn": 16,
+    "prompt_len_turn1": 9123,
+    "prompt_len_turn8": 12298,
+    "cold_referee_wall_s": 60.2,
+    "sticky_referee_wall_s": 16.44,
+    "wall_speedup": 3.66,
+    "cold_prefill_tokens_total": 85793,
+    "sticky_prefill_tokens_total": 12219,
+    "sticky_cached_tokens_total": 73574,
+    "prefill_compute_reduction": 7.02,
+    "cold_turn_ms": [
+      6867.2,
+      7169.4,
+      7472.9,
+      7794.6,
+      8026.0,
+      7549.8,
+      7533.6,
+      7785.2
+    ],
+    "sticky_turn_ms": [
+      7087.3,
+      1893.1,
+      1817.8,
+      1840.5,
+      1736.8,
+      910.6,
+      583.7,
+      574.4
+    ],
+    "sticky_vs_cold_wgap_per_turn": [
+      0.0,
+      0.059972,
+      0.032609,
+      0.036862,
+      0.028688,
+      0.192628,
+      0.111261,
+      0.08365
+    ],
+    "sticky_vs_cold_overall_wgap": 0.068209,
+    "sticky_vs_cold_overall_regret": 0.00166
+  },
+  "tp4_vs_pp4_104gb_moe": {
+    "json_code": {
+      "n_tokens": 43,
+      "mean_wgap": 0.011903,
+      "mean_regret": 0.0,
+      "top1_agree": 1.0,
+      "tp4_tok_s": 32.09
+    },
+    "high_entropy": {
+      "n_tokens": 48,
+      "mean_wgap": 0.03092,
+      "mean_regret": 0.0,
+      "top1_agree": 1.0,
+      "tp4_tok_s": 32.72
+    }
+  }
+}
