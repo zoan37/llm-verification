@@ -985,3 +985,11 @@ def test_greedy_self_argmax_violation_classifier():
     ]
     r_ok = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": clean_steps}])
     assert not r_ok["violation_detected"] and r_ok["classification"] == "clean"
+
+    # 5. Duplicate decoded strings (e.g. partial UTF-8 bytes decoding to ' ') must NOT false-classify as stale
+    dup_utf8_steps = [
+        {"token": " ", "logprob": -0.01, "top_logprobs": [{"token": " ", "logprob": -0.01}, {"token": " ", "logprob": -24.5}, {"token": "x", "logprob": -5.0}]}
+        for _ in range(10)
+    ]
+    r_dup = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": dup_utf8_steps}])
+    assert not r_dup["violation_detected"] and r_dup["stale_count"] == 0

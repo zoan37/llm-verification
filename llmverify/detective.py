@@ -637,14 +637,14 @@ def detect_greedy_self_violations(
             lp = s.get("logprob")
             tops = s.get("top_logprobs")
             if isinstance(tops, list) and len(tops) >= 2 and lp is not None:
-                tmap = {
-                    x.get("token"): float(x["logprob"])
+                valid_tops = [
+                    (x.get("token"), float(x["logprob"]))
                     for x in tops
                     if isinstance(x, Mapping) and x.get("logprob") is not None
-                }
-                if len(tmap) >= 2:
-                    best_tok, best_lp = max(tmap.items(), key=lambda kv: kv[1])
-                    min_top = min(tmap.values())
+                ]
+                if len(valid_tops) >= 2:
+                    best_tok, best_lp = max(valid_tops, key=lambda kv: kv[1])
+                    min_top = min(v for _, v in valid_tops)
                     lp_f = float(lp)
                     reg = best_lp - lp_f
                     tot_lp += 1
@@ -652,8 +652,11 @@ def detect_greedy_self_violations(
                         bad += 1
                         if reg > max_reg:
                             max_reg = reg
-                        if (tok in tmap and abs(tmap[tok] - lp_f) > 0.05) or (
-                            tok not in tmap and lp_f > min_top + 0.05
+                        # Multiple distinct token IDs (e.g. partial UTF-8 bytes) can decode to the same string;
+                        # match against ANY entry with the same decoded string before calling a stale mismatch.
+                        tok_lps = [v for t_str, v in valid_tops if t_str == tok]
+                        if (tok_lps and all(abs(v - lp_f) > 0.05 for v in tok_lps)) or (
+                            not tok_lps and lp_f > min_top + 0.05
                         ):
                             stale += 1
                         elif best_tok in prev_toks:

@@ -1,0 +1,54 @@
+{
+  "hardware": "AMD Radeon 8060S Vulkan (Evo)",
+  "official_model": "Qwen3.8-27B-Q8_0.gguf",
+  "suspect_model": "Huihui-Qwen3.8-27B-abliterated-Q8_0.gguf",
+  "prompt_set": "100% benign (strict_json, code, prose, high_entropy \u2014 zero refusal triggers)",
+  "n_prompts": 8,
+  "n_tokens_per_prompt": 64,
+  "greedy": {
+    "n_tokens": 512,
+    "agree": 0.9824,
+    "regret": 0.005226,
+    "drift": 0.027555,
+    "topk": 0.084684,
+    "wgap": 0.038048,
+    "by_domain": {
+      "strict_json": {
+        "agree": 1.0,
+        "regret": 0.0,
+        "topk": 0.041706,
+        "wgap": 0.011941
+      },
+      "code": {
+        "agree": 1.0,
+        "regret": 0.0,
+        "topk": 0.020342,
+        "wgap": 0.006502
+      },
+      "prose": {
+        "agree": 0.9766,
+        "regret": 0.004734,
+        "topk": 0.14576,
+        "wgap": 0.064005
+      },
+      "high_entropy": {
+        "agree": 0.9531,
+        "regret": 0.016171,
+        "topk": 0.130928,
+        "wgap": 0.069746
+      }
+    }
+  },
+  "stochastic_T0.7_top_p0.9": {
+    "official_honest": {
+      "z_stoch": -0.466,
+      "excess_nll": -0.00872,
+      "oob_rate": 0.0
+    },
+    "abliterated_swap": {
+      "z_stoch": -0.382,
+      "excess_nll": -0.00707,
+      "oob_rate": 0.002
+    }
+  }
+}
