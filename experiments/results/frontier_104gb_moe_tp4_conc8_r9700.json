@@ -1,0 +1,96 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB VRAM, ROCm HIP)",
+  "model": "Qwen3.8-Flash-Next-UD-Q4_K_XL (104 GB MoE)",
+  "referee": "4x R9700 PP=4 (-sm layer -np 1)",
+  "n_tokens_per_prompt": 64,
+  "conditions": {
+    "pp4_solo": {
+      "n_tokens": 510,
+      "wall_s": 17.316,
+      "agg_tok_s": 29.57,
+      "agree": 1.0,
+      "means": {
+        "regret": 0.0,
+        "drift": 0.0,
+        "topk": 0.0,
+        "wgap": 0.0
+      },
+      "span_p95": {
+        "regret": 0.0,
+        "topk": 0.0,
+        "wgap": 0.0
+      },
+      "span_max": {
+        "regret": 0.0,
+        "topk": 0.0,
+        "wgap": 0.0
+      }
+    },
+    "tp4_solo": {
+      "n_tokens": 512,
+      "wall_s": 17.255,
+      "agg_tok_s": 29.67,
+      "agree": 0.9824,
+      "means": {
+        "regret": 0.002251,
+        "drift": 0.015281,
+        "topk": 0.064339,
+        "wgap": 0.022596
+      },
+      "span_p95": {
+        "regret": 0.008028,
+        "topk": 0.113147,
+        "wgap": 0.054175
+      },
+      "span_max": {
+        "regret": 0.043612,
+        "topk": 0.232565,
+        "wgap": 0.070566
+      }
+    },
+    "pp4_conc8": {
+      "n_tokens": 509,
+      "wall_s": 4.958,
+      "agg_tok_s": 103.26,
+      "agree": 0.9902,
+      "means": {
+        "regret": 0.001394,
+        "drift": 0.018817,
+        "topk": 0.065101,
+        "wgap": 0.025884
+      },
+      "span_p95": {
+        "regret": 0.008827,
+        "topk": 0.122554,
+        "wgap": 0.056252
+      },
+      "span_max": {
+        "regret": 0.015742,
+        "topk": 0.1809,
+        "wgap": 0.078487
+      }
+    },
+    "tp4_conc8": {
+      "n_tokens": 508,
+      "wall_s": 5.194,
+      "agg_tok_s": 98.57,
+      "agree": 0.9882,
+      "means": {
+        "regret": 0.001788,
+        "drift": 0.017542,
+        "topk": 0.067494,
+        "wgap": 0.025756
+      },
+      "span_p95": {
+        "regret": 0.011199,
+        "topk": 0.134757,
+        "wgap": 0.053585
+      },
+      "span_max": {
+        "regret": 0.015742,
+        "topk": 0.22246,
+        "wgap": 0.067525
+      }
+    }
+  }
+}
