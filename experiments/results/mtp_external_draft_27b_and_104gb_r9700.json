@@ -1,0 +1,341 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB discrete RDNA4 VRAM, ROCm HIP, TP=4 -sm tensor)",
+  "date": "2026-12-07",
+  "n_prompts": 8,
+  "models": {
+    "Qwen3.8-27B-pi-Q8_0": {
+      "arch": "27B Dense Hybrid DeltaNet (Q8_0, 27 GB)",
+      "runs": {
+        "baseline_greedy": {
+          "label": "baseline_no_spec",
+          "spec_type": "none",
+          "draft_max": 0,
+          "temperature": 0.0,
+          "total_tokens": 1024,
+          "decode_tok_s": 36.2,
+          "wall_s": 30.44,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "accept_rate": null,
+          "by_domain": {
+            "json_code": {
+              "tok_s": 36.06,
+              "draft_n": 0,
+              "draft_n_accepted": 0,
+              "accept_rate": null
+            },
+            "high_entropy": {
+              "tok_s": 36.33,
+              "draft_n": 0,
+              "draft_n_accepted": 0,
+              "accept_rate": null
+            }
+          }
+        },
+        "draft_mtp_n4_greedy": {
+          "label": "draft-mtp_n4",
+          "spec_type": "draft-mtp",
+          "draft_max": 4,
+          "temperature": 0.0,
+          "total_tokens": 1024,
+          "decode_tok_s": 67.71,
+          "wall_s": 17.33,
+          "draft_n": 1278,
+          "draft_n_accepted": 691,
+          "accept_rate": 0.5407,
+          "by_domain": {
+            "json_code": {
+              "tok_s": 75.23,
+              "draft_n": 567,
+              "draft_n_accepted": 364,
+              "accept_rate": 0.642
+            },
+            "high_entropy": {
+              "tok_s": 61.55,
+              "draft_n": 711,
+              "draft_n_accepted": 327,
+              "accept_rate": 0.4599
+            }
+          },
+          "speedup_vs_baseline": 1.87,
+          "fidelity_vs_baseline": {
+            "n": 864,
+            "nonempty_worker_probs": 864,
+            "nonempty_ratio": 1.0,
+            "agree_rate": 0.99537,
+            "exact_top1_lp_rate": 0.207176,
+            "mean_regret": 0.000126,
+            "max_regret": 0.067257,
+            "mean_topk": 0.044327,
+            "mean_wgap": 0.007468,
+            "max_wgap": 0.138507,
+            "identical_prompts": "4/8",
+            "mean_shared_prefix": 107.5,
+            "by_domain": {
+              "json_code": {
+                "n": 512,
+                "nonempty_worker_probs": 512,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 1.0,
+                "exact_top1_lp_rate": 0.216797,
+                "mean_regret": 0.0,
+                "max_regret": 0.0,
+                "mean_topk": 0.045577,
+                "mean_wgap": 0.006116,
+                "max_wgap": 0.138507
+              },
+              "high_entropy": {
+                "n": 352,
+                "nonempty_worker_probs": 352,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.988636,
+                "exact_top1_lp_rate": 0.193182,
+                "mean_regret": 0.000309,
+                "max_regret": 0.067257,
+                "mean_topk": 0.042509,
+                "mean_wgap": 0.009434,
+                "max_wgap": 0.059854
+              }
+            }
+          }
+        },
+        "draft_mtp_n8_greedy": {
+          "label": "draft-mtp_n8",
+          "spec_type": "draft-mtp",
+          "draft_max": 8,
+          "temperature": 0.0,
+          "total_tokens": 1024,
+          "decode_tok_s": 62.17,
+          "wall_s": 18.71,
+          "draft_n": 2204,
+          "draft_n_accepted": 731,
+          "accept_rate": 0.3317,
+          "by_domain": {
+            "json_code": {
+              "tok_s": 76.09,
+              "draft_n": 886,
+              "draft_n_accepted": 395,
+              "accept_rate": 0.4458
+            },
+            "high_entropy": {
+              "tok_s": 52.55,
+              "draft_n": 1318,
+              "draft_n_accepted": 336,
+              "accept_rate": 0.2549
+            }
+          },
+          "speedup_vs_baseline": 1.717,
+          "fidelity_vs_baseline": {
+            "n": 837,
+            "nonempty_worker_probs": 837,
+            "nonempty_ratio": 1.0,
+            "agree_rate": 0.996416,
+            "exact_top1_lp_rate": 0.170848,
+            "mean_regret": 8.7e-05,
+            "max_regret": 0.05674,
+            "mean_topk": 0.043498,
+            "mean_wgap": 0.00721,
+            "max_wgap": 0.058617,
+            "identical_prompts": "5/8",
+            "mean_shared_prefix": 104.25,
+            "by_domain": {
+              "json_code": {
+                "n": 424,
+                "nonempty_worker_probs": 424,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.997642,
+                "exact_top1_lp_rate": 0.179245,
+                "mean_regret": 0.000134,
+                "max_regret": 0.05674,
+                "mean_topk": 0.044742,
+                "mean_wgap": 0.005358,
+                "max_wgap": 0.052457
+              },
+              "high_entropy": {
+                "n": 413,
+                "nonempty_worker_probs": 413,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.995157,
+                "exact_top1_lp_rate": 0.162228,
+                "mean_regret": 3.9e-05,
+                "max_regret": 0.013218,
+                "mean_topk": 0.042221,
+                "mean_wgap": 0.009111,
+                "max_wgap": 0.058617
+              }
+            }
+          }
+        },
+        "draft_mtp_n4_T08": {
+          "label": "draft-mtp_n4_T0.8",
+          "spec_type": "draft-mtp",
+          "draft_max": 4,
+          "temperature": 0.8,
+          "total_tokens": 1024,
+          "decode_tok_s": 64.87,
+          "wall_s": 18.0,
+          "draft_n": 1346,
+          "draft_n_accepted": 673,
+          "accept_rate": 0.5,
+          "by_domain": {
+            "json_code": {
+              "tok_s": 77.4,
+              "draft_n": 553,
+              "draft_n_accepted": 368,
+              "accept_rate": 0.6655
+            },
+            "high_entropy": {
+              "tok_s": 55.83,
+              "draft_n": 793,
+              "draft_n_accepted": 305,
+              "accept_rate": 0.3846
+            }
+          },
+          "baseline_T08_tok_s": 36.03,
+          "speedup_vs_baseline_T08": 1.8,
+          "fidelity_vs_baseline_T08": {
+            "n": 530,
+            "nonempty_worker_probs": 530,
+            "nonempty_ratio": 1.0,
+            "agree_rate": 0.932075,
+            "exact_top1_lp_rate": 0.254717,
+            "mean_regret": 0.076658,
+            "max_regret": 2.602785,
+            "mean_topk": 0.051622,
+            "mean_wgap": 0.005445,
+            "max_wgap": 0.079583,
+            "identical_prompts": "2/8",
+            "mean_shared_prefix": 65.5,
+            "by_domain": {
+              "json_code": {
+                "n": 349,
+                "nonempty_worker_probs": 349,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.939828,
+                "exact_top1_lp_rate": 0.249284,
+                "mean_regret": 0.066557,
+                "max_regret": 2.602785,
+                "mean_topk": 0.055653,
+                "mean_wgap": 0.003957,
+                "max_wgap": 0.066737
+              },
+              "high_entropy": {
+                "n": 181,
+                "nonempty_worker_probs": 181,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.917127,
+                "exact_top1_lp_rate": 0.265193,
+                "mean_regret": 0.096135,
+                "max_regret": 2.336059,
+                "mean_topk": 0.043849,
+                "mean_wgap": 0.008314,
+                "max_wgap": 0.079583
+              }
+            }
+          }
+        },
+        "draft_mtp_n4_conc4_greedy": {
+          "total_tokens": 1024,
+          "agg_wall_tok_s": 118.86,
+          "per_slot_tok_s": 38.0,
+          "wall_s": 8.61,
+          "draft_n": 1257,
+          "draft_n_accepted": 696,
+          "accept_rate": 0.5537,
+          "speedup_vs_solo_baseline": 3.283,
+          "fidelity_vs_baseline": {
+            "n": 812,
+            "nonempty_ratio": 1.0,
+            "agree_rate": 0.995074,
+            "mean_regret": 0.000231,
+            "max_regret": 0.131899,
+            "mean_topk": 0.051708,
+            "mean_wgap": 0.008347,
+            "max_wgap": 0.083289,
+            "identical_prompts": "4/8",
+            "by_domain": {
+              "json_code": {
+                "n": 419,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.997613,
+                "mean_regret": 9.5e-05,
+                "max_regret": 0.039633,
+                "mean_topk": 0.055921,
+                "mean_wgap": 0.006553,
+                "max_wgap": 0.083289
+              },
+              "high_entropy": {
+                "n": 393,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 0.992366,
+                "mean_regret": 0.000377,
+                "max_regret": 0.131899,
+                "mean_topk": 0.047216,
+                "mean_wgap": 0.010259,
+                "max_wgap": 0.0708
+              }
+            }
+          }
+        }
+      }
+    },
+    "Qwen3.8-Flash-Next-UD-Q4_K_XL": {
+      "arch": "104 GB 512-Expert Top-10 MoE Hybrid DeltaNet (UD-Q4_K_XL, TP=4 -sm tensor)",
+      "shared_mtp_loader_note": "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf omits token_embd.weight (weight-shared MTP format), which current llama-server -md loader rejects with 'tensor token_embd.weight not found'; tested draft-free --spec-type ngram-mod instead.",
+      "runs": {
+        "baseline_greedy": {
+          "total_tokens": 910,
+          "agg_wall_tok_s": 31.94,
+          "per_slot_tok_s": 35.46,
+          "wall_s": 28.49,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "accept_rate": null
+        },
+        "ngram_mod_greedy": {
+          "total_tokens": 910,
+          "agg_wall_tok_s": 30.9,
+          "per_slot_tok_s": 34.6,
+          "wall_s": 29.45,
+          "draft_n": 0,
+          "draft_n_accepted": 0,
+          "accept_rate": null,
+          "speedup_vs_baseline": 0.976,
+          "fidelity_vs_baseline": {
+            "n": 910,
+            "nonempty_ratio": 1.0,
+            "agree_rate": 1.0,
+            "mean_regret": 0.0,
+            "max_regret": 0.0,
+            "mean_topk": 0.0,
+            "mean_wgap": 0.0,
+            "max_wgap": 0.0,
+            "identical_prompts": "8/8",
+            "by_domain": {
+              "json_code": {
+                "n": 398,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 1.0,
+                "mean_regret": 0.0,
+                "max_regret": 0.0,
+                "mean_topk": 0.0,
+                "mean_wgap": 0.0,
+                "max_wgap": 0.0
+              },
+              "high_entropy": {
+                "n": 512,
+                "nonempty_ratio": 1.0,
+                "agree_rate": 1.0,
+                "mean_regret": 0.0,
+                "max_regret": 0.0,
+                "mean_topk": 0.0,
+                "mean_wgap": 0.0,
+                "max_wgap": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -993,3 +993,41 @@ def test_greedy_self_argmax_violation_classifier():
     ]
     r_dup = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": dup_utf8_steps}])
     assert not r_dup["violation_detected"] and r_dup["stale_count"] == 0
+
+
+def test_logprob_dna_twin_detector():
+    from llmverify import detective as det_mod
+
+    def _make_steps(offset=0.0):
+        return [
+            {
+                "token": f"t{i}",
+                "logprob": -0.35 - 0.01 * i + offset,
+                "top_logprobs": [
+                    {"token": f"t{i}", "logprob": -0.35 - 0.01 * i + offset},
+                    {"token": f"a{i}", "logprob": -1.40 - 0.01 * i + offset},
+                    {"token": f"b{i}", "logprob": -2.50 - 0.01 * i + offset},
+                    {"token": f"c{i}", "logprob": -3.60 - 0.01 * i + offset},
+                    {"token": f"d{i}", "logprob": -4.70 - 0.01 * i + offset},
+                ],
+            }
+            for i in range(20)
+        ]
+
+    # Twin providers with bit-exact float32 non-saturated top-5 logprobs -> detected!
+    # Independent provider with realistic 0.02-nat float drift -> NOT flagged!
+    # Same-provider alias (prov_a__fp8 vs prov_a__fast) -> ignored!
+    eps = {
+        "prov_a__fp8": [{"mode": "greedy", "prompt_idx": 0, "logprobs": _make_steps(0.0)}],
+        "prov_a__fast": [{"mode": "greedy", "prompt_idx": 0, "logprobs": _make_steps(0.0)}],
+        "prov_b__fp4": [{"mode": "greedy", "prompt_idx": 0, "logprobs": _make_steps(1e-16)}],
+        "prov_c__fp8": [{"mode": "greedy", "prompt_idx": 0, "logprobs": _make_steps(0.025)}],
+    }
+    twins = det_mod.detect_logprob_dna_twins(eps)
+    pairs = [{t["endpoint_a"], t["endpoint_b"]} for t in twins]
+    assert len(twins) == 2
+    assert {"prov_a__fp8", "prov_b__fp4"} in pairs
+    assert {"prov_a__fast", "prov_b__fp4"} in pairs
+    assert {"prov_a__fp8", "prov_a__fast"} not in pairs
+    assert all("prov_c__fp8" not in p for p in pairs)
+    assert all(t["nonsat_top5_f32_exact_pct"] == 100.0 for t in twins)

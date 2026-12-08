@@ -702,6 +702,93 @@ def detect_greedy_self_violations(
     }
 
 
+def detect_logprob_dna_twins(
+    endpoints_records: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    nonsat_lp_cutoff: float = -0.10,
+    f32_tol: float = 1e-6,
+    min_nonsat_steps: int = 15,
+    min_top5_exact: int = 5,
+    min_f32_exact_rate: float = 0.15,
+) -> List[Dict[str, Any]]:
+    """Detect cross-provider shared backends or mismatched quantization tags via non-saturated float32 Logprob-DNA.
+
+    Walks shared greedy token prefixes across pairs of endpoints from *different* root providers,
+    filtering to non-saturated steps (`top1_lp < nonsat_lp_cutoff`) so trivial `logprob ~ 0.0` tokens
+    never cause false matches. Two independent endpoints advertising different quantizations (e.g.
+    FP8 vs FP4) or different stacks cannot produce repeated bit-exact IEEE-754 float32 top-5 logprobs
+    (`|Δlp| <= 1e-6`) by coincidence.
+    """
+    parsed: Dict[str, Tuple[str, Dict[Any, List[Mapping[str, Any]]]]] = {}
+    for ep_key, recs in endpoints_records.items():
+        root = str(ep_key).split("__")[0].split("/")[0].lower()
+        greedy: Dict[Any, List[Mapping[str, Any]]] = {}
+        for r in recs:
+            if r.get("mode") not in (None, "greedy"):
+                continue
+            toks = r.get("tokens") or r.get("logprobs")
+            if isinstance(toks, list) and toks:
+                pidx = r.get("prompt_idx", len(greedy))
+                greedy[pidx] = toks
+        if greedy:
+            parsed[ep_key] = (root, greedy)
+
+    keys = sorted(parsed.keys())
+    hits: List[Dict[str, Any]] = []
+    for i in range(len(keys)):
+        for j in range(i + 1, len(keys)):
+            ka, kb = keys[i], keys[j]
+            ra, ga = parsed[ka]
+            rb, gb = parsed[kb]
+            if ra == rb:
+                continue
+            common_p = sorted(set(ga.keys()) & set(gb.keys()))
+            n_ns = 0
+            ex_f32 = 0
+            ex_top5 = 0
+            n_top5 = 0
+            dls: List[float] = []
+            for p in common_p:
+                ta, tb = ga[p], gb[p]
+                for k in range(min(len(ta), len(tb))):
+                    sa, sb = ta[k], tb[k]
+                    lpa, lpb = sa.get("logprob"), sb.get("logprob")
+                    tka, tkb = sa.get("token"), sb.get("token")
+                    if lpa is not None and lpb is not None and float(lpa) < nonsat_lp_cutoff and float(lpb) < nonsat_lp_cutoff:
+                        n_ns += 1
+                        dl = abs(float(lpa) - float(lpb))
+                        dls.append(dl)
+                        if dl <= f32_tol:
+                            ex_f32 += 1
+                        tla = sa.get("top_logprobs") or []
+                        tlb = sb.get("top_logprobs") or []
+                        if len(tla) >= 5 and len(tlb) >= 5:
+                            n_top5 += 1
+                            if all(
+                                tla[m].get("token") == tlb[m].get("token")
+                                and tla[m].get("logprob") is not None
+                                and tlb[m].get("logprob") is not None
+                                and abs(float(tla[m]["logprob"]) - float(tlb[m]["logprob"])) <= f32_tol
+                                for m in range(5)
+                            ):
+                                ex_top5 += 1
+                    if tka != tkb:
+                        break
+            if n_ns >= min_nonsat_steps and ex_top5 >= min_top5_exact and (ex_f32 / n_ns) >= min_f32_exact_rate:
+                hits.append({
+                    "endpoint_a": ka,
+                    "endpoint_b": kb,
+                    "nonsat_steps": n_ns,
+                    "nonsat_f32_exact": ex_f32,
+                    "nonsat_f32_exact_pct": round(100.0 * ex_f32 / n_ns, 2),
+                    "nonsat_top5_f32_exact": ex_top5,
+                    "nonsat_top5_f32_exact_pct": round(100.0 * ex_top5 / max(1, n_top5), 2),
+                    "median_abs_delta_lp": round(statistics.median(dls), 6),
+                })
+    hits.sort(key=lambda x: (-x["nonsat_top5_f32_exact_pct"], -x["nonsat_f32_exact_pct"]))
+    return hits
+
+
 def detect_context_drift(
     per_turn: Sequence[Mapping[str, Any]],
     *,

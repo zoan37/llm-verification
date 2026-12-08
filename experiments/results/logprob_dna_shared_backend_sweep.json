@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-07",
+  "method": "Pairwise non-saturated (top1_lp < -0.10) shared-prefix IEEE-754 float32 (|\u0394lp| <= 1e-6) top-5 Logprob-DNA sweep across all 223 live captures",
+  "files_scanned": 223,
+  "cross_provider_pairs_evaluated": 1131,
+  "significant_cross_provider_twins": [
+    {
+      "model": "qwen__qwen4-35b-a3b",
+      "run_a": "2026-12-06/akashml__fp8",
+      "run_b": "2026-12-06/primeintellect__fast",
+      "provider_a": "AkashML",
+      "provider_b": "PrimeIntellect",
+      "nonsat_steps": 80,
+      "nonsat_f32_exact": 41,
+      "nonsat_f32_exact_pct": 51.25,
+      "nonsat_top5_f32_exact": 41,
+      "nonsat_top5_f32_exact_pct": 51.25,
+      "median_abs_delta_lp": 0.0,
+      "strongest_prompt": {
+        "prompt_idx": 7,
+        "shared_prefix_tokens": 101,
+        "f32_exact_tokens": 101,
+        "nonsat_tokens": 34,
+        "nonsat_f32_exact": 33
+      }
+    },
+    {
+      "model": "qwen__qwen4-35b-a3b",
+      "run_a": "2026-12-06T22/akashml__fp8",
+      "run_b": "2026-12-06T22/primeintellect__fp8",
+      "provider_a": "AkashML",
+      "provider_b": "PrimeIntellect",
+      "nonsat_steps": 56,
+      "nonsat_f32_exact": 16,
+      "nonsat_f32_exact_pct": 28.57,
+      "nonsat_top5_f32_exact": 18,
+      "nonsat_top5_f32_exact_pct": 32.14,
+      "median_abs_delta_lp": 0.054315,
+      "strongest_prompt": {
+        "prompt_idx": 6,
+        "shared_prefix_tokens": 38,
+        "f32_exact_tokens": 38,
+        "nonsat_tokens": 8,
+        "nonsat_f32_exact": 7
+      }
+    },
+    {
+      "model": "deepseek__deepseek-v4.1-flash-1017",
+      "run_a": "2026-12-06/cohere__fp8",
+      "run_b": "2026-12-06/inceptron__fp4",
+      "provider_a": "Cohere",
+      "provider_b": "Inceptron",
+      "nonsat_steps": 63,
+      "nonsat_f32_exact": 22,
+      "nonsat_f32_exact_pct": 34.92,
+      "nonsat_top5_f32_exact": 19,
+      "nonsat_top5_f32_exact_pct": 30.16,
+      "median_abs_delta_lp": 0.030309,
+      "strongest_prompt": {
+        "prompt_idx": 0,
+        "shared_prefix_tokens": 160,
+        "f32_exact_tokens": 116,
+        "nonsat_tokens": 12,
+        "nonsat_f32_exact": 3
+      }
+    },
+    {
+      "model": "qwen__qwen4-35b-a3b",
+      "run_a": "2026-12-06/primeintellect__fast",
+      "run_b": "2026-12-07/akashml__fp8",
+      "provider_a": "PrimeIntellect",
+      "provider_b": "AkashML",
+      "nonsat_steps": 64,
+      "nonsat_f32_exact": 17,
+      "nonsat_f32_exact_pct": 26.56,
+      "nonsat_top5_f32_exact": 18,
+      "nonsat_top5_f32_exact_pct": 28.12,
+      "median_abs_delta_lp": 0.083265,
+      "strongest_prompt": {
+        "prompt_idx": 0,
+        "shared_prefix_tokens": 131,
+        "f32_exact_tokens": 62,
+        "nonsat_tokens": 6,
+        "nonsat_f32_exact": 0
+      }
+    },
+    {
+      "model": "qwen__qwen4-35b-a3b",
+      "run_a": "2026-12-06T22/akashml__fp8",
+      "run_b": "2026-12-06T22/primeintellect__fast",
+      "provider_a": "AkashML",
+      "provider_b": "PrimeIntellect",
+      "nonsat_steps": 46,
+      "nonsat_f32_exact": 10,
+      "nonsat_f32_exact_pct": 21.74,
+      "nonsat_top5_f32_exact": 11,
+      "nonsat_top5_f32_exact_pct": 23.91,
+      "median_abs_delta_lp": 0.06019,
+      "strongest_prompt": {
+        "prompt_idx": 5,
+        "shared_prefix_tokens": 18,
+        "f32_exact_tokens": 18,
+        "nonsat_tokens": 10,
+        "nonsat_f32_exact": 9
+      }
+    }
+  ],
+  "key_findings": [
+    "Cohere (advertised fp8) <-> Inceptron (advertised fp4) on deepseek/deepseek-v4.1-flash-1017 (2026-12-06): 34.9% non-saturated float32-exact matches overall, including 116/160 (72.5%) float32-exact tokens on p=0 and 18/25 (72.0%) non-saturated float32-exact steps on p=2 (top-5 bit-identical down to ~2e-17 float64 serialization precision), vs 0.0%-4.4% across all other provider pairs on the same model. Two endpoints serving genuinely different FP8 vs FP4 weights cannot produce 116/160 bit-exact float32 logprobs, indicating either a mismatched quantization label or shared underlying weights/backend.",
+    "AkashML (fp8) <-> PrimeIntellect (fast/fp8/flex) on qwen/qwen4-35b-a3b across 3 independent sweeps (2026-12-06, 2026-12-06T22, 2026-12-07): 51.2% non-saturated top-5 bit-exact matches (2026-12-06), including 101 consecutive bit-identical tokens on p=7 (34/34 non-saturated top-5 exact) right up to step 101 where BOTH emit identical pre-penalty top-4 logits (' is': -0.824966, ' works': -1.324966) before PrimeIntellect's hidden presence_penalty=1.5 flips the emitted token to ' works' while AkashML cleanly selects ' is'. Independently corroborates identical FP8 weights+kernels and post-logprob hidden presence_penalty on PrimeIntellect."
+  ]
+}
