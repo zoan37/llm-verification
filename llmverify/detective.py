@@ -300,6 +300,7 @@ def _normalize_trace_turn(rec: Mapping[str, Any], idx: int) -> Dict[str, Any]:
     temp = req.get("temperature")
     top_p = req.get("top_p")
     top_k = req.get("top_k")
+    min_p = req.get("min_p")
     return {
         "turn_idx": idx,
         "messages": messages,
@@ -312,6 +313,7 @@ def _normalize_trace_turn(rec: Mapping[str, Any], idx: int) -> Dict[str, Any]:
         "temperature": 0.0 if temp is None else float(temp),
         "top_p": 1.0 if top_p is None else float(top_p),
         "top_k": 0 if top_k is None else int(top_k),
+        "min_p": 0.0 if min_p is None else float(min_p),
         "date": rec.get("date"),
     }
 
@@ -323,16 +325,18 @@ def _stochastic_bucket_stats(
     temperature: float,
     top_p: float = 1.0,
     top_k: int = 0,
+    min_p: float = 0.0,
     order: str = "top_p_first",
 ) -> Dict[str, float]:
     """Accumulate exact (K+1)-collapsed-tail excess-NLL statistics for unseeded stochastic sampling.
 
-    Under an honest model sampling from `q_T` (with optional `top_p` and `top_k`), each step's
+    Under an honest model sampling from `q_T` (with optional `top_p`, `min_p`, and `top_k`), each step's
     excess surprise `(-log q_T(y_t) - H(q_T))` is a zero-mean martingale difference with exact
     conditional variance `Var(-log q_T(Y_t))`, yielding an asymptotically N(0, 1) Z-score without
     requiring provider logprobs or RNG seed control.
     """
     T = max(float(temperature), 1e-4)
+    mp = max(0.0, min(float(min_p), 0.9999))
     sum_diff = 0.0
     sum_var = 0.0
     sum_ent = 0.0
@@ -345,14 +349,21 @@ def _stochastic_bucket_stats(
         raw_p = [(int(tid), math.exp(float(lp))) for tid, lp in cand]
         tail_raw = max(0.0, 1.0 - sum(p for _, p in raw_p)) if not (top_k and top_k > 0) else 0.0
 
-        if order == "top_p_first" and 0.0 < top_p < 0.9999:
-            kept: List[tuple[int, float]] = []
-            cum = 0.0
-            for (tid, p), (_, lp) in zip(raw_p, cand):
-                kept.append((tid, float(lp)))
-                cum += p
-                if cum >= top_p:
-                    break
+        if order == "top_p_first" and (0.0 < top_p < 0.9999 or mp > 0.0):
+            filt = list(zip(raw_p, cand))
+            if mp > 0.0 and filt:
+                p_cut = mp * filt[0][0][1]
+                filt = [x for x in filt if x[0][1] >= p_cut] or [filt[0]]
+            if 0.0 < top_p < 0.9999:
+                kept: List[tuple[int, float]] = []
+                cum = 0.0
+                for (tid, p), (_, lp) in filt:
+                    kept.append((tid, float(lp)))
+                    cum += p
+                    if cum >= top_p:
+                        break
+            else:
+                kept = [(tid, float(lp)) for (tid, _), (_, lp) in filt]
             ms = max(lp / T for _, lp in kept)
             ws = [math.exp(lp / T - ms) for _, lp in kept]
             z_norm = sum(ws)
@@ -378,6 +389,12 @@ def _stochastic_bucket_stats(
                 z_norm = sum(ws) + wt
                 buckets = [(tid, w / z_norm) for (tid, _), w in zip(s_top, ws)]
                 q_tail = wt / z_norm
+            if mp > 0.0 and buckets:
+                p_cut = mp * buckets[0][1]
+                kept_m = [(tid, p) for tid, p in buckets if p >= p_cut] or [buckets[0]]
+                ks = sum(p for _, p in kept_m) or 1.0
+                buckets = [(tid, p / ks) for tid, p in kept_m]
+                q_tail = 0.0
             if 0.0 < top_p < 0.9999:
                 kept_p: List[tuple[int, float]] = []
                 cum = 0.0
@@ -398,8 +415,8 @@ def _stochastic_bucket_stats(
             nll = -math.log(max(bmap[int(tok)], 1e-12))
         else:
             n_oob += 1
-            min_p = min(p for _, p in buckets)
-            nll = -math.log(max(q_tail, min_p * 0.5, 1e-8))
+            min_b = min(p for _, p in buckets)
+            nll = -math.log(max(q_tail, min_b * 0.5, 1e-8))
         sum_diff += (nll - ent)
         sum_var += var
         sum_ent += ent
@@ -420,15 +437,16 @@ def stochastic_excess_nll(
     temperature: float,
     top_p: float = 1.0,
     top_k: int = 0,
+    min_p: float = 0.0,
 ) -> Dict[str, Any]:
     """Compute conservative Martingale Standardized Excess-NLL Z-score across standard sampler orders.
 
-    Evaluates both `top_p -> temp` (llama.cpp) and `temp -> top_p` (vLLM/SGLang) and selects the
+    Evaluates both `top_p/min_p -> temp` (llama.cpp) and `temp -> min_p/top_p` (vLLM/SGLang) and selects the
     more conservative (closer-to-zero) Z-score so legitimate engine sampler-order differences never
     cause false positives while genuine quantization or temperature-clamping cheats still fail cleanly.
     """
-    tp = _stochastic_bucket_stats(tokens, ref_tops, temperature=temperature, top_p=top_p, top_k=top_k, order="top_p_first")
-    tf = _stochastic_bucket_stats(tokens, ref_tops, temperature=temperature, top_p=top_p, top_k=top_k, order="temp_first")
+    tp = _stochastic_bucket_stats(tokens, ref_tops, temperature=temperature, top_p=top_p, top_k=top_k, min_p=min_p, order="top_p_first")
+    tf = _stochastic_bucket_stats(tokens, ref_tops, temperature=temperature, top_p=top_p, top_k=top_k, min_p=min_p, order="temp_first")
     n = int(tp["n_tokens"])
     z_tp = tp["sum_diff"] / math.sqrt(max(tp["sum_var"], 1e-12)) if n else 0.0
     z_tf = tf["sum_diff"] / math.sqrt(max(tf["sum_var"], 1e-12)) if n else 0.0
@@ -681,6 +699,7 @@ def audit_production_trace(
             temp = float(t.get("temperature") or 0.0)
             top_p = float(t.get("top_p") if t.get("top_p") is not None else 1.0)
             top_k = int(t.get("top_k") or 0)
+            min_p = float(t.get("min_p") or 0.0)
             is_stoch = temp > 1e-6
             spec = SamplingSpec(mode="greedy")
             ref_steps = eng.score(ctx_ids, out_ids, k=64, temperature=1.0)
@@ -704,7 +723,7 @@ def audit_production_trace(
             if is_stoch:
                 ref_tops_raw = [rs.top for rs in ref_steps]
                 turn_stoch = stochastic_excess_nll(
-                    out_ids, ref_tops_raw, temperature=temp, top_p=top_p, top_k=top_k,
+                    out_ids, ref_tops_raw, temperature=temp, top_p=top_p, top_k=top_k, min_p=min_p,
                 )
                 for k_acc in stoch_tp:
                     stoch_tp[k_acc] += float(turn_stoch["_raw_tp"][k_acc])

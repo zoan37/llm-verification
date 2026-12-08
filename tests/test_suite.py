@@ -914,3 +914,38 @@ def test_http_llama_referee_gemma4_swa_guard(monkeypatch):
         ref_std.score([1, 2], [10, 11], k=5)
     assert caught_std == []
     assert all(p["cache_prompt"] is True for p in seen_std)
+
+
+def test_stochastic_excess_nll_min_p_support():
+    import math as _math
+    import random as _random
+    from llmverify import detective as det_mod
+
+    # Distribution with a heavy tail that min_p=0.10 prunes cleanly (without min_p modeling, Z skews negative!)
+    raw_dist = [(0, _math.log(0.45)), (1, _math.log(0.25)), (2, _math.log(0.10))] + [
+        (3 + i, _math.log(0.01)) for i in range(20)
+    ]
+    ref_tops = [raw_dist for _ in range(300)]
+    rng = _random.Random(99)
+    # Honest sampling from min_p=0.10 at T=1.0 only draws from tokens {0, 1, 2} (p >= 0.045)
+    kept = [(0, 0.45 / 0.80), (1, 0.25 / 0.80), (2, 0.10 / 0.80)]
+    toks = []
+    for _ in range(300):
+        u = rng.random()
+        cum = 0.0
+        for tid, p in kept:
+            cum += p
+            if u <= cum:
+                toks.append(tid)
+                break
+    z_unaware = det_mod.stochastic_excess_nll(toks, ref_tops, temperature=1.0, top_p=1.0, min_p=0.0)
+    z_aware = det_mod.stochastic_excess_nll(toks, ref_tops, temperature=1.0, top_p=1.0, min_p=0.10)
+    assert z_unaware["z_stoch"] < -4.0  # would false-fail as clamped without min_p modeling!
+    assert abs(z_aware["z_stoch"]) < 2.0
+
+    # Verify _normalize_trace_turn parses min_p from OpenAI-format logs
+    t_norm = det_mod._normalize_trace_turn({
+        "request": {"messages": [{"role": "user", "content": "hi"}], "temperature": 0.8, "min_p": 0.05},
+        "response": {"choices": [{"message": {"content": "ok"}}]},
+    }, 0)
+    assert t_norm["min_p"] == 0.05

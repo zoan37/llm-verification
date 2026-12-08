@@ -1,0 +1,152 @@
+{
+  "worker_hw": "AMD Radeon 8060S Vulkan (Evo)",
+  "referee_hw": "NVIDIA DGX Spark GB10 CUDA",
+  "model": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+  "regimes": {
+    "gumbel_T0.8_full": {
+      "sampling": {
+        "name": "gumbel_T0.8_full",
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 1.0,
+        "min_p": 0.0,
+        "mode": "gumbel",
+        "seed": 777
+      },
+      "n_tokens": 512,
+      "exact_match_rate": 0.9863,
+      "means": {
+        "regret": 0.001226,
+        "drift": 0.016272,
+        "topk": 0.04267,
+        "wgap": 0.01827
+      },
+      "max_single_token_regret": 0.2307,
+      "span_p95": {
+        "regret": 0.006463,
+        "topk": 0.081865,
+        "wgap": 0.044329
+      },
+      "span_max": {
+        "regret": 0.014419,
+        "topk": 0.102135,
+        "wgap": 0.046589
+      },
+      "boundary_ref_kept_worker_dropped": 0,
+      "boundary_worker_kept_ref_dropped": 1,
+      "boundary_regret_spikes": [],
+      "unseeded_z_stoch": -0.884,
+      "unseeded_z_stoch_without_min_p": -0.884
+    },
+    "gumbel_T0.8_topp0.9": {
+      "sampling": {
+        "name": "gumbel_T0.8_topp0.9",
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.9,
+        "min_p": 0.0,
+        "mode": "gumbel",
+        "seed": 777
+      },
+      "n_tokens": 512,
+      "exact_match_rate": 0.9824,
+      "means": {
+        "regret": 0.000918,
+        "drift": 0.020428,
+        "topk": 0.055279,
+        "wgap": 0.023453
+      },
+      "max_single_token_regret": 0.17541,
+      "span_p95": {
+        "regret": 0.006524,
+        "topk": 0.100006,
+        "wgap": 0.048934
+      },
+      "span_max": {
+        "regret": 0.010963,
+        "topk": 0.150463,
+        "wgap": 0.052041
+      },
+      "boundary_ref_kept_worker_dropped": 1,
+      "boundary_worker_kept_ref_dropped": 2,
+      "boundary_regret_spikes": [
+        0.17541
+      ],
+      "unseeded_z_stoch": 0.528,
+      "unseeded_z_stoch_without_min_p": 0.528
+    },
+    "gumbel_T0.8_minp0.05": {
+      "sampling": {
+        "name": "gumbel_T0.8_minp0.05",
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 1.0,
+        "min_p": 0.05,
+        "mode": "gumbel",
+        "seed": 777
+      },
+      "n_tokens": 512,
+      "exact_match_rate": 0.9863,
+      "means": {
+        "regret": 0.001607,
+        "drift": 0.015676,
+        "topk": 0.046685,
+        "wgap": 0.019204
+      },
+      "max_single_token_regret": 0.31657,
+      "span_p95": {
+        "regret": 0.009238,
+        "topk": 0.09472,
+        "wgap": 0.047791
+      },
+      "span_max": {
+        "regret": 0.020063,
+        "topk": 0.10795,
+        "wgap": 0.057556
+      },
+      "boundary_ref_kept_worker_dropped": 2,
+      "boundary_worker_kept_ref_dropped": 0,
+      "boundary_regret_spikes": [
+        0.31657,
+        0.26555
+      ],
+      "unseeded_z_stoch": -0.909,
+      "unseeded_z_stoch_without_min_p": -2.849
+    },
+    "gumbel_T1.5_full": {
+      "sampling": {
+        "name": "gumbel_T1.5_full",
+        "temperature": 1.5,
+        "top_k": 20,
+        "top_p": 1.0,
+        "min_p": 0.0,
+        "mode": "gumbel",
+        "seed": 777
+      },
+      "n_tokens": 512,
+      "exact_match_rate": 0.9824,
+      "means": {
+        "regret": 0.001425,
+        "drift": 0.028756,
+        "topk": 0.049606,
+        "wgap": 0.021598
+      },
+      "max_single_token_regret": 0.28562,
+      "span_p95": {
+        "regret": 0.00314,
+        "topk": 0.089008,
+        "wgap": 0.047764
+      },
+      "span_max": {
+        "regret": 0.017851,
+        "topk": 0.098636,
+        "wgap": 0.058949
+      },
+      "boundary_ref_kept_worker_dropped": 0,
+      "boundary_worker_kept_ref_dropped": 2,
+      "boundary_regret_spikes": [],
+      "unseeded_z_stoch": -0.084,
+      "unseeded_z_stoch_without_min_p": -0.084
+    }
+  }
+}
