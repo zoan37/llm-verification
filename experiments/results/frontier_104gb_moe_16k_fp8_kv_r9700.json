@@ -1,0 +1,89 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB ROCm VRAM, TP=4 -sm tensor, repeat_penalty=1.0)",
+  "model": "Qwen3.8-Flash-Next-UD-Q4_K_XL (104 GB, 512-Expert Top-10 Hybrid DeltaNet MoE)",
+  "date": "2026-12-08",
+  "prompt_tokens": 16097,
+  "fp8_kv_note": "llama.cpp rejects -ctk/-ctv f8_e4m3 on architecture qwen4exp (FP8 cache unsupported)",
+  "configs": {
+    "f16": {
+      "needle_recall": "3/3",
+      "prefill_ms": 10105.8,
+      "decode_tok_s": 31.05
+    },
+    "bf16": {
+      "needle_recall": "3/3",
+      "prefill_ms": 10055.9,
+      "decode_tok_s": 31.07,
+      "needle_16k": {
+        "scored": 40,
+        "exact_prefix": 40,
+        "step0_wgap": 0.08844,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.240943,
+        "mean_wgap": 0.002675
+      },
+      "prose_16k": {
+        "scored": 64,
+        "exact_prefix": 64,
+        "step0_wgap": 0.05328,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.13617,
+        "mean_wgap": 0.050539
+      }
+    },
+    "q8_0": {
+      "needle_recall": "3/3",
+      "prefill_ms": 10133.4,
+      "decode_tok_s": 31.23,
+      "needle_16k": {
+        "scored": 40,
+        "exact_prefix": 40,
+        "step0_wgap": 0.02134,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.225973,
+        "mean_wgap": 0.000735
+      },
+      "prose_16k": {
+        "scored": 49,
+        "exact_prefix": 48,
+        "step0_wgap": 0.13097,
+        "agree_rate": 0.97959,
+        "mean_regret": 0.004801,
+        "max_regret": 0.23527,
+        "mean_topk": 0.141771,
+        "mean_wgap": 0.052984
+      }
+    },
+    "q4_0": {
+      "needle_recall": "3/3",
+      "prefill_ms": 10112.7,
+      "decode_tok_s": 28.44,
+      "needle_16k": {
+        "scored": 40,
+        "exact_prefix": 40,
+        "step0_wgap": 0.02305,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.349142,
+        "mean_wgap": 0.004333
+      },
+      "prose_16k": {
+        "scored": 34,
+        "exact_prefix": 33,
+        "step0_wgap": 0.2489,
+        "agree_rate": 0.97059,
+        "mean_regret": 0.008382,
+        "max_regret": 0.28498,
+        "mean_topk": 0.179164,
+        "mean_wgap": 0.079978
+      }
+    }
+  }
+}

@@ -34,6 +34,7 @@ Two modes, the second with a stricter exact tier:
 Guides: [black-box method](docs/black-box.md), [cooperative mode](docs/cooperative.md),
 [receipt spec](docs/receipt-spec.md), [vLLM integration](docs/vllm.md), [SGLang integration](docs/sglang.md),
 [Apple Silicon MLX integration](docs/mlx.md), [running an exact tier](docs/exact-tier.md),
+[detective playbook](docs/detective-playbook.md), [real-silicon calibration matrix](docs/real-silicon-matrix.md),
 [deployment readiness](docs/readiness.md).
 
 ## How it works (one paragraph)
