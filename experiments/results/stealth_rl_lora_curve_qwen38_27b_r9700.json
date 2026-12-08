@@ -1,0 +1,339 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (ROCm HIP, PP=4 -sm layer, repeat_penalty=1.0, cache_prompt=False)",
+  "model": "Qwen3.8-27B-pi-Q8_0.gguf (merged SWE-bench +25.5pt RL checkpoint)",
+  "adapter": "harness-hub/Qwen3.8-27B-pi-adapted-GGUF/Qwen3.8-27B-pi-lora-F16.gguf (305 MB RL LoRA)",
+  "date": "2026-12-07",
+  "n_prompts": 6,
+  "n_predict": 48,
+  "curve": {
+    "+0.00": {
+      "alpha": 0.0,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.0,
+        "mean_wgap": 0.0,
+        "max_wgap": 0.0
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.0,
+          "mean_wgap": 0.0,
+          "max_wgap": 0.0
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.0,
+          "mean_wgap": 0.0,
+          "max_wgap": 0.0
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.0,
+          "mean_wgap": 0.0,
+          "max_wgap": 0.0
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": 0.36,
+        "strict_json": -0.022,
+        "agent_coding": 0.622,
+        "high_entropy": -0.21
+      }
+    },
+    "-0.10": {
+      "alpha": -0.1,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 0.99485,
+        "mean_regret": 0.000706,
+        "max_regret": 0.13701,
+        "mean_topk": 0.046842,
+        "mean_wgap": 0.00658,
+        "max_wgap": 0.07111
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.042653,
+          "mean_wgap": 0.006256,
+          "max_wgap": 0.06582
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.037674,
+          "mean_wgap": 0.03074,
+          "max_wgap": 0.03304
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 0.98958,
+          "mean_regret": 0.001427,
+          "max_regret": 0.13701,
+          "mean_topk": 0.051222,
+          "mean_wgap": 0.006401,
+          "max_wgap": 0.07111
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": -0.976,
+        "strict_json": -0.094,
+        "agent_coding": -0.535,
+        "high_entropy": -0.95
+      }
+    },
+    "-0.25": {
+      "alpha": -0.25,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.053126,
+        "mean_wgap": 0.007001,
+        "max_wgap": 0.09408
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.04361,
+          "mean_wgap": 0.006938,
+          "max_wgap": 0.07296
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.038849,
+          "mean_wgap": 0.020349,
+          "max_wgap": 0.02272
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.062941,
+          "mean_wgap": 0.006786,
+          "max_wgap": 0.09408
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": 0.331,
+        "strict_json": -0.094,
+        "agent_coding": 0.783,
+        "high_entropy": -0.501
+      }
+    },
+    "-0.50": {
+      "alpha": -0.5,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 0.99485,
+        "mean_regret": 4.2e-05,
+        "max_regret": 0.00809,
+        "mean_topk": 0.061087,
+        "mean_wgap": 0.009077,
+        "max_wgap": 0.10067
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 0.98958,
+          "mean_regret": 8.4e-05,
+          "max_regret": 0.00809,
+          "mean_topk": 0.054481,
+          "mean_wgap": 0.008822,
+          "max_wgap": 0.10067
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.062777,
+          "mean_wgap": 0.034705,
+          "max_wgap": 0.03875
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.067657,
+          "mean_wgap": 0.008799,
+          "max_wgap": 0.08012
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": -0.021,
+        "strict_json": -0.503,
+        "agent_coding": -0.138,
+        "high_entropy": 0.471
+      }
+    },
+    "-1.00": {
+      "alpha": -1.0,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 0.97423,
+        "mean_regret": 0.004334,
+        "max_regret": 0.25313,
+        "mean_topk": 0.09978,
+        "mean_wgap": 0.016567,
+        "max_wgap": 0.20924
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 0.95833,
+          "mean_regret": 0.00777,
+          "max_regret": 0.25313,
+          "mean_topk": 0.100273,
+          "mean_wgap": 0.018739,
+          "max_wgap": 0.20924
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.100691,
+          "mean_wgap": 0.05465,
+          "max_wgap": 0.06014
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 0.98958,
+          "mean_regret": 0.000989,
+          "max_regret": 0.0949,
+          "mean_topk": 0.099268,
+          "mean_wgap": 0.013602,
+          "max_wgap": 0.12477
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": 0.495,
+        "strict_json": -0.094,
+        "agent_coding": 0.622,
+        "high_entropy": 0.043
+      }
+    },
+    "+0.25": {
+      "alpha": 0.25,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.054905,
+        "mean_wgap": 0.009033,
+        "max_wgap": 0.10034
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.047944,
+          "mean_wgap": 0.007679,
+          "max_wgap": 0.07097
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.066006,
+          "mean_wgap": 0.032448,
+          "max_wgap": 0.03927
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.061635,
+          "mean_wgap": 0.009899,
+          "max_wgap": 0.10034
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": 0.449,
+        "strict_json": -0.503,
+        "agent_coding": 0.374,
+        "high_entropy": 0.605
+      }
+    },
+    "+1.00": {
+      "alpha": 1.0,
+      "greedy_overall": {
+        "n": 194,
+        "agree_rate": 1.0,
+        "mean_regret": 0.0,
+        "max_regret": 0.0,
+        "mean_topk": 0.108523,
+        "mean_wgap": 0.016938,
+        "max_wgap": 0.19609
+      },
+      "greedy_by_domain": {
+        "strict_json": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.104421,
+          "mean_wgap": 0.015964,
+          "max_wgap": 0.13278
+        },
+        "agent_coding": {
+          "n": 2,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.115529,
+          "mean_wgap": 0.057889,
+          "max_wgap": 0.05911
+        },
+        "high_entropy": {
+          "n": 96,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.11248,
+          "mean_wgap": 0.017058,
+          "max_wgap": 0.19609
+        }
+      },
+      "stochastic_T08_topp09_z": {
+        "overall": 2.426,
+        "strict_json": -0.467,
+        "agent_coding": 2.592,
+        "high_entropy": 1.254
+      }
+    }
+  }
+}
