@@ -1,0 +1,465 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB discrete RDNA4 VRAM, ROCm HIP)",
+  "model": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (78 GB, 512-Expert MoE)",
+  "referee": "llama.cpp ROCm HIP (-sm layer, f16 KV, flash-attn, IQ3_S)",
+  "date": "2026-12-08",
+  "variants": {
+    "strata_no_spec_fp16kv": {
+      "gen_meta": {
+        "error": "Server exited early with code 1"
+      },
+      "vs_llamacpp_iq3": null
+    },
+    "strata_no_spec_int8kv": {
+      "gen_meta": {
+        "error": "Server exited early with code 1"
+      },
+      "vs_llamacpp_iq3": null
+    },
+    "strata_spec_minp_0.9": {
+      "gen_meta": {
+        "wall_s": 14.73,
+        "total_tokens": 768,
+        "tok_s": 52.14
+      },
+      "vs_llamacpp_iq3": {
+        "score_wall_s": 76.85,
+        "n_tokens": 512,
+        "regret_mean": 0.018137,
+        "regret_structured": 0.016632,
+        "regret_high_entropy": 0.019642,
+        "max_single_token_regret": 1.4395,
+        "flips_gt_0p5_nats": 9,
+        "top1_agree": 0.9707,
+        "prompts_100pct_exact": 8,
+        "per_prompt": [
+          {
+            "pid": "code_intervals",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "code_lru",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "json_gateway",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "json_tool",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.044985,
+            "max_tok_regret": 1.4395,
+            "agree": 0.9688
+          },
+          {
+            "pid": "sql_cohort",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "math_oddsum",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "sys_raft",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.06668,
+            "max_tok_regret": 1.0048,
+            "agree": 0.9062
+          },
+          {
+            "pid": "sys_tls",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.021389,
+            "max_tok_regret": 0.6845,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_lighthouse",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "prose_market",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.024555,
+            "max_tok_regret": 0.7858,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_clock",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.059733,
+            "max_tok_regret": 1.1711,
+            "agree": 0.875
+          },
+          {
+            "pid": "prose_orbital",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.03068,
+            "max_tok_regret": 0.9442,
+            "agree": 0.9375
+          },
+          {
+            "pid": "prose_violin",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.022997,
+            "max_tok_regret": 0.4112,
+            "agree": 0.9375
+          },
+          {
+            "pid": "prose_archive",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "essay_tradeoff",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "explain_entropy",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.019173,
+            "max_tok_regret": 0.6136,
+            "agree": 0.9688
+          }
+        ]
+      }
+    },
+    "strata_stock_minp_0.5": {
+      "gen_meta": {
+        "wall_s": 12.02,
+        "total_tokens": 768,
+        "tok_s": 63.89
+      },
+      "vs_llamacpp_iq3": {
+        "score_wall_s": 77.39,
+        "n_tokens": 512,
+        "regret_mean": 0.017663,
+        "regret_structured": 0.017101,
+        "regret_high_entropy": 0.018226,
+        "max_single_token_regret": 1.4395,
+        "flips_gt_0p5_nats": 9,
+        "top1_agree": 0.9707,
+        "prompts_100pct_exact": 8,
+        "per_prompt": [
+          {
+            "pid": "code_intervals",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "code_lru",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "json_gateway",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "json_tool",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.044985,
+            "max_tok_regret": 1.4395,
+            "agree": 0.9688
+          },
+          {
+            "pid": "sql_cohort",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "math_oddsum",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "sys_raft",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.070432,
+            "max_tok_regret": 1.0048,
+            "agree": 0.9062
+          },
+          {
+            "pid": "sys_tls",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.021389,
+            "max_tok_regret": 0.6845,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_lighthouse",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "prose_market",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.027161,
+            "max_tok_regret": 0.8692,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_clock",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.059733,
+            "max_tok_regret": 1.1711,
+            "agree": 0.875
+          },
+          {
+            "pid": "prose_orbital",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.03068,
+            "max_tok_regret": 0.9442,
+            "agree": 0.9375
+          },
+          {
+            "pid": "prose_violin",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.009059,
+            "max_tok_regret": 0.1622,
+            "agree": 0.9375
+          },
+          {
+            "pid": "prose_archive",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "essay_tradeoff",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "explain_entropy",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.019173,
+            "max_tok_regret": 0.6136,
+            "agree": 0.9688
+          }
+        ]
+      }
+    },
+    "strata_spec_minp_0.1": {
+      "gen_meta": {
+        "wall_s": 13.73,
+        "total_tokens": 768,
+        "tok_s": 55.94
+      },
+      "vs_llamacpp_iq3": {
+        "score_wall_s": 77.31,
+        "n_tokens": 512,
+        "regret_mean": 0.017618,
+        "regret_structured": 0.01729,
+        "regret_high_entropy": 0.017946,
+        "max_single_token_regret": 1.4879,
+        "flips_gt_0p5_nats": 9,
+        "top1_agree": 0.9727,
+        "prompts_100pct_exact": 8,
+        "per_prompt": [
+          {
+            "pid": "code_intervals",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "code_lru",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "json_gateway",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "json_tool",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.046496,
+            "max_tok_regret": 1.4879,
+            "agree": 0.9688
+          },
+          {
+            "pid": "sql_cohort",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "math_oddsum",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "sys_raft",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.070432,
+            "max_tok_regret": 1.0048,
+            "agree": 0.9062
+          },
+          {
+            "pid": "sys_tls",
+            "dom": "structured",
+            "n": 32,
+            "regret": 0.021389,
+            "max_tok_regret": 0.6845,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_lighthouse",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "prose_market",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.027161,
+            "max_tok_regret": 0.8692,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_clock",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.05906,
+            "max_tok_regret": 1.1711,
+            "agree": 0.875
+          },
+          {
+            "pid": "prose_orbital",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.03068,
+            "max_tok_regret": 0.9442,
+            "agree": 0.9375
+          },
+          {
+            "pid": "prose_violin",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.007495,
+            "max_tok_regret": 0.2398,
+            "agree": 0.9688
+          },
+          {
+            "pid": "prose_archive",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "essay_tradeoff",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.0,
+            "max_tok_regret": 0.0,
+            "agree": 1.0
+          },
+          {
+            "pid": "explain_entropy",
+            "dom": "high_entropy",
+            "n": 32,
+            "regret": 0.019173,
+            "max_tok_regret": 0.6136,
+            "agree": 0.9688
+          }
+        ]
+      }
+    }
+  },
+  "total_wall_s": 436.58
+}
