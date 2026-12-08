@@ -19,8 +19,11 @@ A unified empirical reference of **honest serving noise floors** vs. **real-worl
 | Multimodal VLM `TP=4` vs `PP=4` (lossless PNG) | `Qwen3.8-27B + mmproj-BF16` | Greedy | — | `100%` (OCR/code) | `0.00111` | `0.0173` | [`vlm_multimodal_downscale_jpeg_qwen38_27b_r9700.json`](../experiments/results/vlm_multimodal_downscale_jpeg_qwen38_27b_r9700.json) |
 | Datacenter FP8 KV Cache (`f8_e4m3`, 8.5k ctx) | `Qwen3.8-27B-pi-Q8_0` | Greedy | `33.8 tok/s` | — | `0.00126` | `0.0171` | [`fa_and_fp8_kv_cache_r9700.json`](../experiments/results/fa_and_fp8_kv_cache_r9700.json) |
 | Pre-FSM `response_format: json_schema` (honest) | `Qwen3.8-27B-pi-Q8_0` | Constrained Greedy | — | — | `0.3192` *(FSM artifact!)* | **`0.0106`** | [`ctx_truncation_16k_and_jsonschema_r9700.json`](../experiments/results/ctx_truncation_16k_and_jsonschema_r9700.json) |
+| Serving stack: `q8_0` KV / `draft-mtp` / `mtp+q8` / `conc=8` / warm prefix cache (`1,094` cached tok) | `Qwen3.8-27B-pi-Q8_0` | Greedy & Seeded (`seed=42, T=0.8`) | `35–67 tok/s` (`66.2` agg `conc=8`) | `70.6%–100%` rollout *(TF top-1: `99.5%–100%`)* | `0.00000–0.00004` | **`0.0070–0.0103`** (`\|Z\| ≤ 0.79`) | [`serving_stack_seeded_mtp_batching_prefix_r9700.json`](../experiments/results/serving_stack_seeded_mtp_batching_prefix_r9700.json) |
 
-> **Key calibration takeaway:** Across dense, 512-expert MoE, `TP=4`, `conc=16`, external-draft MTP, cross-vendor AMD↔NVIDIA, VLM multimodal, and FP8 KV serving, honest `mean_regret` stays **`≤ 0.0023`** and honest `mean_wgap` stays **`≤ 0.026`**.
+> **Key calibration takeaways:**
+> 1. Across dense, 512-expert MoE, `TP=4`, `conc=16`, external-draft MTP, `q8_0`/FP8 KV, warm prefix caching, cross-vendor AMD↔NVIDIA, and VLM multimodal serving, honest teacher-forced `mean_regret` stays **`≤ 0.0023`** and honest `mean_wgap` stays **`≤ 0.026`**.
+> 2. **Rollout fragility vs. teacher-forced invariance:** Honest `draft-mtp` (`70.6%` exact), `conc=8` heterogeneous continuous batching (`74.0%`), warm shared-prefix KV reuse (`75.4%`), and `q8_0` KV (`89.7%`) ALL break exact seeded trajectory replay (`seed=42, T=0.8`), yet every single one stays inside **`tf_wgap ≤ 0.0103`**, **`tf_regret ≤ 0.00004`**, and **`|Z_stoch| ≤ 0.79`**. Never slash on free-running trajectory divergence alone—always verify via teacher-forced per-step metrics!
 
 ---
 
