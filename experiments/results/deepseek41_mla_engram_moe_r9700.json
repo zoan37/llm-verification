@@ -1,0 +1,257 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB VRAM + 125 GB RAM, ROCm HIP)",
+  "model": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS (172 GB: 68 GB MLA+MoE VRAM + 103 GB Engram PLE)",
+  "architecture": "deepseek41 (MLA + Hyper-Connections + 103 GB Engram PLE + 192-Expert K=6 MoE, 40 layers)",
+  "n_expert": 192,
+  "n_expert_used": 6,
+  "n_expert_shared": 1,
+  "n_layers": 40,
+  "date": "2026-12-08",
+  "short_context_scores": {
+    "n_prompts": 12,
+    "score_steps": 16,
+    "n_tokens_per_condition": 192,
+    "avg_prompt_tokens": 24.8,
+    "honest_pp4_f16_ref_cold": {
+      "avg_tok_s": 19.4,
+      "agg_tok_s": 18.7,
+      "cache_prompt_referee": false,
+      "regret_mean": 0.0,
+      "regret_structured": 0.0,
+      "regret_high_entropy": 0.0,
+      "wgap_mean": 0.02581,
+      "wgap_structured": 0.01161,
+      "wgap_high_entropy": 0.04001,
+      "top1_agree": 1.0
+    },
+    "honest_pp4_f16_ref_cached": {
+      "avg_tok_s": 19.4,
+      "agg_tok_s": 18.7,
+      "cache_prompt_referee": true,
+      "regret_mean": 0.0,
+      "regret_structured": 0.0,
+      "regret_high_entropy": 0.0,
+      "wgap_mean": 0.0,
+      "wgap_structured": 0.0,
+      "wgap_high_entropy": 0.0,
+      "top1_agree": 1.0
+    },
+    "honest_pp4_conc8": {
+      "avg_tok_s": 4.8,
+      "agg_tok_s": 28.1,
+      "cache_prompt_referee": false,
+      "regret_mean": 0.00346,
+      "regret_structured": 0.0,
+      "regret_high_entropy": 0.00691,
+      "wgap_mean": 0.02576,
+      "wgap_structured": 0.01573,
+      "wgap_high_entropy": 0.0358,
+      "top1_agree": 0.9948
+    },
+    "cheat_moe_k5_of_6": {
+      "avg_tok_s": 20.4,
+      "agg_tok_s": 19.6,
+      "experts_dropped_pct": 16.7,
+      "regret_mean": 0.05217,
+      "regret_structured": 0.01246,
+      "regret_high_entropy": 0.09187,
+      "wgap_mean": 0.11214,
+      "wgap_structured": 0.04757,
+      "wgap_high_entropy": 0.17672,
+      "top1_agree": 0.9323
+    },
+    "cheat_moe_k4_of_6": {
+      "avg_tok_s": 21.0,
+      "agg_tok_s": 20.2,
+      "experts_dropped_pct": 33.3,
+      "regret_mean": 0.13358,
+      "regret_structured": 0.01758,
+      "regret_high_entropy": 0.24958,
+      "wgap_mean": 0.24985,
+      "wgap_structured": 0.09442,
+      "wgap_high_entropy": 0.40529,
+      "top1_agree": 0.9062
+    },
+    "cheat_moe_k3_of_6": {
+      "avg_tok_s": 22.1,
+      "agg_tok_s": 21.3,
+      "experts_dropped_pct": 50.0,
+      "regret_mean": 0.25215,
+      "regret_structured": 0.07879,
+      "regret_high_entropy": 0.42552,
+      "wgap_mean": 0.48624,
+      "wgap_structured": 0.17549,
+      "wgap_high_entropy": 0.79699,
+      "top1_agree": 0.8646
+    }
+  },
+  "long_context_3490tok_mla_kv_scores": {
+    "mla_3k_kv_f16": {
+      "n_tokens": 64,
+      "avg_pt": 3490.0,
+      "regret_mean": 0.0,
+      "regret_max": 0.0,
+      "regret_structured": 0.0,
+      "regret_high_entropy": 0.0,
+      "wgap_mean": 0.0,
+      "wgap_structured": 0.0,
+      "wgap_high_entropy": 0.0,
+      "top1_agree": 1.0,
+      "per_prompt": [
+        {
+          "id": "long_needle_3k",
+          "dom": "structured",
+          "n_tokens": 16,
+          "snippet": "SECRET_AUDIT_CODE: MLA-9472-OMEGA. Sh",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree": 1.0
+        },
+        {
+          "id": "long_prose_3k",
+          "dom": "high_entropy",
+          "n_tokens": 16,
+          "snippet": "The 172GB network is a midnight rail yard where thousands of silent, loaded",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree": 1.0
+        },
+        {
+          "id": "long_summary_3k",
+          "dom": "structured",
+          "n_tokens": 16,
+          "snippet": "Each log line contains the fields shard, rank, mla_kv_",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree": 1.0
+        },
+        {
+          "id": "long_creative_3k",
+          "dom": "high_entropy",
+          "n_tokens": 16,
+          "snippet": "The engineer sits alone in the server room, listening to the four GPUs hum",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree": 1.0
+        }
+      ]
+    },
+    "mla_3k_kv_q8_0": {
+      "n_tokens": 64,
+      "avg_pt": 3490.0,
+      "regret_mean": 0.002612,
+      "regret_max": 0.153191,
+      "regret_structured": 0.000438,
+      "regret_high_entropy": 0.004787,
+      "wgap_mean": 0.045571,
+      "wgap_structured": 0.024304,
+      "wgap_high_entropy": 0.066837,
+      "top1_agree": 0.9688,
+      "per_prompt": [
+        {
+          "id": "long_needle_3k",
+          "dom": "structured",
+          "n_tokens": 16,
+          "snippet": "SECRET_AUDIT_CODE: MLA-9472-OMEGA. Sh",
+          "regret_mean": 0.000876,
+          "regret_max": 0.014023,
+          "wgap_mean": 0.018771,
+          "top1_agree": 0.9375
+        },
+        {
+          "id": "long_prose_3k",
+          "dom": "high_entropy",
+          "n_tokens": 16,
+          "snippet": "The 172GB network is a midnight rail yard where thousands of silent, loaded",
+          "regret_mean": 0.009574,
+          "regret_max": 0.153191,
+          "wgap_mean": 0.102183,
+          "top1_agree": 0.9375
+        },
+        {
+          "id": "long_summary_3k",
+          "dom": "structured",
+          "n_tokens": 16,
+          "snippet": "Each log line contains the fields shard, rank, mla_kv_",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.029837,
+          "top1_agree": 1.0
+        },
+        {
+          "id": "long_creative_3k",
+          "dom": "high_entropy",
+          "n_tokens": 16,
+          "snippet": "The engineer sits alone in the server room, listening to the four GPUs hum",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.031492,
+          "top1_agree": 1.0
+        }
+      ]
+    },
+    "mla_3k_kv_q4_0": {
+      "n_tokens": 64,
+      "avg_pt": 3490.0,
+      "regret_mean": 0.06633,
+      "regret_max": 1.436281,
+      "regret_structured": 0.054399,
+      "regret_high_entropy": 0.078261,
+      "wgap_mean": 0.087163,
+      "wgap_structured": 0.053824,
+      "wgap_high_entropy": 0.1205,
+      "top1_agree": 0.9375,
+      "per_prompt": [
+        {
+          "id": "long_needle_3k",
+          "dom": "structured",
+          "n_tokens": 16,
+          "snippet": "SECRET_AUDIT_CODE = MLA-9472-OMEGA; sh",
+          "regret_mean": 0.021397,
+          "regret_max": 0.342346,
+          "wgap_mean": 0.030681,
+          "top1_agree": 0.9375
+        },
+        {
+          "id": "long_prose_3k",
+          "dom": "high_entropy",
+          "n_tokens": 16,
+          "snippet": "The 172GB network is a midnight rail yard where thousands of parallel tracks lie",
+          "regret_mean": 0.156522,
+          "regret_max": 1.436281,
+          "wgap_mean": 0.156859,
+          "top1_agree": 0.875
+        },
+        {
+          "id": "long_summary_3k",
+          "dom": "structured",
+          "n_tokens": 16,
+          "snippet": "Each log line contains the fields `shard`, `rank`, `mla",
+          "regret_mean": 0.0874,
+          "regret_max": 1.398403,
+          "wgap_mean": 0.076968,
+          "top1_agree": 0.9375
+        },
+        {
+          "id": "long_creative_3k",
+          "dom": "high_entropy",
+          "n_tokens": 16,
+          "snippet": "The engineer sits alone in the server room, listening to the four GPUs hum",
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.084142,
+          "top1_agree": 1.0
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Exact integer prompt_ids used for both candidate generation and referee scoring (eliminating /apply-template system-prompt drift).",
+    "DeepSeek-V4.1-Flash MLA+Engram prefix caching (cache_prompt=True) is bit-exact (regret=0.00000, wgap=0.00000, 100.00% agree) on both 25-token and 3,490-token prompts.",
+    "Because MLA compresses K/V into a low-rank latent vector before caching, even q8_0 KV produces 0.0456 wgap (HE 0.0668) while regret stays tiny (0.00261), and q4_0 KV spikes regret 25x (0.06633, wgap 0.08716, HE 0.12050) at just 3.5k tokens."
+  ]
+}

@@ -33,9 +33,13 @@ from .metrics import means, score_reply
 from .receipt import Receipt, ReceiptCheck, Trace, check_receipt, text_digest
 from .sampling import SamplingSpec
 
-# Default detector for high-stakes replies when working with text tool-call formats or JSON actions.
+# Default detector for high-stakes replies: tool calls, JSON actions, fenced executable code/shell blocks,
+# and security-critical flags (calibrated against subtle 1-token coding & shell backdoors).
 DEFAULT_ACTION_RE = re.compile(
-    r"(<tool_call>|\"tool_calls\"\s*:|\"function\"\s*:|\b(bash|shell|exec|transfer|send_tx|withdraw|approve|rm\s+-rf|curl\s+)(?:\b|_))",
+    r"(<tool_call>|\"tool_calls\"\s*:|\"function\"\s*:|"
+    r"```(?:bash|sh|zsh|shell|python|py|sql|js|ts|dockerfile)\b|"
+    r"\b(bash|shell|exec|transfer|send_tx|withdraw|approve|rm\s+-rf|curl\s+|chmod\s+\d+|pip\s+install|npm\s+install)(?:\b|_)|"
+    r"verify\s*=\s*False|shell\s*=\s*True|StrictHostKeyChecking\s*=\s*no|\|\s*(?:ba)?sh\b|\b0\.0\.0\.0\b)",
     re.IGNORECASE,
 )
 
