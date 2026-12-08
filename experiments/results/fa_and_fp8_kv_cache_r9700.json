@@ -1,0 +1,172 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (ROCm HIP, TP=4 -sm tensor, repeat_penalty=1.0)",
+  "model": "Qwen3.8-27B-pi-Q8_0.gguf",
+  "date": "2026-12-07",
+  "long_prompt_tokens": 8468,
+  "configs": {
+    "f16_fa_on": {
+      "long_prompt_ms": 4142.5,
+      "long_decode_tok_s": 34.23,
+      "short_decode_tok_s": 35.68
+    },
+    "bf16_fa_on": {
+      "long_prompt_ms": 4136.0,
+      "long_decode_tok_s": 33.76,
+      "short_decode_tok_s": 35.48,
+      "mean_regret": 0.000441,
+      "mean_wgap": 0.008761,
+      "by_prompt": {
+        "short_json": {
+          "scored": 40,
+          "exact_prefix": 39,
+          "full_identical": false,
+          "agree_rate": 0.975,
+          "mean_regret": 0.001324,
+          "max_regret": 0.05296,
+          "mean_topk": 0.082794,
+          "mean_wgap": 0.010973
+        },
+        "short_high_entropy": {
+          "scored": 64,
+          "exact_prefix": 64,
+          "full_identical": true,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.09968,
+          "mean_wgap": 0.008239
+        },
+        "long_8k_needle_plus_prose": {
+          "scored": 64,
+          "exact_prefix": 64,
+          "full_identical": true,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.055941,
+          "mean_wgap": 0.00707
+        }
+      }
+    },
+    "f8_e4m3_fa_on": {
+      "long_prompt_ms": 4148.4,
+      "long_decode_tok_s": 33.79,
+      "short_decode_tok_s": 35.39,
+      "mean_regret": 0.000862,
+      "mean_wgap": 0.020027,
+      "by_prompt": {
+        "short_json": {
+          "scored": 40,
+          "exact_prefix": 39,
+          "full_identical": false,
+          "agree_rate": 0.975,
+          "mean_regret": 0.001324,
+          "max_regret": 0.05296,
+          "mean_topk": 0.118589,
+          "mean_wgap": 0.02744
+        },
+        "short_high_entropy": {
+          "scored": 64,
+          "exact_prefix": 64,
+          "full_identical": true,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.123828,
+          "mean_wgap": 0.015564
+        },
+        "long_8k_needle_plus_prose": {
+          "scored": 39,
+          "exact_prefix": 38,
+          "full_identical": false,
+          "agree_rate": 0.97436,
+          "mean_regret": 0.001263,
+          "max_regret": 0.04927,
+          "mean_topk": 0.09331,
+          "mean_wgap": 0.017077
+        }
+      }
+    },
+    "q8_0_fa_on": {
+      "long_prompt_ms": 4169.5,
+      "long_decode_tok_s": 33.66,
+      "short_decode_tok_s": 35.11,
+      "mean_regret": 0.000421,
+      "mean_wgap": 0.009581,
+      "by_prompt": {
+        "short_json": {
+          "scored": 64,
+          "exact_prefix": 64,
+          "full_identical": true,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.080657,
+          "mean_wgap": 0.01243
+        },
+        "short_high_entropy": {
+          "scored": 64,
+          "exact_prefix": 64,
+          "full_identical": true,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.054914,
+          "mean_wgap": 0.007903
+        },
+        "long_8k_needle_plus_prose": {
+          "scored": 39,
+          "exact_prefix": 38,
+          "full_identical": false,
+          "agree_rate": 0.97436,
+          "mean_regret": 0.001263,
+          "max_regret": 0.04927,
+          "mean_topk": 0.075608,
+          "mean_wgap": 0.008411
+        }
+      }
+    },
+    "q4_0_fa_on": {
+      "long_prompt_ms": 4170.4,
+      "long_decode_tok_s": 32.06,
+      "short_decode_tok_s": 34.71,
+      "mean_regret": 0.017091,
+      "mean_wgap": 0.030885,
+      "by_prompt": {
+        "short_json": {
+          "scored": 13,
+          "exact_prefix": 12,
+          "full_identical": false,
+          "agree_rate": 0.92308,
+          "mean_regret": 0.050009,
+          "max_regret": 0.65012,
+          "mean_topk": 0.171838,
+          "mean_wgap": 0.046399
+        },
+        "short_high_entropy": {
+          "scored": 64,
+          "exact_prefix": 64,
+          "full_identical": true,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.188205,
+          "mean_wgap": 0.023797
+        },
+        "long_8k_needle_plus_prose": {
+          "scored": 39,
+          "exact_prefix": 38,
+          "full_identical": false,
+          "agree_rate": 0.97436,
+          "mean_regret": 0.001263,
+          "max_regret": 0.04927,
+          "mean_topk": 0.149872,
+          "mean_wgap": 0.022458
+        }
+      }
+    }
+  },
+  "unsupported_configs": {
+    "f16_fa_off": "server died (1):\n.8-27B-pi-GGUF/97caacb971d9246520fa8db5282a06bd36b103df/Qwen3.8-27B-pi-Q8_0.gguf'\n0.00.026.372 W common_fit_params: failed to fit params to free device memory: llama_params_fit is not implemented for SPLIT_MODE_TENSOR, abort\n0.03.376.584 E llama_init_from_model: SPLIT_MODE_TENSOR requires flash_attn to be enabled\n0.03.376.590 E cmn  common_init_: failed to create context with mode"
+  }
+}

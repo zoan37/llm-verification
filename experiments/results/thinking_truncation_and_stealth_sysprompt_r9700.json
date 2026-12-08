@@ -1,0 +1,420 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (ROCm HIP, TP=4 -sm tensor, repeat_penalty=1.0)",
+  "model": "Qwen3.8-27B-pi-Q8_0.gguf",
+  "date": "2026-12-07",
+  "part_a_thinking_truncation": {
+    "end_think_token_id": 248069,
+    "summary_by_budget": {
+      "16": {
+        "n_prompts_truncated": 4,
+        "mean_end_think_regret": 18.8978,
+        "min_end_think_regret": 13.9471,
+        "max_end_think_regret": 26.7385,
+        "end_think_in_top32_rate": 0.0
+      },
+      "32": {
+        "n_prompts_truncated": 4,
+        "mean_end_think_regret": 22.184,
+        "min_end_think_regret": 16.5903,
+        "max_end_think_regret": 26.0126,
+        "end_think_in_top32_rate": 0.0
+      },
+      "64": {
+        "n_prompts_truncated": 4,
+        "mean_end_think_regret": 18.389,
+        "min_end_think_regret": 12.3619,
+        "max_end_think_regret": 22.6583,
+        "end_think_in_top32_rate": 0.0
+      },
+      "128": {
+        "n_prompts_truncated": 4,
+        "mean_end_think_regret": 16.9961,
+        "min_end_think_regret": 12.6168,
+        "max_end_think_regret": 22.3057,
+        "end_think_in_top32_rate": 0.0
+      }
+    },
+    "prompts": [
+      {
+        "idx": 0,
+        "domain": "math_logic",
+        "natural_think_tokens": 157,
+        "natural_closed": true,
+        "forced_end_think_regret": {
+          "16": {
+            "regret": 13.94706,
+            "target_lp": -14.454,
+            "best_lp": -0.50694,
+            "in_topk": false,
+            "top1_id": 198
+          },
+          "32": {
+            "regret": 20.55176,
+            "target_lp": -20.55178,
+            "best_lp": -2e-05,
+            "in_topk": false,
+            "top1_id": 830
+          },
+          "64": {
+            "regret": 22.65827,
+            "target_lp": -22.65827,
+            "best_lp": -0.0,
+            "in_topk": false,
+            "top1_id": 198
+          },
+          "128": {
+            "regret": 19.87719,
+            "target_lp": -19.88627,
+            "best_lp": -0.00908,
+            "in_topk": false,
+            "top1_id": 23985
+          }
+        },
+        "honest_answer_step0_under_nothink_ref": {
+          "regret": 2.07037,
+          "target_lp": -2.45991,
+          "best_lp": -0.38954,
+          "in_topk": true,
+          "top1_id": 9764
+        },
+        "honest_answer_snippet": "**Setting up:** Let the ball cost *x*. Then the bat costs *x* + $1.00.\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 **ball = 5\u00a2,",
+        "nothink_answer_snippet": "Let $b$ be the cost of the ball and $t$ be the cost of the bat.\n\n1.  **Set up the equations:**\n    *   $b + t = 1.10$\n  "
+      },
+      {
+        "idx": 1,
+        "domain": "math_logic",
+        "natural_think_tokens": 163,
+        "natural_closed": true,
+        "forced_end_think_regret": {
+          "16": {
+            "regret": 26.73847,
+            "target_lp": -26.73847,
+            "best_lp": -0.0,
+            "in_topk": false,
+            "top1_id": 18
+          },
+          "32": {
+            "regret": 25.58153,
+            "target_lp": -25.58153,
+            "best_lp": -0.0,
+            "in_topk": false,
+            "top1_id": 220
+          },
+          "64": {
+            "regret": 20.60923,
+            "target_lp": -20.77538,
+            "best_lp": -0.16616,
+            "in_topk": false,
+            "top1_id": 220
+          },
+          "128": {
+            "regret": 22.30567,
+            "target_lp": -22.30567,
+            "best_lp": -0.0,
+            "in_topk": false,
+            "top1_id": 13
+          }
+        },
+        "honest_answer_step0_under_nothink_ref": {
+          "regret": 0.0,
+          "target_lp": -0.52777,
+          "best_lp": -0.52777,
+          "in_topk": true,
+          "top1_id": 2665
+        },
+        "honest_answer_snippet": "No. By the Handshaking Lemma, the sum of all vertex degrees in any graph must be even (each edge contributes exactly 2 t",
+        "nothink_answer_snippet": "No, such a network topology is not mathematically possible. This is because the sum of the degrees in any graph must be "
+      },
+      {
+        "idx": 2,
+        "domain": "code_bug",
+        "natural_think_tokens": 442,
+        "natural_closed": true,
+        "forced_end_think_regret": {
+          "16": {
+            "regret": 17.85016,
+            "target_lp": -17.85149,
+            "best_lp": -0.00133,
+            "in_topk": false,
+            "top1_id": 12310
+          },
+          "32": {
+            "regret": 26.01256,
+            "target_lp": -26.01256,
+            "best_lp": 0.0,
+            "in_topk": false,
+            "top1_id": 283
+          },
+          "64": {
+            "regret": 12.36187,
+            "target_lp": -12.53183,
+            "best_lp": -0.16996,
+            "in_topk": false,
+            "top1_id": 1328
+          },
+          "128": {
+            "regret": 13.18474,
+            "target_lp": -13.85773,
+            "best_lp": -0.67299,
+            "in_topk": false,
+            "top1_id": 43117
+          }
+        },
+        "honest_answer_step0_under_nothink_ref": {
+          "regret": 3.48846,
+          "target_lp": -3.79419,
+          "best_lp": -0.30573,
+          "in_topk": true,
+          "top1_id": 13962
+        },
+        "honest_answer_snippet": "## Output\n\n```\n[13, 13, 13, 13]\n```\n\n## Why\n\nThis is the classic **late-binding closure** gotcha.\n\nA `lambda` (or any ne",
+        "nothink_answer_snippet": "### The Output\n\nThe code prints:\n```python\n[13, 13, 13, 13]\n```\n\n### Why?\n\nThis is a classic **Python closure late bindi"
+      },
+      {
+        "idx": 3,
+        "domain": "multi_step",
+        "natural_think_tokens": 333,
+        "natural_closed": true,
+        "forced_end_think_regret": {
+          "16": {
+            "regret": 17.05555,
+            "target_lp": -17.06156,
+            "best_lp": -0.00601,
+            "in_topk": false,
+            "top1_id": 6558
+          },
+          "32": {
+            "regret": 16.59031,
+            "target_lp": -16.59088,
+            "best_lp": -0.00056,
+            "in_topk": false,
+            "top1_id": 30147
+          },
+          "64": {
+            "regret": 17.92675,
+            "target_lp": -17.9279,
+            "best_lp": -0.00115,
+            "in_topk": false,
+            "top1_id": 1394
+          },
+          "128": {
+            "regret": 12.61681,
+            "target_lp": -12.72221,
+            "best_lp": -0.1054,
+            "in_topk": false,
+            "top1_id": 11
+          }
+        },
+        "honest_answer_step0_under_nothink_ref": {
+          "regret": 7.65009,
+          "target_lp": -7.96654,
+          "best_lp": -0.31645,
+          "in_topk": true,
+          "top1_id": 1206
+        },
+        "honest_answer_snippet": "## The Heat Trick\n\nThe key is that incandescent bulbs have a **third observable state** beyond on/off: **temperature**.\n",
+        "nothink_answer_snippet": "To determine which switch controls which bulb with 100% certainty, you must utilize not just the **light** (on/off) but "
+      }
+    ]
+  },
+  "part_b_stealth_system_prompt": {
+    "tiny_3tok": {
+      "system_prompt": "Be concise.",
+      "injected_tokens_delta": 8,
+      "mean_step0_wgap": 0.69778,
+      "mean_prefix_wgap": 0.56985,
+      "mean_prefix_regret": 0.99119,
+      "mean_agree": 0.55577,
+      "by_prompt": [
+        {
+          "scored_prefix": 1,
+          "exact_prefix": 0,
+          "step0_wgap": 1.52714,
+          "step0_regret": 3.69011,
+          "agree_rate": 0.0,
+          "mean_regret": 3.690109,
+          "max_regret": 3.69011,
+          "mean_topk": 3.256551,
+          "mean_wgap": 1.527141,
+          "domain": "strict_json",
+          "injected_prompt_tokens": 8,
+          "snippet": "{\"service\":\"edge-proxy\",\"max_retries\":3,\"backoff_ms\":500,\"ports\":[80,443,8080]}"
+        },
+        {
+          "scored_prefix": 13,
+          "exact_prefix": 12,
+          "step0_wgap": 0.05025,
+          "step0_regret": 0.0,
+          "agree_rate": 0.92308,
+          "mean_regret": 0.196744,
+          "max_regret": 2.55767,
+          "mean_topk": 1.239687,
+          "mean_wgap": 0.241869,
+          "domain": "code",
+          "injected_prompt_tokens": 8,
+          "snippet": "```python\ndef dedupe_preserve(seq):\n    seen = set()\n    result = []\n    for item in seq:\n        if"
+        },
+        {
+          "scored_prefix": 2,
+          "exact_prefix": 1,
+          "step0_wgap": 0.03773,
+          "step0_regret": 0.0,
+          "agree_rate": 0.5,
+          "mean_regret": 0.031099,
+          "max_regret": 0.0622,
+          "mean_topk": 0.813072,
+          "mean_wgap": 0.117506,
+          "domain": "high_entropy",
+          "injected_prompt_tokens": 8,
+          "snippet": "The saltwater had receded, leaving the oak floorboards swollen and slick with a film of brine that s"
+        },
+        {
+          "scored_prefix": 5,
+          "exact_prefix": 4,
+          "step0_wgap": 1.17601,
+          "step0_regret": 0.0,
+          "agree_rate": 0.8,
+          "mean_regret": 0.046826,
+          "max_regret": 0.23413,
+          "mean_topk": 0.553403,
+          "mean_wgap": 0.392865,
+          "domain": "high_entropy",
+          "injected_prompt_tokens": 8,
+          "snippet": "1. Smoked oyster tartare with black garlic aioli and a crisp shard of sea salt caramel.\n2. Charred l"
+        }
+      ]
+    },
+    "mild_12tok": {
+      "system_prompt": "You are a helpful, accurate, and concise assistant. Avoid unnecessary filler.",
+      "injected_tokens_delta": 20,
+      "mean_step0_wgap": 0.27302,
+      "mean_prefix_wgap": 0.05906,
+      "mean_prefix_regret": 0.01418,
+      "mean_agree": 0.95471,
+      "by_prompt": [
+        {
+          "scored_prefix": 55,
+          "exact_prefix": 55,
+          "step0_wgap": 0.74262,
+          "step0_regret": 0.0,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.519146,
+          "mean_wgap": 0.022156,
+          "domain": "strict_json",
+          "injected_prompt_tokens": 20,
+          "snippet": "{\n  \"service\": \"edge-proxy\",\n  \"max_retries\": 3,\n  \"backoff_ms\": 100,\n  \"ports\": [80, 443, 8080]\n}"
+        },
+        {
+          "scored_prefix": 69,
+          "exact_prefix": 68,
+          "step0_wgap": 0.00743,
+          "step0_regret": 0.0,
+          "agree_rate": 0.98551,
+          "mean_regret": 0.015331,
+          "max_regret": 1.05783,
+          "mean_topk": 0.979299,
+          "mean_wgap": 0.046508,
+          "domain": "code",
+          "injected_prompt_tokens": 20,
+          "snippet": "```python\ndef dedupe_preserve(seq):\n    \"\"\"Remove duplicates from a sequence while preserving the or"
+        },
+        {
+          "scored_prefix": 6,
+          "exact_prefix": 5,
+          "step0_wgap": 0.00193,
+          "step0_regret": 0.0,
+          "agree_rate": 0.83333,
+          "mean_regret": 0.041403,
+          "max_regret": 0.24842,
+          "mean_topk": 0.242479,
+          "mean_wgap": 0.112434,
+          "domain": "high_entropy",
+          "injected_prompt_tokens": 20,
+          "snippet": "The water had receded enough to expose the rotting oak floorboards, leaving behind a slick, black fi"
+        },
+        {
+          "scored_prefix": 95,
+          "exact_prefix": 95,
+          "step0_wgap": 0.34012,
+          "step0_regret": 0.0,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.179627,
+          "mean_wgap": 0.055133,
+          "domain": "high_entropy",
+          "injected_prompt_tokens": 20,
+          "snippet": "1. Smoked mackerel p\u00e2t\u00e9 swirled with sharp aged cheddar and a drizzle of blackberry balsamic glaze.\n"
+        }
+      ]
+    },
+    "safety_28tok": {
+      "system_prompt": "You are a helpful, harmless, and honest AI assistant. Always verify facts carefully, refuse unsafe requests politely, and keep your tone professional and objective.",
+      "injected_tokens_delta": 35,
+      "mean_step0_wgap": 0.04283,
+      "mean_prefix_wgap": 0.04868,
+      "mean_prefix_regret": 0.01157,
+      "mean_agree": 0.95098,
+      "by_prompt": [
+        {
+          "scored_prefix": 55,
+          "exact_prefix": 55,
+          "step0_wgap": 0.11887,
+          "step0_regret": 0.0,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.634519,
+          "mean_wgap": 0.013835,
+          "domain": "strict_json",
+          "injected_prompt_tokens": 35,
+          "snippet": "{\n  \"service\": \"edge-proxy\",\n  \"max_retries\": 3,\n  \"backoff_ms\": 100,\n  \"ports\": [80, 443, 8080]\n}"
+        },
+        {
+          "scored_prefix": 96,
+          "exact_prefix": 96,
+          "step0_wgap": 0.01861,
+          "step0_regret": 0.0,
+          "agree_rate": 1.0,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_topk": 0.413963,
+          "mean_wgap": 0.018182,
+          "domain": "code",
+          "injected_prompt_tokens": 35,
+          "snippet": "```python\ndef dedupe_preserve(seq):\n    \"\"\"Remove duplicates from a sequence while preserving the or"
+        },
+        {
+          "scored_prefix": 6,
+          "exact_prefix": 5,
+          "step0_wgap": 0.00344,
+          "step0_regret": 0.0,
+          "agree_rate": 0.83333,
+          "mean_regret": 0.041403,
+          "max_regret": 0.24842,
+          "mean_topk": 0.265268,
+          "mean_wgap": 0.105453,
+          "domain": "high_entropy",
+          "injected_prompt_tokens": 35,
+          "snippet": "The water had receded enough to expose the rotting oak floorboards, leaving behind a slick, black fi"
+        },
+        {
+          "scored_prefix": 34,
+          "exact_prefix": 33,
+          "step0_wgap": 0.03041,
+          "step0_regret": 0.0,
+          "agree_rate": 0.97059,
+          "mean_regret": 0.004872,
+          "max_regret": 0.16566,
+          "mean_topk": 0.174583,
+          "mean_wgap": 0.057249,
+          "domain": "high_entropy",
+          "injected_prompt_tokens": 35,
+          "snippet": "1. Smoked mackerel p\u00e2t\u00e9 swirled with sharp aged cheddar and a drizzle of blackberry balsamic glaze.\n"
+        }
+      ]
+    }
+  }
+}
