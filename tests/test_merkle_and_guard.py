@@ -342,3 +342,21 @@ def test_risk_policy_value_at_risk_gating():
         "ssh -o StrictHostKeyChecking=no deploy@prod.example.com",
     ):
         assert guard.should_verify(risky) is True, risky
+
+
+def test_arch_profile_selector_and_multimodal_prompt_token_downscale_check():
+    from llmverify.forensics import check_multimodal_prompt_tokens
+    from llmverify.stats import arch_profile_for_model, changepoint_taus_for
+
+    assert arch_profile_for_model("deepseek/deepseek-v4.1-flash") == "mla_engram"
+    assert arch_profile_for_model("qwen/qwen3.8-flash-next") == "moe_512exp"
+    assert arch_profile_for_model("qwen/qwen3.8-27b") == "dense_deltanet"
+    assert arch_profile_for_model("qwen/qwen3.8-flash-next", engine="strata-0.1.60") == "cross_engine_custom"
+    assert changepoint_taus_for("greedy", "cross_engine_custom")["regret"] == 0.026
+
+    ok_res = check_multimodal_prompt_tokens(293, 293)
+    assert ok_res.ok and ok_res.delta == 0
+    bad_ds = check_multimodal_prompt_tokens(220, 293)
+    assert not bad_ds.ok and bad_ds.delta == -73 and bad_ds.saved_pct > 24.0
+    bad_qwen = check_multimodal_prompt_tokens(138, 426)
+    assert not bad_qwen.ok and bad_qwen.saved_pct > 67.0

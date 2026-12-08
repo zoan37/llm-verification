@@ -622,6 +622,21 @@ def changepoint_taus_for(mode: str, arch_profile: str = "default") -> Dict[str, 
     return dict(prof.get(mode, prof["greedy"]))
 
 
+def arch_profile_for_model(model_id: Optional[str], engine: Optional[str] = None) -> str:
+    """Select the calibrated real-silicon architecture profile from `(model_id, engine)`."""
+    eng = (engine or "").strip().lower()
+    if any(k in eng for k in ("strata", "radiance", "mlx", "custom", "exllama")):
+        return "cross_engine_custom"
+    mid = (model_id or "").strip().lower()
+    if "deepseek" in mid or "mla" in mid:
+        return "mla_engram"
+    if "flash-next" in mid or "512" in mid or "a3b" in mid or "a4b" in mid or "moe" in mid:
+        return "moe_512exp"
+    if mid:
+        return "dense_deltanet"
+    return "default"
+
+
 @dataclass
 class Calibration:
     """Thresholds on the mean of a metric over n audited tokens, from honest runs.

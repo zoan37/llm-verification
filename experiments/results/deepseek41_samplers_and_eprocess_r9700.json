@@ -1,0 +1,117 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB VRAM + 125 GB RAM, ROCm HIP)",
+  "model": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS (172 GB MLA+Engram 192-Exp MoE)",
+  "date": "2026-12-08",
+  "sampler_cheat_matrix": {
+    "honest_greedy_T0": {
+      "claimed_T": 0.0,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 0.0,
+      "self_regret_mean": 0.0,
+      "z_stoch": null
+    },
+    "cheat_T0_pres_pen_1.5": {
+      "claimed_T": 0.0,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 1.56,
+      "self_regret_mean": 0.01144,
+      "z_stoch": null
+    },
+    "cheat_T0_hidden_T0.4": {
+      "claimed_T": 0.0,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 5.99,
+      "self_regret_mean": 0.0324,
+      "z_stoch": null
+    },
+    "honest_stoch_T0.8": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 8.85,
+      "self_regret_mean": 0.11899,
+      "z_stoch": 0.29
+    },
+    "honest_stoch_T0.8_conc4": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 7.55,
+      "self_regret_mean": 0.04966,
+      "z_stoch": -2.73
+    },
+    "cheat_stoch_T0.4": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 2.86,
+      "self_regret_mean": 0.00857,
+      "z_stoch": -4.46
+    },
+    "cheat_stoch_T1.2": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 17.97,
+      "self_regret_mean": 0.32416,
+      "z_stoch": 8.07
+    },
+    "cheat_stoch_top_p_0.5": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 1.56,
+      "self_regret_mean": 0.00381,
+      "z_stoch": -4.59
+    },
+    "cheat_stoch_min_p_0.15": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 10.94,
+      "self_regret_mean": 0.08908,
+      "z_stoch": -0.84
+    },
+    "cheat_stoch_top_k_3": {
+      "claimed_T": 0.8,
+      "n_tokens": 384,
+      "self_argmax_mismatch_pct": 11.98,
+      "self_regret_mean": 0.09427,
+      "z_stoch": -1.05
+    }
+  },
+  "mla_engram_eprocess_validation": {
+    "profile": "mla_engram",
+    "estimator": "llmverify.stats.ChangepointEProcess(upper=5.0, threshold=1000.0)",
+    "taus": {
+      "regret": 0.018,
+      "wgap": 0.09
+    },
+    "honest_streams": 200,
+    "spans_per_stream": 1000,
+    "total_honest_spans": 200000,
+    "false_alarms": 0,
+    "honest_max_wealth": 1.0297,
+    "cheats": {
+      "moe_k5_of_6_all": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 15,
+        "p95_spans_to_slash": 16
+      },
+      "moe_k5_of_6_he": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 9,
+        "p95_spans_to_slash": 10
+      },
+      "moe_k4_of_6_all": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 7,
+        "p95_spans_to_slash": 7
+      },
+      "moe_k3_of_6_all": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 5,
+        "p95_spans_to_slash": 5
+      },
+      "mla_3k_kv_q4_0": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 18,
+        "p95_spans_to_slash": 30
+      }
+    }
+  }
+}

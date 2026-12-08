@@ -2089,3 +2089,48 @@ def check_engine_privacy_config(
         kv_bleed_risks=kv_risks,
         policy_sha256=policy_sha,
     )
+
+
+@dataclass
+class MultimodalPromptTokenResult:
+    ok: bool
+    committed_prompt_tokens: int
+    ref_prompt_tokens: int
+    delta: int
+    saved_pct: float
+    reason: Optional[str] = None
+
+
+def check_multimodal_prompt_tokens(
+    committed_prompt_tokens: int,
+    ref_prompt_tokens: int,
+    *,
+    tolerance: int = 2,
+) -> MultimodalPromptTokenResult:
+    """Deterministically detect silent VLM image downscaling or dropped images from committed `prompt_tokens`.
+
+    Calibrated on real-silicon VLM benchmarks (Qwen3.8-Flash-Next 426 -> 138 tokens at 0.5x;
+    DeepSeek-V4.1-Flash VLM 293 -> 220 tokens at 0.5x where compression-resilient vision encoders
+    keep `wgap` low at ~0.042 while still leaking a deterministic -73 token deficit).
+    """
+    c_pt = int(committed_prompt_tokens)
+    r_pt = int(ref_prompt_tokens)
+    delta = c_pt - r_pt
+    saved_pct = round(100.0 * max(0, r_pt - c_pt) / max(1, r_pt), 2)
+    if c_pt < 0 or r_pt <= 0:
+        return MultimodalPromptTokenResult(
+            ok=False, committed_prompt_tokens=c_pt, ref_prompt_tokens=r_pt,
+            delta=delta, saved_pct=saved_pct,
+            reason=f"invalid multimodal prompt_tokens (committed={c_pt}, ref={r_pt})",
+        )
+    if abs(delta) > max(0, int(tolerance)):
+        kind = "silent image downscale/drop" if delta < 0 else "prompt token inflation"
+        return MultimodalPromptTokenResult(
+            ok=False, committed_prompt_tokens=c_pt, ref_prompt_tokens=r_pt,
+            delta=delta, saved_pct=saved_pct,
+            reason=f"multimodal {kind}: committed={c_pt} vs ref={r_pt} (delta={delta:+d}, tol=±{tolerance})",
+        )
+    return MultimodalPromptTokenResult(
+        ok=True, committed_prompt_tokens=c_pt, ref_prompt_tokens=r_pt,
+        delta=delta, saved_pct=saved_pct, reason=None,
+    )
