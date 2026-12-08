@@ -123,7 +123,8 @@ who can fake any of them.
 | Cheat only on some requests | caught at a rate ∝ cheating share × audit rate | caught even at 2%–5% sporadic rates via `TailSpikeEProcess` (`Ledger(tail_cutoffs=...)`); every request is committed before audit selection | `test_part_time_cheat_is_caught_given_enough_audits`; `test_ledger_tail_spike_catches_sporadic_part_time_cheater` |
 | Delayed-onset / reputation-farming sleeper | diluted by honest history | caught in O(log t) tokens via `ChangepointEProcess` (104.5× faster after 10k honest tokens) | `test_changepoint_eprocess_catches_delayed_sleeper_after_honest_farming` |
 | Recognise audit traffic, behave only then | **open** in black-box mode (probes can be fingerprinted) | closed: audits pick from real committed traffic after the fact | |
-| Targeted one-off attack (e.g. a malicious tool call for one user) | not caught by sampling audits | caught pre-execution via span-only `VerifyBeforeActGuard.verify_merkle_span()` with 2.7 KB `LVM1` proof | `tests/test_merkle_and_guard.py` |
+| Targeted one-off attack (e.g. a malicious tool call or backdoored code snippet for one user where external value `>>` bond) | not caught by sampling audits | caught pre-execution via span-only `VerifyBeforeActGuard.verify_merkle_span()` with 2.7 KB `LVM1` proof | `tests/test_merkle_and_guard.py` |
+| Honeypot / honest-execution prompt harvesting (provider runs exact weights honestly, even at below-market price, while silently logging prompts, API keys, code, or PII) | **not detectable by integrity checks** | **not detectable by integrity checks** (passive logging emits `0.0000` regret); requires confidentiality via hardware-attested TEE + forward-secret E2EE (`llmverify/tee.py`, `docs/tee-e2ee.md`) or local redaction | `docs/tee-e2ee.md`; `tests/test_tee.py` |
 | Return cached reply for a different prompt | regret | exact (prompt and nonce committed) | |
 | Truncation or token drops on output | dropped-token repair flags it | exact | |
 | Referee lies or is lazy | — | mitigated: `validate_ref_steps`, multi-referee majority quorum (`corroborate_trace`), and corrupted-token honeypots (`check_referee_honeypot`) | `tests/test_audit.py` |
@@ -213,6 +214,14 @@ lie slightly in its committed logprobs to keep the rule check passing.
   more often than honest machines do at the same margins; opt-in and warning-only, since the curve must be
   calibrated for a tier that pins the exact weights), and for high-stakes actions a self-audit with a strict
   per-reply bound.
+
+### Indirect and off-band incentives
+
+Economic models of inference verification usually assume a **compute-saving** adversary trying to shave fractions of a cent per call via cheaper weights or quantization. Real deployments also face **indirect, off-band incentives** where the attacker's profit comes from outside the inference fee:
+
+1. **Honeypot / honest-execution prompt harvesting (confidentiality vs. integrity).** A malicious host can run the *exact, honest weights*—even undercutting market prices as a loss leader—and pass every statistical, Exact-Tier, and Verify-Before-Act check with `0.0000` regret while silently logging customer prompts (API keys, private keys, proprietary source code, trading alpha, or PII) for off-band exploitation or resale. **Integrity verification cannot detect passive data exfiltration.** Protecting prompt confidentiality requires attested Confidential Computing + forward-secret E2EE (`llmverify/tee.py`, `docs/tee-e2ee.md`, with `cache_prompt=False`, RAM-only keys, and power-of-2 padding to close length and KV-cache timing side channels), or keeping secrets out of remote prompts altogether.
+2. **One-shot action hijacking (`Attack Value >> Bond`).** If an agent executes model outputs—calling financial/wallet tools, running shell commands, installing packages, or merging generated code—a single forged tool call or backdoored snippet can yield far more than any stake or reputation loss. Post-hoc sampling audits cannot unwind a drained wallet or compromised host; high-stakes actions require synchronous **Verify-Before-Act** (`VerifyBeforeActGuard` / `verify_merkle_span()`) *before* execution, paired with execution sandboxing.
+3. **Subtle off-band steering (commercial/political bias & KL-regularized LoRAs).** Rather than saving FLOPs, an adversary may subtly nudge vendor/ticker mentions or phrasing using near-tie steering (above) or a low-scale KL-regularized LoRA. Real-silicon `4× R9700` sweeps (`experiments/results/lora_scale_and_eprocess_r9700.json`) show continuous LoRA scaling (`alpha = 0.05 → 1.00`) can keep out-of-domain `wgap` (`0.0093 → 0.0204`) inside loose cross-hardware thresholds, making **Exact-Tier verification** (which flags even tiny weight deltas on token 1) or tight same-hardware calibration + high-entropy probes essential whenever subtle output steering matters.
 
 ## Calibration
 
