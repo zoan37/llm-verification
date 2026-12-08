@@ -89,7 +89,7 @@ class VerifyBeforeActGuard:
         risk_policy: Optional[RiskPolicy] = None,
         max_action_regret: float = 0.08,
         max_single_token_regret: float = 2.0,
-        max_action_wgap: Optional[float] = None,
+        max_action_wgap: Optional[float] = 0.15,
         background_challenge_rate: float = 0.05,
         action_span_finder: Optional[Callable[[Trace, str], Tuple[int, int]]] = None,
     ):

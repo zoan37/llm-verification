@@ -1031,3 +1031,16 @@ def test_logprob_dna_twin_detector():
     assert {"prov_a__fp8", "prov_a__fast"} not in pairs
     assert all("prov_c__fp8" not in p for p in pairs)
     assert all(t["nonsat_top5_f32_exact_pct"] == 100.0 for t in twins)
+
+
+def test_verify_before_act_guard_defaults_and_blocks():
+    from types import SimpleNamespace
+    from llmverify.guard import VerifyBeforeActGuard
+
+    fake_client = SimpleNamespace(referee=object())
+    g = VerifyBeforeActGuard(fake_client)
+    assert g.max_action_regret == 0.08
+    assert g.max_single_token_regret == 2.0
+    assert g.max_action_wgap == 0.15
+    assert g.is_high_stakes('<tool_call>{"name":"run_shell","arguments":{"cmd":"pytest"}}</tool_call>')
+    assert not g.is_high_stakes("Just explaining how hash tables work.")
