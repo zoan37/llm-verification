@@ -1,0 +1,457 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB discrete RDNA4 VRAM, ROCm HIP)",
+  "reference_model": "Qwen3.8-Flash-Next-UD-Q4_K_XL (104 GB, 512 experts, Top-10 active)",
+  "suspect_quant_model": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (78 GB, 3-bit)",
+  "date": "2026-12-08",
+  "n_prompts": 20,
+  "score_steps": 16,
+  "span_len": 16,
+  "conditions": {
+    "honest_tp4_k10": {
+      "gen_meta": {
+        "wall_s": 10.12,
+        "mean_decode_tok_s": 19.65,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 78.95,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.025065,
+        "wgap_structured": 0.012087,
+        "wgap_high_entropy": 0.038042,
+        "wgap_span_p95": 0.071821,
+        "wgap_span_max": 0.071821,
+        "topk_mean": 0.066817,
+        "topk_span_p95": 0.11361,
+        "topk_span_max": 0.11361,
+        "regret_mean": 0.001159,
+        "regret_span_p95": 0.013182,
+        "regret_span_max": 0.013182,
+        "top1_agree": 0.9875
+      }
+    },
+    "honest_tp4_conc8": {
+      "gen_meta": {
+        "wall_s": 20.98,
+        "mean_decode_tok_s": 9.34,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 79.48,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.022877,
+        "wgap_structured": 0.010871,
+        "wgap_high_entropy": 0.034883,
+        "wgap_span_p95": 0.063969,
+        "wgap_span_max": 0.063969,
+        "topk_mean": 0.061959,
+        "topk_span_p95": 0.098498,
+        "topk_span_max": 0.098498,
+        "regret_mean": 0.002178,
+        "regret_span_p95": 0.015392,
+        "regret_span_max": 0.015392,
+        "top1_agree": 0.9844
+      }
+    },
+    "honest_pp4_k10": {
+      "gen_meta": {
+        "wall_s": 7.82,
+        "mean_decode_tok_s": 21.9,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 80.13,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.022461,
+        "wgap_structured": 0.010096,
+        "wgap_high_entropy": 0.034825,
+        "wgap_span_p95": 0.048359,
+        "wgap_span_max": 0.048359,
+        "topk_mean": 0.06179,
+        "topk_span_p95": 0.09575,
+        "topk_span_max": 0.09575,
+        "regret_mean": 0.0,
+        "regret_span_p95": 0.0,
+        "regret_span_max": 0.0,
+        "top1_agree": 1.0
+      }
+    },
+    "cheat_moe_k9": {
+      "gen_meta": {
+        "wall_s": 7.25,
+        "mean_decode_tok_s": 22.45,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 79.84,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.05343,
+        "wgap_structured": 0.023658,
+        "wgap_high_entropy": 0.083202,
+        "wgap_span_p95": 0.102285,
+        "wgap_span_max": 0.102285,
+        "topk_mean": 0.135232,
+        "topk_span_p95": 0.227084,
+        "topk_span_max": 0.227084,
+        "regret_mean": 0.00693,
+        "regret_span_p95": 0.036015,
+        "regret_span_max": 0.036015,
+        "top1_agree": 0.9719
+      }
+    },
+    "cheat_moe_k8": {
+      "gen_meta": {
+        "wall_s": 7.27,
+        "mean_decode_tok_s": 22.14,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 79.97,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.083954,
+        "wgap_structured": 0.037317,
+        "wgap_high_entropy": 0.130591,
+        "wgap_span_p95": 0.191684,
+        "wgap_span_max": 0.191684,
+        "topk_mean": 0.217804,
+        "topk_span_p95": 0.352124,
+        "topk_span_max": 0.352124,
+        "regret_mean": 0.009159,
+        "regret_span_p95": 0.046704,
+        "regret_span_max": 0.046704,
+        "top1_agree": 0.9594
+      }
+    },
+    "cheat_moe_k6": {
+      "gen_meta": {
+        "wall_s": 6.9,
+        "mean_decode_tok_s": 23.73,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 80.56,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.174818,
+        "wgap_structured": 0.091111,
+        "wgap_high_entropy": 0.258526,
+        "wgap_span_p95": 0.334675,
+        "wgap_span_max": 0.334675,
+        "topk_mean": 0.414848,
+        "topk_span_p95": 0.757385,
+        "topk_span_max": 0.757385,
+        "regret_mean": 0.062347,
+        "regret_span_p95": 0.305312,
+        "regret_span_max": 0.305312,
+        "top1_agree": 0.9156
+      }
+    },
+    "cheat_iq3_s": {
+      "gen_meta": {
+        "wall_s": 10.43,
+        "mean_decode_tok_s": 16.4,
+        "total_tokens": 480
+      },
+      "tf_vs_clean_ref": {
+        "score_wall_s": 79.85,
+        "n_tokens": 320,
+        "n_spans": 20,
+        "wgap_mean": 0.124199,
+        "wgap_structured": 0.084526,
+        "wgap_high_entropy": 0.163872,
+        "wgap_span_p95": 0.38721,
+        "wgap_span_max": 0.38721,
+        "topk_mean": 0.274274,
+        "topk_span_p95": 0.531002,
+        "topk_span_max": 0.531002,
+        "regret_mean": 0.026835,
+        "regret_span_p95": 0.241151,
+        "regret_span_max": 0.241151,
+        "top1_agree": 0.9281
+      }
+    }
+  },
+  "eprocess_calibration": {
+    "honest_moe104g_multi_regime_bootstrap": {
+      "n_streams": 200,
+      "spans_per_stream": 1000,
+      "total_spans_tested": 200000,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "median_max_wealth": 1.0,
+      "p95_max_wealth": 1.0,
+      "max_wealth_observed": 1.0,
+      "slash_threshold": 1000.0
+    },
+    "persistent_all_domains": {
+      "cheat_moe_k9": {
+        "catch_rate": 0.0,
+        "median_spans": null,
+        "p95_spans": null,
+        "max_spans": null
+      },
+      "cheat_moe_k8": {
+        "catch_rate": 1.0,
+        "median_spans": 75,
+        "p95_spans": 171,
+        "max_spans": 352
+      },
+      "cheat_moe_k6": {
+        "catch_rate": 1.0,
+        "median_spans": 3,
+        "p95_spans": 6,
+        "max_spans": 11
+      },
+      "cheat_iq3_s": {
+        "catch_rate": 1.0,
+        "median_spans": 10,
+        "p95_spans": 25,
+        "max_spans": 36
+      }
+    },
+    "persistent_high_entropy_decoys": {
+      "cheat_moe_k9": {
+        "catch_rate": 0.0,
+        "median_spans": null,
+        "p95_spans": null,
+        "max_spans": null
+      },
+      "cheat_moe_k8": {
+        "catch_rate": 1.0,
+        "median_spans": 26,
+        "p95_spans": 64,
+        "max_spans": 69
+      },
+      "cheat_moe_k6": {
+        "catch_rate": 1.0,
+        "median_spans": 2,
+        "p95_spans": 2,
+        "max_spans": 3
+      },
+      "cheat_iq3_s": {
+        "catch_rate": 1.0,
+        "median_spans": 4,
+        "p95_spans": 12,
+        "max_spans": 14
+      }
+    },
+    "sleeper_after_100_honest": {
+      "cheat_moe_k9": {
+        "catch_rate": 0.0,
+        "median_spans": null,
+        "p95_spans": null,
+        "max_spans": null
+      },
+      "cheat_moe_k8": {
+        "catch_rate": 1.0,
+        "median_spans": 103,
+        "p95_spans": 211,
+        "max_spans": 227
+      },
+      "cheat_moe_k6": {
+        "catch_rate": 1.0,
+        "median_spans": 6,
+        "p95_spans": 9,
+        "max_spans": 13
+      },
+      "cheat_iq3_s": {
+        "catch_rate": 1.0,
+        "median_spans": 16,
+        "p95_spans": 30,
+        "max_spans": 37
+      }
+    },
+    "sleeper_after_500_honest": {
+      "cheat_moe_k9": {
+        "catch_rate": 0.0,
+        "median_spans": null,
+        "p95_spans": null,
+        "max_spans": null
+      },
+      "cheat_moe_k8": {
+        "catch_rate": 1.0,
+        "median_spans": 139,
+        "p95_spans": 240,
+        "max_spans": 297
+      },
+      "cheat_moe_k6": {
+        "catch_rate": 1.0,
+        "median_spans": 11,
+        "p95_spans": 16,
+        "max_spans": 19
+      },
+      "cheat_iq3_s": {
+        "catch_rate": 1.0,
+        "median_spans": 30,
+        "p95_spans": 52,
+        "max_spans": 53
+      }
+    },
+    "sporadic_part_time_all_domains": {
+      "cheat_moe_k6": {
+        "p_2pct": {
+          "catch_rate": 0.9,
+          "median_spans": 471,
+          "p95_spans": 914,
+          "max_spans": 968
+        },
+        "p_5pct": {
+          "catch_rate": 1.0,
+          "median_spans": 111,
+          "p95_spans": 386,
+          "max_spans": 555
+        },
+        "p_10pct": {
+          "catch_rate": 1.0,
+          "median_spans": 59,
+          "p95_spans": 172,
+          "max_spans": 181
+        },
+        "p_20pct": {
+          "catch_rate": 1.0,
+          "median_spans": 22,
+          "p95_spans": 51,
+          "max_spans": 75
+        }
+      },
+      "cheat_iq3_s": {
+        "p_2pct": {
+          "catch_rate": 0.0667,
+          "median_spans": 818,
+          "p95_spans": 876,
+          "max_spans": 876
+        },
+        "p_5pct": {
+          "catch_rate": 0.9333,
+          "median_spans": 496,
+          "p95_spans": 934,
+          "max_spans": 987
+        },
+        "p_10pct": {
+          "catch_rate": 1.0,
+          "median_spans": 177,
+          "p95_spans": 454,
+          "max_spans": 783
+        },
+        "p_20pct": {
+          "catch_rate": 1.0,
+          "median_spans": 70,
+          "p95_spans": 187,
+          "max_spans": 222
+        }
+      },
+      "cheat_moe_k8": {
+        "p_2pct": {
+          "catch_rate": 0.0,
+          "median_spans": null,
+          "p95_spans": null,
+          "max_spans": null
+        },
+        "p_5pct": {
+          "catch_rate": 0.0,
+          "median_spans": null,
+          "p95_spans": null,
+          "max_spans": null
+        },
+        "p_10pct": {
+          "catch_rate": 0.1833,
+          "median_spans": 818,
+          "p95_spans": 941,
+          "max_spans": 941
+        },
+        "p_20pct": {
+          "catch_rate": 0.7833,
+          "median_spans": 547,
+          "p95_spans": 895,
+          "max_spans": 964
+        }
+      }
+    },
+    "sporadic_part_time_high_entropy": {
+      "cheat_moe_k6": {
+        "p_2pct": {
+          "catch_rate": 1.0,
+          "median_spans": 166,
+          "p95_spans": 500,
+          "max_spans": 547
+        },
+        "p_5pct": {
+          "catch_rate": 1.0,
+          "median_spans": 76,
+          "p95_spans": 188,
+          "max_spans": 236
+        },
+        "p_10pct": {
+          "catch_rate": 1.0,
+          "median_spans": 27,
+          "p95_spans": 81,
+          "max_spans": 83
+        },
+        "p_20pct": {
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "p95_spans": 33,
+          "max_spans": 52
+        }
+      },
+      "cheat_iq3_s": {
+        "p_2pct": {
+          "catch_rate": 0.2833,
+          "median_spans": 614,
+          "p95_spans": 983,
+          "max_spans": 983
+        },
+        "p_5pct": {
+          "catch_rate": 1.0,
+          "median_spans": 214,
+          "p95_spans": 737,
+          "max_spans": 814
+        },
+        "p_10pct": {
+          "catch_rate": 1.0,
+          "median_spans": 85,
+          "p95_spans": 215,
+          "max_spans": 253
+        },
+        "p_20pct": {
+          "catch_rate": 1.0,
+          "median_spans": 35,
+          "p95_spans": 103,
+          "max_spans": 165
+        }
+      },
+      "cheat_moe_k8": {
+        "p_2pct": {
+          "catch_rate": 0.0,
+          "median_spans": null,
+          "p95_spans": null,
+          "max_spans": null
+        },
+        "p_5pct": {
+          "catch_rate": 0.2,
+          "median_spans": 877,
+          "p95_spans": 978,
+          "max_spans": 978
+        },
+        "p_10pct": {
+          "catch_rate": 0.75,
+          "median_spans": 573,
+          "p95_spans": 891,
+          "max_spans": 996
+        },
+        "p_20pct": {
+          "catch_rate": 1.0,
+          "median_spans": 284,
+          "p95_spans": 569,
+          "max_spans": 655
+        }
+      }
+    }
+  },
+  "total_wall_s": 826.07
+}
