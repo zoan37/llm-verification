@@ -89,8 +89,8 @@ def regret(token: int, ref: RefStep, spec: SamplingSpec, key: str, step: int) ->
     if spec.greedy:
         return max(0.0, ref.top[0][1] - ref.lp)
     t = spec.temperature
-    best = max(lp / t + gumbel_noise(spec.seed, key, step, i) for i, lp in candidates(ref.top, spec))
-    return max(0.0, t * (best - (ref.lp / t + gumbel_noise(spec.seed, key, step, token))))
+    best = max(lp + t * gumbel_noise(spec.seed, key, step, i) for i, lp in candidates(ref.top, spec))
+    return max(0.0, best - (ref.lp + t * gumbel_noise(spec.seed, key, step, token)))
 
 
 def score_token(token: int, ref: RefStep, spec: SamplingSpec, key: str, step: int,
@@ -112,6 +112,12 @@ def score_token(token: int, ref: RefStep, spec: SamplingSpec, key: str, step: in
     if reported_top:
         q = dict(reported_top)
         floor = min(lp for _, lp in reported_top)
+        # Probability-mass upper bound for omitted tokens: any token absent from reported_top cannot
+        # carry more than the remaining probability mass, closing the 1-entry [(tok, 0.0)] truncation bypass.
+        w_mass = sum(math.exp(lp) for _, lp in reported_top)
+        r_mass = sum(math.exp(lp) for _, lp in ref.top)
+        rem_lp = math.log(max(max(1.0, r_mass) + len(reported_top) * 1e-4 - w_mass, 1e-12))
+        missing_cap = min(floor, rem_lp)
         if reported_lp is not None:
             s.drift = abs(float(reported_lp) - ref.lp)
         top5 = ref.top[:5]
@@ -120,11 +126,11 @@ def score_token(token: int, ref: RefStep, spec: SamplingSpec, key: str, step: in
                 lp_c = max(lp, topk_floor)
                 if i in q:
                     return abs(max(q[i], topk_floor) - lp_c)
-                return max(0.0, lp_c - max(floor, topk_floor))
+                return max(0.0, lp_c - max(missing_cap, topk_floor))
             s.topk = sum(_tok_gap(i, lp) for i, lp in top5) / len(top5)
         else:
-            s.topk = sum((abs(q[i] - lp) if i in q else max(0.0, lp - floor)) for i, lp in top5) / len(top5)
-        s.wgap = sum(math.exp(lp) * (abs(q[i] - lp) if i in q else max(0.0, lp - floor)) for i, lp in ref.top)
+            s.topk = sum((abs(q[i] - lp) if i in q else max(0.0, lp - missing_cap)) for i, lp in top5) / len(top5)
+        s.wgap = sum(math.exp(lp) * (abs(q[i] - lp) if i in q else max(0.0, lp - missing_cap)) for i, lp in ref.top)
     return s
 
 

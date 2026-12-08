@@ -101,7 +101,7 @@ class SamplingSpec:
 def gumbel_noise(seed: int, key: str, step: int, token_id: int) -> float:
     """Public pseudo-random standard Gumbel noise for (seed, request key, step, token)."""
     h = hashlib.sha256(f"{NOISE_DOMAIN}:{int(seed)}:{key}:{int(step)}:{int(token_id)}".encode()).digest()
-    u = (int.from_bytes(h[:8], "big") + 0.5) / float(1 << 64)
+    u = min(1.0 - 1e-16, max(1e-16, (int.from_bytes(h[:8], "big") + 0.5) / float(1 << 64)))
     return -math.log(-math.log(u))
 
 
@@ -139,7 +139,7 @@ def choose(top: Sequence[Tuple[int, float]], spec: SamplingSpec, key: str, step:
     if spec.greedy:
         return cands[0][0]
     t = spec.temperature
-    return max(cands, key=lambda c: (c[1] / t + gumbel_noise(spec.seed, key, step, c[0]), -c[0]))[0]
+    return max(cands, key=lambda c: (c[1] + t * gumbel_noise(spec.seed, key, step, c[0]), -c[0]))[0]
 
 
 def margin(top: Sequence[Tuple[int, float]], spec: SamplingSpec, key: str, step: int) -> float:
@@ -151,5 +151,5 @@ def margin(top: Sequence[Tuple[int, float]], spec: SamplingSpec, key: str, step:
     if spec.greedy:
         return cands[0][1] - cands[1][1]
     t = spec.temperature
-    s = sorted((c[1] / t + gumbel_noise(spec.seed, key, step, c[0]) for c in cands), reverse=True)
-    return t * (s[0] - s[1])
+    s = sorted((c[1] + t * gumbel_noise(spec.seed, key, step, c[0]) for c in cands), reverse=True)
+    return s[0] - s[1]
