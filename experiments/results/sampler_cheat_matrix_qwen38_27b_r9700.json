@@ -1,0 +1,217 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (ROCm HIP, TP=4 -sm tensor)",
+  "model": "Qwen3.8-27B-pi-Q8_0.gguf (100% authentic weights; wgap=0.0000 across all runs)",
+  "date": "2026-12-07",
+  "n_prompts": 6,
+  "n_predict": 96,
+  "greedy_requested_T0": {
+    "honest_T0": {
+      "params": {
+        "temperature": 0.0,
+        "top_k": 1
+      },
+      "n_tokens": 576,
+      "agree_rate": 1.0,
+      "mean_regret": 0.0,
+      "max_regret": 0.0,
+      "self_violations_gt_0.05": 0,
+      "prev_seen_top1_viol": 0,
+      "novel_top1_viol": 0
+    },
+    "silent_repeat_penalty_1.1": {
+      "params": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "repeat_penalty": 1.1
+      },
+      "n_tokens": 576,
+      "agree_rate": 0.9375,
+      "mean_regret": 0.05565,
+      "max_regret": 2.1011,
+      "self_violations_gt_0.05": 36,
+      "prev_seen_top1_viol": 32,
+      "novel_top1_viol": 4
+    },
+    "silent_repeat_penalty_1.2": {
+      "params": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "repeat_penalty": 1.2
+      },
+      "n_tokens": 576,
+      "agree_rate": 0.86285,
+      "mean_regret": 0.32853,
+      "max_regret": 4.7685,
+      "self_violations_gt_0.05": 78,
+      "prev_seen_top1_viol": 56,
+      "novel_top1_viol": 22
+    },
+    "silent_presence_penalty_0.5": {
+      "params": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "presence_penalty": 0.5
+      },
+      "n_tokens": 576,
+      "agree_rate": 0.98785,
+      "mean_regret": 0.00322,
+      "max_regret": 0.4406,
+      "self_violations_gt_0.05": 7,
+      "prev_seen_top1_viol": 6,
+      "novel_top1_viol": 1
+    },
+    "silent_presence_penalty_1.5": {
+      "params": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "presence_penalty": 1.5
+      },
+      "n_tokens": 576,
+      "agree_rate": 0.94792,
+      "mean_regret": 0.03461,
+      "max_regret": 1.4507,
+      "self_violations_gt_0.05": 30,
+      "prev_seen_top1_viol": 26,
+      "novel_top1_viol": 4
+    },
+    "silent_temp_0.2": {
+      "params": {
+        "temperature": 0.2,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "agree_rate": 0.97569,
+      "mean_regret": 0.00673,
+      "max_regret": 0.5803,
+      "self_violations_gt_0.05": 13,
+      "prev_seen_top1_viol": 1,
+      "novel_top1_viol": 12
+    },
+    "silent_temp_0.5": {
+      "params": {
+        "temperature": 0.5,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "agree_rate": 0.94097,
+      "mean_regret": 0.04283,
+      "max_regret": 2.6825,
+      "self_violations_gt_0.05": 32,
+      "prev_seen_top1_viol": 8,
+      "novel_top1_viol": 24
+    }
+  },
+  "stochastic_requested_T08_topk20": {
+    "honest_T08_k20": {
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "z_stoch": -0.354,
+      "excess_nll": -0.00915,
+      "expected_entropy": 0.3315,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "PASS"
+    },
+    "silent_T04_clamped": {
+      "params": {
+        "temperature": 0.4,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "z_stoch": -5.639,
+      "excess_nll": -0.15179,
+      "expected_entropy": 0.3496,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "FAIL"
+    },
+    "silent_T06_clamped": {
+      "params": {
+        "temperature": 0.6,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "z_stoch": -3.641,
+      "excess_nll": -0.09442,
+      "expected_entropy": 0.3097,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "WARN"
+    },
+    "silent_T10_hot": {
+      "params": {
+        "temperature": 1.0,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "z_stoch": 2.543,
+      "excess_nll": 0.06547,
+      "expected_entropy": 0.3621,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "PASS"
+    },
+    "silent_T12_hot": {
+      "params": {
+        "temperature": 1.2,
+        "top_k": 20
+      },
+      "n_tokens": 576,
+      "z_stoch": 15.363,
+      "excess_nll": 0.41804,
+      "expected_entropy": 0.3635,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "FAIL"
+    },
+    "silent_top_p_0.5": {
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.5
+      },
+      "n_tokens": 576,
+      "z_stoch": -6.647,
+      "excess_nll": -0.18902,
+      "expected_entropy": 0.3901,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "FAIL"
+    },
+    "silent_top_k_5": {
+      "params": {
+        "temperature": 0.8,
+        "top_k": 5
+      },
+      "n_tokens": 576,
+      "z_stoch": -1.261,
+      "excess_nll": -0.03334,
+      "expected_entropy": 0.3414,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "PASS"
+    },
+    "silent_min_p_0.15": {
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "min_p": 0.15
+      },
+      "n_tokens": 576,
+      "z_stoch": -4.173,
+      "excess_nll": -0.11513,
+      "expected_entropy": 0.36,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "FAIL"
+    },
+    "silent_presence_penalty_1.5": {
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "n_tokens": 576,
+      "z_stoch": 1.517,
+      "excess_nll": 0.04019,
+      "expected_entropy": 0.3321,
+      "oob_tokens": 0,
+      "verdict_at_3sigma": "PASS"
+    }
+  }
+}
