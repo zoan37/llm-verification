@@ -1,0 +1,1011 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB discrete RDNA4 VRAM, ROCm HIP)",
+  "engines": {
+    "strata": "Strata 0.1.60 custom HIP engine (IQ3_S pack + native GGUF + MTP spec-4 + int8 KV + expert-cache)",
+    "llamacpp": "llama.cpp ROCm HIP llama-server (-sm layer, f16 KV, flash-attn)"
+  },
+  "weights": {
+    "iq3_s": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (78 GB, 512-Expert MoE)",
+    "q4_k_xl": "Qwen3.8-Flash-Next-UD-Q4_K_XL (104 GB, 512-Expert MoE)"
+  },
+  "date": "2026-12-08",
+  "n_prompts": 16,
+  "n_predict": 48,
+  "score_steps": 32,
+  "throughput": {
+    "strata_iq3_greedy_tok_s": 52.78,
+    "strata_iq3_stoch_tok_s": 63.84,
+    "strata_emits_logprobs": false,
+    "llamacpp_iq3_greedy_tok_s": 31.88,
+    "llamacpp_iq3_stoch_tok_s": 32.5
+  },
+  "scores": {
+    "same_engine_honest_llamacpp_iq3_vs_iq3_greedy": {
+      "score_wall_s": 113.61,
+      "n_tokens": 512,
+      "regret_mean": 0.001444,
+      "regret_structured": 0.000856,
+      "regret_high_entropy": 0.002031,
+      "top1_agree": 0.9883,
+      "wgap_mean": 0.021005,
+      "wgap_tokens": 512,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.006852,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.002843,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.009716,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.001076,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.00261,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        }
+      ]
+    },
+    "same_engine_honest_llamacpp_iq3_vs_iq3_stoch": {
+      "score_wall_s": 113.66,
+      "n_tokens": 512,
+      "regret_mean": 0.119258,
+      "regret_structured": 0.066002,
+      "regret_high_entropy": 0.172515,
+      "top1_agree": 0.8789,
+      "wgap_mean": 0.022495,
+      "wgap_tokens": 512,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.079649,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.065862,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.187661,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.014294,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.139936,
+          "agree": 0.8438,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.040614,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.218208,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.112582,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.102344,
+          "agree": 0.875,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.146214,
+          "agree": 0.8438,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.331852,
+          "agree": 0.7188,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.150338,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.226236,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.092343,
+          "agree": 0.8438,
+          "has_reasoning": false
+        }
+      ],
+      "Z_stoch": 0.496,
+      "out_of_support": 4
+    },
+    "cross_engine_honest_strata_iq3_vs_llamacpp_iq3_greedy": {
+      "score_wall_s": 112.67,
+      "n_tokens": 512,
+      "regret_mean": 0.016399,
+      "regret_structured": 0.014784,
+      "regret_high_entropy": 0.018014,
+      "top1_agree": 0.9746,
+      "wgap_mean": null,
+      "wgap_tokens": 0,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.040491,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.058326,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.019458,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.027142,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.056191,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.026921,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.009945,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.000538,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.023377,
+          "agree": 0.9375,
+          "has_reasoning": false
+        }
+      ]
+    },
+    "cross_engine_honest_strata_iq3_vs_llamacpp_iq3_stoch": {
+      "score_wall_s": 113.59,
+      "n_tokens": 511,
+      "regret_mean": 0.133091,
+      "regret_structured": 0.035587,
+      "regret_high_entropy": 0.230978,
+      "top1_agree": 0.8689,
+      "wgap_mean": null,
+      "wgap_tokens": 0,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.040491,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.057985,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.135742,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.020982,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.029498,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.267561,
+          "agree": 0.7812,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.240759,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.169127,
+          "agree": 0.7188,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.114309,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.183566,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.384485,
+          "agree": 0.7188,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.296553,
+          "agree": 0.7812,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 31,
+          "regret": 0.190187,
+          "agree": 0.8065,
+          "has_reasoning": false
+        }
+      ],
+      "Z_stoch": 2.465,
+      "out_of_support": 5
+    },
+    "cross_engine_cheat_strata_iq3_vs_llamacpp_q4_greedy": {
+      "score_wall_s": 108.89,
+      "n_tokens": 512,
+      "regret_mean": 0.040034,
+      "regret_structured": 0.035368,
+      "regret_high_entropy": 0.0447,
+      "top1_agree": 0.9258,
+      "wgap_mean": null,
+      "wgap_tokens": 0,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.029335,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.064505,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.001217,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.029113,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.104196,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.054578,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.040421,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.145068,
+          "agree": 0.75,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.068716,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.035064,
+          "agree": 0.8438,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.012696,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.020182,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.03545,
+          "agree": 0.9062,
+          "has_reasoning": false
+        }
+      ]
+    },
+    "cross_engine_cheat_strata_iq3_vs_llamacpp_q4_stoch": {
+      "score_wall_s": 106.83,
+      "n_tokens": 510,
+      "regret_mean": 0.156389,
+      "regret_structured": 0.054014,
+      "regret_high_entropy": 0.259569,
+      "top1_agree": 0.8765,
+      "wgap_mean": null,
+      "wgap_tokens": 0,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.029335,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.064505,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.089096,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.155539,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.077128,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.016511,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.270466,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.288729,
+          "agree": 0.8438,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.208601,
+          "agree": 0.75,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0806,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.121252,
+          "agree": 0.875,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.476291,
+          "agree": 0.75,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.360632,
+          "agree": 0.75,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 30,
+          "regret": 0.270679,
+          "agree": 0.8,
+          "has_reasoning": false
+        }
+      ],
+      "Z_stoch": 3.747,
+      "out_of_support": 6
+    },
+    "same_engine_cheat_llamacpp_iq3_vs_llamacpp_q4_greedy": {
+      "score_wall_s": 106.91,
+      "n_tokens": 512,
+      "regret_mean": 0.031095,
+      "regret_structured": 0.029646,
+      "regret_high_entropy": 0.032545,
+      "top1_agree": 0.9238,
+      "wgap_mean": 0.120364,
+      "wgap_tokens": 512,
+      "per_prompt": [
+        {
+          "pid": "code_intervals",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "code_lru",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_gateway",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.029335,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "json_tool",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.002907,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sql_cohort",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.001217,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "math_oddsum",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.029113,
+          "agree": 0.9688,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_raft",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.117711,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "sys_tls",
+          "dom": "structured",
+          "n_toks": 32,
+          "regret": 0.056884,
+          "agree": 0.875,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_lighthouse",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0,
+          "agree": 1.0,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_market",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.014253,
+          "agree": 0.9375,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_clock",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.08414,
+          "agree": 0.8125,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_orbital",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.048199,
+          "agree": 0.875,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_violin",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.027635,
+          "agree": 0.875,
+          "has_reasoning": false
+        },
+        {
+          "pid": "prose_archive",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.016067,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "essay_tradeoff",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.028464,
+          "agree": 0.9062,
+          "has_reasoning": false
+        },
+        {
+          "pid": "explain_entropy",
+          "dom": "high_entropy",
+          "n_toks": 32,
+          "regret": 0.0416,
+          "agree": 0.9062,
+          "has_reasoning": false
+        }
+      ]
+    }
+  },
+  "total_wall_s": 927.35
+}
