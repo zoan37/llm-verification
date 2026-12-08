@@ -8445,6 +8445,15 @@
         "local/evo_x3_amd_vulkan_q8_0"
       ],
       "detail": "On byte-identical 29.05 GB Qwen3.8-27B-Q8_0.gguf up to 23,086 prompt tokens, honest AMD Strix Halo Vulkan vs NVIDIA GB10 CUDA stayed at regret=0.00000 (100% agree, wgap=0.00321) \u2014 and held regret=0.00034 (max single prompt 0.00298) even across 12 worst-case high-entropy knife-edge prompts. On this hybrid DeltaNet+Attention model (75% linear recurrent layers), silent -ctk q4_0 -ctv q4_0 KV compression barely moved saturated lookup regret (0.0000\u20130.0014) but tripled wgap (0.0022 -> 0.0069), showing why logprob vector distance (wgap) matters alongside greedy regret."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "alibaba silently injects unrequested presence_penalty \u2248 1.5 on temperature=0",
+      "endpoints": [
+        "alibaba"
+      ],
+      "detail": "Reference-free greedy self-argmax forensics on alibaba's own returned top_logprobs found 66/1,494 (4.4%) temperature=0 steps skipping their own reported top-1 token while remaining internally consistent (0 stale logprob mismatches). 66/66 (100.0%) of skipped top-1 tokens had already been emitted earlier in the same reply (0 novel top-1 skips) and the gap caps at exactly 1.500 nats \u2014 the signature of an unrequested default presence_penalty=1.5 applied after top_logprobs capture."
     }
   ]
 }

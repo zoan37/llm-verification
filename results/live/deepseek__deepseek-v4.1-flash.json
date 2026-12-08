@@ -9806,5 +9806,25 @@
         }
       }
     }
+  ],
+  "field_notes": [
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "google-vertex/global returns stale/shifted top_logprobs buffers on 12.7% of greedy steps",
+      "endpoints": [
+        "google-vertex/global"
+      ],
+      "detail": "119/935 (12.7%) temperature=0 steps on google-vertex/global violate their own argmax(top_logprobs), and 119/119 (100.0%) are stale-buffer mismatches where the emitted token's logprob contradicts its entry in top_logprobs and consecutive positions repeat verbatim top_logprobs arrays (speculative/MTP logprob lag)."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "ionstream samples stochastically (hidden T > 0) on temperature=0 requests",
+      "endpoints": [
+        "ionstream"
+      ],
+      "detail": "74/1,001 (7.4%) temperature=0 steps on ionstream violate its own internally consistent argmax(top_logprobs) (0 stale mismatches) with 60/74 (81.1%) skipping novel, never-emitted top-1 tokens by up to 23.87 nats \u2014 proving non-zero stochastic sampling despite temperature=0."
+    }
   ]
 }

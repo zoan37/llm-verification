@@ -199,7 +199,7 @@ def generate_detective_brief(
                 "Re-run only the errored probes with backoff before shortlisting for production.",
             )
 
-        # 6. Per-request Bragg ULP-lattice bimodal fleet detection over captured raw logprobs
+        # 6. Per-request Bragg ULP-lattice bimodal fleet detection & greedy self-argmax forensics over raw logprobs
         if raw_dir is not None:
             raw_base = Path(raw_dir)
             cand = raw_base / f"{tag}.jsonl.gz"
@@ -209,8 +209,10 @@ def generate_detective_brief(
                 try:
                     raw_recs = _load_jsonl(cand)
                     het = detect_heterogeneous_fleet(raw_recs)
+                    gsv = detect_greedy_self_violations(raw_recs)
                 except Exception:
                     het = None
+                    gsv = None
                 if het and het.get("heterogeneous_detected"):
                     _add(
                         "high",
@@ -219,6 +221,26 @@ def generate_detective_brief(
                         str(het.get("reason") or "bimodal per-request ULP lattice detected"),
                         "Endpoint load-balances across distinct hardware/precision pools (e.g. FP16-casting vs FP32 backends) behind one API slug.",
                         "Split requests by per-request C(128)/C(16) lattice cluster and compare throughput, latency, and referee regret per pool.",
+                    )
+                if gsv and gsv.get("violation_detected"):
+                    kind = str(gsv["classification"])
+                    hyp_map = {
+                        "stale_top_logprobs": "Serving engine returns stale/shifted top_logprobs (e.g. speculative/MTP buffer bug) whose entries contradict the emitted token's own logprob.",
+                        "hidden_presence_penalty": f"Provider silently injects an unrequested presence/repetition penalty (~{gsv['max_self_regret']:.2f} logits) after computing top_logprobs, causing greedy requests to skip previously seen top-1 tokens.",
+                        "hidden_nonzero_temperature": "Provider ignores temperature=0 and samples stochastically (T > 0), skipping novel top-1 tokens even when its own top_logprobs are internally consistent.",
+                    }
+                    next_map = {
+                        "stale_top_logprobs": "Check whether consecutive tokens repeat identical top_logprobs arrays; avoid relying on this endpoint's top_logprobs for audit metrics.",
+                        "hidden_presence_penalty": "Send explicit presence_penalty=0.0 and check whether greedy argmax violations drop to 0%.",
+                        "hidden_nonzero_temperature": "Verify whether the provider enforces a hidden minimum temperature floor or ignores temperature=0.",
+                    }
+                    _add(
+                        "high",
+                        tag,
+                        kind,
+                        str(gsv["reason"]),
+                        hyp_map.get(kind, "Greedy temperature=0 replies violate the endpoint's own reported argmax(top_logprobs)."),
+                        next_map.get(kind, "Inspect individual greedy steps where chosen logprob falls below top_logprobs[0]."),
                     )
 
     prio_rank = {"high": 0, "medium": 1, "low": 2}
@@ -574,6 +596,109 @@ def detect_heterogeneous_fleet(
     }
 
 
+def detect_greedy_self_violations(
+    records: Sequence[Mapping[str, Any]],
+    *,
+    min_regret: float = 0.05,
+    min_violations: int = 5,
+) -> Dict[str, Any]:
+    """Reference-free forensic classifier for temperature=0 endpoints violating their own `argmax(top_logprobs)`.
+
+    Separates three distinct real-world root causes with zero reference weights:
+      1. `stale_top_logprobs`: chosen token's reported `logprob` disagrees with its own `top_logprobs` entry
+         (e.g. speculative/MTP stale buffer returning an earlier step's distribution).
+      2. `hidden_presence_penalty`: `top_logprobs` is internally consistent, and >=85% of skipped top-1 tokens
+         were already emitted earlier in the same reply (e.g. unrequested default `presence_penalty=1.5`).
+      3. `hidden_nonzero_temperature`: `top_logprobs` is internally consistent, and skipped top-1 tokens are
+         mostly novel (never emitted before), proving the server samples stochastically on `temperature=0`.
+    """
+    tot_lp = 0
+    bad = 0
+    stale = 0
+    seen_top1 = 0
+    novel_top1 = 0
+    max_reg = 0.0
+
+    for r in records:
+        mode = r.get("mode")
+        temp = r.get("temperature")
+        if mode is not None and mode != "greedy":
+            continue
+        if mode is None and temp is not None and float(temp) > 1e-6:
+            continue
+        lps = r.get("logprobs")
+        if not isinstance(lps, list):
+            continue
+        prev_toks: set[Any] = set()
+        for s in lps:
+            if not isinstance(s, Mapping):
+                continue
+            tok = s.get("token")
+            lp = s.get("logprob")
+            tops = s.get("top_logprobs")
+            if isinstance(tops, list) and len(tops) >= 2 and lp is not None:
+                tmap = {
+                    x.get("token"): float(x["logprob"])
+                    for x in tops
+                    if isinstance(x, Mapping) and x.get("logprob") is not None
+                }
+                if len(tmap) >= 2:
+                    best_tok, best_lp = max(tmap.items(), key=lambda kv: kv[1])
+                    min_top = min(tmap.values())
+                    lp_f = float(lp)
+                    reg = best_lp - lp_f
+                    tot_lp += 1
+                    if reg > min_regret:
+                        bad += 1
+                        if reg > max_reg:
+                            max_reg = reg
+                        if (tok in tmap and abs(tmap[tok] - lp_f) > 0.05) or (
+                            tok not in tmap and lp_f > min_top + 0.05
+                        ):
+                            stale += 1
+                        elif best_tok in prev_toks:
+                            seen_top1 += 1
+                        else:
+                            novel_top1 += 1
+            prev_toks.add(tok)
+
+    detected = bad >= min_violations and (bad / max(tot_lp, 1)) >= 0.005
+    if not detected:
+        return {
+            "steps_analyzed": tot_lp,
+            "violations": bad,
+            "violation_detected": False,
+            "classification": "clean",
+            "stale_count": stale,
+            "seen_top1_count": seen_top1,
+            "novel_top1_count": novel_top1,
+            "max_self_regret": round(max_reg, 4),
+            "reason": "",
+        }
+    if stale / bad >= 0.50:
+        cls = "stale_top_logprobs"
+    elif seen_top1 / bad >= 0.85:
+        cls = "hidden_presence_penalty"
+    else:
+        cls = "hidden_nonzero_temperature"
+    rate_pct = 100.0 * bad / max(tot_lp, 1)
+    reason = (
+        f"{bad}/{tot_lp} ({rate_pct:.1f}%) greedy steps violate own argmax(top_logprobs) "
+        f"(stale={stale}, prev_seen_top1={seen_top1}, novel_top1={novel_top1}, max_gap={max_reg:.3f} nats) -> {cls}"
+    )
+    return {
+        "steps_analyzed": tot_lp,
+        "violations": bad,
+        "violation_detected": True,
+        "classification": cls,
+        "stale_count": stale,
+        "seen_top1_count": seen_top1,
+        "novel_top1_count": novel_top1,
+        "max_self_regret": round(max_reg, 4),
+        "reason": reason,
+    }
+
+
 def detect_context_drift(
     per_turn: Sequence[Mapping[str, Any]],
     *,
@@ -796,13 +921,14 @@ def audit_production_trace(
 
         ctx_drift = detect_context_drift(per_turn)
         fleet_het = detect_heterogeneous_fleet(turns)
+        self_viol = detect_greedy_self_violations(turns)
         greedy_status = None if mean_reg is None else ("FAIL" if mean_reg >= 0.08 else ("WARN" if mean_reg >= 0.025 else "PASS"))
         mode_statuses = [s for s in (greedy_status, stoch_status) if s is not None]
         if not mode_statuses:
             status = "INCOMPLETE"
         elif "FAIL" in mode_statuses:
             status = "FAIL"
-        elif "WARN" in mode_statuses or ctx_drift["degradation_detected"]:
+        elif "WARN" in mode_statuses or ctx_drift["degradation_detected"] or self_viol["violation_detected"]:
             status = "WARN"
         elif "PASS" in mode_statuses:
             status = "PASS"
@@ -822,6 +948,7 @@ def audit_production_trace(
             "stochastic": stoch_summary,
             "context_drift": ctx_drift,
             "heterogeneous_fleet": fleet_het,
+            "greedy_self_violations": self_viol,
             "wgap": round(statistics.mean(reply_wgaps), 5) if reply_wgaps else None,
             "prompt_tokens_delta_median": statistics.median(pt_deltas) if pt_deltas else None,
             "reference_free": ref_free,

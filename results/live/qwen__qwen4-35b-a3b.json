@@ -4243,6 +4243,18 @@
         "local/spark-gb10-q4kxl"
       ],
       "detail": "On byte-identical 36.24 GB 2-shard Qwen4-35B-A3B-UD-Q4_K_XL weights scored by Spark GB10 CUDA llama-server, Evo X3 AMD Vulkan (regret=0.0229 [0.0109, 0.0364], agree=96.6%, wgap=0.1398) was statistically indistinguishable from Spark GB10 CUDA scoring itself (regret=0.0257 [0.0132, 0.0391], agree=95.2%, wgap=0.1436) \u2014 zero measurable excess silicon noise."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "alibaba and primeintellect/* silently inject unrequested presence_penalty \u2248 1.5 on T=0",
+      "endpoints": [
+        "alibaba",
+        "primeintellect/fp8",
+        "primeintellect/flex",
+        "primeintellect/fast"
+      ],
+      "detail": "Across all 3 consecutive live sweeps (12/12 runs), alibaba and all three primeintellect tiers (fp8, flex, fast) violated their own reported greedy argmax(top_logprobs) on 1.5\u20133.7% of T=0 steps with 0 stale mismatches, 100.0% of skipped top-1 tokens previously emitted in the same reply (0 novel top-1 skips), and max gap capped at 1.375\u20131.500 nats (BF16 1/8 ULP steps around 1.5) \u2014 confirming an unrequested default presence_penalty=1.5 applied post-logprob capture."
     }
   ]
 }

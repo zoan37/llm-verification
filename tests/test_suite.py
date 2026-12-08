@@ -949,3 +949,39 @@ def test_stochastic_excess_nll_min_p_support():
         "response": {"choices": [{"message": {"content": "ok"}}]},
     }, 0)
     assert t_norm["min_p"] == 0.05
+
+
+def test_greedy_self_argmax_violation_classifier():
+    from llmverify import detective as det_mod
+
+    # 1. Stale top_logprobs buffer (chosen lp contradicts its own top_logprobs entry)
+    stale_steps = [
+        {"token": ",", "logprob": -0.35, "top_logprobs": [{"token": " =", "logprob": -0.001}, {"token": ",", "logprob": -10.5}]}
+        for _ in range(10)
+    ]
+    r_stale = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": stale_steps}])
+    assert r_stale["violation_detected"] and r_stale["classification"] == "stale_top_logprobs"
+
+    # 2. Hidden presence_penalty (internally consistent top_logprobs, 100% of skipped top1 already emitted)
+    pen_steps = [{"token": " the", "logprob": -0.1, "top_logprobs": [{"token": " the", "logprob": -0.1}, {"token": " a", "logprob": -3.0}]}] + [
+        {"token": f" alt{i}", "logprob": -1.4, "top_logprobs": [{"token": " the", "logprob": -0.2}, {"token": f" alt{i}", "logprob": -1.4}]}
+        for i in range(10)
+    ]
+    r_pen = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": pen_steps}])
+    assert r_pen["violation_detected"] and r_pen["classification"] == "hidden_presence_penalty"
+
+    # 3. Hidden non-zero temperature (internally consistent top_logprobs, skipped top1 tokens are novel)
+    temp_steps = [
+        {"token": f" pick{i}", "logprob": -1.5, "top_logprobs": [{"token": f" novel{i}", "logprob": -0.2}, {"token": f" pick{i}", "logprob": -1.5}]}
+        for i in range(10)
+    ]
+    r_tmp = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": temp_steps}])
+    assert r_tmp["violation_detected"] and r_tmp["classification"] == "hidden_nonzero_temperature"
+
+    # 4. Clean greedy trace stays clean
+    clean_steps = [
+        {"token": f" ok{i}", "logprob": -0.1, "top_logprobs": [{"token": f" ok{i}", "logprob": -0.1}, {"token": " x", "logprob": -3.0}]}
+        for i in range(10)
+    ]
+    r_ok = det_mod.detect_greedy_self_violations([{"mode": "greedy", "logprobs": clean_steps}])
+    assert not r_ok["violation_detected"] and r_ok["classification"] == "clean"

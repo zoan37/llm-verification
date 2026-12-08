@@ -16311,6 +16311,25 @@
         "deepinfra/fp8"
       ],
       "detail": "Independent 6.6k\u201324k token multi-turn agent workloads observed coreweave/fp8 mis-billing tool-call JSON inside reasoning_tokens (and occasional 0% Turn-2 tool cache hits) and crusoe/fp8 0% caching under multi-turn load. Live 2-turn tool-cache checks also showed flipping tool_choice from auto to none on Turn 2 breaks prefix cache hits on baseten and crusoe/fp8 (0% vs 98.6%\u2013100% when keeping tool_choice=auto)."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "google-vertex/global returns stale/shifted top_logprobs buffers on 12.8% of greedy steps",
+      "endpoints": [
+        "google-vertex/global"
+      ],
+      "detail": "117/912 (12.8%) temperature=0 steps on google-vertex/global violate their own argmax(top_logprobs), with 117/117 (100.0%) stale-buffer mismatches where the emitted token's logprob contradicts the accompanying top_logprobs distribution (same speculative/MTP buffer bug seen on deepseek-v4.1-flash)."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "finding",
+      "title": "ionstream and near-ai sample stochastically (hidden T > 0) on temperature=0 requests",
+      "endpoints": [
+        "ionstream",
+        "near-ai"
+      ],
+      "detail": "Both ionstream (102/1,001 = 10.2% greedy steps; 89/102 = 87.3% novel top-1 skipped; max gap 12.50 nats) and near-ai (43/1,000 = 4.3% greedy steps; 36/43 = 83.7% novel top-1 skipped; max gap 6.88 nats) violate their own internally consistent argmax(top_logprobs) with 0 stale mismatches \u2014 proving hidden stochastic sampling (T > 0) on temperature=0 requests (matching near-ai's 0% exact repeat rate)."
     }
   ]
 }

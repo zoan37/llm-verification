@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-08T00:12:40Z",
+  "generated_at": "2026-12-08T02:02:07Z",
   "models_count": 10,
   "incidents_high": 25,
   "incidents_medium": 130,
@@ -238,6 +238,15 @@
             "local/evo_x3_amd_vulkan_q8_0"
           ],
           "detail": "On byte-identical 29.05 GB Qwen3.8-27B-Q8_0.gguf up to 23,086 prompt tokens, honest AMD Strix Halo Vulkan vs NVIDIA GB10 CUDA stayed at regret=0.00000 (100% agree, wgap=0.00321) \u2014 and held regret=0.00034 (max single prompt 0.00298) even across 12 worst-case high-entropy knife-edge prompts. On this hybrid DeltaNet+Attention model (75% linear recurrent layers), silent -ctk q4_0 -ctv q4_0 KV compression barely moved saturated lookup regret (0.0000\u20130.0014) but tripled wgap (0.0022 -> 0.0069), showing why logprob vector distance (wgap) matters alongside greedy regret."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "alibaba silently injects unrequested presence_penalty \u2248 1.5 on temperature=0",
+          "endpoints": [
+            "alibaba"
+          ],
+          "detail": "Reference-free greedy self-argmax forensics on alibaba's own returned top_logprobs found 66/1,494 (4.4%) temperature=0 steps skipping their own reported top-1 token while remaining internally consistent (0 stale logprob mismatches). 66/66 (100.0%) of skipped top-1 tokens had already been emitted earlier in the same reply (0 novel top-1 skips) and the gap caps at exactly 1.500 nats \u2014 the signature of an unrequested default presence_penalty=1.5 applied after top_logprobs capture."
         }
       ],
       "report_file": "qwen__qwen3.8-27b.json"
@@ -287,6 +296,18 @@
             "local/spark-gb10-q4kxl"
           ],
           "detail": "On byte-identical 36.24 GB 2-shard Qwen4-35B-A3B-UD-Q4_K_XL weights scored by Spark GB10 CUDA llama-server, Evo X3 AMD Vulkan (regret=0.0229 [0.0109, 0.0364], agree=96.6%, wgap=0.1398) was statistically indistinguishable from Spark GB10 CUDA scoring itself (regret=0.0257 [0.0132, 0.0391], agree=95.2%, wgap=0.1436) \u2014 zero measurable excess silicon noise."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "alibaba and primeintellect/* silently inject unrequested presence_penalty \u2248 1.5 on T=0",
+          "endpoints": [
+            "alibaba",
+            "primeintellect/fp8",
+            "primeintellect/flex",
+            "primeintellect/fast"
+          ],
+          "detail": "Across all 3 consecutive live sweeps (12/12 runs), alibaba and all three primeintellect tiers (fp8, flex, fast) violated their own reported greedy argmax(top_logprobs) on 1.5\u20133.7% of T=0 steps with 0 stale mismatches, 100.0% of skipped top-1 tokens previously emitted in the same reply (0 novel top-1 skips), and max gap capped at 1.375\u20131.500 nats (BF16 1/8 ULP steps around 1.5) \u2014 confirming an unrequested default presence_penalty=1.5 applied post-logprob capture."
         }
       ],
       "report_file": "qwen__qwen4-35b-a3b.json"
@@ -364,7 +385,26 @@
         "tool_calling",
         "vision_acuity"
       ],
-      "field_notes": [],
+      "field_notes": [
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "google-vertex/global returns stale/shifted top_logprobs buffers on 12.7% of greedy steps",
+          "endpoints": [
+            "google-vertex/global"
+          ],
+          "detail": "119/935 (12.7%) temperature=0 steps on google-vertex/global violate their own argmax(top_logprobs), and 119/119 (100.0%) are stale-buffer mismatches where the emitted token's logprob contradicts its entry in top_logprobs and consecutive positions repeat verbatim top_logprobs arrays (speculative/MTP logprob lag)."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "ionstream samples stochastically (hidden T > 0) on temperature=0 requests",
+          "endpoints": [
+            "ionstream"
+          ],
+          "detail": "74/1,001 (7.4%) temperature=0 steps on ionstream violate its own internally consistent argmax(top_logprobs) (0 stale mismatches) with 60/74 (81.1%) skipping novel, never-emitted top-1 tokens by up to 23.87 nats \u2014 proving non-zero stochastic sampling despite temperature=0."
+        }
+      ],
       "report_file": "deepseek__deepseek-v4.1-flash.json"
     },
     {
@@ -431,6 +471,25 @@
             "deepinfra/fp8"
           ],
           "detail": "Independent 6.6k\u201324k token multi-turn agent workloads observed coreweave/fp8 mis-billing tool-call JSON inside reasoning_tokens (and occasional 0% Turn-2 tool cache hits) and crusoe/fp8 0% caching under multi-turn load. Live 2-turn tool-cache checks also showed flipping tool_choice from auto to none on Turn 2 breaks prefix cache hits on baseten and crusoe/fp8 (0% vs 98.6%\u2013100% when keeping tool_choice=auto)."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "google-vertex/global returns stale/shifted top_logprobs buffers on 12.8% of greedy steps",
+          "endpoints": [
+            "google-vertex/global"
+          ],
+          "detail": "117/912 (12.8%) temperature=0 steps on google-vertex/global violate their own argmax(top_logprobs), with 117/117 (100.0%) stale-buffer mismatches where the emitted token's logprob contradicts the accompanying top_logprobs distribution (same speculative/MTP buffer bug seen on deepseek-v4.1-flash)."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "ionstream and near-ai sample stochastically (hidden T > 0) on temperature=0 requests",
+          "endpoints": [
+            "ionstream",
+            "near-ai"
+          ],
+          "detail": "Both ionstream (102/1,001 = 10.2% greedy steps; 89/102 = 87.3% novel top-1 skipped; max gap 12.50 nats) and near-ai (43/1,000 = 4.3% greedy steps; 36/43 = 83.7% novel top-1 skipped; max gap 6.88 nats) violate their own internally consistent argmax(top_logprobs) with 0 stale mismatches \u2014 proving hidden stochastic sampling (T > 0) on temperature=0 requests (matching near-ai's 0% exact repeat rate)."
         }
       ],
       "report_file": "deepseek__deepseek-v4.1-flash-1017.json"

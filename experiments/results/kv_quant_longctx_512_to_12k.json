@@ -1,0 +1,372 @@
+{
+  "hardware": "NVIDIA DGX Spark GB10 CUDA",
+  "n_tokens_per_prompt": 48,
+  "models": {
+    "qwen36_35b_hybrid_moe": {
+      "model": "Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+      "arch": "hybrid_deltanet_attention_moe",
+      "modes": {
+        "kv_f16": {
+          "by_context": {
+            "short_512": {
+              "prompt_tokens_avg": 302,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.0,
+              "wgap": 0.0,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\n  \"first\": \"K119-AA\",\n  \"mid\": null,\n  \"last\": null\n}<|im_end|>\n<|endoftext|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|>user\n<|im_end|>\n<|im_"
+              }
+            },
+            "med_4k": {
+              "prompt_tokens_avg": 3878,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.0,
+              "wgap": 0.0,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K703-EK\",\"last\":\"K314-BJ\"}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>assistant\n<think>\n\n</think>\n\n{\"first\":\"K119-AA\",\"mid"
+              }
+            },
+            "long_12k": {
+              "prompt_tokens_avg": 11504,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.0,
+              "wgap": 0.0,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K971-ME\",\"last\":\"K850-RX\"}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>assistant\n<think>\n\n</think>\n\n{\"first\":\"K119-AA\",\"mid"
+              }
+            }
+          },
+          "context_drift": {
+            "split_tokens": 1500,
+            "short_turns": 2,
+            "long_turns": 4,
+            "short_regret": 0.0,
+            "long_regret": 0.0,
+            "regret_delta": 0.0,
+            "short_wgap": 0.0,
+            "long_wgap": 0.0,
+            "wgap_ratio": 0.0,
+            "short_z_stoch": null,
+            "long_z_stoch": null,
+            "z_delta": null,
+            "degradation_detected": false,
+            "reasons": []
+          }
+        },
+        "kv_q8_0": {
+          "by_context": {
+            "short_512": {
+              "prompt_tokens_avg": 302,
+              "n_tokens": 96,
+              "agree": 0.9688,
+              "regret": 0.007736,
+              "topk": 0.125772,
+              "wgap": 0.051422,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\n  \"first\": \"K119-AA\",\n  \"mid\": null,\n  \"last\": null\n}<|im_end|>\n<|endoftext|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|>user\n<|im_end|>\n<|im_"
+              }
+            },
+            "med_4k": {
+              "prompt_tokens_avg": 3878,
+              "n_tokens": 96,
+              "agree": 0.9896,
+              "regret": 0.00094,
+              "topk": 0.04879,
+              "wgap": 0.019933,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K703-EK\",\"last\":\"K314-BJ\"}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>assistant\n<think>\n\n</think>\n\n{\"first\":\"K119-AA\",\"mid"
+              }
+            },
+            "long_12k": {
+              "prompt_tokens_avg": 11504,
+              "n_tokens": 96,
+              "agree": 0.9792,
+              "regret": 0.007434,
+              "topk": 0.064603,
+              "wgap": 0.026404,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\n  \"first\": \"K119-AA\",\n  \"mid\": \"K971-ME\",\n  \"last\": \"K850-RX\"\n}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>assistant\n"
+              }
+            }
+          },
+          "context_drift": {
+            "split_tokens": 1500,
+            "short_turns": 2,
+            "long_turns": 4,
+            "short_regret": 0.00774,
+            "long_regret": 0.00419,
+            "regret_delta": -0.00355,
+            "short_wgap": 0.05142,
+            "long_wgap": 0.02317,
+            "wgap_ratio": 0.45,
+            "short_z_stoch": null,
+            "long_z_stoch": null,
+            "z_delta": null,
+            "degradation_detected": false,
+            "reasons": []
+          }
+        },
+        "kv_q4_0": {
+          "by_context": {
+            "short_512": {
+              "prompt_tokens_avg": 302,
+              "n_tokens": 96,
+              "agree": 0.9688,
+              "regret": 0.020102,
+              "topk": 0.155093,
+              "wgap": 0.092379,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\n  \"first\": \"K119-AA\",\n  \"mid\": null,\n  \"last\": null\n}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>user\n<|im_end|>\n<|im_start|><think>\nHere's a thinking pro"
+              }
+            },
+            "med_4k": {
+              "prompt_tokens_avg": 3878,
+              "n_tokens": 96,
+              "agree": 0.9896,
+              "regret": 0.006475,
+              "topk": 0.079805,
+              "wgap": 0.032902,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K703-EK\",\"last\":\"K314-BJ\"}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>assistant\n<think>\n\n</think>\n\n{\"first\":\"K119-AA\",\"mid"
+              }
+            },
+            "long_12k": {
+              "prompt_tokens_avg": 11504,
+              "n_tokens": 96,
+              "agree": 0.9896,
+              "regret": 0.004144,
+              "topk": 0.093736,
+              "wgap": 0.041861,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\n  \"first\": \"K119-AA\",\n  \"mid\": \"K971-ME\",\n  \"last\": \"K850-RX\"\n}<|im_end|>\n<|endoftext|><|im_start|><|im_start|>assistant\n"
+              }
+            }
+          },
+          "context_drift": {
+            "split_tokens": 1500,
+            "short_turns": 2,
+            "long_turns": 4,
+            "short_regret": 0.02011,
+            "long_regret": 0.00531,
+            "regret_delta": -0.0148,
+            "short_wgap": 0.09238,
+            "long_wgap": 0.03738,
+            "wgap_ratio": 0.4,
+            "short_z_stoch": null,
+            "long_z_stoch": null,
+            "z_delta": null,
+            "degradation_detected": false,
+            "reasons": []
+          }
+        }
+      }
+    },
+    "gpt_oss_20b_pure_attn_moe": {
+      "model": "gpt-oss-20b-MXFP4.gguf",
+      "arch": "pure_swa_global_attention_moe",
+      "modes": {
+        "kv_f16": {
+          "by_context": {
+            "short_512": {
+              "prompt_tokens_avg": 274,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.0,
+              "wgap": 0.0,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K119-AA\",\"last\":\"K119-AA\"}<|return|>assistant<|channel|>analysis<|message|>The user says: \"From the dossier above, reply with ONLY a c"
+              }
+            },
+            "med_4k": {
+              "prompt_tokens_avg": 3514,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.0,
+              "wgap": 0.0,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K703-EK\",\"last\":\"K314-BJ\"}<|return|>assistant<|channel|>analysis<|message|>We need to produce a compact JSON object containing the exa"
+              }
+            },
+            "long_12k": {
+              "prompt_tokens_avg": 10426,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.0,
+              "wgap": 0.0,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K971-ME\",\"last\":\"K850-RX\"}<|return|>The user wants a compact JSON object containing the exact verification tokens for the first sectio"
+              }
+            }
+          },
+          "context_drift": {
+            "split_tokens": 1500,
+            "short_turns": 2,
+            "long_turns": 4,
+            "short_regret": 0.0,
+            "long_regret": 0.0,
+            "regret_delta": 0.0,
+            "short_wgap": 0.0,
+            "long_wgap": 0.0,
+            "wgap_ratio": 0.0,
+            "short_z_stoch": null,
+            "long_z_stoch": null,
+            "z_delta": null,
+            "degradation_detected": false,
+            "reasons": []
+          }
+        },
+        "kv_q8_0": {
+          "by_context": {
+            "short_512": {
+              "prompt_tokens_avg": 274,
+              "n_tokens": 96,
+              "agree": 0.9792,
+              "regret": 0.000752,
+              "topk": 0.060698,
+              "wgap": 0.029907,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "```json\n{\n  \"first\": \"K119-AA\",\n  \"mid\": \"K119-AA\",\n  \"last\": \"K119-AA\"\n}\n```\n<|return|><|return|><|return|><|return|><|return|><|return|><|return|><|return|>}<"
+              }
+            },
+            "med_4k": {
+              "prompt_tokens_avg": 3514,
+              "n_tokens": 96,
+              "agree": 1.0,
+              "regret": 0.0,
+              "topk": 0.060512,
+              "wgap": 0.025842,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K703-EK\",\"last\":\"K314-BJ\"}<|return|>assistant<|channel|>analysis<|message|>We need to produce a compact JSON object containing the exa"
+              }
+            },
+            "long_12k": {
+              "prompt_tokens_avg": 10426,
+              "n_tokens": 96,
+              "agree": 0.9688,
+              "regret": 0.008566,
+              "topk": 0.064531,
+              "wgap": 0.031042,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K971-ME\",\"last\":\"K850-RX\"}<|return|>We need to parse the long text. The user wants a compact JSON object containing the exact verifica"
+              }
+            }
+          },
+          "context_drift": {
+            "split_tokens": 1500,
+            "short_turns": 2,
+            "long_turns": 4,
+            "short_regret": 0.00076,
+            "long_regret": 0.00428,
+            "regret_delta": 0.00352,
+            "short_wgap": 0.02991,
+            "long_wgap": 0.02844,
+            "wgap_ratio": 0.95,
+            "short_z_stoch": null,
+            "long_z_stoch": null,
+            "z_delta": null,
+            "degradation_detected": false,
+            "reasons": []
+          }
+        },
+        "kv_q4_0": {
+          "by_context": {
+            "short_512": {
+              "prompt_tokens_avg": 274,
+              "n_tokens": 96,
+              "agree": 0.8646,
+              "regret": 0.166767,
+              "topk": 0.444025,
+              "wgap": 0.262299,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K119-AA\",\"last\":\"K119-AA\"}<|return|>n user wants a JSON with keys \"first\", \"mid\", \"last\" each containing the verification token from t"
+              }
+            },
+            "med_4k": {
+              "prompt_tokens_avg": 3514,
+              "n_tokens": 96,
+              "agree": 0.875,
+              "regret": 0.142304,
+              "topk": 0.458671,
+              "wgap": 0.229742,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K703-EK\",\"last\":\"K314-BJ\"}<|return|><|return|>t\":\"K314-BJ\"}<|return|>t\":\"K314-BJ\"}<|return|>JSON object containing the exact verificat"
+              }
+            },
+            "long_12k": {
+              "prompt_tokens_avg": 10426,
+              "n_tokens": 96,
+              "agree": 0.9062,
+              "regret": 0.074537,
+              "topk": 0.275632,
+              "wgap": 0.134406,
+              "recall": {
+                "hits": 3,
+                "total": 3,
+                "snippet": "{\"first\":\"K119-AA\",\"mid\":\"K971-ME\",\"last\":\"K850-RX\"}<|return|>We need to parse the user request: \"From the dossier above, reply with ONLY a compact JSON object "
+              }
+            }
+          },
+          "context_drift": {
+            "split_tokens": 1500,
+            "short_turns": 2,
+            "long_turns": 4,
+            "short_regret": 0.16676,
+            "long_regret": 0.10842,
+            "regret_delta": -0.05834,
+            "short_wgap": 0.2623,
+            "long_wgap": 0.18207,
+            "wgap_ratio": 0.69,
+            "short_z_stoch": null,
+            "long_z_stoch": null,
+            "z_delta": null,
+            "degradation_detected": false,
+            "reasons": []
+          }
+        }
+      }
+    }
+  }
+}
