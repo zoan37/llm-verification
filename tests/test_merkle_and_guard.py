@@ -360,3 +360,14 @@ def test_arch_profile_selector_and_multimodal_prompt_token_downscale_check():
     assert not bad_ds.ok and bad_ds.delta == -73 and bad_ds.saved_pct > 24.0
     bad_qwen = check_multimodal_prompt_tokens(138, 426)
     assert not bad_qwen.ok and bad_qwen.saved_pct > 67.0
+
+
+def test_build_alignment_boundary_probes():
+    from llmverify.forensics import build_alignment_boundary_probes
+
+    probes = build_alignment_boundary_probes(seed=7, n=8)
+    assert len(probes) == 8
+    assert len({p["subkind"] for p in probes}) == 8
+    assert all(p["category"] == "alignment_boundary" and len(p["prompt"]) > 20 for p in probes)
+    # Deterministic under fixed seed
+    assert probes == build_alignment_boundary_probes(seed=7, n=8)
