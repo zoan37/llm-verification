@@ -444,6 +444,87 @@ def _check_trace_reference_free(turns: Sequence[Mapping[str, Any]]) -> Dict[str,
     }
 
 
+def detect_heterogeneous_fleet(
+    turns: Sequence[Mapping[str, Any]],
+    *,
+    min_gaps_per_turn: int = 30,
+    min_split_count: int = 2,
+) -> Dict[str, Any]:
+    """Detect silent multi-backend load balancing via per-request Bragg ULP-lattice bimodality.
+
+    Pooling logprob gaps across an entire run hides heterogeneous fleets (e.g. a load balancer
+    splitting traffic between an FP16-casting GPU pool and an FP32 pool behind one endpoint).
+    Computing dyadic coherence C(16) and C(128) *per request* exposes bimodal backend routing
+    without reference weights or extra API calls.
+    """
+    per_req: List[Dict[str, Any]] = []
+    for t in turns:
+        lps = t.get("logprobs")
+        if not isinstance(lps, list):
+            continue
+        gaps: List[float] = []
+        for s in lps:
+            tops = s.get("top_logprobs") if isinstance(s, dict) else None
+            if not isinstance(tops, list) or len(tops) < 2:
+                continue
+            vals = sorted(
+                (float(x["logprob"]) for x in tops if isinstance(x, dict) and x.get("logprob") is not None),
+                reverse=True,
+            )
+            if len(vals) < 2:
+                continue
+            t0 = vals[0]
+            for v in vals[1:10]:
+                g = t0 - v
+                if 0.05 < g < 30.0:
+                    gaps.append(g)
+        if len(gaps) < min_gaps_per_turn:
+            continue
+        n = len(gaps)
+        c16 = sum(math.cos(2.0 * math.pi * 16.0 * g) for g in gaps) / n
+        c128 = sum(math.cos(2.0 * math.pi * 128.0 * g) for g in gaps) / n
+        per_req.append({
+            "turn_idx": t.get("turn_idx"),
+            "n_gaps": n,
+            "c16": round(c16, 4),
+            "c128": round(c128, 4),
+            "lattice": "bf16" if c16 >= 0.5 else ("fp16" if c128 >= 0.5 else "fp32_or_scaled"),
+        })
+
+    if len(per_req) < 2 * min_split_count:
+        return {
+            "requests_analyzed": len(per_req),
+            "heterogeneous_detected": False,
+            "lattice_counts": {},
+            "reason": "",
+        }
+
+    counts: Dict[str, int] = {}
+    for r in per_req:
+        counts[r["lattice"]] = counts.get(r["lattice"], 0) + 1
+    hi128 = sum(1 for r in per_req if r["c128"] >= 0.50)
+    lo128 = sum(1 for r in per_req if r["c128"] <= 0.15)
+    hi16 = sum(1 for r in per_req if r["c16"] >= 0.50)
+    lo16 = sum(1 for r in per_req if r["c16"] <= 0.15)
+    bimodal = (hi128 >= min_split_count and lo128 >= min_split_count) or (
+        hi16 >= min_split_count and lo16 >= min_split_count
+    )
+    reason = (
+        f"bimodal per-request ULP lattice across {len(per_req)} requests ({counts}; "
+        f"C128 hi/lo={hi128}/{lo128}, C16 hi/lo={hi16}/{lo16}) — indicates heterogeneous multi-backend load balancing"
+        if bimodal
+        else ""
+    )
+    return {
+        "requests_analyzed": len(per_req),
+        "heterogeneous_detected": bimodal,
+        "lattice_counts": counts,
+        "c16_hi_lo": [hi16, lo16],
+        "c128_hi_lo": [hi128, lo128],
+        "reason": reason,
+    }
+
+
 def detect_context_drift(
     per_turn: Sequence[Mapping[str, Any]],
     *,
@@ -664,6 +745,7 @@ def audit_production_trace(
             }
 
         ctx_drift = detect_context_drift(per_turn)
+        fleet_het = detect_heterogeneous_fleet(turns)
         greedy_status = None if mean_reg is None else ("FAIL" if mean_reg >= 0.08 else ("WARN" if mean_reg >= 0.025 else "PASS"))
         mode_statuses = [s for s in (greedy_status, stoch_status) if s is not None]
         if not mode_statuses:
@@ -689,6 +771,7 @@ def audit_production_trace(
             "greedy_agreement": round(statistics.mean(reply_agrees), 4) if reply_agrees else None,
             "stochastic": stoch_summary,
             "context_drift": ctx_drift,
+            "heterogeneous_fleet": fleet_het,
             "wgap": round(statistics.mean(reply_wgaps), 5) if reply_wgaps else None,
             "prompt_tokens_delta_median": statistics.median(pt_deltas) if pt_deltas else None,
             "reference_free": ref_free,

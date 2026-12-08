@@ -1,0 +1,357 @@
+{
+  "hardware": "NVIDIA DGX Spark GB10 CUDA",
+  "n_prompts": 8,
+  "n_predict": 96,
+  "sweeps": {
+    "qwen36_35b_moe": {
+      "model": "Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+      "kv_key": "qwen35moe.expert_used_count",
+      "default_k": 8,
+      "results": {
+        "k=8": {
+          "experts_used": 8,
+          "greedy": {
+            "n_tokens": 768,
+            "avg_tok_s": 50.49,
+            "regret": 0.0,
+            "agree": 1.0,
+            "wgap": 0.0,
+            "topk": 0.0,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.0,
+                "agree": 1.0,
+                "wgap": 0.0,
+                "topk": 0.0
+              },
+              "code": {
+                "regret": 0.0,
+                "agree": 1.0,
+                "wgap": 0.0,
+                "topk": 0.0
+              },
+              "prose": {
+                "regret": 0.0,
+                "agree": 1.0,
+                "wgap": 0.0,
+                "topk": 0.0
+              },
+              "high_entropy": {
+                "regret": 0.0,
+                "agree": 1.0,
+                "wgap": 0.0,
+                "topk": 0.0
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": -0.304,
+            "excess_nll": -0.00421,
+            "oob_rate": 0.0
+          }
+        },
+        "k=7": {
+          "experts_used": 7,
+          "greedy": {
+            "n_tokens": 768,
+            "avg_tok_s": 53.39,
+            "regret": 0.00636,
+            "agree": 0.9805,
+            "wgap": 0.374411,
+            "topk": 0.356608,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.006909,
+                "agree": 0.9896,
+                "wgap": 0.521899,
+                "topk": 0.498559
+              },
+              "code": {
+                "regret": 0.008772,
+                "agree": 0.974,
+                "wgap": 0.247244,
+                "topk": 0.24555
+              },
+              "prose": {
+                "regret": 0.007212,
+                "agree": 0.9688,
+                "wgap": 0.344811,
+                "topk": 0.330105
+              },
+              "high_entropy": {
+                "regret": 0.002548,
+                "agree": 0.9896,
+                "wgap": 0.383688,
+                "topk": 0.352216
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 0.431,
+            "excess_nll": 0.00555,
+            "oob_rate": 0.0013
+          }
+        },
+        "k=6": {
+          "experts_used": 6,
+          "greedy": {
+            "n_tokens": 768,
+            "avg_tok_s": 65.51,
+            "regret": 0.0363,
+            "agree": 0.9466,
+            "wgap": 0.618671,
+            "topk": 0.56549,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.051036,
+                "agree": 0.9583,
+                "wgap": 0.894682,
+                "topk": 0.757229
+              },
+              "code": {
+                "regret": 0.007679,
+                "agree": 0.9688,
+                "wgap": 0.371785,
+                "topk": 0.366161
+              },
+              "prose": {
+                "regret": 0.074092,
+                "agree": 0.901,
+                "wgap": 0.573364,
+                "topk": 0.524207
+              },
+              "high_entropy": {
+                "regret": 0.012392,
+                "agree": 0.9583,
+                "wgap": 0.634854,
+                "topk": 0.614364
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 1.834,
+            "excess_nll": 0.026,
+            "oob_rate": 0.0052
+          }
+        },
+        "k=5": {
+          "experts_used": 5,
+          "greedy": {
+            "n_tokens": 768,
+            "avg_tok_s": 67.44,
+            "regret": 0.059312,
+            "agree": 0.9336,
+            "wgap": 0.91591,
+            "topk": 0.806928,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.044928,
+                "agree": 0.974,
+                "wgap": 1.234669,
+                "topk": 1.031045
+              },
+              "code": {
+                "regret": 0.025253,
+                "agree": 0.9635,
+                "wgap": 0.602308,
+                "topk": 0.516051
+              },
+              "prose": {
+                "regret": 0.111773,
+                "agree": 0.8594,
+                "wgap": 0.870332,
+                "topk": 0.779546
+              },
+              "high_entropy": {
+                "regret": 0.055296,
+                "agree": 0.9375,
+                "wgap": 0.95633,
+                "topk": 0.901069
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 7.506,
+            "excess_nll": 0.10433,
+            "oob_rate": 0.0135
+          }
+        },
+        "k=4": {
+          "experts_used": 4,
+          "greedy": {
+            "n_tokens": 765,
+            "avg_tok_s": 69.55,
+            "regret": 0.141653,
+            "agree": 0.9059,
+            "wgap": 1.483909,
+            "topk": 1.231333,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.017398,
+                "agree": 0.974,
+                "wgap": 2.23763,
+                "topk": 1.535501
+              },
+              "code": {
+                "regret": 0.080585,
+                "agree": 0.9062,
+                "wgap": 0.85961,
+                "topk": 0.860054
+              },
+              "prose": {
+                "regret": 0.31493,
+                "agree": 0.8307,
+                "wgap": 1.439211,
+                "topk": 1.189214
+              },
+              "high_entropy": {
+                "regret": 0.156407,
+                "agree": 0.9115,
+                "wgap": 1.398485,
+                "topk": 1.339903
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 8.245,
+            "excess_nll": 0.13319,
+            "oob_rate": 0.0307
+          }
+        }
+      }
+    },
+    "gpt_oss_20b_mxfp4": {
+      "model": "gpt-oss-20b-MXFP4.gguf",
+      "kv_key": "gpt-oss.expert_used_count",
+      "default_k": 4,
+      "results": {
+        "k=4": {
+          "experts_used": 4,
+          "greedy": {
+            "n_tokens": 768,
+            "avg_tok_s": 77.04,
+            "regret": 0.006877,
+            "agree": 0.9753,
+            "wgap": 0.114944,
+            "topk": 0.113343,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.009568,
+                "agree": 0.9792,
+                "wgap": 0.119627,
+                "topk": 0.107955
+              },
+              "code": {
+                "regret": 0.003515,
+                "agree": 0.9844,
+                "wgap": 0.18093,
+                "topk": 0.18569
+              },
+              "prose": {
+                "regret": 0.013092,
+                "agree": 0.9583,
+                "wgap": 0.09788,
+                "topk": 0.097195
+              },
+              "high_entropy": {
+                "regret": 0.001333,
+                "agree": 0.9792,
+                "wgap": 0.061341,
+                "topk": 0.062534
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 1.104,
+            "excess_nll": 0.03056,
+            "oob_rate": 0.0065
+          }
+        },
+        "k=3": {
+          "experts_used": 3,
+          "greedy": {
+            "n_tokens": 768,
+            "avg_tok_s": 86.45,
+            "regret": 0.092201,
+            "agree": 0.8841,
+            "wgap": 0.579156,
+            "topk": 0.521363,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.043173,
+                "agree": 0.9219,
+                "wgap": 0.560877,
+                "topk": 0.515338
+              },
+              "code": {
+                "regret": 0.131902,
+                "agree": 0.8906,
+                "wgap": 0.76496,
+                "topk": 0.628081
+              },
+              "prose": {
+                "regret": 0.104429,
+                "agree": 0.849,
+                "wgap": 0.571448,
+                "topk": 0.528238
+              },
+              "high_entropy": {
+                "regret": 0.089301,
+                "agree": 0.875,
+                "wgap": 0.419339,
+                "topk": 0.413796
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 4.225,
+            "excess_nll": 0.13821,
+            "oob_rate": 0.013
+          }
+        },
+        "k=2": {
+          "experts_used": 2,
+          "greedy": {
+            "n_tokens": 673,
+            "avg_tok_s": 125086.19,
+            "regret": 0.294963,
+            "agree": 0.7831,
+            "wgap": 1.01977,
+            "topk": 0.843233,
+            "by_domain": {
+              "strict_json": {
+                "regret": 0.324964,
+                "agree": 0.7448,
+                "wgap": 0.988292,
+                "topk": 0.829285
+              },
+              "code": {
+                "regret": 0.205279,
+                "agree": 0.9115,
+                "wgap": 1.244942,
+                "topk": 0.918272
+              },
+              "prose": {
+                "regret": 0.137967,
+                "agree": 0.8281,
+                "wgap": 0.793033,
+                "topk": 0.66115
+              },
+              "high_entropy": {
+                "regret": 0.723851,
+                "agree": 0.5155,
+                "wgap": 1.085172,
+                "topk": 1.082719
+              }
+            }
+          },
+          "stochastic_T0.7_top_p0.9": {
+            "z_cons": 13.66,
+            "excess_nll": 0.47577,
+            "oob_rate": 0.0469
+          }
+        }
+      }
+    }
+  }
+}

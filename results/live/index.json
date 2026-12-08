@@ -1,6 +1,6 @@
 {
   "schema": "llmverify-live-hub-index-v1",
-  "generated_at": "2026-12-07T20:15:05Z",
+  "generated_at": "2026-12-08T00:12:40Z",
   "models_count": 10,
   "incidents_high": 25,
   "incidents_medium": 130,
@@ -50,6 +50,15 @@
             "local/spark_gb10_q8"
           ],
           "detail": "On pure-attention gemma-4-26B-A4B-it-Q8_0 (100% KV-cache attention layers), silent -ctk q4_0 -ctv q4_0 KV compression raised 6.9k-tok regret to 0.0206 (max 0.0413, 8.6x wgap) and exploded 14.6x on 33-token high-entropy prompts (regret=0.0349, agree=92.0%, wgap=0.1263 vs honest f16 0.0024 / 98.4% / 0.0396). Silent q8_0 KV remained close to f16 across all tiers (0.0041 high-entropy regret)."
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "finding",
+          "title": "cloudflare silently load-balances across two distinct hardware/precision pools (3.8x speed gap)",
+          "endpoints": [
+            "cloudflare"
+          ],
+          "detail": "Per-request Bragg ULP-lattice forensics on cloudflare's 32 captured logprob replies revealed a clean bimodal backend split (0 requests in between): 7/32 requests (21.9%) hit an FP16-casting pool (C128=0.87-0.98, median 6.4s / 25.0 tok/s) while 25/32 (78.1%) hit an FP32-head pool (C128=0.00\u00b10.02, median 24.3s / 6.5 tok/s \u2014 3.8x slower). Both pools serve authentic weights (local_referee regret=0.0006, 98.3% agree), explaining both cloudflare's slow p50 latency and its 38% greedy T=0 exact repeatability."
         }
       ],
       "report_file": "google__gemma-4-26b-a4b-it.json"

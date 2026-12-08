@@ -840,3 +840,13 @@ def test_stochastic_excess_nll_and_trace_audit(monkeypatch, tmp_path):
     d_st = det_mod.detect_context_drift(stoch_stealth)
     assert d_st["degradation_detected"] is True
     assert any("stochastic Z-score" in r for r in d_st["reasons"])
+
+    # 6. Per-request Bragg ULP-lattice bimodal fleet detector (real cloudflare vs uniform synthetic)
+    fp16_lps = [{"top_logprobs": [{"logprob": -0.05 - (i / 128.0) * 16.0} for i in range(6)]} for _ in range(10)]
+    fp32_lps = [{"top_logprobs": [{"logprob": -0.05 - (i * 0.13791 + j * 0.00317)} for i in range(6)]} for j in range(10)]
+    mixed_turns = [{"turn_idx": i, "logprobs": fp16_lps if i < 3 else fp32_lps} for i in range(8)]
+    het = det_mod.detect_heterogeneous_fleet(mixed_turns)
+    assert het["heterogeneous_detected"] is True
+    assert het["c128_hi_lo"] == [3, 5]
+    unif = det_mod.detect_heterogeneous_fleet([{"turn_idx": i, "logprobs": fp16_lps} for i in range(6)])
+    assert unif["heterogeneous_detected"] is False
