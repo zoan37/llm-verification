@@ -1,0 +1,195 @@
+{
+  "hardware": "NVIDIA DGX Spark GB10 CUDA",
+  "n_prompts": 12,
+  "n_predict": 64,
+  "pairs": {
+    "gemma4_26b_q8_vs_q4km": {
+      "target": "gemma-4-26B-A4B-it-Q8_0.gguf",
+      "cheat": "gemma-4-26B-A4B-it-Q4_K_M.gguf",
+      "honest": {
+        "greedy": {
+          "n_tokens": 768,
+          "median_tok_s": 42.63,
+          "regret": 0.138695,
+          "agree": 0.9505,
+          "wgap": 0.594579,
+          "topk_raw": 0.584984,
+          "topk_clamped8": 0.223861,
+          "by_domain": {
+            "strict_json": {
+              "regret": 5.5e-05,
+              "agree": 0.9948,
+              "wgap": 0.458608,
+              "topk_clamped8": 0.029449
+            },
+            "code": {
+              "regret": 0.102539,
+              "agree": 0.9635,
+              "wgap": 0.768114,
+              "topk_clamped8": 0.242026
+            },
+            "prose": {
+              "regret": 0.092796,
+              "agree": 0.9479,
+              "wgap": 0.342308,
+              "topk_clamped8": 0.200634
+            },
+            "high_entropy": {
+              "regret": 0.359392,
+              "agree": 0.8958,
+              "wgap": 0.809285,
+              "topk_clamped8": 0.423334
+            }
+          }
+        },
+        "stochastic_T0.7_top_p0.9": {
+          "z_cons": 1.992,
+          "excess_nll": 0.02863
+        }
+      },
+      "cheat_result": {
+        "greedy": {
+          "n_tokens": 768,
+          "median_tok_s": 64.55,
+          "regret": 0.63693,
+          "agree": 0.8424,
+          "wgap": 1.855688,
+          "topk_raw": 1.761026,
+          "topk_clamped8": 0.764077,
+          "by_domain": {
+            "strict_json": {
+              "regret": 0.201072,
+              "agree": 0.9531,
+              "wgap": 1.785448,
+              "topk_clamped8": 0.342633
+            },
+            "code": {
+              "regret": 0.692347,
+              "agree": 0.8385,
+              "wgap": 2.009985,
+              "topk_clamped8": 0.938987
+            },
+            "prose": {
+              "regret": 0.749898,
+              "agree": 0.8385,
+              "wgap": 1.67588,
+              "topk_clamped8": 0.64613
+            },
+            "high_entropy": {
+              "regret": 0.904403,
+              "agree": 0.7396,
+              "wgap": 1.951438,
+              "topk_clamped8": 1.128559
+            }
+          }
+        },
+        "stochastic_T0.7_top_p0.9": {
+          "z_cons": 25.919,
+          "excess_nll": 0.31029
+        }
+      }
+    },
+    "qwen38_27b_q8_vs_q6k": {
+      "target": "Qwen3.8-27B-Q8_0.gguf",
+      "cheat": "Qwen3.8-27B-UD-Q6_K.gguf",
+      "honest": {
+        "greedy": {
+          "n_tokens": 768,
+          "median_tok_s": 7.83,
+          "regret": 0.0,
+          "agree": 1.0,
+          "wgap": 0.0,
+          "topk_raw": 0.0,
+          "topk_clamped8": 0.0,
+          "by_domain": {
+            "strict_json": {
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk_clamped8": 0.0
+            },
+            "code": {
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk_clamped8": 0.0
+            },
+            "prose": {
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk_clamped8": 0.0
+            },
+            "high_entropy": {
+              "regret": 0.0,
+              "agree": 1.0,
+              "wgap": 0.0,
+              "topk_clamped8": 0.0
+            }
+          }
+        },
+        "stochastic_T0.7_top_p0.9": {
+          "z_cons": 0.506,
+          "excess_nll": 0.00522
+        }
+      },
+      "cheat_result": {
+        "greedy": {
+          "n_tokens": 768,
+          "median_tok_s": 9.36,
+          "regret": 0.001951,
+          "agree": 0.9883,
+          "wgap": 0.132803,
+          "topk_raw": 0.132812,
+          "topk_clamped8": 0.047867,
+          "by_domain": {
+            "strict_json": {
+              "regret": 0.002317,
+              "agree": 0.9948,
+              "wgap": 0.16703,
+              "topk_clamped8": 0.026118
+            },
+            "code": {
+              "regret": 0.003032,
+              "agree": 0.974,
+              "wgap": 0.137504,
+              "topk_clamped8": 0.063957
+            },
+            "prose": {
+              "regret": 0.001742,
+              "agree": 0.9896,
+              "wgap": 0.098821,
+              "topk_clamped8": 0.053003
+            },
+            "high_entropy": {
+              "regret": 0.000713,
+              "agree": 0.9948,
+              "wgap": 0.127856,
+              "topk_clamped8": 0.048388
+            }
+          }
+        },
+        "stochastic_T0.7_top_p0.9": {
+          "z_cons": 1.015,
+          "excess_nll": 0.01886
+        }
+      }
+    }
+  },
+  "gemma4_llama_server_swa_bug": {
+    "model": "gemma-4-26B-A4B-it-Q8_0.gguf",
+    "prompt_tokens": 27,
+    "completion_tokens": 48,
+    "self_score_cache_prompt_true": {
+      "regret": 0.753899,
+      "agree": 0.8542,
+      "max_regret": 17.026
+    },
+    "self_score_cache_prompt_false": {
+      "regret": 0.147024,
+      "agree": 0.8958,
+      "max_regret": 2.54329
+    },
+    "takeaway": "Stock llama-server /completion has severe SWA/Shared-KV prefill-vs-decode drift on Gemma-4 (5.1x worse with cache_prompt=True); use native single-pass lv-engine (0.0006 regret on live Gemma-4 endpoints) instead of HttpLlamaReferee for Gemma-4."
+  }
+}
