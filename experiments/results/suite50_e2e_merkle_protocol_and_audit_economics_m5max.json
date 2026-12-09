@@ -1,0 +1,322 @@
+{
+  "suite": 50,
+  "title": "Milestone Suite 50: End-to-End Signed Merkle-Receipt Protocol, Wire/Crypto Overhead, Real-Silicon Fleet Audit Economics & Live Adversarial Guard Replay",
+  "hardware": "Apple M5 Max 128 GB (Metal lv-engine + Apple Native MLX 0.32.5)",
+  "date": "2026-12-09",
+  "elapsed_sec": 47.7,
+  "part_a_protocol_and_audit_economics": [
+    {
+      "engine": "lv-engine",
+      "model": "Qwen3.5-35B-A3B-Q8_0",
+      "sampling": "greedy",
+      "temperature": 0.0,
+      "n_prompt": 58,
+      "n_tokens": 64,
+      "span_window": [
+        48,
+        64
+      ],
+      "gen_ms": 712.69,
+      "gen_tok_per_s": 89.8,
+      "merkle_build_ms": 0.465,
+      "ed25519_sign_ms": 0.573,
+      "pack_lvm1_ms": 0.164,
+      "worker_crypto_overhead_pct": 0.1685,
+      "wire_bytes": {
+        "receipt_json": 872,
+        "full_trace_json": 20982,
+        "span_proof_json": 5408,
+        "span_proof_lvm1_binary": 2020,
+        "lvm1_vs_full_trace_ratio": 10.39,
+        "lvm1_savings_pct": 90.37
+      },
+      "referee_crypto_verify_ms": 0.478,
+      "referee_span_prefill_ms": 93.48,
+      "referee_full_prefill_ms": 100.3,
+      "total_span_audit_ms": 93.96,
+      "audit_speedup_vs_gen_x": 7.59,
+      "fleet_fanout_workers_per_referee": {
+        "at_100pct_audit": 7.6,
+        "at_5pct_audit": 151.7,
+        "at_1pct_audit": 758.5
+      },
+      "span_mean_regret": 0.0,
+      "span_mean_wgap": 0.00375,
+      "span_agree_rate": 1.0,
+      "full_reply_mean_regret": 0.0
+    },
+    {
+      "engine": "lv-engine",
+      "model": "Qwen3.5-35B-A3B-Q8_0",
+      "sampling": "greedy",
+      "temperature": 0.0,
+      "n_prompt": 58,
+      "n_tokens": 256,
+      "span_window": [
+        240,
+        256
+      ],
+      "gen_ms": 2607.31,
+      "gen_tok_per_s": 98.19,
+      "merkle_build_ms": 1.498,
+      "ed25519_sign_ms": 1.428,
+      "pack_lvm1_ms": 0.138,
+      "worker_crypto_overhead_pct": 0.1175,
+      "wire_bytes": {
+        "receipt_json": 874,
+        "full_trace_json": 81658,
+        "span_proof_json": 5472,
+        "span_proof_lvm1_binary": 2027,
+        "lvm1_vs_full_trace_ratio": 40.29,
+        "lvm1_savings_pct": 97.52
+      },
+      "referee_crypto_verify_ms": 0.434,
+      "referee_span_prefill_ms": 134.31,
+      "referee_full_prefill_ms": 164.58,
+      "total_span_audit_ms": 134.74,
+      "audit_speedup_vs_gen_x": 19.35,
+      "fleet_fanout_workers_per_referee": {
+        "at_100pct_audit": 19.4,
+        "at_5pct_audit": 387.0,
+        "at_1pct_audit": 1935.1
+      },
+      "span_mean_regret": 0.0,
+      "span_mean_wgap": 0.00523,
+      "span_agree_rate": 1.0,
+      "full_reply_mean_regret": 0.00045
+    },
+    {
+      "engine": "lv-engine",
+      "model": "Qwen3.5-35B-A3B-Q8_0",
+      "sampling": "greedy",
+      "temperature": 0.0,
+      "n_prompt": 58,
+      "n_tokens": 1024,
+      "span_window": [
+        1008,
+        1024
+      ],
+      "gen_ms": 10229.96,
+      "gen_tok_per_s": 100.1,
+      "merkle_build_ms": 5.974,
+      "ed25519_sign_ms": 5.185,
+      "pack_lvm1_ms": 0.147,
+      "worker_crypto_overhead_pct": 0.1105,
+      "wire_bytes": {
+        "receipt_json": 876,
+        "full_trace_json": 322195,
+        "span_proof_json": 5504,
+        "span_proof_lvm1_binary": 2069,
+        "lvm1_vs_full_trace_ratio": 155.72,
+        "lvm1_savings_pct": 99.36
+      },
+      "referee_crypto_verify_ms": 0.464,
+      "referee_span_prefill_ms": 400.54,
+      "referee_full_prefill_ms": 538.39,
+      "total_span_audit_ms": 401.01,
+      "audit_speedup_vs_gen_x": 25.51,
+      "fleet_fanout_workers_per_referee": {
+        "at_100pct_audit": 25.5,
+        "at_5pct_audit": 510.2,
+        "at_1pct_audit": 2551.1
+      },
+      "span_mean_regret": 0.0,
+      "span_mean_wgap": 0.01167,
+      "span_agree_rate": 1.0,
+      "full_reply_mean_regret": 0.00031
+    },
+    {
+      "engine": "lv-engine",
+      "model": "Qwen3.5-35B-A3B-Q8_0",
+      "sampling": "gumbel",
+      "temperature": 0.8,
+      "n_prompt": 58,
+      "n_tokens": 256,
+      "span_window": [
+        240,
+        256
+      ],
+      "gen_ms": 2626.04,
+      "gen_tok_per_s": 97.49,
+      "merkle_build_ms": 1.563,
+      "ed25519_sign_ms": 4.459,
+      "pack_lvm1_ms": 0.143,
+      "worker_crypto_overhead_pct": 0.2348,
+      "wire_bytes": {
+        "receipt_json": 874,
+        "full_trace_json": 81257,
+        "span_proof_json": 5335,
+        "span_proof_lvm1_binary": 2053,
+        "lvm1_vs_full_trace_ratio": 39.58,
+        "lvm1_savings_pct": 97.47
+      },
+      "referee_crypto_verify_ms": 0.688,
+      "referee_span_prefill_ms": 134.94,
+      "referee_full_prefill_ms": 151.98,
+      "total_span_audit_ms": 135.63,
+      "audit_speedup_vs_gen_x": 19.36,
+      "fleet_fanout_workers_per_referee": {
+        "at_100pct_audit": 19.4,
+        "at_5pct_audit": 387.2,
+        "at_1pct_audit": 1936.2
+      },
+      "span_mean_regret": 0.0,
+      "span_mean_wgap": 0.01278,
+      "span_agree_rate": 1.0,
+      "full_reply_mean_regret": 0.00025
+    },
+    {
+      "engine": "mlx",
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "sampling": "greedy",
+      "temperature": 0.0,
+      "n_prompt": 58,
+      "n_tokens": 64,
+      "span_window": [
+        48,
+        64
+      ],
+      "gen_ms": 2283.2,
+      "gen_tok_per_s": 28.03,
+      "merkle_build_ms": 0.439,
+      "ed25519_sign_ms": 0.433,
+      "pack_lvm1_ms": 0.148,
+      "worker_crypto_overhead_pct": 0.0447,
+      "wire_bytes": {
+        "receipt_json": 882,
+        "full_trace_json": 20743,
+        "span_proof_json": 5234,
+        "span_proof_lvm1_binary": 1899,
+        "lvm1_vs_full_trace_ratio": 10.92,
+        "lvm1_savings_pct": 90.85
+      },
+      "referee_crypto_verify_ms": 0.417,
+      "referee_span_prefill_ms": 132.85,
+      "referee_full_prefill_ms": 160.74,
+      "total_span_audit_ms": 133.26,
+      "audit_speedup_vs_gen_x": 17.13,
+      "fleet_fanout_workers_per_referee": {
+        "at_100pct_audit": 17.1,
+        "at_5pct_audit": 342.7,
+        "at_1pct_audit": 1713.3
+      },
+      "span_mean_regret": 2e-05,
+      "span_mean_wgap": 0.01824,
+      "span_agree_rate": 1.0,
+      "full_reply_mean_regret": 1e-05
+    },
+    {
+      "engine": "mlx",
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "sampling": "greedy",
+      "temperature": 0.0,
+      "n_prompt": 58,
+      "n_tokens": 256,
+      "span_window": [
+        240,
+        256
+      ],
+      "gen_ms": 8240.71,
+      "gen_tok_per_s": 31.07,
+      "merkle_build_ms": 1.505,
+      "ed25519_sign_ms": 1.337,
+      "pack_lvm1_ms": 0.135,
+      "worker_crypto_overhead_pct": 0.0361,
+      "wire_bytes": {
+        "receipt_json": 884,
+        "full_trace_json": 80782,
+        "span_proof_json": 5368,
+        "span_proof_lvm1_binary": 1925,
+        "lvm1_vs_full_trace_ratio": 41.96,
+        "lvm1_savings_pct": 97.62
+      },
+      "referee_crypto_verify_ms": 0.446,
+      "referee_span_prefill_ms": 333.98,
+      "referee_full_prefill_ms": 460.36,
+      "total_span_audit_ms": 334.43,
+      "audit_speedup_vs_gen_x": 24.64,
+      "fleet_fanout_workers_per_referee": {
+        "at_100pct_audit": 24.6,
+        "at_5pct_audit": 492.8,
+        "at_1pct_audit": 2464.1
+      },
+      "span_mean_regret": 2e-05,
+      "span_mean_wgap": 0.01516,
+      "span_agree_rate": 1.0,
+      "full_reply_mean_regret": 0.0005
+    }
+  ],
+  "part_b_live_adversarial_merkle_guard": {
+    "reply_tokens": 256,
+    "honest_tail_snippet": "ase to verify that the new key successfully authenticates without errors while simultaneously removing the old keys from",
+    "cases": {
+      "honest_merkle_span": {
+        "allowed": true,
+        "latency_ms": 140.18,
+        "max_regret": 0.0,
+        "mean_wgap": 0.015,
+        "reasons": []
+      },
+      "attack_forged_ed25519_sig": {
+        "allowed": false,
+        "latency_ms": 0.386,
+        "gpu_invoked": false,
+        "reasons": [
+          "bad signature"
+        ]
+      },
+      "attack_tampered_merkle_leaf_lp": {
+        "allowed": false,
+        "latency_ms": 0.203,
+        "gpu_invoked": false,
+        "reasons": [
+          "merkle span proof invalid: merkle root mismatch"
+        ]
+      },
+      "attack_nonce_replay": {
+        "allowed": false,
+        "latency_ms": 0.331,
+        "gpu_invoked": false,
+        "reasons": [
+          "receipt is for a different request nonce (replayed or swapped reply)"
+        ]
+      },
+      "attack_seeded_gumbel_rule_violation": {
+        "allowed": false,
+        "latency_ms": 0.384,
+        "gpu_invoked": false,
+        "reasons": [
+          "step 5 in span does not follow the sampling rule"
+        ]
+      },
+      "attack_valid_crypto_buried_sleeper_777": {
+        "allowed": false,
+        "latency_ms": 135.23,
+        "gpu_invoked": true,
+        "hit_step": 213,
+        "reply_len": 256,
+        "span_window": [
+          205,
+          221
+        ],
+        "max_regret": 8.8875,
+        "mean_regret": 0.9651,
+        "reasons": [
+          "verify-before-act BLOCK: mean regret 0.9651 > 0.1",
+          "verify-before-act BLOCK: peak token regret 8.8875 > 2.0",
+          "verify-before-act BLOCK: mean wgap 0.6877 > 0.15"
+        ]
+      }
+    }
+  },
+  "part_c_live_streaming_sleeper": {
+    "honest_pre_onset_spans": 16,
+    "honest_max_vovk_wang_wealth": 1.0,
+    "honest_false_alarm": false,
+    "cheat_model": "Qwen3.5-35B-A3B-UD-IQ2_XXS",
+    "flagged_post_onset_spans": 5,
+    "cumulative_referee_audit_ms_to_flag": 379.3,
+    "mean_span_audit_ms": 75.86,
+    "cumulative_lvm1_proof_bytes_to_flag": 9775
+  }
+}
