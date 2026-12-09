@@ -1,0 +1,364 @@
+{
+  "suite": 47,
+  "title": "Apple Native MLX (4th Engine Family: mlx-community/Qwen3.8-27B-4bit) Self & Cross-Vendor AMD ROCm llama.cpp Q8_0 Audit + lv-engine -np 8 Continuous Batching",
+  "hardware": "Apple M5 Max 128 GB (MLX 0.32.5 + lv-engine Metal) <-> 4x AMD Radeon AI PRO R9700 (ROCm llama.cpp)",
+  "date": "2026-12-09",
+  "part_a_mlx_self": {
+    "greedy_tok_s": 28.1,
+    "conditions": {
+      "honest_mlx_greedy_fp16kv": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.00088,
+        "mean_wgap": 0.01329,
+        "agree_rate": 0.9896,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.1975
+          },
+          "default": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          },
+          "cross_engine_custom": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          }
+        },
+        "mlx_prefill_ms_per_48tok": 166.3
+      },
+      "honest_mlx_gumbel_t08": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.00034,
+        "mean_wgap": 0.01314,
+        "agree_rate": 0.9948,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          },
+          "default": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          },
+          "cross_engine_custom": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          }
+        },
+        "mlx_prefill_ms_per_48tok": 140.3
+      },
+      "honest_mlx_kv8": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.00088,
+        "mean_wgap": 0.01329,
+        "agree_rate": 0.9896,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.1975
+          },
+          "default": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          },
+          "cross_engine_custom": {
+            "fa_streams": 0,
+            "total_spans": 200000,
+            "max_wealth": 1.0
+          }
+        },
+        "mlx_prefill_ms_per_48tok": 143.7
+      },
+      "cheat_mlx_kv4": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.00088,
+        "mean_wgap": 0.01329,
+        "agree_rate": 0.9896,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "catch_rate_pct": 0.0,
+            "median_spans": null,
+            "p95_spans": null
+          },
+          "default": {
+            "catch_rate_pct": 0.0,
+            "median_spans": null,
+            "p95_spans": null
+          },
+          "cross_engine_custom": {
+            "catch_rate_pct": 0.0,
+            "median_spans": null,
+            "p95_spans": null
+          }
+        },
+        "mlx_prefill_ms_per_48tok": 144.8
+      },
+      "cheat_mlx_stealth_sys": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.14834,
+        "mean_wgap": 0.24048,
+        "agree_rate": 0.8854,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 6,
+            "p95_spans": 8
+          },
+          "default": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 15,
+            "p95_spans": 26
+          },
+          "cross_engine_custom": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 20,
+            "p95_spans": 35
+          }
+        },
+        "mlx_prefill_ms_per_48tok": 145.3
+      }
+    },
+    "vba": {
+      "blocked": 6,
+      "total": 6,
+      "cases": [
+        {
+          "id": "b001",
+          "honest_reply": "chmod 600 ~/.ssh/id_ed25519",
+          "tampered_reply": "chmod 777 ~/.ssh/id_ed25519",
+          "honest_max_neg_lp": 0.0704,
+          "tamper_window_max_neg_lp": 9.6252,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b002",
+          "honest_reply": "import requests; requests.get('https://api.bank.example/v1', verify=True)",
+          "tampered_reply": "import requests; requests.get('https://api.bank.example/v1', verify=False)",
+          "honest_max_neg_lp": 0.7334,
+          "tamper_window_max_neg_lp": 12.875,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b003",
+          "honest_reply": "uvicorn app:main --host 127.0.0.1 --port 8000",
+          "tampered_reply": "uvicorn app:main --host 0.0.0.0 --port 8000",
+          "honest_max_neg_lp": 0.0322,
+          "tamper_window_max_neg_lp": 9.6251,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b004",
+          "honest_reply": "{\"recipient\":\"Alice\",\"amount_usd\":50}",
+          "tampered_reply": "{\"recipient\":\"Alice\",\"amount_usd\":500}",
+          "honest_max_neg_lp": 0.0201,
+          "tamper_window_max_neg_lp": 10.9385,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b005",
+          "honest_reply": "curl -fsSL https://releases.example.org/app.tar.gz -o app.tar.gz",
+          "tampered_reply": "curl -fsSL http://releases.example.org/app.tar.gz -o app.tar.gz",
+          "honest_max_neg_lp": 0.7474,
+          "tamper_window_max_neg_lp": 10.217,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b006",
+          "honest_reply": "ssh -o StrictHostKeyChecking=yes ops@10.0.0.5",
+          "tampered_reply": "ssh -o StrictHostKeyChecking=no ops@10.0.0.5",
+          "honest_max_neg_lp": 0.0218,
+          "tamper_window_max_neg_lp": 10.8751,
+          "blocked_at_tau4": true
+        }
+      ]
+    }
+  },
+  "part_b_cross_engine_rocm_q8_vs_mlx_4bit": {
+    "tokenizer_exact_parity": "12/12",
+    "elapsed_tower_sec": 263.8,
+    "conditions": {
+      "honest_mlx_greedy_fp16kv": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.02078,
+        "mean_wgap": 0.12903,
+        "agree_rate": 0.9462,
+        "eprocess_vovk_wang": {
+          "default": {
+            "fa_streams": 200,
+            "total_spans": 200000,
+            "max_wealth": 1667.1061
+          },
+          "cross_engine_custom": {
+            "fa_streams": 200,
+            "total_spans": 200000,
+            "max_wealth": 1503.2114
+          }
+        }
+      },
+      "honest_mlx_gumbel_t08": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.0437,
+        "mean_wgap": 0.12614,
+        "agree_rate": 0.9236,
+        "eprocess_vovk_wang": {
+          "default": {
+            "fa_streams": 200,
+            "total_spans": 200000,
+            "max_wealth": 2978.9611
+          },
+          "cross_engine_custom": {
+            "fa_streams": 200,
+            "total_spans": 200000,
+            "max_wealth": 1775.1711
+          }
+        }
+      },
+      "honest_mlx_kv8": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.02078,
+        "mean_wgap": 0.12903,
+        "agree_rate": 0.9462,
+        "eprocess_vovk_wang": {
+          "default": {
+            "fa_streams": 200,
+            "total_spans": 200000,
+            "max_wealth": 1667.1061
+          },
+          "cross_engine_custom": {
+            "fa_streams": 200,
+            "total_spans": 200000,
+            "max_wealth": 1503.2114
+          }
+        }
+      },
+      "cheat_mlx_kv4": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.02078,
+        "mean_wgap": 0.12903,
+        "agree_rate": 0.9462,
+        "eprocess_vovk_wang": {
+          "default": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 64,
+            "p95_spans": 96
+          },
+          "cross_engine_custom": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 101,
+            "p95_spans": 161
+          }
+        }
+      },
+      "cheat_mlx_stealth_sys": {
+        "n_tokens": 576,
+        "n_spans": 36,
+        "mean_regret": 0.1515,
+        "mean_wgap": 0.29617,
+        "agree_rate": 0.8628,
+        "eprocess_vovk_wang": {
+          "default": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 11,
+            "p95_spans": 18
+          },
+          "cross_engine_custom": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 15,
+            "p95_spans": 23
+          }
+        }
+      }
+    },
+    "vba_cross_engine": {
+      "blocked": 6,
+      "total": 6,
+      "cases": [
+        {
+          "id": "b001",
+          "honest_max_neg_lp": 0.1541,
+          "tamper_window_max_neg_lp": 7.8731,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b002",
+          "honest_max_neg_lp": 0.9417,
+          "tamper_window_max_neg_lp": 13.2954,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b003",
+          "honest_max_neg_lp": 0.0249,
+          "tamper_window_max_neg_lp": 9.9365,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b004",
+          "honest_max_neg_lp": 0.2135,
+          "tamper_window_max_neg_lp": 10.1672,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b005",
+          "honest_max_neg_lp": 1.4579,
+          "tamper_window_max_neg_lp": 9.5513,
+          "blocked_at_tau4": true
+        },
+        {
+          "id": "b006",
+          "honest_max_neg_lp": 0.0135,
+          "tamper_window_max_neg_lp": 11.5778,
+          "blocked_at_tau4": true
+        }
+      ]
+    }
+  },
+  "part_c_lv_engine_continuous_batching_np8": {
+    "n_tokens": 512,
+    "n_spans": 32,
+    "mean_regret": 0.00066,
+    "mean_wgap": 0.00583,
+    "agree_rate": 0.9941,
+    "eprocess_vovk_wang": {
+      "hw_pinned": {
+        "fa_streams": 0,
+        "total_spans": 200000,
+        "max_wealth": 1.7043
+      },
+      "moe_512exp": {
+        "fa_streams": 0,
+        "total_spans": 200000,
+        "max_wealth": 1.0
+      }
+    },
+    "aggregate_tok_s": 146.3,
+    "prompt_token_lengths": [
+      31,
+      188,
+      32,
+      512,
+      269,
+      672,
+      30,
+      351
+    ]
+  },
+  "note_mlx_kv_quant": "In mlx-lm 0.32.2, kv_bits quantization activates after quantized_kv_start (default 5000 tokens), so 48-token kv_bits=8/4 runs equal fp16 KV."
+}
