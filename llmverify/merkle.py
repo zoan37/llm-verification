@@ -394,3 +394,52 @@ def unpack_span_proof(blob: bytes, *, max_uncompressed: int = 2_000_000) -> Span
         raise ValueError("trailing bytes in binary span proof")
     return SpanProof(start=int(start), end=int(end), n_tokens=int(n_tokens),
                      tokens=tokens, tops=tops, siblings=siblings)
+
+
+def select_audit_spans(
+    n_tokens: int,
+    *,
+    span_len: int = 16,
+    n_spans: int = 1,
+    rng=None,
+) -> List[Tuple[int, int]]:
+    """Choose `n_spans` unpredictable, non-overlapping contiguous `[start, end)` spans across `[0, n_tokens)`.
+
+    Defeats both head-honest bait-and-switch attacks (honest prefix, cheap suffix) and head+tail "sandwich"
+    attacks (honest opening + honest closing, cheap middle reasoning/prose) that blind fixed-position auditors.
+    When `n_spans > 1`, divides the reply into `n_spans` strata and samples uniformly inside each stratum so
+    every region of a long reply gets guaranteed unpredictable coverage without overlap.
+    """
+    import secrets
+
+    n = int(n_tokens)
+    if n <= 0:
+        return []
+    sl = max(1, min(int(span_len), n))
+    k = max(1, min(int(n_spans), max(1, n // sl)))
+
+    def _randint(lo: int, hi: int) -> int:
+        if hi <= lo:
+            return lo
+        if rng is not None:
+            return int(rng.randint(lo, hi))
+        return lo + secrets.randbelow(hi - lo + 1)
+
+    if k == 1:
+        s0 = _randint(0, n - sl)
+        return [(s0, s0 + sl)]
+
+    # Stratified non-overlapping uniform sampling across k equal segments of [0, n)
+    spans: List[Tuple[int, int]] = []
+    for i in range(k):
+        seg_lo = (i * n) // k
+        seg_hi = ((i + 1) * n) // k
+        max_start = max(seg_lo, seg_hi - sl)
+        if spans and seg_lo < spans[-1][1]:
+            seg_lo = spans[-1][1]
+            max_start = max(seg_lo, min(n - sl, max_start))
+        s0 = _randint(seg_lo, max_start)
+        s1 = min(n, s0 + sl)
+        if s1 > s0:
+            spans.append((s0, s1))
+    return spans

@@ -618,3 +618,25 @@ def test_guard_verify_merkle_span_handles_zero_n_vocab_referee():
     )
     assert dec.allowed, dec.reasons
     assert dec.action_audit is not None and dec.action_audit["regret"] == 0.0
+
+
+def test_select_audit_spans_stratified_non_overlapping_and_uniform():
+    import random
+    from llmverify.merkle import select_audit_spans
+
+    assert select_audit_spans(0) == []
+    assert select_audit_spans(10, span_len=16, n_spans=2) == [(0, 10)]
+
+    rng = random.Random(42)
+    # 1-span uniform coverage across 512 tokens hits early, middle, and tail
+    starts = [select_audit_spans(512, span_len=16, n_spans=1, rng=rng)[0][0] for _ in range(200)]
+    assert min(starts) < 32 and max(starts) > 460
+    assert any(128 <= s <= 350 for s in starts)
+
+    # 3-span stratified non-overlapping spans across 4096 tokens
+    for _ in range(50):
+        sp = select_audit_spans(4096, span_len=16, n_spans=3, rng=rng)
+        assert len(sp) == 3
+        for (a0, a1), (b0, b1) in zip(sp, sp[1:]):
+            assert 0 <= a0 < a1 <= b0 < b1 <= 4096
+            assert (a1 - a0) == 16 and (b1 - b0) == 16
