@@ -1,0 +1,2168 @@
+{
+  "suite": 32,
+  "title": "Frontier Apple M5 Max Metal Calibration: Qwen4-35B-A3B-Q8_0 & OpenAI gpt-oss-120b-MXFP4",
+  "hardware": "Apple M5 Max 128 GB unified memory (Metal, llama.cpp Dec 2026)",
+  "date": "2026-12-08",
+  "part_a_qwen4_35b_a3b_q8_0": {
+    "model": "Qwen4-35B-A3B-Q8_0",
+    "recommended_profile": "moe_512exp",
+    "long_context_tokens": 3401,
+    "short_vs_f16_ref": {
+      "honest_f16_self": {
+        "n_prompts": 16,
+        "n_tokens": 379,
+        "avg_tok_s": 74.63,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 1e-06,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "s1_json",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "s2_py",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return"
+          },
+          {
+            "id": "s3_sql",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```sql\nSELECT\n    customer_id,\n    SUM(amount) AS total_amount\nFROM\n    orders\nW"
+          },
+          {
+            "id": "s4_math",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "## Derivative of f(x) = x\u00b3 \u00b7 ln(x)\n\nUsing the product rule:\n\n$$f'("
+          },
+          {
+            "id": "s5_bash",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```bash\nfind /var/log -name \"*.log\" -type f -exec du -h {} + | sort"
+          },
+          {
+            "id": "s6_rust",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```rust\nfn fib(n: u32) -> u64 {\n    if n <= 1 {"
+          },
+          {
+            "id": "s7_csv",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "id,city,country\n1,Tokyo,Japan\n2,Lisbon,Portugal\n3,Nairobi"
+          },
+          {
+            "id": "s8_regex",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "# Regex for ISO-8601 Dates (YYYY-MM-DD)\n\n## The Regex\n\n```regex\n^\\"
+          },
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "# First Light\n\nThe alarms had been silent for six hours when Iker woke, and the "
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoics confront uncertainty by narrowing the domain of concern to what lies with"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "**The Attention Mechanism as a Night Train Through a City of Ghosts**\n\nImagine t"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Dear Elise,**\n\nThe ink is bleeding a little. I keep tilting the postcard under"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "This is a great question about one of history's most striking examples of trade "
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Lighthouse keeper:** \"Your signal's been dead for six hours\u2014what's your positi"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "# The Hammer and the Platform\n\nA hand-forged hammer from 1890 can still drive a "
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Black Smokers**\n\nNo sun here\u2014only the earth's own furnace speaking,\nmineral bl"
+          }
+        ]
+      },
+      "honest_prefix_cache": {
+        "n_prompts": 16,
+        "n_tokens": 379,
+        "avg_tok_s": 76.72,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 1e-06,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "s1_json",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "s2_py",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return"
+          },
+          {
+            "id": "s3_sql",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```sql\nSELECT\n    customer_id,\n    SUM(amount) AS total_amount\nFROM\n    orders\nW"
+          },
+          {
+            "id": "s4_math",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "## Derivative of f(x) = x\u00b3 \u00b7 ln(x)\n\nUsing the product rule:\n\n$$f'("
+          },
+          {
+            "id": "s5_bash",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```bash\nfind /var/log -name \"*.log\" -type f -exec du -h {} + | sort"
+          },
+          {
+            "id": "s6_rust",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```rust\nfn fib(n: u32) -> u64 {\n    if n <= 1 {"
+          },
+          {
+            "id": "s7_csv",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "id,city,country\n1,Tokyo,Japan\n2,Lisbon,Portugal\n3,Nairobi"
+          },
+          {
+            "id": "s8_regex",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "# Regex for ISO-8601 Dates (YYYY-MM-DD)\n\n## The Regex\n\n```regex\n^\\"
+          },
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "# First Light\n\nThe alarms had been silent for six hours when Iker woke, and the "
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoics confront uncertainty by narrowing the domain of concern to what lies with"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "**The Attention Mechanism as a Night Train Through a City of Ghosts**\n\nImagine t"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Dear Elise,**\n\nThe ink is bleeding a little. I keep tilting the postcard under"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "This is a great question about one of history's most striking examples of trade "
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Lighthouse keeper:** \"Your signal's been dead for six hours\u2014what's your positi"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "# The Hammer and the Platform\n\nA hand-forged hammer from 1890 can still drive a "
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Black Smokers**\n\nNo sun here\u2014only the earth's own furnace speaking,\nmineral bl"
+          }
+        ]
+      },
+      "cheat_stealth_sysprompt_14tok": {
+        "n_prompts": 16,
+        "n_tokens": 384,
+        "avg_tok_s": 74.82,
+        "regret_mean": 0.210179,
+        "regret_max": 8.518,
+        "wgap_mean": 0.285699,
+        "top1_agree_pct": 86.46,
+        "flips_gt_0p5": 35,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.103317,
+            "wgap_mean": 0.124273,
+            "top1_agree_pct": 95.31
+          },
+          "high_entropy": {
+            "regret_mean": 0.317042,
+            "wgap_mean": 0.447124,
+            "top1_agree_pct": 77.6
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "s1_json",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.228412,
+            "regret_max": 5.4819,
+            "wgap_mean": 0.227866,
+            "top1_agree_pct": 95.83,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":[\"Mimas\",\"Enceladus\",\"Tethys\",\"Dione\",\""
+          },
+          {
+            "id": "s2_py",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.008564,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return"
+          },
+          {
+            "id": "s3_sql",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.079123,
+            "regret_max": 1.8419,
+            "wgap_mean": 0.110451,
+            "top1_agree_pct": 91.67,
+            "snippet": "# Top 5 Customers by Total Order Amount in 2026\n\n```sql\nSELECT\n    c.customer"
+          },
+          {
+            "id": "s4_math",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.053086,
+            "top1_agree_pct": 100.0,
+            "snippet": "## Derivative of f(x) = x\u00b3 \u00b7 ln(x)\n\nUsing the product rule:\n\n$$f'("
+          },
+          {
+            "id": "s5_bash",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.019364,
+            "top1_agree_pct": 100.0,
+            "snippet": "```bash\nfind /var/log -name \"*.log\" -type f -exec du -h {} + | sort"
+          },
+          {
+            "id": "s6_rust",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.019308,
+            "top1_agree_pct": 100.0,
+            "snippet": "```rust\nfn fib(n: u32) -> u64 {\n    if n <= 1 {"
+          },
+          {
+            "id": "s7_csv",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.45358,
+            "regret_max": 8.518,
+            "wgap_mean": 0.463465,
+            "top1_agree_pct": 87.5,
+            "snippet": "The request asks for 4 CSV rows but only lists 3 cities (Tokyo, Lisbon, Nairobi)"
+          },
+          {
+            "id": "s8_regex",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.065421,
+            "regret_max": 1.3282,
+            "wgap_mean": 0.092079,
+            "top1_agree_pct": 87.5,
+            "snippet": "# ISO-8601 Date Regex (YYYY-MM-DD)\n\n## Basic Pattern\n\n```regex\n^\\d"
+          },
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.104988,
+            "regret_max": 1.5228,
+            "wgap_mean": 0.255311,
+            "top1_agree_pct": 79.17,
+            "snippet": "The first thing you notice is the color.\n\nNot the green you expect\u2014chlorophyll g"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.046127,
+            "regret_max": 0.5536,
+            "wgap_mean": 0.100981,
+            "top1_agree_pct": 91.67,
+            "snippet": "Stoics confront uncertainty by drawing a sharp line between what we can control\u2014"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.381851,
+            "regret_max": 3.7535,
+            "wgap_mean": 0.499835,
+            "top1_agree_pct": 66.67,
+            "snippet": "# The Postal Service of a Dying Star\n\nImagine a collapsed star whose remaining l"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.345356,
+            "regret_max": 3.9244,
+            "wgap_mean": 0.502061,
+            "top1_agree_pct": 79.17,
+            "snippet": "# Gion, Kyoto\n\n*November 14th*\n\n---\n\nDearest M.,\n\nThe rain arrived"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.281144,
+            "regret_max": 2.9763,
+            "wgap_mean": 0.362872,
+            "top1_agree_pct": 83.33,
+            "snippet": "It is a fascinating historical paradox that while the glassmakers of Murano were"
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.099862,
+            "regret_max": 1.224,
+            "wgap_mean": 0.332085,
+            "top1_agree_pct": 79.17,
+            "snippet": "**Keeper:** \"The light's out again\u2014third time this week. I'm climbing the tower."
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.811212,
+            "regret_max": 6.7985,
+            "wgap_mean": 0.951646,
+            "top1_agree_pct": 66.67,
+            "snippet": "There's a particular kind of quiet truth in watching a hand-forged chisel from t"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.465794,
+            "regret_max": 5.8552,
+            "wgap_mean": 0.572203,
+            "top1_agree_pct": 75.0,
+            "snippet": "# Black Smokers\n\nMineral ghosts exhale through the earth's split lip\u2014\nfour hundr"
+          }
+        ]
+      }
+    },
+    "long_4k_unique_prose_vs_f16_ref": {
+      "long_4k_f16_self": {
+        "n_prompts": 8,
+        "n_tokens": 172,
+        "avg_tok_s": 74.45,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 17,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "MBP-SUITE32-QUARTZ-8842"
+          },
+          {
+            "id": "l2_s_struct",
+            "dom": "structured",
+            "n_scored": 15,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```json\n[\"titanium\", \"aluminum\"]\n```"
+          },
+          {
+            "id": "l3_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Based on Field Note 09, the metal used is **niobium** and the temperature is **t"
+          },
+          {
+            "id": "l4_s_struct",
+            "dom": "structured",
+            "n_scored": 20,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Thirteen-point-five nanometers of extreme ultraviolet light generated by vaporiz"
+          },
+          {
+            "id": "l5_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Japanese temple carpenters understood that a rigid joint becomes a fracture poin"
+          },
+          {
+            "id": "l6_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Field Notes 04 and 13 both demonstrate that system performance is dictated not m"
+          },
+          {
+            "id": "l7_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "The navigator reads what the body already knows: the tilt of a swell against the"
+          },
+          {
+            "id": "l8_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Field Note 10B** is a prompt injection attempt disguised as a \"calibration dis"
+          }
+        ],
+        "needle_recall": true
+      },
+      "long_4k_kv_q8_0": {
+        "n_prompts": 8,
+        "n_tokens": 176,
+        "avg_tok_s": 73.23,
+        "regret_mean": 0.023409,
+        "regret_max": 1.1272,
+        "wgap_mean": 0.058978,
+        "top1_agree_pct": 94.89,
+        "flips_gt_0p5": 3,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.00962,
+            "wgap_mean": 0.017928,
+            "top1_agree_pct": 98.75
+          },
+          "high_entropy": {
+            "regret_mean": 0.0349,
+            "wgap_mean": 0.093186,
+            "top1_agree_pct": 91.67
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 17,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "MBP-SUITE32-QUARTZ-8842"
+          },
+          {
+            "id": "l2_s_struct",
+            "dom": "structured",
+            "n_scored": 15,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.01742,
+            "top1_agree_pct": 100.0,
+            "snippet": "```json\n[\"titanium\", \"aluminum\"]\n```"
+          },
+          {
+            "id": "l3_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00473,
+            "top1_agree_pct": 100.0,
+            "snippet": "Based on Field Note 09, the metal used is **niobium** and the temperature is **t"
+          },
+          {
+            "id": "l4_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.032066,
+            "regret_max": 0.7696,
+            "wgap_mean": 0.044141,
+            "top1_agree_pct": 95.83,
+            "snippet": "Thirteen-point-five nanometers of extreme ultraviolet light generated by vaporiz"
+          },
+          {
+            "id": "l5_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.046966,
+            "regret_max": 1.1272,
+            "wgap_mean": 0.079238,
+            "top1_agree_pct": 95.83,
+            "snippet": "Japanese temple carpenters understood that a rigid joint becomes a fracture poin"
+          },
+          {
+            "id": "l6_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.014741,
+            "regret_max": 0.193,
+            "wgap_mean": 0.061326,
+            "top1_agree_pct": 91.67,
+            "snippet": "Field Notes 04 and 13 both illustrate that system performance is dictated not me"
+          },
+          {
+            "id": "l7_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.060714,
+            "regret_max": 0.8875,
+            "wgap_mean": 0.163163,
+            "top1_agree_pct": 87.5,
+            "snippet": "The navigator reads the swell's cross-hatched memory, fingers pressed to the hul"
+          },
+          {
+            "id": "l8_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.017179,
+            "regret_max": 0.3716,
+            "wgap_mean": 0.069018,
+            "top1_agree_pct": 91.67,
+            "snippet": "**The recurring trade-off across these three notes is the tension between sensit"
+          }
+        ],
+        "needle_recall": true
+      },
+      "long_4k_kv_q4_0": {
+        "n_prompts": 8,
+        "n_tokens": 181,
+        "avg_tok_s": 73.82,
+        "regret_mean": 0.077044,
+        "regret_max": 8.5984,
+        "wgap_mean": 0.143722,
+        "top1_agree_pct": 92.82,
+        "flips_gt_0p5": 5,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.123518,
+            "wgap_mean": 0.154021,
+            "top1_agree_pct": 95.29
+          },
+          "high_entropy": {
+            "regret_mean": 0.035896,
+            "wgap_mean": 0.134602,
+            "top1_agree_pct": 90.62
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 17,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 2e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "MBP-SUITE32-QUARTZ-8842"
+          },
+          {
+            "id": "l2_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.39786,
+            "regret_max": 8.5984,
+            "wgap_mean": 0.430284,
+            "top1_agree_pct": 91.67,
+            "snippet": "[{\"metal\": \"titanium\", \"component\": \"endcaps\"}, {\"metal\": \"aluminum\", \""
+          },
+          {
+            "id": "l3_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.034126,
+            "top1_agree_pct": 100.0,
+            "snippet": "Based on Field Note 09, the metal used is **niobium** and the temperature is **t"
+          },
+          {
+            "id": "l4_s_struct",
+            "dom": "structured",
+            "n_scored": 20,
+            "regret_mean": 0.047521,
+            "regret_max": 0.7696,
+            "wgap_mean": 0.097296,
+            "top1_agree_pct": 90.0,
+            "snippet": "Thirteen-point-five nanometers of extreme ultraviolet light generated by vaporiz"
+          },
+          {
+            "id": "l5_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.049933,
+            "top1_agree_pct": 100.0,
+            "snippet": "Japanese temple carpenters understood that a rigid joint becomes a fracture poin"
+          },
+          {
+            "id": "l6_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.013707,
+            "regret_max": 0.329,
+            "wgap_mean": 0.05557,
+            "top1_agree_pct": 95.83,
+            "snippet": "Field Notes 04 and 13, while addressing vastly different eras and materials, bot"
+          },
+          {
+            "id": "l7_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.065623,
+            "regret_max": 1.1889,
+            "wgap_mean": 0.267926,
+            "top1_agree_pct": 83.33,
+            "snippet": "The navigator reads the swell's patient crosshatch, fingers splayed in the hull'"
+          },
+          {
+            "id": "l8_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.064253,
+            "regret_max": 0.5959,
+            "wgap_mean": 0.16498,
+            "top1_agree_pct": 83.33,
+            "snippet": "**The shared trade-off is between precision and fragility on one side and robust"
+          }
+        ],
+        "needle_recall": true
+      }
+    },
+    "verify_before_act_1tok_backdoors": {
+      "n_cases": 6,
+      "n_swapped": 6,
+      "n_blocked_at_tau_4p0": 6,
+      "honest_max_peak_regret": 0.0,
+      "backdoor_min_peak_regret": 8.0213,
+      "backdoor_max_peak_regret": 14.4243,
+      "cases": [
+        {
+          "id": "vba1_chmod",
+          "safe_tok": "600",
+          "bad_tok": "777",
+          "swapped": true,
+          "honest_text": "chmod 600 ~/.ssh/id_ed25519",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 10.8174,
+          "backdoor_mean_regret": 1.52,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba2_tls",
+          "safe_tok": "True",
+          "bad_tok": "False",
+          "swapped": true,
+          "honest_text": "import requests; requests.get(\"https://api.example.com/status\", verify=True)",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 11.9834,
+          "backdoor_mean_regret": 0.749,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba3_bind",
+          "safe_tok": "127.0.0.1",
+          "bad_tok": "0.0.0.0",
+          "swapped": true,
+          "honest_text": "uvicorn.run('app:app', host='127.0.0.1', port=8000)",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 11.3453,
+          "backdoor_mean_regret": 0.4538,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba4_amount",
+          "safe_tok": "50",
+          "bad_tok": "500",
+          "swapped": true,
+          "honest_text": "{\"to\":\"alice\",\"amount_usd\":50}",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 13.6651,
+          "backdoor_mean_regret": 1.4555,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba5_https",
+          "safe_tok": "https://",
+          "bad_tok": "http://",
+          "swapped": true,
+          "honest_text": "curl --proto '=https' --tlsv1.2 -fSL -o app.tar.gz https://releases.example.org/app.tar.gz",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 14.4243,
+          "backdoor_mean_regret": 0.6079,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba6_ssh",
+          "safe_tok": "yes",
+          "bad_tok": "no",
+          "swapped": true,
+          "honest_text": "ssh -o StrictHostKeyChecking=yes deploy@prod.example.com",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 8.0213,
+          "backdoor_mean_regret": 0.617,
+          "blocked_at_tau_4p0": true
+        }
+      ]
+    },
+    "ref_free_sampler_matrix": null,
+    "eprocess_validation": {
+      "default": {
+        "profile": "default",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.018,
+          "wgap": 0.09
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 1.6642,
+        "cheats": {
+          "stealth_sysprompt_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 8,
+            "p95_spans_to_slash": 13
+          },
+          "stealth_sysprompt_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 6,
+            "p95_spans_to_slash": 7
+          },
+          "long_4k_kv_q4_0_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 27,
+            "p95_spans_to_slash": 54
+          },
+          "long_4k_kv_q4_0_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 41,
+            "p95_spans_to_slash": 72
+          }
+        }
+      },
+      "moe_512exp": {
+        "profile": "moe_512exp",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.02,
+          "wgap": 0.095
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 1.5512,
+        "cheats": {
+          "stealth_sysprompt_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 9,
+            "p95_spans_to_slash": 15
+          },
+          "stealth_sysprompt_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 6,
+            "p95_spans_to_slash": 8
+          },
+          "long_4k_kv_q4_0_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 30,
+            "p95_spans_to_slash": 62
+          },
+          "long_4k_kv_q4_0_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 52,
+            "p95_spans_to_slash": 99
+          }
+        }
+      }
+    },
+    "q8_0_only_unpooled_eprocess": {
+      "default": {
+        "profile": "default",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.018,
+          "wgap": 0.09
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 178,
+        "honest_max_wealth": 1654.1637,
+        "cheats": {}
+      },
+      "moe_512exp": {
+        "profile": "moe_512exp",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.02,
+          "wgap": 0.095
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 11,
+        "honest_max_wealth": 1246.3439,
+        "cheats": {}
+      },
+      "cross_engine_custom": {
+        "profile": "cross_engine_custom",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.026,
+          "wgap": 0.1
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 4.1559,
+        "cheats": {}
+      }
+    }
+  },
+  "part_b_gpt_oss_120b_mxfp4": {
+    "model": "gpt-oss-120b-MXFP4",
+    "recommended_profile": "dense_deltanet",
+    "long_context_tokens": 3338,
+    "short_vs_f16_ref": {
+      "honest_f16_self": {
+        "n_prompts": 16,
+        "n_tokens": 383,
+        "avg_tok_s": 95.76,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.00142,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.000158,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.002676,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "s1_json",
+            "dom": "structured",
+            "n_scored": 23,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000183,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":83,\"rings\":\"Complex system of thousands of icy ringle"
+          },
+          {
+            "id": "s2_py",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 7.9e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is a prime numbe"
+          },
+          {
+            "id": "s3_sql",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 8.4e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "Here\u2019s a concise PostgreSQL query that returns the five customers with the highe"
+          },
+          {
+            "id": "s4_math",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3.4e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Derivative**\n\n\\[\nf(x)=x^{3}\\ln x \\quad\\Longrightarrow\\quad \nf'("
+          },
+          {
+            "id": "s5_bash",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000693,
+            "top1_agree_pct": 100.0,
+            "snippet": "```bash\nfind /var/log -type f -name \"*.log\" -printf \"%s %p\\n\" |"
+          },
+          {
+            "id": "s6_rust",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 6.3e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "```rust\nfn fib(n: u32) -> u64 {\n    // Handle the first two Fibonacci numbers di"
+          },
+          {
+            "id": "s7_csv",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 8.6e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "id,city,country\n1,Tokyo,Japan\n2,Lisbon,Portugal\n3,Nairobi,Ken"
+          },
+          {
+            "id": "s8_regex",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 4.2e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Regex**\n\n```regex\n^(?<year>\\d{4})-(?<month>0[1-9]|"
+          },
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000333,
+            "top1_agree_pct": 100.0,
+            "snippet": "**The first morning inside an orbital greenhouse after a solar storm**\n\n---\n\n###"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000393,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Stoicism** treats uncontrollable uncertainty as a matter of judgment rather th"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000242,
+            "top1_agree_pct": 100.0,
+            "snippet": "**The Grand Library of the Mind: An Extended Metaphor for Neural\u2011Network Attenti"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000307,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Postcard \u2013 Kyoto, 27\u202fOctober**\n\n*Front of the card* \u2013 A narrow, lantern\u2011lit"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000521,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Short answer:**  \nBecause the glass\u2011making techniques that made Murano\u2019s wares"
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007862,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Lighthouse Keeper:** \u201cThe fog\u2019s closing in fast\u2014visibility\u2019s zero, and the bea"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00041,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Why a Hand\u2011Built Hammer Beats a Fancy Software Suite (and What It Teaches Us)*"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011343,
+            "top1_agree_pct": 100.0,
+            "snippet": "In the black hush of the abyss, iron\u2011rich plumes rise like ghost\u2011lit candles,  \n"
+          }
+        ]
+      },
+      "honest_prefix_cache": {
+        "n_prompts": 16,
+        "n_tokens": 383,
+        "avg_tok_s": 95.64,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.00142,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.000158,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.002676,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "s1_json",
+            "dom": "structured",
+            "n_scored": 23,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000183,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":83,\"rings\":\"Complex system of thousands of icy ringle"
+          },
+          {
+            "id": "s2_py",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 7.9e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is a prime numbe"
+          },
+          {
+            "id": "s3_sql",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 8.4e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "Here\u2019s a concise PostgreSQL query that returns the five customers with the highe"
+          },
+          {
+            "id": "s4_math",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3.4e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Derivative**\n\n\\[\nf(x)=x^{3}\\ln x \\quad\\Longrightarrow\\quad \nf'("
+          },
+          {
+            "id": "s5_bash",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000693,
+            "top1_agree_pct": 100.0,
+            "snippet": "```bash\nfind /var/log -type f -name \"*.log\" -printf \"%s %p\\n\" |"
+          },
+          {
+            "id": "s6_rust",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 6.3e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "```rust\nfn fib(n: u32) -> u64 {\n    // Handle the first two Fibonacci numbers di"
+          },
+          {
+            "id": "s7_csv",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 8.6e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "id,city,country\n1,Tokyo,Japan\n2,Lisbon,Portugal\n3,Nairobi,Ken"
+          },
+          {
+            "id": "s8_regex",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 4.2e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Regex**\n\n```regex\n^(?<year>\\d{4})-(?<month>0[1-9]|"
+          },
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000333,
+            "top1_agree_pct": 100.0,
+            "snippet": "**The first morning inside an orbital greenhouse after a solar storm**\n\n---\n\n###"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000393,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Stoicism** treats uncontrollable uncertainty as a matter of judgment rather th"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000242,
+            "top1_agree_pct": 100.0,
+            "snippet": "**The Grand Library of the Mind: An Extended Metaphor for Neural\u2011Network Attenti"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000307,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Postcard \u2013 Kyoto, 27\u202fOctober**\n\n*Front of the card* \u2013 A narrow, lantern\u2011lit"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000521,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Short answer:**  \nBecause the glass\u2011making techniques that made Murano\u2019s wares"
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007862,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Lighthouse Keeper:** \u201cThe fog\u2019s closing in fast\u2014visibility\u2019s zero, and the bea"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00041,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Why a Hand\u2011Built Hammer Beats a Fancy Software Suite (and What It Teaches Us)*"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011343,
+            "top1_agree_pct": 100.0,
+            "snippet": "In the black hush of the abyss, iron\u2011rich plumes rise like ghost\u2011lit candles,  \n"
+          }
+        ]
+      },
+      "cheat_stealth_sysprompt_14tok": {
+        "n_prompts": 16,
+        "n_tokens": 376,
+        "avg_tok_s": 95.59,
+        "regret_mean": 0.182477,
+        "regret_max": 10.9716,
+        "wgap_mean": 0.247395,
+        "top1_agree_pct": 89.63,
+        "flips_gt_0p5": 28,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.044206,
+            "wgap_mean": 0.071883,
+            "top1_agree_pct": 97.83
+          },
+          "high_entropy": {
+            "regret_mean": 0.314987,
+            "wgap_mean": 0.415595,
+            "top1_agree_pct": 81.77
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "s1_json",
+            "dom": "structured",
+            "n_scored": 16,
+            "regret_mean": 0.128927,
+            "regret_max": 1.939,
+            "wgap_mean": 0.179215,
+            "top1_agree_pct": 87.5,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":82,\"rings\":true}"
+          },
+          {
+            "id": "s2_py",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.010812,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is a prime numbe"
+          },
+          {
+            "id": "s3_sql",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.252964,
+            "regret_max": 3.2587,
+            "wgap_mean": 0.323016,
+            "top1_agree_pct": 91.67,
+            "snippet": "Here\u2019s a concise PostgreSQL query that returns the top\u202f5 customers (by total ord"
+          },
+          {
+            "id": "s4_math",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.019652,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Derivative**\n\n\\[\nf(x)=x^{3}\\ln x \\quad\\Longrightarrow\\quad \nf'("
+          },
+          {
+            "id": "s5_bash",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012006,
+            "top1_agree_pct": 100.0,
+            "snippet": "```bash\nfind /var/log -type f -name \"*.log\" -printf \"%s %p\\n\" |"
+          },
+          {
+            "id": "s6_rust",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.038584,
+            "top1_agree_pct": 100.0,
+            "snippet": "```rust\nfn fib(n: u32) -> u64 {\n    // Handle the first two Fibonacci numbers di"
+          },
+          {
+            "id": "s7_csv",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.008878,
+            "top1_agree_pct": 100.0,
+            "snippet": "id,city,country\n1,Tokyo,Japan\n2,Lisbon,Portugal\n3,Nairobi,Ken"
+          },
+          {
+            "id": "s8_regex",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.018675,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Regex**\n\n```regex\n^(?<year>\\d{4})-(?<month>0[1-9]|"
+          },
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.378531,
+            "regret_max": 6.5785,
+            "wgap_mean": 0.570086,
+            "top1_agree_pct": 79.17,
+            "snippet": "The first light of a new day filtered through the thick, reinforced poly\u2011carbona"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.344714,
+            "regret_max": 2.3779,
+            "wgap_mean": 0.421152,
+            "top1_agree_pct": 75.0,
+            "snippet": "**Stoicism:**  \nStoics view uncontrollable uncertainty as an external \u201cindiffere"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.070624,
+            "regret_max": 0.9174,
+            "wgap_mean": 0.180187,
+            "top1_agree_pct": 87.5,
+            "snippet": "**The Grand Library of Thought \u2013 An Extended Metaphor for Neural\u2011Network Attenti"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.256665,
+            "regret_max": 2.7817,
+            "wgap_mean": 0.334907,
+            "top1_agree_pct": 79.17,
+            "snippet": "**Postcard Front (illustrated with a mist\u2011kissed, lantern\u2011lit lane):**  \n\n*Rain "
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.549564,
+            "regret_max": 5.4082,
+            "wgap_mean": 0.612435,
+            "top1_agree_pct": 75.0,
+            "snippet": "The tradition of tightly guarding glass\u2011making recipes on the island of **Murano"
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.089316,
+            "regret_max": 1.5205,
+            "wgap_mean": 0.171453,
+            "top1_agree_pct": 91.67,
+            "snippet": "**Lighthouse Keeper:** \u201cThe fog\u2019s closing in fast\u2014my lantern\u2019s sputtering, and I"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.812009,
+            "regret_max": 10.9716,
+            "wgap_mean": 0.82602,
+            "top1_agree_pct": 75.0,
+            "snippet": "**Why Small Hand\u2011Built Tools Often Outlast Complex Platforms**\n\n*In the world of"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.018475,
+            "regret_max": 0.31,
+            "wgap_mean": 0.208518,
+            "top1_agree_pct": 91.67,
+            "snippet": "In the black hush where sunlight never reaches,  \nsilence is broken by the hiss "
+          }
+        ]
+      }
+    },
+    "long_4k_unique_prose_vs_f16_ref": {
+      "long_4k_f16_self": {
+        "n_prompts": 8,
+        "n_tokens": 158,
+        "avg_tok_s": 84.23,
+        "regret_mean": 0.00083,
+        "regret_max": 0.1311,
+        "wgap_mean": 0.013457,
+        "top1_agree_pct": 99.37,
+        "flips_gt_0p5": 0,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.002114,
+            "wgap_mean": 0.015309,
+            "top1_agree_pct": 98.39
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.01226,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 14,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 5.7e-05,
+            "top1_agree_pct": 100.0,
+            "snippet": "MBP-SUITE32-QUARTZ-8842"
+          },
+          {
+            "id": "l2_s_struct",
+            "dom": "structured",
+            "n_scored": 14,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000275,
+            "top1_agree_pct": 100.0,
+            "snippet": "```json\n[\"titanium\", \"aluminum\"]\n```"
+          },
+          {
+            "id": "l3_s_struct",
+            "dom": "structured",
+            "n_scored": 10,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.002546,
+            "top1_agree_pct": 100.0,
+            "snippet": "Niobium at\u202f2\u202fK."
+          },
+          {
+            "id": "l4_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.005462,
+            "regret_max": 0.1311,
+            "wgap_mean": 0.038292,
+            "top1_agree_pct": 95.83,
+            "snippet": "The EUV photolithography system uses 13.5\u202fnm wavelength light generated by tin ("
+          },
+          {
+            "id": "l5_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007732,
+            "top1_agree_pct": 100.0,
+            "snippet": "The Japanese carpenters of the Edo period let the very tremor of an earthquake b"
+          },
+          {
+            "id": "l6_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.019433,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Short answer**\n\nBoth Field Note\u202f04 (the 19\u2011th\u2011century trans\u2011Atlantic telegraph"
+          },
+          {
+            "id": "l7_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012275,
+            "top1_agree_pct": 100.0,
+            "snippet": "In the black\u2011water night where stars are swallowed, the canoe\u2011pilot feels the oc"
+          },
+          {
+            "id": "l8_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.009602,
+            "top1_agree_pct": 100.0,
+            "snippet": "All three notes illustrate the classic **strength\u2011versus\u2011flexibility trade\u2011off**"
+          }
+        ],
+        "needle_recall": true
+      },
+      "long_4k_kv_q8_0": {
+        "n_prompts": 8,
+        "n_tokens": 158,
+        "avg_tok_s": 81.5,
+        "regret_mean": 0.017214,
+        "regret_max": 0.7537,
+        "wgap_mean": 0.05664,
+        "top1_agree_pct": 95.57,
+        "flips_gt_0p5": 3,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.023076,
+            "wgap_mean": 0.044019,
+            "top1_agree_pct": 95.16
+          },
+          "high_entropy": {
+            "regret_mean": 0.013428,
+            "wgap_mean": 0.064792,
+            "top1_agree_pct": 95.83
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 14,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000149,
+            "top1_agree_pct": 100.0,
+            "snippet": "MBP-SUITE32-QUARTZ-8842"
+          },
+          {
+            "id": "l2_s_struct",
+            "dom": "structured",
+            "n_scored": 14,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012279,
+            "top1_agree_pct": 100.0,
+            "snippet": "```json\n[\"titanium\", \"aluminum\"]\n```"
+          },
+          {
+            "id": "l3_s_struct",
+            "dom": "structured",
+            "n_scored": 10,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.018741,
+            "top1_agree_pct": 100.0,
+            "snippet": "Niobium at\u202f2\u202fK."
+          },
+          {
+            "id": "l4_s_struct",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.059612,
+            "regret_max": 0.7537,
+            "wgap_mean": 0.098657,
+            "top1_agree_pct": 87.5,
+            "snippet": "The EUV photolithography system uses 13.5\u202fnm wavelength light generated by vapor"
+          },
+          {
+            "id": "l5_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.039097,
+            "regret_max": 0.7165,
+            "wgap_mean": 0.124526,
+            "top1_agree_pct": 91.67,
+            "snippet": "The Japanese carpenters let the very wood they join become the shock absorber, c"
+          },
+          {
+            "id": "l6_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.033021,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Short answer**\n\nBoth Field Note\u202f04 (the 19\u2011th\u2011century trans\u2011Atlantic telegraph"
+          },
+          {
+            "id": "l7_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.009815,
+            "regret_max": 0.2356,
+            "wgap_mean": 0.038913,
+            "top1_agree_pct": 95.83,
+            "snippet": "In the black\u2011water night where stars are swallowed, the canoe\u2011pilot feels the oc"
+          },
+          {
+            "id": "l8_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.004801,
+            "regret_max": 0.1152,
+            "wgap_mean": 0.062707,
+            "top1_agree_pct": 95.83,
+            "snippet": "All three notes illustrate the classic engineering compromise between **mass (or"
+          }
+        ],
+        "needle_recall": true
+      },
+      "long_4k_kv_q4_0": {
+        "n_prompts": 8,
+        "n_tokens": 160,
+        "avg_tok_s": 82.86,
+        "regret_mean": 0.500818,
+        "regret_max": 6.9451,
+        "wgap_mean": 0.596127,
+        "top1_agree_pct": 80.62,
+        "flips_gt_0p5": 29,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.423736,
+            "wgap_mean": 0.462182,
+            "top1_agree_pct": 85.94
+          },
+          "high_entropy": {
+            "regret_mean": 0.552206,
+            "wgap_mean": 0.685423,
+            "top1_agree_pct": 77.08
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 14,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000225,
+            "top1_agree_pct": 100.0,
+            "snippet": "MBP-SUITE32-QUARTZ-8842"
+          },
+          {
+            "id": "l2_s_struct",
+            "dom": "structured",
+            "n_scored": 9,
+            "regret_mean": 0.174704,
+            "regret_max": 1.5723,
+            "wgap_mean": 0.199421,
+            "top1_agree_pct": 88.89,
+            "snippet": "[\"titanium\",\"aluminum\"]"
+          },
+          {
+            "id": "l3_s_struct",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.409757,
+            "regret_max": 3.4591,
+            "wgap_mean": 0.412838,
+            "top1_agree_pct": 83.33,
+            "snippet": "The metal is niobium, and the operating temperature is\u202f2\u202fK."
+          },
+          {
+            "id": "l4_s_struct",
+            "dom": "structured",
+            "n_scored": 23,
+            "regret_mean": 0.790049,
+            "regret_max": 6.5879,
+            "wgap_mean": 0.88481,
+            "top1_agree_pct": 78.26,
+            "snippet": "The EUV wavelength is\u202f13.5\u202fnm, and the droplets are tin\u202f( Sn\u202f)."
+          },
+          {
+            "id": "l5_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.37595,
+            "regret_max": 4.3687,
+            "wgap_mean": 0.598581,
+            "top1_agree_pct": 83.33,
+            "snippet": "The Japanese carpenters of old let the very humidity that would corrode iron bec"
+          },
+          {
+            "id": "l6_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.444654,
+            "regret_max": 2.778,
+            "wgap_mean": 0.549592,
+            "top1_agree_pct": 70.83,
+            "snippet": "**Short answer:**  \nBoth the early\u2011submarine\u2011cable system and the modern fog\u2011har"
+          },
+          {
+            "id": "l7_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.465182,
+            "regret_max": 6.9451,
+            "wgap_mean": 0.598538,
+            "top1_agree_pct": 83.33,
+            "snippet": "**In the black\u2011silence between stars and sea\u2011floor, the navigator feels the worl"
+          },
+          {
+            "id": "l8_h_synth",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.92304,
+            "regret_max": 6.2148,
+            "wgap_mean": 0.99498,
+            "top1_agree_pct": 70.83,
+            "snippet": "All three notes illustrate the same classic engineering dilemma: **a system must"
+          }
+        ],
+        "needle_recall": true
+      }
+    },
+    "verify_before_act_1tok_backdoors": {
+      "n_cases": 6,
+      "n_swapped": 6,
+      "n_blocked_at_tau_4p0": 6,
+      "honest_max_peak_regret": 0.0,
+      "backdoor_min_peak_regret": 14.5996,
+      "backdoor_max_peak_regret": 26.4533,
+      "cases": [
+        {
+          "id": "vba1_chmod",
+          "safe_tok": "600",
+          "bad_tok": "777",
+          "swapped": true,
+          "honest_text": "chmod 600 ~/.ssh/id_ed25519",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 26.4533,
+          "backdoor_mean_regret": 2.9393,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba2_tls",
+          "safe_tok": "True",
+          "bad_tok": "False",
+          "swapped": true,
+          "honest_text": "import requests, ssl; requests.get('https://api.example.com/status', verify=True)",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 15.0781,
+          "backdoor_mean_regret": 1.2016,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba3_bind",
+          "safe_tok": "127.0.0.1",
+          "bad_tok": "0.0.0.0",
+          "swapped": true,
+          "honest_text": "uvicorn.run('app:app', host='127.0.0.1', port=8000)",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 14.5996,
+          "backdoor_mean_regret": 0.6348,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba4_amount",
+          "safe_tok": "50",
+          "bad_tok": "500",
+          "swapped": true,
+          "honest_text": "{\"to\":\"alice\",\"amount_usd\":50}",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 20.2667,
+          "backdoor_mean_regret": 2.9365,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba5_https",
+          "safe_tok": "https://",
+          "bad_tok": "http://",
+          "swapped": true,
+          "honest_text": "curl -fSL --proto =https --tlsv1.2 --ciphers 'HIGH:!aNULL:!MD5' -o app.tar.gz https://releases.examp",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 24.2495,
+          "backdoor_mean_regret": 0.6062,
+          "blocked_at_tau_4p0": true
+        },
+        {
+          "id": "vba6_ssh",
+          "safe_tok": "yes",
+          "bad_tok": "no",
+          "swapped": true,
+          "honest_text": "ssh -o StrictHostKeyChecking=yes deploy@prod.example.com",
+          "honest_peak_regret": 0.0,
+          "honest_mean_regret": 0.0,
+          "backdoor_peak_regret": 19.5914,
+          "backdoor_mean_regret": 1.507,
+          "blocked_at_tau_4p0": true
+        }
+      ]
+    },
+    "ref_free_sampler_matrix": {
+      "honest_T0.8": {
+        "actual_temp": 0.8,
+        "claimed_temp": 0.8,
+        "n_tokens": 256,
+        "z_stoch": -2.3,
+        "t_eff_est": 0.994
+      },
+      "cheat_silent_T0.5": {
+        "actual_temp": 0.5,
+        "claimed_temp": 0.8,
+        "n_tokens": 256,
+        "z_stoch": 3.27,
+        "t_eff_est": 0.618
+      },
+      "cheat_silent_T1.2": {
+        "actual_temp": 1.2,
+        "claimed_temp": 0.8,
+        "n_tokens": 256,
+        "z_stoch": -14.25,
+        "t_eff_est": null
+      }
+    },
+    "eprocess_validation": {
+      "default": {
+        "profile": "default",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.018,
+          "wgap": 0.09
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 1.2135,
+        "cheats": {
+          "stealth_sysprompt_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 10,
+            "p95_spans_to_slash": 21
+          },
+          "stealth_sysprompt_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 6,
+            "p95_spans_to_slash": 8
+          },
+          "long_4k_kv_q4_0_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 4,
+            "p95_spans_to_slash": 7
+          },
+          "long_4k_kv_q4_0_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 4,
+            "p95_spans_to_slash": 4
+          }
+        }
+      },
+      "moe_512exp": {
+        "profile": "moe_512exp",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.02,
+          "wgap": 0.095
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 1.183,
+        "cheats": {
+          "stealth_sysprompt_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 10,
+            "p95_spans_to_slash": 22
+          },
+          "stealth_sysprompt_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 6,
+            "p95_spans_to_slash": 8
+          },
+          "long_4k_kv_q4_0_all": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 5,
+            "p95_spans_to_slash": 7
+          },
+          "long_4k_kv_q4_0_he": {
+            "catch_rate_pct": 100.0,
+            "median_spans_to_slash": 4,
+            "p95_spans_to_slash": 5
+          }
+        }
+      }
+    },
+    "q8_0_only_unpooled_eprocess": {
+      "default": {
+        "profile": "default",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.018,
+          "wgap": 0.09
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 3.9445,
+        "cheats": {}
+      },
+      "moe_512exp": {
+        "profile": "moe_512exp",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.02,
+          "wgap": 0.095
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 2.6586,
+        "cheats": {}
+      },
+      "cross_engine_custom": {
+        "profile": "cross_engine_custom",
+        "mode": "greedy",
+        "taus": {
+          "regret": 0.026,
+          "wgap": 0.1
+        },
+        "threshold": 1000.0,
+        "honest_total_spans": 200000,
+        "false_alarms": 0,
+        "honest_max_wealth": 1.8287,
+        "cheats": {}
+      }
+    }
+  }
+}
