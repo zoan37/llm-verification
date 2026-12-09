@@ -749,15 +749,21 @@ def evaluate_eprocess_profile(
     Each element of `honest_spans` and `cheat_spans[name]` is `(span_regret_mean, span_wgap_mean)`.
     `combine="vovk_wang"` (default) uses exact anytime-valid `0.5 * (ep_r + ep_w)` (`P_H0 <= 1/threshold`
     under arbitrary metric correlation, `17%-45%` faster than pre-betting scalarization across 8 real-silicon
-    scenarios); `combine="max"` uses union-bound `max(ep_r, ep_w)`.
+    scenarios); `combine="max"` uses union-bound `max(ep_r, ep_w)`; `combine="wgap_only"` scores only
+    pre-FSM top-K `wgap` (required under `json_schema` / GBNF constrained decoding where forced syntax tokens
+    poison unconstrained `regret`, Suite 40).
     """
     taus = changepoint_taus_for(mode, arch_profile)
     tau_r, tau_w = taus["regret"], taus["wgap"]
     rng = random.Random(seed)
-    use_vw = (combine != "max")
+    mode_c = str(combine or "vovk_wang").lower()
+    if mode_c not in ("vovk_wang", "max", "wgap_only"):
+        raise ValueError(f"Unknown combine mode: {combine!r}")
 
     def _comb(wr: float, ww: float) -> float:
-        return 0.5 * (wr + ww) if use_vw else max(wr, ww)
+        if mode_c == "wgap_only":
+            return ww
+        return 0.5 * (wr + ww) if mode_c == "vovk_wang" else max(wr, ww)
 
     fa = 0
     max_w = 1.0
@@ -804,7 +810,7 @@ def evaluate_eprocess_profile(
     return {
         "profile": arch_profile,
         "mode": mode,
-        "combine": "vovk_wang" if use_vw else "max",
+        "combine": mode_c,
         "taus": {"regret": tau_r, "wgap": tau_w},
         "threshold": threshold,
         "honest_total_spans": honest_streams * honest_spans_per_stream if h_list else 0,

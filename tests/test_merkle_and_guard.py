@@ -418,3 +418,36 @@ def test_check_reasoning_truncation():
     assert not bad_harmony.ok and bad_harmony.close_token_regret == 14.2 and bad_harmony.reason is not None
     bad_qwen4 = check_reasoning_truncation(11.56, [0.0, 0.01])
     assert not bad_qwen4.ok
+
+
+def test_json_schema_fsm_pre_fsm_wgap_only():
+    """Suite 40 regression: forced syntax tokens outside top-K poison unconstrained regret,
+    while exact pre-FSM top-K wgap stays 0.0 on honest self and flags cheats cleanly."""
+    from llmverify.metrics import RefStep, score_token
+    from llmverify.sampling import SamplingSpec
+    from llmverify.stats import evaluate_eprocess_profile
+
+    # FSM forces '{' (token 999) at -13.94 nats outside top-20, while pre-FSM top-K matches exactly
+    ref_top = [(1, -0.05), (2, -3.5), (3, -5.0)]
+    ref = RefStep(top=ref_top, lp=-13.94)
+    sc = score_token(token=999, ref=ref, spec=SamplingSpec(temperature=0.0), key="fsm", step=0,
+                     reported_top=ref_top, reported_lp=-13.94)
+    assert sc.regret > 10.0  # naive unconstrained regret is poisoned by FSM syntax mask
+    assert sc.wgap == 0.0    # exact pre-FSM top-K wgap is immune!
+
+    # wgap_only E-process tolerates poisoned span regret (0.98) on honest JSON while catching quantized/steered JSON
+    ev = evaluate_eprocess_profile(
+        honest_spans=[(0.98, 0.00), (0.95, 0.051)],
+        cheat_spans={"fsm_iq2_or_steered": [(0.99, 0.286), (0.97, 0.377)]},
+        arch_profile="moe_256exp",
+        combine="wgap_only",
+        honest_streams=30,
+        honest_spans_per_stream=200,
+        cheat_streams=30,
+        cheat_max_spans=100,
+        seed=40,
+    )
+    assert ev["combine"] == "wgap_only"
+    assert ev["false_alarms"] == 0
+    assert ev["cheats"]["fsm_iq2_or_steered"]["catch_rate_pct"] == 100.0
+    assert ev["cheats"]["fsm_iq2_or_steered"]["median_spans_to_slash"] <= 20
