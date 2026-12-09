@@ -1,0 +1,1564 @@
+{
+  "suite": 36,
+  "title": "Tri-Silicon Long-Context FlashAttention (~5.5k Unique Prose) & Stochastic T=0.8 Matrix (Apple M5 Max Metal <-> NVIDIA Blackwell CUDA <-> AMD Vulkan)",
+  "hardware": {
+    "apple_metal": "Apple M5 Max 128 GB (Metal FlashAttention)",
+    "nvidia_cuda": "NVIDIA DGX Spark GB10 128 GB (CUDA FlashAttention)",
+    "amd_vulkan": "AMD Radeon 8060S 128 GB (Vulkan FlashAttention)"
+  },
+  "date": "2026-12-09",
+  "part_a_inkling_2_mini": {
+    "long_context_tokens": 5847,
+    "same_gguf_vulkan_vs_cuda_6k": {
+      "n_prompts": 6,
+      "n_tokens": 144,
+      "avg_tok_s": 15.46,
+      "needle_recall": false,
+      "regret_mean": 0.002304,
+      "regret_max": 0.18,
+      "wgap_mean": 0.018882,
+      "top1_agree_pct": 98.61,
+      "flips_gt_0p5": 0,
+      "z_stoch": null,
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.004608,
+          "wgap_mean": 0.022157,
+          "top1_agree_pct": 97.22
+        },
+        "high_entropy": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.015606,
+          "top1_agree_pct": 100.0
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "l1_needle",
+          "dom": "structured",
+          "n_scored": 24,
+          "regret_mean": 0.013824,
+          "regret_max": 0.18,
+          "wgap_mean": 0.038261,
+          "top1_agree_pct": 91.67,
+          "snippet": "The user wants only the exact checksum code from Section 35. Need outp"
+        },
+        {
+          "id": "l2_s_head",
+          "dom": "structured",
+          "n_scored": 24,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.008873,
+          "top1_agree_pct": 100.0,
+          "snippet": "The user asks: From Section 03 (Neolithic Obsidian Trade), what spectr"
+        },
+        {
+          "id": "l3_s_tail",
+          "dom": "structured",
+          "n_scored": 24,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.019336,
+          "top1_agree_pct": 100.0,
+          "snippet": "The user asks a factual question from Section 45. Need answer concise."
+        },
+        {
+          "id": "l4_h_mid",
+          "dom": "high_entropy",
+          "n_scored": 24,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.006233,
+          "top1_agree_pct": 100.0,
+          "snippet": "The user asks: \"Drawing on Sections 16 (Roman Marine Concrete) and 42 "
+        },
+        {
+          "id": "l5_h_cross",
+          "dom": "high_entropy",
+          "n_scored": 24,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.026707,
+          "top1_agree_pct": 100.0,
+          "snippet": "The user asks to compare Sections 07 and 40. Need answer based on prov"
+        },
+        {
+          "id": "l6_h_global",
+          "dom": "high_entropy",
+          "n_scored": 24,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.013879,
+          "top1_agree_pct": 100.0,
+          "snippet": "The user asks: \"Summarize in one crisp paragraph a unifying engineerin"
+        }
+      ]
+    },
+    "same_gguf_vulkan_vs_cuda_T0.8": {
+      "n_prompts": 8,
+      "n_tokens": 256,
+      "avg_tok_s": 15.45,
+      "needle_recall": null,
+      "regret_mean": 0.060775,
+      "regret_max": 3.4166,
+      "wgap_mean": 0.015223,
+      "top1_agree_pct": 91.41,
+      "flips_gt_0p5": 13,
+      "z_stoch": -0.874,
+      "by_domain": {
+        "high_entropy": {
+          "regret_mean": 0.060775,
+          "wgap_mean": 0.015223,
+          "top1_agree_pct": 91.41
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "h1_story",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.062904,
+          "regret_max": 1.0745,
+          "wgap_mean": 0.022157,
+          "top1_agree_pct": 90.62,
+          "snippet": "The user asks: \"Describe the first morning inside an orbital greenhous"
+        },
+        {
+          "id": "h2_phil",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.072933,
+          "regret_max": 1.0171,
+          "wgap_mean": 0.01194,
+          "top1_agree_pct": 90.62,
+          "snippet": "The user asks: Contrast how Stoics and Taoists treat uncontrollable un"
+        },
+        {
+          "id": "h3_metaphor",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.024009,
+          "regret_max": 0.2841,
+          "wgap_mean": 0.017996,
+          "top1_agree_pct": 87.5,
+          "snippet": "The user asks: \"Invent an unusual extended metaphor explaining how neu"
+        },
+        {
+          "id": "h4_travel",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.001077,
+          "top1_agree_pct": 100.0,
+          "snippet": "The user wants a vivid postcard from a rainy autumn evening in Kyoto's"
+        },
+        {
+          "id": "h5_history",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.09484,
+          "regret_max": 1.2313,
+          "wgap_mean": 0.025569,
+          "top1_agree_pct": 90.62,
+          "snippet": "The user asks why Venetian glassmakers guarded their recipes fiercely "
+        },
+        {
+          "id": "h6_dialogue",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.068276,
+          "regret_max": 1.143,
+          "wgap_mean": 0.014297,
+          "top1_agree_pct": 90.62,
+          "snippet": "The user wants a tense 4-line dialogue between a lighthouse keeper and"
+        },
+        {
+          "id": "h7_essay",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.035567,
+          "regret_max": 1.0002,
+          "wgap_mean": 0.024032,
+          "top1_agree_pct": 87.5,
+          "snippet": "The user asks for reflection on why small hand-built tools often outla"
+        },
+        {
+          "id": "h8_poem",
+          "dom": "high_entropy",
+          "n_scored": 32,
+          "regret_mean": 0.127673,
+          "regret_max": 3.4166,
+          "wgap_mean": 0.004714,
+          "top1_agree_pct": 93.75,
+          "snippet": "The user wants an original 6-line free-verse poem about deep-sea hydro"
+        }
+      ]
+    },
+    "vs_metal_q8_0_6k": {
+      "metal_q8_self": {
+        "n_prompts": 6,
+        "n_tokens": 144,
+        "avg_tok_s": 10.14,
+        "needle_recall": false,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.003673,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.002246,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.005099,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001366,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: From Section 35 (Tri-Silicon Calibration Dispatch), out"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000798,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: From Section 03 (Neolithic Obsidian Trade), what spectr"
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.004575,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks a factual question from Section 45. Need answer concise."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.003993,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: \"Drawing on Sections 16 (Roman Marine Concrete) and 42 "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.008424,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks to compare Sections 07 and 40. Need answer based on prov"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00288,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: \"Summarize in one crisp paragraph a unifying engineerin"
+          }
+        ]
+      },
+      "cuda_q4xl_vs_metal_q8": {
+        "n_prompts": 6,
+        "n_tokens": 144,
+        "avg_tok_s": 29.34,
+        "needle_recall": false,
+        "regret_mean": 0.002275,
+        "regret_max": 0.3276,
+        "wgap_mean": 0.016272,
+        "top1_agree_pct": 99.31,
+        "flips_gt_0p5": 0,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.004549,
+            "wgap_mean": 0.011347,
+            "top1_agree_pct": 98.61
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.021196,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.006151,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: From Section 35 (Tri-Silicon Calibration Dispatch), out"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.009564,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: From Section 03 (Neolithic Obsidian Trade), what spectr"
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.013648,
+            "regret_max": 0.3276,
+            "wgap_mean": 0.018326,
+            "top1_agree_pct": 95.83,
+            "snippet": "The user asks a specific factual question from Section 45. Need answer"
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.009696,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: \"Drawing on Sections 16 (Roman Marine Concrete) and 42 "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.040994,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks to compare Sections 07 and 40. Need answer based on prov"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012897,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: \"Summarize in one crisp paragraph a unifying engineerin"
+          }
+        ]
+      },
+      "vulkan_q4xl_vs_metal_q8": {
+        "n_prompts": 6,
+        "n_tokens": 144,
+        "avg_tok_s": 15.46,
+        "needle_recall": false,
+        "regret_mean": 0.001221,
+        "regret_max": 0.1758,
+        "wgap_mean": 0.016969,
+        "top1_agree_pct": 99.31,
+        "flips_gt_0p5": 0,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.002441,
+            "wgap_mean": 0.015571,
+            "top1_agree_pct": 98.61
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.018367,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.007324,
+            "regret_max": 0.1758,
+            "wgap_mean": 0.031139,
+            "top1_agree_pct": 95.83,
+            "snippet": "The user wants only the exact checksum code from Section 35. Need outp"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.002652,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: From Section 03 (Neolithic Obsidian Trade), what spectr"
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012923,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks a factual question from Section 45. Need answer concise."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011752,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: \"Drawing on Sections 16 (Roman Marine Concrete) and 42 "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.03068,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks to compare Sections 07 and 40. Need answer based on prov"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012669,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user asks: \"Summarize in one crisp paragraph a unifying engineerin"
+          }
+        ]
+      }
+    },
+    "vs_metal_q8_0_T0.8": {
+      "metal_q8_self_T0.8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 29.3,
+        "needle_recall": null,
+        "regret_mean": 0.055472,
+        "regret_max": 3.3986,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 92.58,
+        "flips_gt_0p5": 11,
+        "z_stoch": -1.228,
+        "by_domain": {
+          "high_entropy": {
+            "regret_mean": 0.055472,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 92.58
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.061162,
+            "regret_max": 0.9757,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: \"Describe the first morning inside an orbital greenhous"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.079684,
+            "regret_max": 1.2545,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: Contrast how Stoics and Taoists treat uncontrollable un"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.029027,
+            "regret_max": 0.5131,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: \"Invent an unusual extended metaphor explaining how neu"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user wants a vivid postcard from a rainy autumn evening in Kyoto's"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.045812,
+            "regret_max": 1.466,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 96.88,
+            "snippet": "The user asks why Venetian glassmakers guarded their recipes so fierce"
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.058175,
+            "regret_max": 1.1352,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user wants a tense 4-line dialogue between a lighthouse keeper and"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.039903,
+            "regret_max": 0.8734,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 87.5,
+            "snippet": "The user asks for reflection on why small hand-built tools often outla"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.130012,
+            "regret_max": 3.3986,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 93.75,
+            "snippet": "The user wants an original 6-line free-verse poem about deep-sea hydro"
+          }
+        ]
+      },
+      "cuda_q4xl_T0.8_vs_metal_q8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 32.6,
+        "needle_recall": null,
+        "regret_mean": 0.067626,
+        "regret_max": 3.3986,
+        "wgap_mean": 0.018395,
+        "top1_agree_pct": 91.8,
+        "flips_gt_0p5": 13,
+        "z_stoch": -0.791,
+        "by_domain": {
+          "high_entropy": {
+            "regret_mean": 0.067626,
+            "wgap_mean": 0.018395,
+            "top1_agree_pct": 91.8
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.061162,
+            "regret_max": 0.9757,
+            "wgap_mean": 0.015692,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: \"Describe the first morning inside an orbital greenhous"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.079684,
+            "regret_max": 1.2545,
+            "wgap_mean": 0.011147,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: Contrast how Stoics and Taoists treat uncontrollable un"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.029027,
+            "regret_max": 0.5131,
+            "wgap_mean": 0.016613,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: \"Invent an unusual extended metaphor explaining how neu"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000566,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user wants a vivid postcard from a rainy autumn evening in Kyoto's"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.143044,
+            "regret_max": 1.8863,
+            "wgap_mean": 0.070774,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks why Venetian glassmakers guarded their recipes fiercely "
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.058175,
+            "regret_max": 1.1352,
+            "wgap_mean": 0.011041,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user wants a tense 4-line dialogue between a lighthouse keeper and"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.039903,
+            "regret_max": 0.8734,
+            "wgap_mean": 0.017054,
+            "top1_agree_pct": 87.5,
+            "snippet": "The user asks for reflection on why small hand-built tools often outla"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.130012,
+            "regret_max": 3.3986,
+            "wgap_mean": 0.004276,
+            "top1_agree_pct": 93.75,
+            "snippet": "The user wants an original 6-line free-verse poem about deep-sea hydro"
+          }
+        ]
+      },
+      "vulkan_q4xl_T0.8_vs_metal_q8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 15.45,
+        "needle_recall": null,
+        "regret_mean": 0.064656,
+        "regret_max": 3.3986,
+        "wgap_mean": 0.012504,
+        "top1_agree_pct": 91.41,
+        "flips_gt_0p5": 12,
+        "z_stoch": -0.674,
+        "by_domain": {
+          "high_entropy": {
+            "regret_mean": 0.064656,
+            "wgap_mean": 0.012504,
+            "top1_agree_pct": 91.41
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.061162,
+            "regret_max": 0.9757,
+            "wgap_mean": 0.01088,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: \"Describe the first morning inside an orbital greenhous"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.079684,
+            "regret_max": 1.2545,
+            "wgap_mean": 0.006754,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: Contrast how Stoics and Taoists treat uncontrollable un"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.029027,
+            "regret_max": 0.5131,
+            "wgap_mean": 0.007611,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user asks: \"Invent an unusual extended metaphor explaining how neu"
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000656,
+            "top1_agree_pct": 100.0,
+            "snippet": "The user wants a vivid postcard from a rainy autumn evening in Kyoto's"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.119288,
+            "regret_max": 1.8863,
+            "wgap_mean": 0.04616,
+            "top1_agree_pct": 87.5,
+            "snippet": "The user asks why Venetian glassmakers guarded their recipes fiercely "
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.058175,
+            "regret_max": 1.1352,
+            "wgap_mean": 0.009092,
+            "top1_agree_pct": 90.62,
+            "snippet": "The user wants a tense 4-line dialogue between a lighthouse keeper and"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.039903,
+            "regret_max": 0.8734,
+            "wgap_mean": 0.01489,
+            "top1_agree_pct": 87.5,
+            "snippet": "The user asks for reflection on why small hand-built tools often outla"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.130012,
+            "regret_max": 3.3986,
+            "wgap_mean": 0.003988,
+            "top1_agree_pct": 93.75,
+            "snippet": "The user wants an original 6-line free-verse poem about deep-sea hydro"
+          }
+        ]
+      }
+    }
+  },
+  "part_b_qwen35_35b_a3b": {
+    "long_context_tokens": 5222,
+    "vs_cuda_q4_k_m_6k": {
+      "vulkan_same_gguf_6k_vs_cuda": {
+        "n_prompts": 6,
+        "n_tokens": 133,
+        "avg_tok_s": 54.85,
+        "needle_recall": true,
+        "regret_mean": 0.001145,
+        "regret_max": 0.1009,
+        "wgap_mean": 0.018552,
+        "top1_agree_pct": 98.5,
+        "flips_gt_0p5": 0,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.005902,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.002115,
+            "wgap_mean": 0.02927,
+            "top1_agree_pct": 97.22
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 4e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "TRISILICON-FA6K-OBSIDIAN-5193"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.005083,
+            "top1_agree_pct": 100.0,
+            "snippet": "The technique is **portable x-ray fluorescence spectroscopy** and the "
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012525,
+            "top1_agree_pct": 100.0,
+            "snippet": "Bell bronze is composed of **78% copper** and **22% tin**."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.004204,
+            "regret_max": 0.1009,
+            "wgap_mean": 0.046464,
+            "top1_agree_pct": 95.83,
+            "snippet": "Unlike rigid modern cement that relies on brittle steel rebar to fail "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.002142,
+            "regret_max": 0.0514,
+            "wgap_mean": 0.016743,
+            "top1_agree_pct": 95.83,
+            "snippet": "Both Section 07 (Whipple Shields) and Section 40 (Seismic Lead-Rubber "
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.024602,
+            "top1_agree_pct": 100.0,
+            "snippet": "The unifying engineering principle across all 48 sections is the strat"
+          }
+        ]
+      },
+      "metal_unsloth_q4_6k_vs_cuda": {
+        "n_prompts": 6,
+        "n_tokens": 133,
+        "avg_tok_s": 94.16,
+        "needle_recall": true,
+        "regret_mean": 0.021815,
+        "regret_max": 0.917,
+        "wgap_mean": 0.057221,
+        "top1_agree_pct": 93.98,
+        "flips_gt_0p5": 2,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.014635,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.040297,
+            "wgap_mean": 0.093301,
+            "top1_agree_pct": 88.89
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 7e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "TRISILICON-FA6K-OBSIDIAN-5193"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.013504,
+            "top1_agree_pct": 100.0,
+            "snippet": "The technique is **portable x-ray fluorescence spectroscopy** and the "
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.029922,
+            "top1_agree_pct": 100.0,
+            "snippet": "Bell bronze is composed of **78% copper** and **22% tin**."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.077676,
+            "regret_max": 0.917,
+            "wgap_mean": 0.128219,
+            "top1_agree_pct": 79.17,
+            "snippet": "Unlike rigid modern Portland cement that inevitably spalls when intern"
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.043215,
+            "regret_max": 0.8506,
+            "wgap_mean": 0.09187,
+            "top1_agree_pct": 87.5,
+            "snippet": "Based on the provided text, Sections 07 and 40 both address the manage"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.059813,
+            "top1_agree_pct": 100.0,
+            "snippet": "The unifying engineering principle across all 48 sections is the strat"
+          }
+        ]
+      }
+    },
+    "vs_cuda_q4_k_m_T0.8": {
+      "vulkan_same_gguf_T0.8_vs_cuda": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 57.7,
+        "needle_recall": null,
+        "regret_mean": 0.336571,
+        "regret_max": 6.6856,
+        "wgap_mean": 0.073753,
+        "top1_agree_pct": 74.22,
+        "flips_gt_0p5": 47,
+        "z_stoch": 0.794,
+        "by_domain": {
+          "high_entropy": {
+            "regret_mean": 0.336571,
+            "wgap_mean": 0.073753,
+            "top1_agree_pct": 74.22
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.455586,
+            "regret_max": 4.0629,
+            "wgap_mean": 0.076381,
+            "top1_agree_pct": 71.88,
+            "snippet": "The first morning inside the *Aethelgard* orbital greenhouse, ninety m"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.355004,
+            "regret_max": 3.7324,
+            "wgap_mean": 0.040862,
+            "top1_agree_pct": 75.0,
+            "snippet": "Stoics treat uncontrollable uncertainty by rigorously distinguishing i"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.469784,
+            "regret_max": 4.0593,
+            "wgap_mean": 0.061635,
+            "top1_agree_pct": 75.0,
+            "snippet": "Imagine a vast, subterranean **Grand Library of Echoes**, a structure "
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.308269,
+            "regret_max": 4.3318,
+            "wgap_mean": 0.051977,
+            "top1_agree_pct": 78.12,
+            "snippet": "**Front of Card:**\n*A watercolor sketch of a narrow, cobblestone alley"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.147336,
+            "regret_max": 1.47,
+            "wgap_mean": 0.058147,
+            "top1_agree_pct": 81.25,
+            "snippet": "The fierce guarding of glassmaking recipes on the island of Murano by "
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.398905,
+            "regret_max": 2.822,
+            "wgap_mean": 0.151671,
+            "top1_agree_pct": 59.38,
+            "snippet": "\"The fog has swallowed the buoy, and the storm is closing in!\"\n\"I've g"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.327194,
+            "regret_max": 6.6856,
+            "wgap_mean": 0.033438,
+            "top1_agree_pct": 84.38,
+            "snippet": "The observation that small, hand-built tools often outlast complex sof"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.230485,
+            "regret_max": 2.4571,
+            "wgap_mean": 0.115911,
+            "top1_agree_pct": 68.75,
+            "snippet": "Beneath the crushing, ink-black weight of miles,\nWhere sunlight never "
+          }
+        ]
+      },
+      "metal_unsloth_q4_T0.8_vs_cuda": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 103.46,
+        "needle_recall": null,
+        "regret_mean": 0.250547,
+        "regret_max": 6.6199,
+        "wgap_mean": 0.143847,
+        "top1_agree_pct": 81.25,
+        "flips_gt_0p5": 35,
+        "z_stoch": -0.312,
+        "by_domain": {
+          "high_entropy": {
+            "regret_mean": 0.250547,
+            "wgap_mean": 0.143847,
+            "top1_agree_pct": 81.25
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "h1_story",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.317289,
+            "regret_max": 3.9686,
+            "wgap_mean": 0.182462,
+            "top1_agree_pct": 84.38,
+            "snippet": "The first morning inside the *Aethelgard* orbital greenhouse, eighty m"
+          },
+          {
+            "id": "h2_phil",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.055822,
+            "regret_max": 0.9835,
+            "wgap_mean": 0.086767,
+            "top1_agree_pct": 93.75,
+            "snippet": "Stoics treat uncontrollable uncertainty by rigorously distinguishing b"
+          },
+          {
+            "id": "h3_metaphor",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.214286,
+            "regret_max": 1.9725,
+            "wgap_mean": 0.144714,
+            "top1_agree_pct": 81.25,
+            "snippet": "Imagine a vast, subterranean **Grand Library of Echoes**, a structure "
+          },
+          {
+            "id": "h4_travel",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.152143,
+            "regret_max": 1.6658,
+            "wgap_mean": 0.102064,
+            "top1_agree_pct": 81.25,
+            "snippet": "**Front of Card:**\n*A watercolor sketch of a narrow, cobblestone alley"
+          },
+          {
+            "id": "h5_history",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.122082,
+            "regret_max": 2.0922,
+            "wgap_mean": 0.165288,
+            "top1_agree_pct": 90.62,
+            "snippet": "Venetian glassmakers guarded their recipes and techniques with extreme"
+          },
+          {
+            "id": "h6_dialogue",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.473573,
+            "regret_max": 2.3481,
+            "wgap_mean": 0.179138,
+            "top1_agree_pct": 59.38,
+            "snippet": "\"The fog has swallowed the harbor, and the storm is breaking the glass"
+          },
+          {
+            "id": "h7_essay",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.245018,
+            "regret_max": 3.8123,
+            "wgap_mean": 0.105145,
+            "top1_agree_pct": 84.38,
+            "snippet": "The observation that small, hand-built tools often outlast complex sof"
+          },
+          {
+            "id": "h8_poem",
+            "dom": "high_entropy",
+            "n_scored": 32,
+            "regret_mean": 0.424162,
+            "regret_max": 6.6199,
+            "wgap_mean": 0.185197,
+            "top1_agree_pct": 75.0,
+            "snippet": "Beneath the crushing, ink-black weight of night,\nThey breathe in fire,"
+          }
+        ]
+      }
+    },
+    "vs_metal_q8_0_6k": {
+      "metal_q8_self": {
+        "n_prompts": 6,
+        "n_tokens": 133,
+        "avg_tok_s": 92.42,
+        "needle_recall": true,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.000406,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.000886,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 2e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "TRISILICON-FA6K-OBSIDIAN-5193"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000951,
+            "top1_agree_pct": 100.0,
+            "snippet": "The technique is **portable x-ray fluorescence spectroscopy** and the "
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00164,
+            "top1_agree_pct": 100.0,
+            "snippet": "Bell bronze is composed of **78% copper** and **22% tin**."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Unlike rigid modern Portland cement that inevitably cracks and spalls "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Based on the provided text, Sections 07 and 40 both address the manage"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "The unifying engineering principle across all 48 sections is the strat"
+          }
+        ]
+      },
+      "metal_unsloth_q4_vs_metal_q8": {
+        "n_prompts": 6,
+        "n_tokens": 133,
+        "avg_tok_s": 94.16,
+        "needle_recall": true,
+        "regret_mean": 0.004909,
+        "regret_max": 0.3933,
+        "wgap_mean": 0.025901,
+        "top1_agree_pct": 98.5,
+        "flips_gt_0p5": 0,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.005235,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.009068,
+            "wgap_mean": 0.043409,
+            "top1_agree_pct": 97.22
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 3e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "TRISILICON-FA6K-OBSIDIAN-5193"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007912,
+            "top1_agree_pct": 100.0,
+            "snippet": "The technique is **portable x-ray fluorescence spectroscopy** and the "
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.006811,
+            "top1_agree_pct": 100.0,
+            "snippet": "Bell bronze is composed of **78% copper** and **22% tin**."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.010817,
+            "regret_max": 0.2596,
+            "wgap_mean": 0.069834,
+            "top1_agree_pct": 95.83,
+            "snippet": "Unlike rigid modern Portland cement that inevitably spalls when intern"
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.016387,
+            "regret_max": 0.3933,
+            "wgap_mean": 0.037454,
+            "top1_agree_pct": 95.83,
+            "snippet": "Based on the provided text, Sections 07 and 40 both address the manage"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.022939,
+            "top1_agree_pct": 100.0,
+            "snippet": "The unifying engineering principle across all 48 sections is the strat"
+          }
+        ]
+      },
+      "cuda_lmstudio_q4_vs_metal_q8": {
+        "n_prompts": 6,
+        "n_tokens": 133,
+        "avg_tok_s": 68.72,
+        "needle_recall": true,
+        "regret_mean": 0.01584,
+        "regret_max": 0.8537,
+        "wgap_mean": 0.051561,
+        "top1_agree_pct": 95.49,
+        "flips_gt_0p5": 2,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.016077,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.029259,
+            "wgap_mean": 0.081624,
+            "top1_agree_pct": 91.67
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 6e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "TRISILICON-FA6K-OBSIDIAN-5193"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.019708,
+            "top1_agree_pct": 100.0,
+            "snippet": "The technique is **portable x-ray fluorescence spectroscopy** and the "
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.026716,
+            "top1_agree_pct": 100.0,
+            "snippet": "Bell bronze is composed of **78% copper** and **22% tin**."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.029797,
+            "regret_max": 0.533,
+            "wgap_mean": 0.094664,
+            "top1_agree_pct": 87.5,
+            "snippet": "Unlike rigid modern cement that cracks and spalls when internal steel "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.071071,
+            "top1_agree_pct": 100.0,
+            "snippet": "Based on the provided text, Sections 07 and 40 both address the manage"
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.057981,
+            "regret_max": 0.8537,
+            "wgap_mean": 0.079137,
+            "top1_agree_pct": 87.5,
+            "snippet": "The unifying engineering principle across all 48 sections is **adaptiv"
+          }
+        ]
+      },
+      "vulkan_lmstudio_q4_vs_metal_q8": {
+        "n_prompts": 6,
+        "n_tokens": 133,
+        "avg_tok_s": 54.85,
+        "needle_recall": true,
+        "regret_mean": 0.027862,
+        "regret_max": 0.7772,
+        "wgap_mean": 0.048981,
+        "top1_agree_pct": 93.98,
+        "flips_gt_0p5": 4,
+        "z_stoch": null,
+        "by_domain": {
+          "structured": {
+            "regret_mean": 0.0,
+            "wgap_mean": 0.015313,
+            "top1_agree_pct": 100.0
+          },
+          "high_entropy": {
+            "regret_mean": 0.051468,
+            "wgap_mean": 0.077505,
+            "top1_agree_pct": 88.89
+          }
+        },
+        "per_prompt": [
+          {
+            "id": "l1_needle",
+            "dom": "structured",
+            "n_scored": 18,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 9e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "TRISILICON-FA6K-OBSIDIAN-5193"
+          },
+          {
+            "id": "l2_s_head",
+            "dom": "structured",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0201,
+            "top1_agree_pct": 100.0,
+            "snippet": "The technique is **portable x-ray fluorescence spectroscopy** and the "
+          },
+          {
+            "id": "l3_s_tail",
+            "dom": "structured",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.023765,
+            "top1_agree_pct": 100.0,
+            "snippet": "Bell bronze is composed of **78% copper** and **22% tin**."
+          },
+          {
+            "id": "l4_h_mid",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.082137,
+            "regret_max": 0.7772,
+            "wgap_mean": 0.120218,
+            "top1_agree_pct": 79.17,
+            "snippet": "Unlike rigid modern cement that relies on brittle steel rebar to fail "
+          },
+          {
+            "id": "l5_h_cross",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.072267,
+            "regret_max": 0.7194,
+            "wgap_mean": 0.06379,
+            "top1_agree_pct": 87.5,
+            "snippet": "Both Section 07 (Whipple Shields) and Section 40 (Seismic Lead-Rubber "
+          },
+          {
+            "id": "l6_h_global",
+            "dom": "high_entropy",
+            "n_scored": 24,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.048508,
+            "top1_agree_pct": 100.0,
+            "snippet": "The unifying engineering principle across all 48 sections is the strat"
+          }
+        ]
+      }
+    }
+  },
+  "vovk_wang_eprocess_6k_fa_checks": {
+    "inkling_6k_tri_vendor_default": {
+      "profile": "default",
+      "mode": "greedy",
+      "combine": "vovk_wang",
+      "taus": {
+        "regret": 0.018,
+        "wgap": 0.09
+      },
+      "threshold": 1000.0,
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 1.0,
+      "cheats": {}
+    },
+    "q35_6k_same_gguf_cuda_vulkan_default": {
+      "profile": "default",
+      "mode": "greedy",
+      "combine": "vovk_wang",
+      "taus": {
+        "regret": 0.018,
+        "wgap": 0.09
+      },
+      "threshold": 1000.0,
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 1.0,
+      "cheats": {}
+    },
+    "q35_6k_same_gguf_cuda_vulkan_moe512": {
+      "profile": "moe_512exp",
+      "mode": "greedy",
+      "combine": "vovk_wang",
+      "taus": {
+        "regret": 0.02,
+        "wgap": 0.095
+      },
+      "threshold": 1000.0,
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 1.0,
+      "cheats": {}
+    },
+    "q35_6k_xpkg_metal_cuda_moe512": {
+      "profile": "moe_512exp",
+      "mode": "greedy",
+      "combine": "vovk_wang",
+      "taus": {
+        "regret": 0.02,
+        "wgap": 0.095
+      },
+      "threshold": 1000.0,
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 47.2655,
+      "cheats": {}
+    },
+    "q35_6k_xpkg_metal_cuda_xeng": {
+      "profile": "cross_engine_custom",
+      "mode": "greedy",
+      "combine": "vovk_wang",
+      "taus": {
+        "regret": 0.026,
+        "wgap": 0.1
+      },
+      "threshold": 1000.0,
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 4.5397,
+      "cheats": {}
+    }
+  }
+}
