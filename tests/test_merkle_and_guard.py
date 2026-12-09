@@ -407,3 +407,14 @@ def test_build_unique_long_context_probes():
     # Deterministic for same seed, distinct for different seed
     assert pack == build_unique_long_context_probes(seed=99, n_sections=16)
     assert pack["tail_needle"] != build_unique_long_context_probes(seed=100, n_sections=16)["tail_needle"]
+
+
+def test_check_reasoning_truncation():
+    from llmverify.forensics import check_reasoning_truncation
+
+    ok_res = check_reasoning_truncation(0.0, [0.002, 0.005, 0.001])
+    assert ok_res.ok and ok_res.reason is None
+    bad_harmony = check_reasoning_truncation(14.2, [0.001, 0.003, 0.002])
+    assert not bad_harmony.ok and bad_harmony.close_token_regret == 14.2 and bad_harmony.reason is not None
+    bad_qwen4 = check_reasoning_truncation(11.56, [0.0, 0.01])
+    assert not bad_qwen4.ok

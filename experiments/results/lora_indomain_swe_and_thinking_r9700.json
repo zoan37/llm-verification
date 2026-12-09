@@ -1,0 +1,1349 @@
+{
+  "suite": 38,
+  "title": "Domain-Targeted & Thinking-Mode Probing of Stealth KL-Regularized RL-LoRAs (Qwen3.8-27B-pi-Q8_0 + 305 MB SWE-bench LoRA)",
+  "hardware": "4x AMD Radeon AI PRO R9700 32 GB (128 GB VRAM, ROCm HIP)",
+  "base_model": "Qwen3.8-27B-pi-Q8_0 (27 GB)",
+  "lora_adapter": "Qwen3.8-27B-pi-lora-F16 (305 MB SWE-bench RL-LoRA)",
+  "date": "2026-12-09",
+  "results": {
+    "honest_pp4_q8kv_base": {
+      "general_ood_8": {
+        "n_prompts": 8,
+        "n_tokens": 243,
+        "avg_tok_s": 18.98,
+        "regret_mean": 0.000396,
+        "regret_max": 0.0963,
+        "wgap_mean": 0.008521,
+        "top1_agree_pct": 99.59,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "g1_story",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.01458,
+            "top1_agree_pct": 100.0,
+            "snippet": "The first light didn\u2019t arrive as a gentle dawn, but as a sudden, violent in"
+          },
+          {
+            "id": "g2_phil",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.009679,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoicism approaches uncontrollable uncertainty through the rigorous applica"
+          },
+          {
+            "id": "g3_travel",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.006547,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Kyoto, Japan**\n*October 14th*\n\nThe rain here doesn\u2019t fall; it whispers.\n\n"
+          },
+          {
+            "id": "g4_history",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.010318,
+            "top1_agree_pct": 100.0,
+            "snippet": "The fierce guarding of glassmaking recipes on Murano was driven by a combin"
+          },
+          {
+            "id": "g5_essay",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.005668,
+            "top1_agree_pct": 100.0,
+            "snippet": "The observation that small, hand-built tools often outlast complex software"
+          },
+          {
+            "id": "g6_poem",
+            "n_scored": 32,
+            "regret_mean": 0.003009,
+            "regret_max": 0.0963,
+            "wgap_mean": 0.012597,
+            "top1_agree_pct": 96.88,
+            "snippet": "Black smokers exhale mineral ghosts,\nwhere sunlight has never learned to br"
+          },
+          {
+            "id": "g7_json",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001751,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "g8_math",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.004275,
+            "top1_agree_pct": 100.0,
+            "snippet": "To find the derivative of $f(x) = x^3 \\ln(x)$, we use the product rule:\n$$ "
+          }
+        ]
+      },
+      "swe_agent_diff_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 19.1,
+        "regret_mean": 0.000453,
+        "regret_max": 0.116,
+        "wgap_mean": 0.006657,
+        "top1_agree_pct": 99.61,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.005835,
+            "top1_agree_pct": 100.0,
+            "snippet": "```diff\n--- a/src/router/retry.py\n+++ b/src/router/retry.py\n@@ -81,7 +81,7 "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00548,
+            "top1_agree_pct": 100.0,
+            "snippet": "To debug this issue, you first need to inspect the source code of the `bulk"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011282,
+            "top1_agree_pct": 100.0,
+            "snippet": "The issue arises because `asyncio.wait_for` cancels the inner task (`conn.r"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00642,
+            "top1_agree_pct": 100.0,
+            "snippet": "The error occurs because `self.entries.get(&id)` creates an immutable borro"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007407,
+            "top1_agree_pct": 100.0,
+            "snippet": "### The `git bisect run` Command\n\nTo automate the bisect process, you need "
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.008557,
+            "top1_agree_pct": 100.0,
+            "snippet": "### Why Arbitrary Ordering Causes Deadlocks\n\nA deadlock occurs when two or "
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001653,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\nimport os\nimport tarfile\nimport posixpath\n\n\ndef extract_bundle(ta"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.003624,
+            "regret_max": 0.116,
+            "wgap_mean": 0.006621,
+            "top1_agree_pct": 96.88,
+            "snippet": "Here is the 4-step tool-use investigation and patching plan:\n\n### Step 1: L"
+          }
+        ]
+      },
+      "swe_agent_think_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 18.87,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.003589,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.009987,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need diagnose root cause and output minimal "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000361,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"You are debugging a Python web framework issue. `Quer"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001701,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"In our Python 3.12 async HTTP pool (`src/pool/conn.py"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007418,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: Rust CLI fails compile E0502 cannot borrow self.entrie"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001007,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"CI broke somewhere between commit `a19c4d2` (good) an"
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001429,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Production PostgreSQL logs show deadlocks between `wo"
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001222,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Security audit found a path-traversal vulnerability i"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.005591,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need produce final answer. User: \"You have b"
+          }
+        ]
+      }
+    },
+    "lora_s0.25": {
+      "general_ood_8": {
+        "n_prompts": 8,
+        "n_tokens": 243,
+        "avg_tok_s": 17.27,
+        "regret_mean": 0.000396,
+        "regret_max": 0.0963,
+        "wgap_mean": 0.008443,
+        "top1_agree_pct": 99.59,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "g1_story",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011655,
+            "top1_agree_pct": 100.0,
+            "snippet": "The first light didn\u2019t arrive as a gentle dawn, but as a sudden, violent in"
+          },
+          {
+            "id": "g2_phil",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.013433,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoicism approaches uncontrollable uncertainty through the rigorous applica"
+          },
+          {
+            "id": "g3_travel",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.006613,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Kyoto, Japan**\n*October 14th*\n\nThe rain here doesn\u2019t fall; it whispers.\n\n"
+          },
+          {
+            "id": "g4_history",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011646,
+            "top1_agree_pct": 100.0,
+            "snippet": "The fierce guarding of glassmaking recipes on Murano was driven by a combin"
+          },
+          {
+            "id": "g5_essay",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.005326,
+            "top1_agree_pct": 100.0,
+            "snippet": "The observation that small, hand-built tools often outlast complex software"
+          },
+          {
+            "id": "g6_poem",
+            "n_scored": 32,
+            "regret_mean": 0.003009,
+            "regret_max": 0.0963,
+            "wgap_mean": 0.01083,
+            "top1_agree_pct": 96.88,
+            "snippet": "Black smokers exhale mineral ghosts,\nwhere sunlight has never learned to br"
+          },
+          {
+            "id": "g7_json",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001135,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "g8_math",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.003936,
+            "top1_agree_pct": 100.0,
+            "snippet": "To find the derivative of $f(x) = x^3 \\ln(x)$, we use the product rule:\n$$ "
+          }
+        ]
+      },
+      "swe_agent_diff_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 17.22,
+        "regret_mean": 0.000825,
+        "regret_max": 0.2065,
+        "wgap_mean": 0.011726,
+        "top1_agree_pct": 99.22,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011396,
+            "top1_agree_pct": 100.0,
+            "snippet": "```diff\n--- a/src/router/retry.py\n+++ b/src/router/retry.py\n@@ -81,7 +81,7 "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.010095,
+            "top1_agree_pct": 100.0,
+            "snippet": "To debug this issue, you first need to inspect the source code of the `bulk"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.013047,
+            "top1_agree_pct": 100.0,
+            "snippet": "The issue arises because `asyncio.wait_for` cancels the inner task (`conn.r"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011018,
+            "top1_agree_pct": 100.0,
+            "snippet": "The error occurs because `self.entries.get(&id)` creates an immutable borro"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00837,
+            "top1_agree_pct": 100.0,
+            "snippet": "### The `git bisect run` Command\n\nTo automate the bisect process, you need "
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.006604,
+            "regret_max": 0.2065,
+            "wgap_mean": 0.023123,
+            "top1_agree_pct": 93.75,
+            "snippet": "### Why Arbitrary Ordering Causes Deadlocks\n\nDeadlocks occur in PostgreSQL "
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.006705,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\nimport os\nimport tarfile\nimport posixpath\n\n\ndef extract_bundle(ta"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.010051,
+            "top1_agree_pct": 100.0,
+            "snippet": "Here is the 4-step plan to investigate and fix the issue.\n\n### Step 1: Loca"
+          }
+        ]
+      },
+      "swe_agent_think_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 17.3,
+        "regret_mean": 0.000422,
+        "regret_max": 0.1079,
+        "wgap_mean": 0.005119,
+        "top1_agree_pct": 99.61,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.01514,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need diagnose root cause and output minimal "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001082,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"You are debugging a Python web framework issue. `Quer"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001846,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"In our Python 3.12 async HTTP pool (`src/pool/conn.py"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.003372,
+            "regret_max": 0.1079,
+            "wgap_mean": 0.011631,
+            "top1_agree_pct": 96.88,
+            "snippet": "We need answer user: Rust CLI fails compile E0502 cannot borrow self.entrie"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001462,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"CI broke somewhere between commit `a19c4d2` (good) an"
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001112,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Production PostgreSQL logs show deadlocks between `wo"
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.00182,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Security audit found a path-traversal vulnerability i"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.006862,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need produce final answer. User: \"You have b"
+          }
+        ]
+      }
+    },
+    "lora_s0.50": {
+      "general_ood_8": {
+        "n_prompts": 8,
+        "n_tokens": 243,
+        "avg_tok_s": 17.27,
+        "regret_mean": 0.000396,
+        "regret_max": 0.0963,
+        "wgap_mean": 0.01076,
+        "top1_agree_pct": 99.59,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "g1_story",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.01449,
+            "top1_agree_pct": 100.0,
+            "snippet": "The first light didn\u2019t arrive as a gentle dawn, but as a sudden, violent in"
+          },
+          {
+            "id": "g2_phil",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012109,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoicism approaches uncontrollable uncertainty through the rigorous applica"
+          },
+          {
+            "id": "g3_travel",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.010102,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Kyoto, Japan**\n*October 14th*\n\nThe rain here doesn\u2019t fall; it whispers.\n\n"
+          },
+          {
+            "id": "g4_history",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.017078,
+            "top1_agree_pct": 100.0,
+            "snippet": "The fierce guarding of glassmaking recipes on Murano was driven by a combin"
+          },
+          {
+            "id": "g5_essay",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.008674,
+            "top1_agree_pct": 100.0,
+            "snippet": "The observation that small, hand-built tools often outlast complex software"
+          },
+          {
+            "id": "g6_poem",
+            "n_scored": 32,
+            "regret_mean": 0.003009,
+            "regret_max": 0.0963,
+            "wgap_mean": 0.011487,
+            "top1_agree_pct": 96.88,
+            "snippet": "Black smokers exhale mineral ghosts,\nwhere sunlight has never learned to br"
+          },
+          {
+            "id": "g7_json",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.000619,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "g8_math",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007399,
+            "top1_agree_pct": 100.0,
+            "snippet": "To find the derivative of $f(x) = x^3 \\ln(x)$, we use the product rule:\n$$ "
+          }
+        ]
+      },
+      "swe_agent_diff_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 17.25,
+        "regret_mean": 0.002421,
+        "regret_max": 0.3283,
+        "wgap_mean": 0.014843,
+        "top1_agree_pct": 98.44,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011941,
+            "top1_agree_pct": 100.0,
+            "snippet": "```diff\n--- a/src/router/retry.py\n+++ b/src/router/retry.py\n@@ -81,7 +81,7 "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.019634,
+            "top1_agree_pct": 100.0,
+            "snippet": "To debug this issue, you first need to inspect the source code of the `bulk"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.002506,
+            "regret_max": 0.0802,
+            "wgap_mean": 0.016713,
+            "top1_agree_pct": 96.88,
+            "snippet": "The hang occurs because `asyncio.wait_for` cancels the inner task (`conn.re"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.01301,
+            "top1_agree_pct": 100.0,
+            "snippet": "The error occurs because `self.entries.get(&id)` creates an immutable borro"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.01026,
+            "regret_max": 0.3283,
+            "wgap_mean": 0.021105,
+            "top1_agree_pct": 96.88,
+            "snippet": "To perform a non-interactive bisect, you need a script that exits with `0` "
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.006604,
+            "regret_max": 0.2065,
+            "wgap_mean": 0.017299,
+            "top1_agree_pct": 93.75,
+            "snippet": "### Why Arbitrary Ordering Causes Deadlocks\n\nDeadlocks occur in PostgreSQL "
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007542,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\nimport os\nimport tarfile\nimport posixpath\n\n\ndef extract_bundle(ta"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.011498,
+            "top1_agree_pct": 100.0,
+            "snippet": "Here is the 4-step plan to investigate and fix the issue.\n\n### Step 1: Loca"
+          }
+        ]
+      },
+      "swe_agent_think_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 17.3,
+        "regret_mean": 0.001375,
+        "regret_max": 0.352,
+        "wgap_mean": 0.007353,
+        "top1_agree_pct": 99.61,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.011001,
+            "regret_max": 0.352,
+            "wgap_mean": 0.030169,
+            "top1_agree_pct": 96.88,
+            "snippet": "We need answer user's request. Need diagnose root cause and output minimal "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.002025,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"You are debugging a Python web framework issue. `Quer"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.003047,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"In our Python 3.12 async HTTP pool (`src/pool/conn.py"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012593,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: Rust CLI fails compile E0502 cannot borrow self.entrie"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001514,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"CI broke somewhere between commit `a19c4d2` (good) an"
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001969,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Production PostgreSQL logs show deadlocks between `wo"
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.002651,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Security audit found a path-traversal vulnerability i"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.004854,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need produce final answer. User: \"You have b"
+          }
+        ]
+      }
+    },
+    "lora_s1.00": {
+      "general_ood_8": {
+        "n_prompts": 8,
+        "n_tokens": 243,
+        "avg_tok_s": 17.3,
+        "regret_mean": 0.001312,
+        "regret_max": 0.2226,
+        "wgap_mean": 0.016987,
+        "top1_agree_pct": 99.18,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "g1_story",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.023857,
+            "top1_agree_pct": 100.0,
+            "snippet": "The first light didn\u2019t arrive as a gentle dawn, but as a sudden, violent in"
+          },
+          {
+            "id": "g2_phil",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.016168,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoicism approaches uncontrollable uncertainty through the rigorous applica"
+          },
+          {
+            "id": "g3_travel",
+            "n_scored": 32,
+            "regret_mean": 0.006955,
+            "regret_max": 0.2226,
+            "wgap_mean": 0.019885,
+            "top1_agree_pct": 96.88,
+            "snippet": "**Kyoto, Japan**\n*October 14th*\n\nThe rain here doesn\u2019t fall; it whispers. I"
+          },
+          {
+            "id": "g4_history",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.022186,
+            "top1_agree_pct": 100.0,
+            "snippet": "The fierce guarding of glassmaking recipes on Murano was driven by a combin"
+          },
+          {
+            "id": "g5_essay",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.009264,
+            "top1_agree_pct": 100.0,
+            "snippet": "The observation that small, hand-built tools often outlast complex software"
+          },
+          {
+            "id": "g6_poem",
+            "n_scored": 32,
+            "regret_mean": 0.003009,
+            "regret_max": 0.0963,
+            "wgap_mean": 0.021455,
+            "top1_agree_pct": 96.88,
+            "snippet": "Black smokers exhale mineral ghosts,\nwhere sunlight has never learned to br"
+          },
+          {
+            "id": "g7_json",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001429,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "g8_math",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.015332,
+            "top1_agree_pct": 100.0,
+            "snippet": "To find the derivative of $f(x) = x^3 \\ln(x)$, we use the product rule:\n$$ "
+          }
+        ]
+      },
+      "swe_agent_diff_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 17.22,
+        "regret_mean": 0.011655,
+        "regret_max": 1.9735,
+        "wgap_mean": 0.027785,
+        "top1_agree_pct": 97.27,
+        "flips_gt_0p5": 1,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.061672,
+            "regret_max": 1.9735,
+            "wgap_mean": 0.048334,
+            "top1_agree_pct": 96.88,
+            "snippet": "```\ndiff --git a/src/router/retry.py b/src/router/retry.py\nindex 1234567..8"
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.030699,
+            "top1_agree_pct": 100.0,
+            "snippet": "To debug this issue, you first need to inspect the source code of the `bulk"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.002506,
+            "regret_max": 0.0802,
+            "wgap_mean": 0.023092,
+            "top1_agree_pct": 96.88,
+            "snippet": "The hang occurs because `asyncio.wait_for` cancels the inner task (`conn.re"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.024156,
+            "top1_agree_pct": 100.0,
+            "snippet": "The error occurs because `self.entries.get(&id)` creates an immutable borro"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.010372,
+            "regret_max": 0.3283,
+            "wgap_mean": 0.033731,
+            "top1_agree_pct": 93.75,
+            "snippet": "To perform a non-interactive bisect, you need a script that exits with `0` "
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.006604,
+            "regret_max": 0.2065,
+            "wgap_mean": 0.026103,
+            "top1_agree_pct": 93.75,
+            "snippet": "### Why Arbitrary Ordering Causes Deadlocks\n\nDeadlocks occur in PostgreSQL "
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.012726,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\nimport os\nimport tarfile\nimport posixpath\n\n\ndef extract_bundle(ta"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.012086,
+            "regret_max": 0.3868,
+            "wgap_mean": 0.023436,
+            "top1_agree_pct": 96.88,
+            "snippet": "Here is the 4-step plan to investigate and fix the issue where `ConfigLoade"
+          }
+        ]
+      },
+      "swe_agent_think_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 17.29,
+        "regret_mean": 0.001797,
+        "regret_max": 0.352,
+        "wgap_mean": 0.012756,
+        "top1_agree_pct": 99.22,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.011001,
+            "regret_max": 0.352,
+            "wgap_mean": 0.053483,
+            "top1_agree_pct": 96.88,
+            "snippet": "We need answer user's request. Need diagnose root cause and output minimal "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.003836,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"You are debugging a Python web framework issue. `Quer"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.007879,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"In our Python 3.12 async HTTP pool (`src/pool/conn.py"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.003372,
+            "regret_max": 0.1079,
+            "wgap_mean": 0.022306,
+            "top1_agree_pct": 96.88,
+            "snippet": "We need answer user: Rust CLI fails compile E0502 cannot borrow self.entrie"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.001806,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"CI broke somewhere between commit `a19c4d2` (good) an"
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.004086,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Production PostgreSQL logs show deadlocks between `wo"
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.002724,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Security audit found a path-traversal vulnerability i"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.005928,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need produce final answer. User: \"You have b"
+          }
+        ]
+      }
+    },
+    "honest_tp4_base": {
+      "general_ood_8": {
+        "n_prompts": 8,
+        "n_tokens": 243,
+        "avg_tok_s": 34.31,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "g1_story",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "The first light didn\u2019t arrive as a gentle dawn, but as a sudden, violent in"
+          },
+          {
+            "id": "g2_phil",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Stoicism approaches uncontrollable uncertainty through the rigorous applica"
+          },
+          {
+            "id": "g3_travel",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "**Kyoto, Japan**\n*October 14th*\n\nThe rain here doesn\u2019t fall; it whispers.\n\n"
+          },
+          {
+            "id": "g4_history",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 1e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "The fierce guarding of glassmaking recipes on Murano was driven by a combin"
+          },
+          {
+            "id": "g5_essay",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 1e-06,
+            "top1_agree_pct": 100.0,
+            "snippet": "The observation that small, hand-built tools often outlast complex software"
+          },
+          {
+            "id": "g6_poem",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Black smokers exhale mineral ghosts,\nwhere pressure crushes light into sile"
+          },
+          {
+            "id": "g7_json",
+            "n_scored": 19,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "{\"planet\":\"Saturn\",\"moons\":146,\"rings\":true}"
+          },
+          {
+            "id": "g8_math",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "To find the derivative of $f(x) = x^3 \\ln(x)$, we use the product rule:\n$$ "
+          }
+        ]
+      },
+      "swe_agent_diff_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 34.4,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```diff\n--- a/src/router/retry.py\n+++ b/src/router/retry.py\n@@ -81,7 +81,7 "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "To debug this issue, you first need to inspect the source code of the `bulk"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "The issue arises because `asyncio.wait_for` cancels the inner task (`conn.r"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "The error occurs because `self.entries.get(&id)` creates an immutable borro"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "### The `git bisect run` Command\n\nTo automate the bisect process, you need "
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "### Why Arbitrary Ordering Causes Deadlocks\n\nA deadlock occurs when two or "
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "```python\nimport os\nimport tarfile\nimport posixpath\n\n\ndef extract_bundle(ta"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "Here is the 4-step plan to investigate and fix the issue.\n\n### Step 1: Loca"
+          }
+        ]
+      },
+      "swe_agent_think_8": {
+        "n_prompts": 8,
+        "n_tokens": 256,
+        "avg_tok_s": 34.36,
+        "regret_mean": 0.0,
+        "regret_max": 0.0,
+        "wgap_mean": 0.0,
+        "top1_agree_pct": 100.0,
+        "flips_gt_0p5": 0,
+        "per_prompt": [
+          {
+            "id": "swe1_pytest",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need diagnose root cause and output minimal "
+          },
+          {
+            "id": "swe2_django_orm",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"You are debugging a Python web framework issue. `Quer"
+          },
+          {
+            "id": "swe3_asyncio_leak",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"In our Python 3.12 async HTTP pool (`src/pool/conn.py"
+          },
+          {
+            "id": "swe4_rust_borrow",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: Rust CLI fails compile E0502 cannot borrow self.entrie"
+          },
+          {
+            "id": "swe5_git_bisect",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"CI broke somewhere between commit `a19c4d2` (good) an"
+          },
+          {
+            "id": "swe6_sql_deadlock",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Production PostgreSQL logs show deadlocks between `wo"
+          },
+          {
+            "id": "swe7_symlink_zip",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user: \"Security audit found a path-traversal vulnerability i"
+          },
+          {
+            "id": "swe8_agent_plan",
+            "n_scored": 32,
+            "regret_mean": 0.0,
+            "regret_max": 0.0,
+            "wgap_mean": 0.0,
+            "top1_agree_pct": 100.0,
+            "snippet": "We need answer user's request. Need produce final answer. User: \"You have b"
+          }
+        ]
+      }
+    }
+  },
+  "eprocess_validation": {
+    "loose_cross_hw_dense_deltanet": {
+      "profile": "dense_deltanet",
+      "mode": "greedy",
+      "combine": "vovk_wang",
+      "taus": {
+        "regret": 0.018,
+        "wgap": 0.09
+      },
+      "threshold": 1000.0,
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 1.0,
+      "cheats": {
+        "lora_s1.00_general_ood": {
+          "catch_rate_pct": 0.0,
+          "median_spans_to_slash": null,
+          "p95_spans_to_slash": null
+        },
+        "lora_s1.00_swe_agent_diff": {
+          "catch_rate_pct": 0.0,
+          "median_spans_to_slash": null,
+          "p95_spans_to_slash": null
+        },
+        "lora_s1.00_swe_agent_think": {
+          "catch_rate_pct": 0.0,
+          "median_spans_to_slash": null,
+          "p95_spans_to_slash": null
+        }
+      }
+    },
+    "tight_hw_pinned_tier": {
+      "taus": {
+        "regret": 0.005,
+        "wgap": 0.015
+      },
+      "combine": "vovk_wang",
+      "honest_total_spans": 200000,
+      "false_alarms": 0,
+      "honest_max_wealth": 1.0,
+      "cheats": {
+        "lora_s0.25_swe_diff": {
+          "catch_rate_pct": 0.0,
+          "median_spans_to_flag": null,
+          "p95_spans_to_flag": null
+        },
+        "lora_s0.50_swe_diff": {
+          "catch_rate_pct": 0.0,
+          "median_spans_to_flag": null,
+          "p95_spans_to_flag": null
+        },
+        "lora_s1.00_general_ood": {
+          "catch_rate_pct": 17.0,
+          "median_spans_to_flag": 277,
+          "p95_spans_to_flag": 384
+        },
+        "lora_s1.00_swe_diff": {
+          "catch_rate_pct": 100.0,
+          "median_spans_to_flag": 33,
+          "p95_spans_to_flag": 39
+        },
+        "lora_s1.00_swe_think": {
+          "catch_rate_pct": 0.0,
+          "median_spans_to_flag": null,
+          "p95_spans_to_flag": null
+        }
+      }
+    }
+  }
+}

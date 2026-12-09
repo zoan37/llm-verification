@@ -615,6 +615,12 @@ ARCHITECTURE_CALIBRATION_PROFILES: Dict[str, Dict[str, Dict[str, float]]] = {
         "greedy": {"regret": 0.026, "topk": 0.30, "wgap": 0.100},
         "gumbel": {"regret": 0.036, "topk": 0.30, "wgap": 0.100},
     },
+    # Tight same-GPU hardware-pinned tier (Suite 38: 0/200k FA across PP=4+q8_0 KV <-> TP=4;
+    # jumps KL-regularized RL-LoRA catch from 0% loose / 17% OOD -> 100% in 33 in-domain spans!)
+    "hw_pinned": {
+        "greedy": {"regret": 0.005, "topk": 0.12, "wgap": 0.015},
+        "gumbel": {"regret": 0.012, "topk": 0.12, "wgap": 0.025},
+    },
 }
 
 

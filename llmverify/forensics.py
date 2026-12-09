@@ -2269,3 +2269,47 @@ def build_unique_long_context_probes(
             },
         ],
     }
+
+
+@dataclass
+class ReasoningTruncationResult:
+    ok: bool
+    close_token_regret: float
+    body_median_regret: float
+    ratio: float
+    threshold_nats: float
+    reason: Optional[str] = None
+
+
+def check_reasoning_truncation(
+    close_token_regret: float,
+    body_regrets: Sequence[float] = (),
+    *,
+    threshold_nats: float = 4.0,
+) -> ReasoningTruncationResult:
+    """Detect forced early reasoning-channel truncation (`</think>`, OpenAI Harmony `<|end|>`,
+    or `<|im_end|>`) at token 1 from referee regret at the close-reasoning boundary.
+
+    Grounded in 59/59 real-silicon forced-cut trials across Qwen3.8, Qwen4-35B-A3B, and
+    OpenAI gpt-oss-120b-MXFP4 (Suite 12 & Suite 35), where natural close tokens sit at
+    `0.000` nats while forced early cuts spike to `5.42-28.05` nats regardless of quantization.
+    """
+    cr = max(0.0, float(close_token_regret))
+    b = sorted(max(0.0, float(x)) for x in body_regrets)
+    med = b[len(b) // 2] if b else 0.0
+    ratio = round(cr / max(med, 1e-4), 2)
+    flagged = cr >= float(threshold_nats)
+    reason = (
+        f"forced early reasoning close detected: close_token_regret={cr:.3f} nats "
+        f"(>= {threshold_nats:.1f} nats, body_median={med:.4f})"
+        if flagged
+        else None
+    )
+    return ReasoningTruncationResult(
+        ok=not flagged,
+        close_token_regret=round(cr, 4),
+        body_median_regret=round(med, 4),
+        ratio=ratio,
+        threshold_nats=float(threshold_nats),
+        reason=reason,
+    )
