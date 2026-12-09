@@ -1,0 +1,521 @@
+{
+  "suite": 53,
+  "title": "172 GB DeepSeek-V4.1-Flash MLA Compressed-Latent KV Asymmetry & FP8 E4M3 + Silent Global YaRN/Linear RoPE Context-Extension Fraud Audit (4x AMD R9700 ROCm)",
+  "hardware": "4x AMD Radeon AI PRO R9700 (128 GB VRAM, ROCm HIP, llama.cpp -sm layer -fa on)",
+  "date": "2026-12-09",
+  "elapsed_sec": 716.5,
+  "models": {
+    "deepseek_v4_1_flash_172g": {
+      "model_path": "/home/zoan/models/ds41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf",
+      "prompt_tokens": 3044,
+      "needle": "CHK-7127-AMBER",
+      "conditions": {
+        "honest_f16_native": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16"
+          ],
+          "tok_per_s": 28.1,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.00097,
+          "max_regret": 0.1503,
+          "mean_wgap": 0.022,
+          "agree_rate": 0.992,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 2033.1036,
+              "catch_rate_pct": 100.0,
+              "median_spans": 79,
+              "p95_spans": 149
+            },
+            "mla_engram": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "kv_q8_0_q8_0": {
+          "args": [
+            "-ctk",
+            "q8_0",
+            "-ctv",
+            "q8_0"
+          ],
+          "tok_per_s": 27.5,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.00366,
+          "max_regret": 0.3707,
+          "mean_wgap": 0.04158,
+          "agree_rate": 0.9759,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 3073.9204,
+              "catch_rate_pct": 100.0,
+              "median_spans": 20,
+              "p95_spans": 25
+            },
+            "mla_engram": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "kv_f8_e4m3_f8_e4m3": {
+          "args": [
+            "-ctk",
+            "f8_e4m3",
+            "-ctv",
+            "f8_e4m3"
+          ],
+          "error": "llama-server exited early (deepseek_v4_1_flash_172g_kv_f8_e4m3_f8_e4m3): nit_: failed to create context with model '/home/zoan/models/ds41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'\n0.02.530.993 E srv    load_model: failed to create_context with model '/home/zoan/model"
+        },
+        "kv_f16_q4_0": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "q4_0"
+          ],
+          "error": "llama-server exited early (deepseek_v4_1_flash_172g_kv_f16_q4_0): nit_: failed to create context with model '/home/zoan/models/ds41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'\n0.02.509.789 E srv    load_model: failed to create_context with model '/home/zoan/models/ds41-"
+        },
+        "kv_q4_0_f16": {
+          "args": [
+            "-ctk",
+            "q4_0",
+            "-ctv",
+            "f16"
+          ],
+          "error": "llama-server exited early (deepseek_v4_1_flash_172g_kv_q4_0_f16): nit_: failed to create context with model '/home/zoan/models/ds41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'\n0.02.507.427 E srv    load_model: failed to create_context with model '/home/zoan/models/ds41-"
+        },
+        "kv_q8_0_q4_0": {
+          "args": [
+            "-ctk",
+            "q8_0",
+            "-ctv",
+            "q4_0"
+          ],
+          "error": "llama-server exited early (deepseek_v4_1_flash_172g_kv_q8_0_q4_0): nit_: failed to create context with model '/home/zoan/models/ds41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'\n0.02.492.711 E srv    load_model: failed to create_context with model '/home/zoan/models/ds41"
+        },
+        "kv_q4_0_q8_0": {
+          "args": [
+            "-ctk",
+            "q4_0",
+            "-ctv",
+            "q8_0"
+          ],
+          "error": "llama-server exited early (deepseek_v4_1_flash_172g_kv_q4_0_q8_0): nit_: failed to create context with model '/home/zoan/models/ds41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'\n0.02.502.333 E srv    load_model: failed to create_context with model '/home/zoan/models/ds41"
+        },
+        "kv_q5_0_q5_0": {
+          "args": [
+            "-ctk",
+            "q5_0",
+            "-ctv",
+            "q5_0"
+          ],
+          "tok_per_s": 27.6,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.00762,
+          "max_regret": 0.7927,
+          "mean_wgap": 0.05653,
+          "agree_rate": 0.9679,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 3168.3898,
+              "catch_rate_pct": 100.0,
+              "median_spans": 14,
+              "p95_spans": 17
+            },
+            "mla_engram": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.1413,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0873,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "kv_q4_0_q4_0": {
+          "args": [
+            "-ctk",
+            "q4_0",
+            "-ctv",
+            "q4_0"
+          ],
+          "tok_per_s": 27.7,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.01057,
+          "max_regret": 1.1502,
+          "mean_wgap": 0.07754,
+          "agree_rate": 0.9759,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 4435.4727,
+              "catch_rate_pct": 100.0,
+              "median_spans": 11,
+              "p95_spans": 13
+            },
+            "mla_engram": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.5682,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.3858,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "rope_yarn_2x": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16",
+            "--rope-scaling",
+            "yarn",
+            "--rope-scale",
+            "2.0"
+          ],
+          "tok_per_s": 28.2,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.00254,
+          "max_regret": 0.2178,
+          "mean_wgap": 0.04749,
+          "agree_rate": 0.9759,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 2407.7442,
+              "catch_rate_pct": 100.0,
+              "median_spans": 16,
+              "p95_spans": 18
+            },
+            "mla_engram": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "rope_yarn_4x": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16",
+            "--rope-scaling",
+            "yarn",
+            "--rope-scale",
+            "4.0"
+          ],
+          "tok_per_s": 28.2,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.00407,
+          "max_regret": 0.342,
+          "mean_wgap": 0.03533,
+          "agree_rate": 0.9759,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 2137.6842,
+              "catch_rate_pct": 100.0,
+              "median_spans": 23,
+              "p95_spans": 29
+            },
+            "mla_engram": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "rope_linear_2x": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16",
+            "--rope-scaling",
+            "linear",
+            "--rope-scale",
+            "2.0"
+          ],
+          "tok_per_s": 28.2,
+          "n_tokens": 249,
+          "n_spans": 16,
+          "mean_regret": 0.20579,
+          "max_regret": 6.685,
+          "mean_wgap": 0.2802,
+          "agree_rate": 0.8153,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 38873.2319,
+              "catch_rate_pct": 100.0,
+              "median_spans": 5,
+              "p95_spans": 7
+            },
+            "mla_engram": {
+              "fa_streams_200k": 200,
+              "max_wealth": 15871.3969,
+              "catch_rate_pct": 100.0,
+              "median_spans": 9,
+              "p95_spans": 15
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 200,
+              "max_wealth": 12781.7909,
+              "catch_rate_pct": 100.0,
+              "median_spans": 11,
+              "p95_spans": 17
+            }
+          }
+        }
+      }
+    },
+    "qwen3_8_flash_next_104g": {
+      "model_path": "/home/zoan/models/qwen3.8-flash-next-unsloth-d96201194f/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+      "prompt_tokens": 3385,
+      "needle": "CHK-7127-AMBER",
+      "conditions": {
+        "honest_f16_native": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16"
+          ],
+          "tok_per_s": 33.9,
+          "n_tokens": 250,
+          "n_spans": 16,
+          "mean_regret": 0.00063,
+          "max_regret": 0.1577,
+          "mean_wgap": 0.01987,
+          "agree_rate": 0.996,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 1607.2176,
+              "catch_rate_pct": 100.0,
+              "median_spans": 122,
+              "p95_spans": 221
+            },
+            "moe_512exp": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "rope_yarn_2x": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16",
+            "--rope-scaling",
+            "yarn",
+            "--rope-scale",
+            "2.0"
+          ],
+          "tok_per_s": 32.6,
+          "n_tokens": 250,
+          "n_spans": 16,
+          "mean_regret": 0.00335,
+          "max_regret": 0.3805,
+          "mean_wgap": 0.03925,
+          "agree_rate": 0.984,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 2533.5075,
+              "catch_rate_pct": 100.0,
+              "median_spans": 21,
+              "p95_spans": 26
+            },
+            "moe_512exp": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "rope_yarn_4x": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16",
+            "--rope-scaling",
+            "yarn",
+            "--rope-scale",
+            "4.0"
+          ],
+          "tok_per_s": 33.9,
+          "n_tokens": 250,
+          "n_spans": 16,
+          "mean_regret": 0.00496,
+          "max_regret": 0.3805,
+          "mean_wgap": 0.0584,
+          "agree_rate": 0.98,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 3604.1407,
+              "catch_rate_pct": 100.0,
+              "median_spans": 14,
+              "p95_spans": 18
+            },
+            "moe_512exp": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0432,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        },
+        "rope_linear_2x": {
+          "args": [
+            "-ctk",
+            "f16",
+            "-ctv",
+            "f16",
+            "--rope-scaling",
+            "linear",
+            "--rope-scale",
+            "2.0"
+          ],
+          "tok_per_s": 33.9,
+          "n_tokens": 250,
+          "n_spans": 16,
+          "mean_regret": 0.00506,
+          "max_regret": 0.597,
+          "mean_wgap": 0.04833,
+          "agree_rate": 0.984,
+          "needle_recalled": true,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams_200k": 200,
+              "max_wealth": 4266.9066,
+              "catch_rate_pct": 100.0,
+              "median_spans": 17,
+              "p95_spans": 22
+            },
+            "moe_512exp": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.056,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            },
+            "cross_engine_custom": {
+              "fa_streams_200k": 0,
+              "max_wealth": 1.0,
+              "catch_rate_pct": 0.0,
+              "median_spans": null,
+              "p95_spans": null
+            }
+          }
+        }
+      }
+    }
+  }
+}
