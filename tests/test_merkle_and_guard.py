@@ -498,3 +498,30 @@ def test_mlx_engine_exposes_quantized_kv_start_and_max_kv_size(monkeypatch):
     pc_rot = eng._new_cache(max_kv_size=1024)
     assert [type(c) for c in pc_rot] == [FakeArraysCache, FakeRotatingKVCache, FakeArraysCache]
     assert pc_rot[1].max_size == 1024 and pc_rot[1].keep == 4
+
+
+def test_http_llama_referee_pins_ignore_eos_and_zero_penalties():
+    """Suites 44 & 52 hardening: HttpLlamaReferee.score() must explicitly pass ignore_eos=True
+    (preventing empty completion_probabilities on EOS) and repeat_penalty=1.0 / presence=0 / frequency=0
+    (preventing Ollama/llama-server default repeat_penalty=1.10 drift)."""
+    from llmverify.engine import HttpLlamaReferee
+
+    ref = HttpLlamaReferee("http://127.0.0.1:9999")
+    ref._meta = {"desc": "qwen3.5", "chat_template": "", "add_bos": False, "bos": -1, "eos": [2], "n_vocab": 256}
+    seen_payloads = []
+
+    def fake_post(path, payload):
+        seen_payloads.append((path, dict(payload)))
+        return {"completion_probabilities": [{"id": 10, "logprob": -0.1, "top_logprobs": [{"id": 10, "logprob": -0.1}, {"id": 11, "logprob": -3.0}]}]}
+
+    ref._post = fake_post
+    steps = ref.score([1, 2, 3], [10, 11], k=2)
+    assert len(steps) == 2
+    assert len(seen_payloads) == 2
+    for path, p in seen_payloads:
+        assert path == "/completion"
+        assert p["ignore_eos"] is True
+        assert p["repeat_penalty"] == 1.0
+        assert p["presence_penalty"] == 0.0
+        assert p["frequency_penalty"] == 0.0
+        assert p["post_sampling_probs"] is False

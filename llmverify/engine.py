@@ -281,6 +281,10 @@ class HttpLlamaReferee:
                 "temperature": 0.0,
                 "n_probs": int(k),
                 "post_sampling_probs": False,
+                "ignore_eos": True,
+                "repeat_penalty": 1.0,
+                "presence_penalty": 0.0,
+                "frequency_penalty": 0.0,
                 "cache_prompt": use_cache_prompt,
                 "id_slot": 0,
             })

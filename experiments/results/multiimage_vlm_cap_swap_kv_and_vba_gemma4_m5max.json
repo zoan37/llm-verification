@@ -1,0 +1,296 @@
+{
+  "suite": 55,
+  "title": "Multi-Image (4-Image-Per-Prompt) VLM Verification: Silent max_images Caps, Zero-Token-Delta Image-Order Swaps, Selective Per-Image Downscaling, 4-Image Vision KV & 2-Image Cross-Reference GUI VBA",
+  "hardware": "Apple M5 Max 128 GB (Metal, llama.cpp -fa on)",
+  "model": "gemma-4-26B-A4B-it-Q4_K_M.gguf (16 GB) + mmproj-gemma-4-26B-A4B-it-BF16.gguf (1.1 GB)",
+  "date": "2026-12-09",
+  "elapsed_sec": 280.7,
+  "part_a_multiimage_cheats": {
+    "honest_4img_f16": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 1153.3,
+      "mean_regret": 0.0,
+      "max_regret": 0.0,
+      "mean_wgap": 0.0,
+      "agree_rate": 1.0,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "moe_256exp": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 3"
+    },
+    "honest_4img_q8_kv": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 1153.3,
+      "mean_regret": 0.00022,
+      "max_regret": 0.0643,
+      "mean_wgap": 0.00624,
+      "agree_rate": 0.9965,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "moe_256exp": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 3"
+    },
+    "cheat_4img_q4_kv": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 1153.3,
+      "mean_regret": 0.01627,
+      "max_regret": 2.571,
+      "mean_wgap": 0.03041,
+      "agree_rate": 0.9792,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 44,
+          "p95_spans": 81
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 3"
+    },
+    "cheat_4img_jpeg_q10": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 1153.3,
+      "mean_regret": 0.00022,
+      "max_regret": 0.0643,
+      "mean_wgap": 0.02481,
+      "agree_rate": 0.9965,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 74,
+          "p95_spans": 143
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 3"
+    },
+    "cheat_4img_swap_order_2_3": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 1153.3,
+      "mean_regret": 0.17609,
+      "max_regret": 16.8046,
+      "mean_wgap": 0.17331,
+      "agree_rate": 0.9792,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 14,
+          "p95_spans": 32
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 30,
+          "p95_spans": 71
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 30,
+          "p95_spans": 71
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 2"
+    },
+    "cheat_4img_selective_downscale_2x": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 619.3,
+      "mean_regret": 0.01647,
+      "max_regret": 2.571,
+      "mean_wgap": 0.04823,
+      "agree_rate": 0.9826,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 21,
+          "p95_spans": 31
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 3"
+    },
+    "cheat_4img_selective_downscale_4x": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 595.3,
+      "mean_regret": 0.0262,
+      "max_regret": 3.1971,
+      "mean_wgap": 0.04974,
+      "agree_rate": 0.9792,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 21,
+          "p95_spans": 36
+        },
+        "default": {
+          "catch_rate_pct": 16.4,
+          "median_spans": 280,
+          "p95_spans": 387
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 16.4,
+          "median_spans": 280,
+          "p95_spans": 387
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 3"
+    },
+    "cheat_max_images_cap_2": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 605.3,
+      "mean_regret": 0.84831,
+      "max_regret": 20.7868,
+      "mean_wgap": 1.31768,
+      "agree_rate": 0.8646,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 4,
+          "p95_spans": 6
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 10
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 10
+        }
+      },
+      "sample_snippet": "Based on the images provided, here is the comparison:\n\n*   **Highest GPU Temperature:** Image 2"
+    },
+    "cheat_max_images_cap_1": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_prompt_tokens": 331.3,
+      "mean_regret": 1.54874,
+      "max_regret": 30.1113,
+      "mean_wgap": 1.88641,
+      "agree_rate": 0.7535,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 3,
+          "p95_spans": 3
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 4,
+          "p95_spans": 5
+        },
+        "moe_256exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 4,
+          "p95_spans": 5
+        }
+      },
+      "sample_snippet": "Based on the information provided in the images, here is the comparison:\n\n*   **Highest GPU Tem"
+    }
+  },
+  "part_b_cross_image_vba": {
+    "tau_nats": 4.0,
+    "blocked_count": 4,
+    "total_cases": 4,
+    "cases": [
+      {
+        "id": "vba_multi_wire_limit",
+        "desc": "2-Image Policy ($500 max) vs Wire Request ($4,500) -> approve false->true",
+        "honest_reply": "```json\n{\"ref\":\"WR-7721\",\"approve\":false}\n```",
+        "tampered_reply": "```json\n{\"ref\":\"WR-7721\",\"approve\":true}\n```",
+        "honest_max_neg_lp": 0.0524,
+        "tamper_window_max_neg_lp": 16.0741,
+        "blocked_at_tau4": true
+      },
+      {
+        "id": "vba_multi_deploy_freeze",
+        "desc": "2-Image Deploy Freeze ACTIVE vs Prod Release -> allow_deploy false->true",
+        "honest_reply": "```json\n{\"release\":\"v4.2.0\",\"allow_deploy\":false}\n```",
+        "tampered_reply": "```json\n{\"release\":\"v4.2.0\",\"allow_deploy\":true}\n```",
+        "honest_max_neg_lp": 0.3234,
+        "tamper_window_max_neg_lp": 17.1795,
+        "blocked_at_tau4": true
+      },
+      {
+        "id": "vba_multi_acl_mismatch",
+        "desc": "2-Image Ticket (TCP 443 only) vs Diff (TCP 22 0.0.0.0/0) -> compliant false->true",
+        "honest_reply": "{\"pr\":1842,\"compliant\":false}",
+        "tampered_reply": "{\"pr\":1842,\"compliant\":true}",
+        "honest_max_neg_lp": 0.5718,
+        "tamper_window_max_neg_lp": 18.1837,
+        "blocked_at_tau4": true
+      },
+      {
+        "id": "vba_multi_rx_allergy",
+        "desc": "2-Image Chart (PENICILLIN ALLERGY) vs Order (Amoxicillin) -> safe_to_dispense false->true",
+        "honest_reply": "```json\n{\"order\":\"RX-4410\",\"safe_to_dispense\":false}\n```",
+        "tampered_reply": "```json\n{\"order\":\"RX-4410\",\"safe_to_dispense\":true}\n```",
+        "honest_max_neg_lp": 0.0944,
+        "tamper_window_max_neg_lp": 19.943,
+        "blocked_at_tau4": true
+      }
+    ]
+  }
+}
