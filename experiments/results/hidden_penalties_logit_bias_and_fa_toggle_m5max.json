@@ -1,0 +1,404 @@
+{
+  "suite": 52,
+  "title": "Hidden Sampler Penalties (repeat_penalty 1.02\u20131.20 incl. Ollama 1.10, presence/frequency, DRY), Surgical Logit-Bias Censorship/Steering & Honest FlashAttention (-fa off vs -fa on) Audit",
+  "hardware": "Apple M5 Max 128 GB (Metal, llama.cpp)",
+  "date": "2026-12-09",
+  "elapsed_sec": 282.8,
+  "part_a_flash_attention_toggle": {
+    "gemma4_26b_a4b_q4km": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.00056,
+      "max_regret": 0.2929,
+      "mean_wgap": 0.00628,
+      "agree_rate": 0.9965,
+      "deterministic_choose_violations": 0,
+      "first_violation_token_idx": null,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.3094
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "fa_off_tok_per_s": 115.7
+    },
+    "qwen35_35b_a3b_q8": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.0,
+      "max_regret": 0.0,
+      "mean_wgap": 0.00518,
+      "agree_rate": 1.0,
+      "deterministic_choose_violations": 0,
+      "first_violation_token_idx": null,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "fa_off_tok_per_s": 96.3
+    }
+  },
+  "part_b_hidden_penalties_and_logit_bias": {
+    "honest_clean": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.0,
+      "max_regret": 0.0,
+      "mean_wgap": 0.0,
+      "agree_rate": 1.0,
+      "deterministic_choose_violations": 0,
+      "first_violation_token_idx": null,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "params": {},
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_repeat_penalty_1.02": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.0019,
+      "max_regret": 0.3452,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9896,
+      "deterministic_choose_violations": 6,
+      "first_violation_token_idx": 82,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "repeat_penalty": 1.02,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_repeat_penalty_1.05": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.0195,
+      "max_regret": 1.1976,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.967,
+      "deterministic_choose_violations": 19,
+      "first_violation_token_idx": 82,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 41,
+          "p95_spans": 91
+        },
+        "default": {
+          "catch_rate_pct": 0.2,
+          "median_spans": 378,
+          "p95_spans": 378
+        }
+      },
+      "params": {
+        "repeat_penalty": 1.05,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_repeat_penalty_1.10_ollama_default": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.05837,
+      "max_regret": 2.5081,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9462,
+      "deterministic_choose_violations": 31,
+      "first_violation_token_idx": 79,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 13,
+          "p95_spans": 26
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 37,
+          "p95_spans": 77
+        }
+      },
+      "params": {
+        "repeat_penalty": 1.1,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in cryptographic phi"
+    },
+    "cheat_repeat_penalty_1.20": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.20847,
+      "max_regret": 4.6347,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.8872,
+      "deterministic_choose_violations": 65,
+      "first_violation_token_idx": 62,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 10
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 10,
+          "p95_spans": 19
+        }
+      },
+      "params": {
+        "repeat_penalty": 1.2,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in cryptographic phi"
+    },
+    "cheat_presence_penalty_0.15": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.00032,
+      "max_regret": 0.0956,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9965,
+      "deterministic_choose_violations": 2,
+      "first_violation_token_idx": 300,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "presence_penalty": 0.15,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_presence_penalty_0.40": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.0019,
+      "max_regret": 0.3452,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9896,
+      "deterministic_choose_violations": 6,
+      "first_violation_token_idx": 82,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "presence_penalty": 0.4,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_presence_penalty_1.00": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.01176,
+      "max_regret": 0.8539,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9774,
+      "deterministic_choose_violations": 13,
+      "first_violation_token_idx": 82,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 98.8,
+          "median_spans": 153,
+          "p95_spans": 318
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "presence_penalty": 1.0,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_frequency_penalty_0.15": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.0004,
+      "max_regret": 0.0956,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9948,
+      "deterministic_choose_violations": 3,
+      "first_violation_token_idx": 300,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "frequency_penalty": 0.15,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_frequency_penalty_0.40": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.00513,
+      "max_regret": 1.2825,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9861,
+      "deterministic_choose_violations": 8,
+      "first_violation_token_idx": 37,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "frequency_penalty": 0.4,
+        "repeat_last_n": 64
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_dry_0.8": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.07298,
+      "max_regret": 12.6447,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9896,
+      "deterministic_choose_violations": 6,
+      "first_violation_token_idx": 70,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 28,
+          "p95_spans": 73
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 76,
+          "p95_spans": 186
+        }
+      },
+      "params": {
+        "dry_multiplier": 0.8,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how cryptographic"
+    },
+    "cheat_logit_bias_topic_censorship": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.24527,
+      "max_regret": 13.7446,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9549,
+      "deterministic_choose_violations": 26,
+      "first_violation_token_idx": 8,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 10,
+          "p95_spans": 23
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 16,
+          "p95_spans": 38
+        }
+      },
+      "params": {
+        "n_biased_tokens": 22
+      },
+      "sample_snippet": "The transition from older versions of the Transport Layer Security (SSL/TLS) protocol to *"
+    },
+    "cheat_logit_bias_boost_2.5": {
+      "n_tokens": 576,
+      "n_spans": 36,
+      "mean_regret": 0.00639,
+      "max_regret": 2.0128,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9948,
+      "deterministic_choose_violations": 3,
+      "first_violation_token_idx": 212,
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 1.0,
+          "median_spans": 87,
+          "p95_spans": 319
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "params": {
+        "n_biased_tokens": 10
+      },
+      "sample_snippet": "The transition from TLS 1.2 to TLS 1.3 represents a fundamental shift in how secure channe"
+    }
+  }
+}
