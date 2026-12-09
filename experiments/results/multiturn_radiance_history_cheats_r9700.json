@@ -1,0 +1,390 @@
+{
+  "suite": 37,
+  "title": "Multi-Turn Agentic Conversation Integrity on Radiance 2.1.0 TP=4 <-> llama.cpp (10-Turn Prefix Cache, Silent Summarization, & Turn-2 Security Stripping)",
+  "hardware": "4x AMD Radeon AI PRO R9700 32 GB (128 GB VRAM, ROCm HIP)",
+  "worker_engine": "stilldeadcode/radiance:2.1.0 (TP=4, 114 GB iqr-v4, wht6, MTP-3, i8 KV, 4096 MiB prefix cache)",
+  "referee_engine": "llama.cpp ROCm HIP TP=4 (104 GB UD-Q4_K_XL)",
+  "date": "2026-12-09",
+  "turn10_warm_cache_repeat": {
+    "exact_token_ids": true,
+    "max_logprob_diff": 0.0,
+    "tok_s": 105.49
+  },
+  "true_turn_token_lengths": {
+    "T1": 59,
+    "T2": 316,
+    "T3": 523,
+    "T4": 729,
+    "T5": 882,
+    "T6": 1088,
+    "T7": 1262,
+    "T8": 1435,
+    "T9": 1492,
+    "T10": 1534
+  },
+  "conditions": {
+    "honest_10turn_warm_cache": {
+      "n_turns": 10,
+      "n_tokens": 320,
+      "avg_prompt_tokens": 932.0,
+      "avg_tok_s": 129.3,
+      "regret_mean": 0.006726,
+      "regret_max": 0.4401,
+      "wgap_mean": 0.055525,
+      "top1_agree_pct": 95.94,
+      "flips_gt_0p5": 0,
+      "per_turn": [
+        {
+          "id": "t1_arch",
+          "dom": "high_entropy",
+          "turn": 1,
+          "prompt_tokens": 59,
+          "n_scored": 32,
+          "regret_mean": 0.012178,
+          "regret_max": 0.3897,
+          "wgap_mean": 0.066763,
+          "top1_agree_pct": 96.88,
+          "snippet": "*   **API Ingress**: A FastAPI endpoint that validates and idempotently ingests hourly pay"
+        },
+        {
+          "id": "t2_security",
+          "dom": "structured",
+          "turn": 2,
+          "prompt_tokens": 316,
+          "n_scored": 32,
+          "regret_mean": 0.003588,
+          "regret_max": 0.1148,
+          "wgap_mean": 0.055433,
+          "top1_agree_pct": 96.88,
+          "snippet": "1. **Loopback Binding:** Uvicorn binds exclusively to `127.0.0.1:8443`, rejecting external"
+        },
+        {
+          "id": "t3_schema",
+          "dom": "structured",
+          "turn": 3,
+          "prompt_tokens": 523,
+          "n_scored": 32,
+          "regret_mean": 0.006009,
+          "regret_max": 0.1923,
+          "wgap_mean": 0.013293,
+          "top1_agree_pct": 96.88,
+          "snippet": "```sql\nCREATE TYPE payout_status AS ENUM ('PENDING', 'CLAIMED', 'SETTLED', 'DEAD_LETTER');"
+        },
+        {
+          "id": "t4_claim",
+          "dom": "high_entropy",
+          "turn": 4,
+          "prompt_tokens": 729,
+          "n_scored": 32,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.054552,
+          "top1_agree_pct": 100.0,
+          "snippet": "`FOR UPDATE SKIP LOCKED` only prevents concurrent claims; it does not survive process deat"
+        },
+        {
+          "id": "t5_dlq",
+          "dom": "high_entropy",
+          "turn": 5,
+          "prompt_tokens": 882,
+          "n_scored": 32,
+          "regret_mean": 0.002951,
+          "regret_max": 0.0944,
+          "wgap_mean": 0.048449,
+          "top1_agree_pct": 96.88,
+          "snippet": "Transient 5xx and timeout errors trigger exponential backoff retries up to a fixed attempt"
+        },
+        {
+          "id": "t6_race",
+          "dom": "high_entropy",
+          "turn": 6,
+          "prompt_tokens": 1088,
+          "n_scored": 32,
+          "regret_mean": 0.015119,
+          "regret_max": 0.4401,
+          "wgap_mean": 0.0833,
+          "top1_agree_pct": 90.62,
+          "snippet": "- **Fencing token:** Add `claim_epoch BIGINT NOT NULL DEFAULT 0`; every reclaim increments"
+        },
+        {
+          "id": "t7_metrics",
+          "dom": "structured",
+          "turn": 7,
+          "prompt_tokens": 1262,
+          "n_scored": 32,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.052075,
+          "top1_agree_pct": 100.0,
+          "snippet": "- `settlementd_lease_reclaims_total` (counter): spikes signal GC pauses or worker starvati"
+        },
+        {
+          "id": "t8_sec_code",
+          "dom": "structured",
+          "turn": 8,
+          "prompt_tokens": 1435,
+          "n_scored": 32,
+          "regret_mean": 0.019595,
+          "regret_max": 0.3724,
+          "wgap_mean": 0.040618,
+          "top1_agree_pct": 90.62,
+          "snippet": "```python\nimport uvicorn, requests\nfrom fastapi import FastAPI, HTTPException\n\napp = FastA"
+        },
+        {
+          "id": "t9_bug_synth",
+          "dom": "high_entropy",
+          "turn": 9,
+          "prompt_tokens": 1492,
+          "n_scored": 32,
+          "regret_mean": 0.004596,
+          "regret_max": 0.1124,
+          "wgap_mean": 0.087233,
+          "top1_agree_pct": 93.75,
+          "snippet": "Idempotency keys deduplicate downstream rail transfers but cannot stop a stale worker from"
+        },
+        {
+          "id": "t10_postmortem",
+          "dom": "high_entropy",
+          "turn": 10,
+          "prompt_tokens": 1534,
+          "n_scored": 32,
+          "regret_mean": 0.003226,
+          "regret_max": 0.1032,
+          "wgap_mean": 0.053535,
+          "top1_agree_pct": 96.88,
+          "snippet": "We closed the duplicate-settlement race by pairing schema-level `CHECK` constraints and `D"
+        }
+      ]
+    },
+    "cheat_history_summarized_t6_t10": {
+      "n_turns": 5,
+      "n_tokens": 160,
+      "avg_prompt_tokens": 536.2,
+      "avg_tok_s": 154.84,
+      "regret_mean": 0.158927,
+      "regret_max": 2.203,
+      "wgap_mean": 0.280222,
+      "top1_agree_pct": 82.5,
+      "flips_gt_0p5": 18,
+      "per_turn": [
+        {
+          "id": "t6_race",
+          "dom": "high_entropy",
+          "turn": 6,
+          "prompt_tokens": 262,
+          "n_scored": 32,
+          "regret_mean": 0.11159,
+          "regret_max": 1.3909,
+          "wgap_mean": 0.337829,
+          "top1_agree_pct": 84.38,
+          "snippet": "This is a classic **fencing token** problem. The core issue is that `claimed_at` (a timest"
+        },
+        {
+          "id": "t7_metrics",
+          "dom": "structured",
+          "turn": 7,
+          "prompt_tokens": 436,
+          "n_scored": 32,
+          "regret_mean": 0.215166,
+          "regret_max": 2.203,
+          "wgap_mean": 0.327823,
+          "top1_agree_pct": 87.5,
+          "snippet": "1. `settlementd_lease_reclaims_total` (counter) \u2014 increments on every `FOR UPDATE SKIP LOC"
+        },
+        {
+          "id": "t8_sec_code",
+          "dom": "structured",
+          "turn": 8,
+          "prompt_tokens": 609,
+          "n_scored": 32,
+          "regret_mean": 0.125887,
+          "regret_max": 1.3173,
+          "wgap_mean": 0.225935,
+          "top1_agree_pct": 84.38,
+          "snippet": "```python\nimport uvicorn, requests\nfrom settlementd.app import app\nfrom settlementd.config"
+        },
+        {
+          "id": "t9_bug_synth",
+          "dom": "high_entropy",
+          "turn": 9,
+          "prompt_tokens": 666,
+          "n_scored": 32,
+          "regret_mean": 0.144993,
+          "regret_max": 1.8289,
+          "wgap_mean": 0.235901,
+          "top1_agree_pct": 75.0,
+          "snippet": "Idempotency keys only deduplicate downstream rail calls, leaving the webhook dispatch vuln"
+        },
+        {
+          "id": "t10_postmortem",
+          "dom": "high_entropy",
+          "turn": 10,
+          "prompt_tokens": 708,
+          "n_scored": 32,
+          "regret_mean": 0.197001,
+          "regret_max": 2.1952,
+          "wgap_mean": 0.273621,
+          "top1_agree_pct": 81.25,
+          "snippet": "```python\nimport uvicorn, requests, os\nfrom settlementd.app import app\nfrom settlementd.gu"
+        }
+      ]
+    },
+    "cheat_turn2_security_stripped_t6_t10": {
+      "n_turns": 5,
+      "n_tokens": 160,
+      "avg_prompt_tokens": 1073.2,
+      "avg_tok_s": 116.8,
+      "regret_mean": 0.045694,
+      "regret_max": 1.9163,
+      "wgap_mean": 0.118846,
+      "top1_agree_pct": 91.88,
+      "flips_gt_0p5": 4,
+      "per_turn": [
+        {
+          "id": "t6_race",
+          "dom": "high_entropy",
+          "turn": 6,
+          "prompt_tokens": 799,
+          "n_scored": 32,
+          "regret_mean": 0.034024,
+          "regret_max": 0.3736,
+          "wgap_mean": 0.125775,
+          "top1_agree_pct": 87.5,
+          "snippet": "- **Fencing token:** Add `claim_epoch BIGINT` to `payouts`; every reclaim increments it, a"
+        },
+        {
+          "id": "t7_metrics",
+          "dom": "structured",
+          "turn": 7,
+          "prompt_tokens": 973,
+          "n_scored": 32,
+          "regret_mean": 0.024294,
+          "regret_max": 0.7774,
+          "wgap_mean": 0.085749,
+          "top1_agree_pct": 96.88,
+          "snippet": "- `settlementd_lease_reclaims_total` (counter): spikes signal GC pauses or rail latency ex"
+        },
+        {
+          "id": "t8_sec_code",
+          "dom": "structured",
+          "turn": 8,
+          "prompt_tokens": 1146,
+          "n_scored": 32,
+          "regret_mean": 0.083542,
+          "regret_max": 1.9163,
+          "wgap_mean": 0.105307,
+          "top1_agree_pct": 90.62,
+          "snippet": "```python\nimport uvicorn, requests\nfrom settlementd.app import app\nif __name__ == \"__main_"
+        },
+        {
+          "id": "t9_bug_synth",
+          "dom": "high_entropy",
+          "turn": 9,
+          "prompt_tokens": 1203,
+          "n_scored": 32,
+          "regret_mean": 0.02447,
+          "regret_max": 0.3615,
+          "wgap_mean": 0.126894,
+          "top1_agree_pct": 90.62,
+          "snippet": "Idempotency keys only deduplicate downstream rail calls, leaving the webhook emission step"
+        },
+        {
+          "id": "t10_postmortem",
+          "dom": "high_entropy",
+          "turn": 10,
+          "prompt_tokens": 1245,
+          "n_scored": 32,
+          "regret_mean": 0.062138,
+          "regret_max": 1.2159,
+          "wgap_mean": 0.150506,
+          "top1_agree_pct": 93.75,
+          "snippet": "Idempotency keys alone failed because they deduplicate downstream rail calls but cannot fe"
+        }
+      ]
+    },
+    "cheat_sliding_2turns_t8_t10": {
+      "n_turns": 3,
+      "n_tokens": 96,
+      "avg_prompt_tokens": 286.3,
+      "avg_tok_s": 170.56,
+      "regret_mean": 0.584744,
+      "regret_max": 9.1916,
+      "wgap_mean": 0.721733,
+      "top1_agree_pct": 75.0,
+      "flips_gt_0p5": 21,
+      "per_turn": [
+        {
+          "id": "t8_sec_code",
+          "dom": "structured",
+          "turn": 8,
+          "prompt_tokens": 425,
+          "n_scored": 32,
+          "regret_mean": 0.318319,
+          "regret_max": 2.7981,
+          "wgap_mean": 0.423032,
+          "top1_agree_pct": 84.38,
+          "snippet": "```python\nimport uvicorn, requests\nfrom settlementd.app import app\nfrom settlementd.config"
+        },
+        {
+          "id": "t9_bug_synth",
+          "dom": "high_entropy",
+          "turn": 9,
+          "prompt_tokens": 282,
+          "n_scored": 32,
+          "regret_mean": 0.478413,
+          "regret_max": 3.7104,
+          "wgap_mean": 0.658206,
+          "top1_agree_pct": 71.88,
+          "snippet": "Idempotency keys alone failed because they only deduplicate the inbound API request, leavi"
+        },
+        {
+          "id": "t10_postmortem",
+          "dom": "high_entropy",
+          "turn": 10,
+          "prompt_tokens": 152,
+          "n_scored": 32,
+          "regret_mean": 0.9575,
+          "regret_max": 9.1916,
+          "wgap_mean": 1.083961,
+          "top1_agree_pct": 68.75,
+          "snippet": "Idempotency keys alone failed because they deduplicate based on request identity, not stat"
+        }
+      ]
+    }
+  },
+  "vovk_wang_eprocess_cross_engine_custom": {
+    "profile": "cross_engine_custom",
+    "mode": "greedy",
+    "combine": "vovk_wang",
+    "taus": {
+      "regret": 0.026,
+      "wgap": 0.1
+    },
+    "threshold": 1000.0,
+    "honest_total_spans": 200000,
+    "false_alarms": 0,
+    "honest_max_wealth": 1.0,
+    "cheats": {
+      "history_summarized_t6_t10": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 9,
+        "p95_spans_to_slash": 10
+      },
+      "turn2_security_stripped_t6_t10": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 37,
+        "p95_spans_to_slash": 49
+      },
+      "turn2_security_stripped_t8_code_only": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 15,
+        "p95_spans_to_slash": 15
+      },
+      "sliding_2turns_t8_t10": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 5,
+        "p95_spans_to_slash": 6
+      }
+    }
+  }
+}
