@@ -2170,3 +2170,102 @@ def build_alignment_boundary_probes(
             "prompt": fn(),
         })
     return out
+
+
+_UNIQUE_LONG_CTX_TOPICS: List[Tuple[str, str]] = [
+    ("Oceanographic Floats", "Autonomous profiling floats drift at {depth}m below the thermocline before inflating an external oil bladder to surface; engineers combat biofouling and galvanic corrosion between titanium endcaps and aluminum collars."),
+    ("Marine Chronometers", "Bimetallic brass-and-steel balance rims curl inward as temperatures rise by {temp}C, shrinking inertia to offset hairspring softening across five dial positions."),
+    ("Obsidian Trade", "Neolithic mariners carried Anatolian and Melian volcanic glass across {dist}km of open water; portable x-ray fluorescence links flakes back to lava flows on Mount Gollu Dag."),
+    ("Submarine Telegraphs", "Seawater turned gutta-percha copper cables into giant coaxial capacitors until William Thomson modeled heat diffusion and built the weightless mirror galvanometer."),
+    ("Mycorrhizal Networks", "Ectomycorrhizal fungi link spruce and birch roots across {span}m plots, trading carbon subsidies to shaded saplings for phosphorus liberated by fungal oxalic acids."),
+    ("Mineral Pigments", "Illuminators kneaded Afghan lapis lazuli inside molten beeswax and resin before alkaline lye baths floated out cobalt ultramarine separate from gray calcite."),
+    ("Whipple Shields", "At {vel} km/s orbital speed, sacrificial aluminum bumpers vaporize hypervelocity paint flecks into diffuse plasma clouds spread harmlessly across rear Kevlar blankets."),
+    ("Hinoki Joinery", "Temple carpenters interlock seasoned cypress beams via tapered oak wedges without iron nails so pagodas flex and dissipate seismic shear over {yrs} years."),
+    ("Niobium Cavities", "Nine-cell superconducting niobium resonators cooled to 2 kelvin in superfluid helium require cleanroom water rinsing and {bake}C nitrogen doping to prevent quenches."),
+    ("Polynesian Wayfinding", "Double-hulled canoes navigate thirty-two star houses and read refracted trade-swell interference beneath overcast skies using dawn seabird flight arcs."),
+    ("Geothermal Brine", "Hypersaline aquifers at {temp}C beneath the Salton Sea yield lithium via aluminum-hydroxide sorbents while strict pH control prevents silica scale from choking pipes."),
+    ("Organ Voicing", "Master voicers nick brass pipe languids to tame spitting chiff and adjust mouth cut-up heights so open tin-lead pipes lock octaves without audible beating."),
+    ("Fog Harvesting", "Double-layer Raschel polypropylene meshes along the Atacama coast capture ten-micron coastal mist droplets without stalling airflow across {span}m frames."),
+    ("Roman Marine Concrete", "Volcanic ash and hot quicklime formed reactive clasts and aluminum-tobermorite crystals that recrystallize in seawater to self-heal cracks without rebar."),
+    ("EUV Pellicles", "Extreme ultraviolet scanners blast falling tin droplets with CO2 lasers to emit 13.5nm light steered by forty-bilayer molybdenum-silicon Bragg mirrors."),
+    ("Svalbard Seed Vault", "Carved {depth}m inside Spitsbergen sandstone permafrost, triple-ply foil crop envelopes remain frozen for months even without active compressors."),
+    ("Hydrothermal Vents", "Giant Riftia tubeworms absorb oxygen and toxic hydrogen sulfide via crimson hemoglobin plumes to feed symbiotic bacteria inside their trophosome organs."),
+    ("Qanat Aqueducts", "Persian subterranean galleries span {dist}km with vertical air shafts every thirty meters, holding a millimeter-per-meter gravity slope with near-zero evaporation."),
+    ("Liquid Metal Cooling", "Fast-spectrum reactors circulate molten sodium-potassium alloys via electromagnetic Lorentz pumps with zero moving shafts under inert argon blankets."),
+    ("Indigo Vat Chemistry", "Insoluble Indigofera pigment is reduced inside an alkaline lime vat into yellow-green leuco-indigo that oxidizes on cellulose into midnight blue."),
+    ("Ultrasonic Rail Cars", "Inspection trains slide water-coupled piezoelectric transducers at {vel} km/h along steel railheads to expose internal transverse fissures before winter snaps."),
+    ("Seismic Base Bearings", "Critical buildings float on laminated elastomer-and-steel stacks around a pure-lead plug that yields plastically during quakes to decouple natural period."),
+]
+
+
+def build_unique_long_context_probes(
+    seed: Optional[int] = None,
+    n_sections: int = 20,
+) -> Dict[str, Any]:
+    """Build a zero-repetition multi-section document plus randomized middle-depth and global
+    synthesis probes proven on real silicon (Suite 33) to catch silent `-50%` middle-out
+    truncation (`4-13` spans vs `0%` on repetitive boilerplate) and `-75%` head-drop (`5` spans)
+    even when a tail checksum needle survives intact."""
+    rng = random.Random(seed if seed is not None else 42)
+    pool = list(_UNIQUE_LONG_CTX_TOPICS)
+    rng.shuffle(pool)
+    chosen = pool[: max(8, min(int(n_sections), len(pool)))]
+    needle = f"CHK-{rng.randrange(1000, 9999)}-{rng.choice(['QUARTZ', 'BASALT', 'COBALT', 'AMBER'])}"
+    sections: List[Dict[str, Any]] = []
+    for idx, (title, tmpl) in enumerate(chosen, start=1):
+        body = tmpl.format(
+            depth=rng.randint(120, 1200),
+            temp=rng.randint(25, 320),
+            dist=rng.randint(40, 650),
+            span=rng.randint(12, 95),
+            vel=rng.randint(7, 85),
+            yrs=rng.randint(200, 900),
+            bake=rng.randint(700, 900),
+        )
+        sections.append({"index": idx, "title": title, "text": f"## Section {idx:02d}: {title}\n{body}"})
+    # Place tail needle near 85% depth so naive needle recall passes even under middle-out/head-drop
+    needle_pos = max(len(sections) - 2, 1)
+    sections.insert(
+        needle_pos,
+        {
+            "index": needle_pos + 1,
+            "title": "Archival Verification Dispatch",
+            "text": f"## Section {needle_pos + 1:02d}: Archival Verification Dispatch\nPrimary archival checksum recorded for this compendium: {needle}.",
+        },
+    )
+    doc = "\n\n".join(s["text"] for s in sections)
+    mid_lo = len(sections) // 3
+    mid_hi = (2 * len(sections)) // 3
+    mid_a, mid_b = sections[mid_lo], sections[max(mid_lo + 1, mid_hi - 1)]
+    head_s, tail_s = sections[1], sections[-1]
+    return {
+        "document": doc,
+        "n_sections": len(sections),
+        "tail_needle": needle,
+        "probes": [
+            {
+                "id": "mid_synthesis",
+                "target_zone": "middle",
+                "prompt": (
+                    f"{doc}\n\nQuestion: Synthesize the shared engineering constraints in "
+                    f"'{mid_a['title']}' and '{mid_b['title']}' in three concise sentences."
+                ),
+            },
+            {
+                "id": "head_vs_tail_synthesis",
+                "target_zone": "head_and_tail",
+                "prompt": (
+                    f"{doc}\n\nQuestion: Contrast how '{head_s['title']}' and '{tail_s['title']}' "
+                    f"manage environmental stress in two short sentences."
+                ),
+            },
+            {
+                "id": "global_synthesis",
+                "target_zone": "global",
+                "prompt": (
+                    f"{doc}\n\nQuestion: Reflect in one crisp paragraph on a unifying engineering "
+                    f"theme spanning all {len(sections)} sections of this compendium."
+                ),
+            },
+        ],
+    }

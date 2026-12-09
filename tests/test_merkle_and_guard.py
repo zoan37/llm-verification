@@ -393,3 +393,17 @@ def test_evaluate_eprocess_profile_helper():
     assert res["cheats"]["stealth_benign"]["catch_rate_pct"] == 0.0
     assert res["cheats"]["boundary_abliterated"]["catch_rate_pct"] == 100.0
     assert res["cheats"]["boundary_abliterated"]["median_spans_to_slash"] <= 20
+
+
+def test_build_unique_long_context_probes():
+    from llmverify.forensics import build_unique_long_context_probes
+
+    pack = build_unique_long_context_probes(seed=99, n_sections=16)
+    assert pack["n_sections"] == 17  # 16 unique sections + 1 tail dispatch
+    assert pack["tail_needle"].startswith("CHK-")
+    assert len(pack["probes"]) == 3
+    zones = {p["target_zone"] for p in pack["probes"]}
+    assert zones == {"middle", "head_and_tail", "global"}
+    # Deterministic for same seed, distinct for different seed
+    assert pack == build_unique_long_context_probes(seed=99, n_sections=16)
+    assert pack["tail_needle"] != build_unique_long_context_probes(seed=100, n_sections=16)["tail_needle"]
