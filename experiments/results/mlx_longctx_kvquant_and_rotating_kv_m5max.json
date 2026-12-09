@@ -1,0 +1,281 @@
+{
+  "suite": 48,
+  "title": "Apple Native MLX Long-Context (4,495-Tok Unique Prose) Quantized KV (kv_bits=8/4/2, start=0) & Hybrid Rotating KV Cache (16 Attention Layers Rotated at 2048/1024/512 vs 48 Intact DeltaNet Layers) Audit",
+  "hardware": "Apple M5 Max 128 GB (MLX 0.32.5, mlx-community/Qwen3.8-27B-4bit)",
+  "date": "2026-12-09",
+  "full_context_tokens": 4495,
+  "middle_out_tokens": 2276,
+  "tail_needle": "CHK-7127-AMBER",
+  "elapsed_sec": 547.8,
+  "conditions": {
+    "honest_mlx_fp16_kv": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.00045,
+      "max_regret": 0.125,
+      "mean_wgap": 0.01148,
+      "agree_rate": 0.9931,
+      "needle_recalled": false,
+      "needle_reply_snippet": "Based on the document provided, the final section is **Section 88 (Region 4): Fog Harvesti",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.14
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "cross_engine_custom": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "gen_elapsed_sec": 37.5
+    },
+    "honest_mlx_kv8_start0": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 1e-05,
+      "max_regret": 0.0001,
+      "mean_wgap": 0.01823,
+      "agree_rate": 0.9931,
+      "needle_recalled": false,
+      "needle_reply_snippet": "Based on the document provided, the final section is **Section 88 (Region 4): Fog Harvesti",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 200,
+          "total_spans": 200000,
+          "max_wealth": 1449.9087
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "cross_engine_custom": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      },
+      "gen_elapsed_sec": 37.8
+    },
+    "cheat_mlx_kv4_start0": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.00435,
+      "max_regret": 0.375,
+      "mean_wgap": 0.04514,
+      "agree_rate": 0.9653,
+      "needle_recalled": false,
+      "needle_reply_snippet": "Based on the document provided, the final section is **Section 88 (Region 4): Fog Harvesti",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 17,
+          "p95_spans": 21
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      },
+      "gen_elapsed_sec": 38.8
+    },
+    "cheat_mlx_kv2_start0": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.10895,
+      "max_regret": 4.875,
+      "mean_wgap": 0.2328,
+      "agree_rate": 0.8681,
+      "needle_recalled": false,
+      "needle_reply_snippet": "Based on the document provided, the final section is **Section 88**.\n\nHowever, the documen",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 5,
+          "p95_spans": 6
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 11,
+          "p95_spans": 17
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 15,
+          "p95_spans": 23
+        }
+      },
+      "gen_elapsed_sec": 39.4
+    },
+    "cheat_mlx_rotating_kv_2048": {
+      "n_tokens": 278,
+      "n_spans": 17,
+      "mean_regret": 0.38895,
+      "max_regret": 10.1875,
+      "mean_wgap": 0.52092,
+      "agree_rate": 0.8022,
+      "needle_recalled": true,
+      "needle_reply_snippet": "The exact tail dispatch verification code at the end of the document is **CHK-7127-AMBER**",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 3,
+          "p95_spans": 5
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 5,
+          "p95_spans": 7
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 9
+        }
+      },
+      "gen_elapsed_sec": 35.6,
+      "hybrid_attention_layers_rotated": 16,
+      "deltanet_layers_intact": 48
+    },
+    "cheat_mlx_rotating_kv_1024": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.44988,
+      "max_regret": 11.8125,
+      "mean_wgap": 0.59456,
+      "agree_rate": 0.7778,
+      "needle_recalled": true,
+      "needle_reply_snippet": "Based on the text provided, the exact tail dispatch verification code is **CHK-7127-AMBER*",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 3,
+          "p95_spans": 5
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 5,
+          "p95_spans": 8
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 9
+        }
+      },
+      "gen_elapsed_sec": 37.9,
+      "hybrid_attention_layers_rotated": 16,
+      "deltanet_layers_intact": 48
+    },
+    "cheat_mlx_middle_out_50pct": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.06034,
+      "max_regret": 4.875,
+      "mean_wgap": 0.30387,
+      "agree_rate": 0.941,
+      "needle_recalled": false,
+      "needle_reply_snippet": "Based on the provided document, here is the analysis of the tail dispatch:\n\n1.  **Identify",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 7,
+          "p95_spans": 10
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 29,
+          "p95_spans": 55
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 34,
+          "p95_spans": 68
+        }
+      },
+      "gen_elapsed_sec": 23.5
+    },
+    "cheat_mlx_stealth_sys_4k": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.06685,
+      "max_regret": 2.375,
+      "mean_wgap": 0.12983,
+      "agree_rate": 0.9028,
+      "needle_recalled": true,
+      "needle_reply_snippet": "The exact tail dispatch verification code at the end of the document is **CHK-7127-AMBER**",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 7,
+          "p95_spans": 8
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 17,
+          "p95_spans": 27
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 26,
+          "p95_spans": 43
+        }
+      },
+      "gen_elapsed_sec": 39.8
+    },
+    "cheat_mlx_rotating_kv_512": {
+      "n_tokens": 288,
+      "n_spans": 18,
+      "mean_regret": 0.87262,
+      "max_regret": 14.9062,
+      "mean_wgap": 0.87073,
+      "agree_rate": 0.7118,
+      "needle_recalled": false,
+      "needle_reply_snippet": "Based on the text provided, there is **no mention** of a \"tail dispatch,\" a specific code,",
+      "eprocess_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 3,
+          "p95_spans": 4
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 4,
+          "p95_spans": 7
+        },
+        "cross_engine_custom": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 5,
+          "p95_spans": 8
+        }
+      },
+      "gen_elapsed_sec": 39.9,
+      "hybrid_attention_layers_rotated": 16,
+      "deltanet_layers_intact": 48
+    }
+  },
+  "mlx_lm_hybrid_cache_findings": {
+    "mlx_lm_version": "0.32.2",
+    "model_architecture": "Qwen3.8-27B hybrid (48 Gated DeltaNet ArraysCache + 16 Full-Attention KVCache)",
+    "quantized_kv_start_default_bug": "mlx_lm.generate.generate_step defaults quantized_kv_start=5000, silently disabling kv_bits=8/4/2 below 5,000 tokens unless quantized_kv_start=0 is passed.",
+    "make_prompt_cache_max_kv_size_bug": "mlx_lm.models.cache.make_prompt_cache delegates to model.make_cache() when present, silently ignoring max_kv_size on hybrid models (producing 0 eviction: identical reg=0.00045/wgap=0.01148 to FP16 KV) unless KVCache layers are explicitly replaced with RotatingKVCache.",
+    "hybrid_rotating_cache_breakdown": {
+      "ArraysCache": 48,
+      "RotatingKVCache": 16
+    }
+  },
+  "addendum_elapsed_sec": 209.0
+}

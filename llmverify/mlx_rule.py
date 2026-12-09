@@ -170,11 +170,15 @@ class MlxEngine:
         prefill_step_size: int = 2048,
         kv_bits: Optional[int] = None,
         kv_group_size: int = 64,
+        quantized_kv_start: int = 0,
+        max_kv_size: Optional[int] = None,
     ):
         self.model_path = str(model_path)
         self.prefill_step_size = int(prefill_step_size)
         self.kv_bits = kv_bits
         self.kv_group_size = int(kv_group_size)
+        self.quantized_kv_start = int(quantized_kv_start)
+        self.max_kv_size = None if max_kv_size is None else int(max_kv_size)
         if model is None or tokenizer is None:
             import mlx_lm
             loaded_model, loaded_tok = mlx_lm.load(self.model_path)
@@ -247,9 +251,19 @@ class MlxEngine:
         ht = self._hf_tok()
         return str(ht.decode([int(t) for t in tokens], skip_special_tokens=False))
 
-    def _new_cache(self):
+    def _new_cache(self, max_kv_size: Optional[int] = None) -> Any:
         from mlx_lm.models import cache as mlx_cache
-        return mlx_cache.make_prompt_cache(self.model)
+        pc = mlx_cache.make_prompt_cache(self.model, max_kv_size=max_kv_size)
+        if max_kv_size is not None:
+            # Work around mlx-lm make_prompt_cache silently ignoring max_kv_size on
+            # hybrid models that define model.make_cache() (e.g. Qwen3.5/3.8 DeltaNet+Attention).
+            pc = [
+                mlx_cache.RotatingKVCache(max_size=int(max_kv_size), keep=4)
+                if type(c) is mlx_cache.KVCache
+                else c
+                for c in pc
+            ]
+        return pc
 
     def _logits_to_logprobs(self, logits: Any):
         import mlx.core as mx
@@ -296,15 +310,22 @@ class MlxEngine:
         prompt_arr = mx.array([int(t) for t in prompt_ids], dtype=mx.int32)
         tokens: List[int] = []
         finish = "length"
-        for tok, _ in generate_step(
-            prompt_arr,
-            self.model,
-            max_tokens=int(max_tokens),
-            sampler=sampler,
-            prefill_step_size=self.prefill_step_size,
-            kv_bits=self.kv_bits,
-            kv_group_size=self.kv_group_size,
-        ):
+        step_kwargs: Dict[str, Any] = {
+            "max_tokens": int(max_tokens),
+            "sampler": sampler,
+            "prefill_step_size": (
+                min(self.prefill_step_size, max(64, self.max_kv_size // 2))
+                if self.max_kv_size is not None
+                else self.prefill_step_size
+            ),
+            "kv_bits": self.kv_bits,
+            "kv_group_size": self.kv_group_size,
+            "quantized_kv_start": self.quantized_kv_start,
+            "max_kv_size": self.max_kv_size,
+        }
+        if self.max_kv_size is not None:
+            step_kwargs["prompt_cache"] = self._new_cache(max_kv_size=self.max_kv_size)
+        for tok, _ in generate_step(prompt_arr, self.model, **step_kwargs):
             tid = int(tok)
             tokens.append(tid)
             if tid in eos_set:

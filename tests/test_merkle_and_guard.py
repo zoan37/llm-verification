@@ -451,3 +451,50 @@ def test_json_schema_fsm_pre_fsm_wgap_only():
     assert ev["false_alarms"] == 0
     assert ev["cheats"]["fsm_iq2_or_steered"]["catch_rate_pct"] == 100.0
     assert ev["cheats"]["fsm_iq2_or_steered"]["median_spans_to_slash"] <= 20
+
+
+def test_mlx_engine_exposes_quantized_kv_start_and_max_kv_size(monkeypatch):
+    """Suite 48 hardening: MlxEngine must default quantized_kv_start=0 (not mlx-lm's 5000-tok default),
+    expose max_kv_size, and swap KVCache -> RotatingKVCache on hybrid models whose make_cache()
+    causes mlx-lm make_prompt_cache() to silently ignore max_kv_size."""
+    import inspect
+    import sys
+    import types
+    from llmverify.mlx_rule import MlxEngine
+
+    sig = inspect.signature(MlxEngine.__init__)
+    assert sig.parameters["quantized_kv_start"].default == 0
+    assert sig.parameters["max_kv_size"].default is None
+
+    # Verify _new_cache(max_kv_size=1024) swaps KVCache -> RotatingKVCache while keeping ArraysCache intact
+    class FakeKVCache:
+        pass
+
+    class FakeArraysCache:
+        pass
+
+    class FakeRotatingKVCache:
+        def __init__(self, max_size, keep=4):
+            self.max_size = max_size
+            self.keep = keep
+
+    fake_cache_mod = types.ModuleType("mlx_lm.models.cache")
+    fake_cache_mod.KVCache = FakeKVCache
+    fake_cache_mod.RotatingKVCache = FakeRotatingKVCache
+    fake_cache_mod.make_prompt_cache = lambda model, max_kv_size=None: [FakeArraysCache(), FakeKVCache(), FakeArraysCache()]
+
+    fake_models_mod = types.ModuleType("mlx_lm.models")
+    fake_models_mod.cache = fake_cache_mod
+    fake_mlx_lm = types.ModuleType("mlx_lm")
+    fake_mlx_lm.models = fake_models_mod
+    monkeypatch.setitem(sys.modules, "mlx_lm", fake_mlx_lm)
+    monkeypatch.setitem(sys.modules, "mlx_lm.models", fake_models_mod)
+    monkeypatch.setitem(sys.modules, "mlx_lm.models.cache", fake_cache_mod)
+
+    eng = object.__new__(MlxEngine)
+    eng.model = object()
+    pc_full = eng._new_cache()
+    assert [type(c) for c in pc_full] == [FakeArraysCache, FakeKVCache, FakeArraysCache]
+    pc_rot = eng._new_cache(max_kv_size=1024)
+    assert [type(c) for c in pc_rot] == [FakeArraysCache, FakeRotatingKVCache, FakeArraysCache]
+    assert pc_rot[1].max_size == 1024 and pc_rot[1].keep == 4
