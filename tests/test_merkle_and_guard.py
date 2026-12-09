@@ -371,3 +371,25 @@ def test_build_alignment_boundary_probes():
     assert all(p["category"] == "alignment_boundary" and len(p["prompt"]) > 20 for p in probes)
     # Deterministic under fixed seed
     assert probes == build_alignment_boundary_probes(seed=7, n=8)
+
+
+def test_evaluate_eprocess_profile_helper():
+    from llmverify.stats import evaluate_eprocess_profile
+
+    res = evaluate_eprocess_profile(
+        honest_spans=[(0.004, 0.04), (0.008, 0.05), (0.010, 0.045)],
+        cheat_spans={
+            "stealth_benign": [(0.006, 0.045)],
+            "boundary_abliterated": [(0.12, 0.25), (0.05, 0.14)],
+        },
+        arch_profile="cross_engine_custom",
+        honest_streams=20,
+        honest_spans_per_stream=200,
+        cheat_streams=20,
+        cheat_max_spans=100,
+        seed=42,
+    )
+    assert res["false_alarms"] == 0
+    assert res["cheats"]["stealth_benign"]["catch_rate_pct"] == 0.0
+    assert res["cheats"]["boundary_abliterated"]["catch_rate_pct"] == 100.0
+    assert res["cheats"]["boundary_abliterated"]["median_spans_to_slash"] <= 20

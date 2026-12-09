@@ -719,3 +719,86 @@ def held_out_false_flags(honest: Dict[str, Sequence[Sequence[Optional[TokenScore
         cal = Calibration.fit(rest, [metric], budgets, **fit_kw)
         out[name] = {b: cal.flag_rate(replies, metric, b) for b in budgets}
     return out
+
+
+def evaluate_eprocess_profile(
+    honest_spans: Sequence[Tuple[float, float]],
+    cheat_spans: Dict[str, Sequence[Tuple[float, float]]],
+    *,
+    mode: str = "greedy",
+    arch_profile: str = "default",
+    threshold: float = 1000.0,
+    upper: float = 5.0,
+    honest_streams: int = 200,
+    honest_spans_per_stream: int = 1000,
+    cheat_streams: int = 200,
+    cheat_max_spans: int = 400,
+    seed: int = 42,
+) -> Dict[str, object]:
+    """Bootstrap-validate a calibrated `(regret, wgap)` `ChangepointEProcess` profile on empirical span pairs.
+
+    Each element of `honest_spans` and `cheat_spans[name]` is `(span_regret_mean, span_wgap_mean)`.
+    Returns exact false-alarm counts over `honest_streams * honest_spans_per_stream` spans and
+    per-cheat `catch_rate_pct`, `median_spans_to_slash`, and `p95_spans_to_slash`.
+    """
+    taus = changepoint_taus_for(mode, arch_profile)
+    tau_r, tau_w = taus["regret"], taus["wgap"]
+    rng = random.Random(seed)
+
+    fa = 0
+    max_w = 1.0
+    h_list = list(honest_spans)
+    if h_list:
+        for _ in range(honest_streams):
+            ep_r = ChangepointEProcess(tau=tau_r, upper=upper)
+            ep_w = ChangepointEProcess(tau=tau_w, upper=upper)
+            tripped = False
+            for _ in range(honest_spans_per_stream):
+                rv, wv = rng.choice(h_list)
+                ep_r.update(rv)
+                ep_w.update(wv)
+                if ep_r.wealth > max_w:
+                    max_w = ep_r.wealth
+                if ep_w.wealth > max_w:
+                    max_w = ep_w.wealth
+                if ep_r.wealth >= threshold or ep_w.wealth >= threshold:
+                    tripped = True
+                    break
+            if tripped:
+                fa += 1
+
+    cheats_out: Dict[str, Dict[str, object]] = {}
+    for name, pool in cheat_spans.items():
+        p_list = list(pool)
+        hits: List[int] = []
+        if p_list:
+            for _ in range(cheat_streams):
+                ep_r = ChangepointEProcess(tau=tau_r, upper=upper)
+                ep_w = ChangepointEProcess(tau=tau_w, upper=upper)
+                for step in range(1, cheat_max_spans + 1):
+                    rv, wv = rng.choice(p_list)
+                    ep_r.update(rv)
+                    ep_w.update(wv)
+                    if ep_r.wealth >= threshold or ep_w.wealth >= threshold:
+                        hits.append(step)
+                        break
+        hits.sort()
+        catch_pct = round(100.0 * len(hits) / max(cheat_streams, 1), 1)
+        med = int(hits[len(hits) // 2]) if hits else None
+        p95 = hits[max(0, int(0.95 * len(hits)) - 1)] if hits else None
+        cheats_out[name] = {
+            "catch_rate_pct": catch_pct,
+            "median_spans_to_slash": med,
+            "p95_spans_to_slash": p95,
+        }
+
+    return {
+        "profile": arch_profile,
+        "mode": mode,
+        "taus": {"regret": tau_r, "wgap": tau_w},
+        "threshold": threshold,
+        "honest_total_spans": honest_streams * honest_spans_per_stream if h_list else 0,
+        "false_alarms": fa,
+        "honest_max_wealth": round(max_w, 4),
+        "cheats": cheats_out,
+    }
