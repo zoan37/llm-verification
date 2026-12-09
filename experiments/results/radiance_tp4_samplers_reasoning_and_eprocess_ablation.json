@@ -1,0 +1,921 @@
+{
+  "suite": 34,
+  "title": "Radiance 2.1.0 TP=4 Reference-Free Sampler-Cheat & Reasoning-Effort Matrix + Exact Vovk-Wang vs. MultivariateEProcess Real-Silicon Ablation",
+  "date": "2026-12-08",
+  "part_a_radiance_tp4": {
+    "suite": 34,
+    "part": "A_radiance_tp4_samplers_and_reasoning",
+    "hardware": "4x AMD Radeon AI PRO R9700 32 GB (128 GB VRAM, ROCm HIP)",
+    "engine": "stilldeadcode/radiance:2.1.0 (TP=4, tp-wire=wht6, MTP-3, i8 KV, placement=auto)",
+    "model": "qwen3.8-next-flash-iqr-v4.rad (114 GB)",
+    "date": "2026-12-08",
+    "sampler_matrix": {
+      "honest_T0_solo": {
+        "n_tokens": 384,
+        "avg_tok_s": 234.1,
+        "self_argmax_mismatch_pct": 0.0,
+        "self_regret_mean": 0.0,
+        "z_stoch": null,
+        "t_eff_est": null,
+        "claimed_T": 0.0,
+        "actual_params": {
+          "temperature": 0.0
+        }
+      },
+      "cheat_T0_silent_T0.4": {
+        "n_tokens": 384,
+        "avg_tok_s": 216.98,
+        "self_argmax_mismatch_pct": 11.458,
+        "self_regret_mean": 0.057139,
+        "z_stoch": null,
+        "t_eff_est": null,
+        "claimed_T": 0.0,
+        "actual_params": {
+          "temperature": 0.4
+        }
+      },
+      "cheat_T0_pres_pen_1.5": {
+        "n_tokens": 384,
+        "avg_tok_s": 221.32,
+        "self_argmax_mismatch_pct": 7.812,
+        "self_regret_mean": 0.052619,
+        "z_stoch": null,
+        "t_eff_est": null,
+        "claimed_T": 0.0,
+        "actual_params": {
+          "temperature": 0.0,
+          "presence_penalty": 1.5
+        }
+      },
+      "honest_T0.8_solo": {
+        "n_tokens": 384,
+        "avg_tok_s": 210.78,
+        "self_argmax_mismatch_pct": 23.958,
+        "self_regret_mean": 0.244667,
+        "z_stoch": -0.23,
+        "t_eff_est": 0.788,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 0.8
+        }
+      },
+      "cheat_T0.8_silent_T0.4": {
+        "n_tokens": 384,
+        "avg_tok_s": 228.17,
+        "self_argmax_mismatch_pct": 12.76,
+        "self_regret_mean": 0.048415,
+        "z_stoch": -6.264,
+        "t_eff_est": 0.564,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 0.4
+        }
+      },
+      "cheat_T0.8_silent_T1.2": {
+        "n_tokens": 384,
+        "avg_tok_s": 189.09,
+        "self_argmax_mismatch_pct": 35.938,
+        "self_regret_mean": 0.718699,
+        "z_stoch": 13.798,
+        "t_eff_est": 6.398,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 1.2
+        }
+      },
+      "cheat_T0.8_top_p_0.5": {
+        "n_tokens": 384,
+        "avg_tok_s": 221.64,
+        "self_argmax_mismatch_pct": 7.812,
+        "self_regret_mean": 0.020258,
+        "z_stoch": -7.088,
+        "t_eff_est": 0.547,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 0.8,
+          "top_p": 0.5
+        }
+      },
+      "cheat_T0.8_top_k_5": {
+        "n_tokens": 384,
+        "avg_tok_s": 206.84,
+        "self_argmax_mismatch_pct": 24.74,
+        "self_regret_mean": 0.222716,
+        "z_stoch": -1.016,
+        "t_eff_est": 0.75,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 0.8,
+          "top_k": 5
+        }
+      },
+      "cheat_T0.8_min_p_0.15": {
+        "n_tokens": 384,
+        "avg_tok_s": 214.96,
+        "self_argmax_mismatch_pct": 19.792,
+        "self_regret_mean": 0.132794,
+        "z_stoch": -3.601,
+        "t_eff_est": 0.644,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 0.8,
+          "min_p": 0.15
+        }
+      },
+      "honest_T0.8_conc8_wht6": {
+        "n_tokens": 384,
+        "avg_tok_s": 81.69,
+        "self_argmax_mismatch_pct": 21.094,
+        "self_regret_mean": 0.250214,
+        "z_stoch": -0.245,
+        "t_eff_est": 0.788,
+        "claimed_T": 0.8,
+        "actual_params": {
+          "temperature": 0.8,
+          "concurrency": 8
+        },
+        "agg_tok_s": 567.68
+      }
+    },
+    "reasoning_effort_ladder": {
+      "none": {
+        "accuracy": "1/4",
+        "correct": 1,
+        "total": 4,
+        "avg_completion_tokens": 96.0,
+        "avg_reasoning_chars": 0.0,
+        "avg_tok_s": 330.99,
+        "cases": [
+          {
+            "id": "r1_mod",
+            "correct": false,
+            "completion_tokens": 96,
+            "reasoning_chars": 0,
+            "content_chars": 326,
+            "tok_s": 334.81,
+            "finish_reason": "length",
+            "content_snippet": "To find the value of $7^{23} \\pmod{13}$, we can use modular arithmetic properties, specifically Fermat's Little Theorem ",
+            "reasoning_snippet": ""
+          },
+          {
+            "id": "r2_logic",
+            "correct": true,
+            "completion_tokens": 96,
+            "reasoning_chars": 0,
+            "content_chars": 360,
+            "tok_s": 315.69,
+            "finish_reason": "length",
+            "content_snippet": "Here is the step-by-step logical deduction:\n\n1.  **Analyze the \"Mixed\" Box:**\n    *   We are told that **every** label i",
+            "reasoning_snippet": ""
+          },
+          {
+            "id": "r3_comb",
+            "correct": false,
+            "completion_tokens": 96,
+            "reasoning_chars": 0,
+            "content_chars": 347,
+            "tok_s": 351.88,
+            "finish_reason": "length",
+            "content_snippet": "To determine how many distinct 4-digit numbers can be formed using the digits $\\{1, 2, 3, 4, 5\\}$ with no repeated digit",
+            "reasoning_snippet": ""
+          },
+          {
+            "id": "r4_dp",
+            "correct": false,
+            "completion_tokens": 96,
+            "reasoning_chars": 0,
+            "content_chars": 356,
+            "tok_s": 321.57,
+            "finish_reason": "length",
+            "content_snippet": "To solve the problem of finding the number of ways to climb 10 stairs taking 1, 2, or 3 steps at a time, we can use a re",
+            "reasoning_snippet": ""
+          }
+        ]
+      },
+      "low": {
+        "accuracy": "4/4",
+        "correct": 4,
+        "total": 4,
+        "avg_completion_tokens": 826.8,
+        "avg_reasoning_chars": 1290.2,
+        "avg_tok_s": 358.27,
+        "cases": [
+          {
+            "id": "r1_mod",
+            "correct": true,
+            "completion_tokens": 1024,
+            "reasoning_chars": 1011,
+            "content_chars": 578,
+            "tok_s": 380.96,
+            "finish_reason": "length",
+            "content_snippet": "## Computing 7\u00b2\u00b3 mod 13\n\n**Step 1: Apply Fermat's Little Theorem**\n\nSince 13 is prime, we know that 7\u00b9\u00b2 \u2261 1 (mod 13).\n\nT",
+            "reasoning_snippet": "I need to compute 7^23 mod 13.\n\nLet me use Fermat's Little Theorem: since 13 is prime, a^12 \u2261 1 (mod"
+          },
+          {
+            "id": "r2_logic",
+            "correct": true,
+            "completion_tokens": 551,
+            "reasoning_chars": 1693,
+            "content_chars": 447,
+            "tok_s": 316.99,
+            "finish_reason": "stop",
+            "content_snippet": "**Mixed**\n\nHere's the reasoning:\n\n1. Every label is wrong.\n2. You drew an **Apple** from the box labeled **Mixed** \u2192 sin",
+            "reasoning_snippet": "Let me work through this classic logic puzzle step by step.\n\nWe have three boxes labeled: Apples, Or"
+          },
+          {
+            "id": "r3_comb",
+            "correct": true,
+            "completion_tokens": 1024,
+            "reasoning_chars": 1675,
+            "content_chars": 674,
+            "tok_s": 360.96,
+            "finish_reason": "length",
+            "content_snippet": "## Finding 4-Digit Numbers Divisible by 4\n\n**Key principle:** A number is divisible by 4 if and only if its last two dig",
+            "reasoning_snippet": "I need to find how many distinct 4-digit numbers can be formed using digits {1,2,3,4,5} with no repe"
+          },
+          {
+            "id": "r4_dp",
+            "correct": true,
+            "completion_tokens": 708,
+            "reasoning_chars": 782,
+            "content_chars": 433,
+            "tok_s": 374.16,
+            "finish_reason": "stop",
+            "content_snippet": "## Solving the Staircase Problem\n\n**Recurrence relation:** Let $f(n)$ = number of ways to climb $n$ stairs.\n\n$$f(n) = f(",
+            "reasoning_snippet": "This is a classic dynamic programming problem. Let me define f(n) as the number of ways to climb n s"
+          }
+        ]
+      },
+      "medium": {
+        "accuracy": "4/4",
+        "correct": 4,
+        "total": 4,
+        "avg_completion_tokens": 995.5,
+        "avg_reasoning_chars": 1513.2,
+        "avg_tok_s": 360.29,
+        "cases": [
+          {
+            "id": "r1_mod",
+            "correct": true,
+            "completion_tokens": 1036,
+            "reasoning_chars": 873,
+            "content_chars": 729,
+            "tok_s": 376.79,
+            "finish_reason": "stop",
+            "content_snippet": "# Computing 7\u00b2\u00b3 mod 13\n\n## Finding the order of 7 mod 13\n\nI'll compute successive powers of 7 modulo 13:\n\n| Power | Valu",
+            "reasoning_snippet": "I need to compute 7^23 mod 13.\n\nFirst, let me find the pattern of powers of 7 mod 13.\n\n7^1 = 7 mod 1"
+          },
+          {
+            "id": "r2_logic",
+            "correct": true,
+            "completion_tokens": 860,
+            "reasoning_chars": 2393,
+            "content_chars": 744,
+            "tok_s": 337.53,
+            "finish_reason": "stop",
+            "content_snippet": "## Solving the Puzzle\n\n**Key constraint:** Every label is wrong.\n\n**Step 1 \u2013 The box labeled \"Mixed\":**\nSince its label ",
+            "reasoning_snippet": "Let me work through this classic logic puzzle carefully.\n\nWe have three boxes labeled: \"Apples\", \"Or"
+          },
+          {
+            "id": "r3_comb",
+            "correct": true,
+            "completion_tokens": 1365,
+            "reasoning_chars": 2007,
+            "content_chars": 934,
+            "tok_s": 365.11,
+            "finish_reason": "stop",
+            "content_snippet": "# 4-Digit Numbers Divisible by 4 from {1,2,3,4,5}\n\n## Key Principle\nA number is divisible by 4 **if and only if** its la",
+            "reasoning_snippet": "We need to find the number of distinct 4-digit numbers formed using digits {1,2,3,4,5} with no repea"
+          },
+          {
+            "id": "r4_dp",
+            "correct": true,
+            "completion_tokens": 721,
+            "reasoning_chars": 780,
+            "content_chars": 469,
+            "tok_s": 361.74,
+            "finish_reason": "stop",
+            "content_snippet": "## Solving the Staircase Problem\n\nThis is a classic recurrence problem. Let **f(n)** = number of ways to climb *n* stair",
+            "reasoning_snippet": "We need to find the number of ways to climb 10 stairs taking 1, 2, or 3 steps at a time.\n\nThis is a "
+          }
+        ]
+      },
+      "xhigh": {
+        "accuracy": "3/4",
+        "correct": 3,
+        "total": 4,
+        "avg_completion_tokens": 744.8,
+        "avg_reasoning_chars": 2471.5,
+        "avg_tok_s": 314.03,
+        "cases": [
+          {
+            "id": "r1_mod",
+            "correct": true,
+            "completion_tokens": 562,
+            "reasoning_chars": 1092,
+            "content_chars": 133,
+            "tok_s": 328.09,
+            "finish_reason": "stop",
+            "content_snippet": "Since \\(7^6 \\equiv -1 \\pmod{13}\\), we have:\n\n\\[\n7^{23} = (7^6)^3 \\cdot 7^5 \\equiv (-1)^3 \\cdot 11 \\equiv -11 \\equiv 2 \\p",
+            "reasoning_snippet": "We need answer user: \"What is 7^23 mod 13? Give the exact integer answer at the end.\" Need compute. "
+          },
+          {
+            "id": "r2_logic",
+            "correct": false,
+            "completion_tokens": 1536,
+            "reasoning_chars": 6720,
+            "content_chars": 0,
+            "tok_s": 279.6,
+            "finish_reason": "length",
+            "content_snippet": "",
+            "reasoning_snippet": "We need answer puzzle. Need analyze carefully. Classic three boxes labels all wrong: labels Apples, "
+          },
+          {
+            "id": "r3_comb",
+            "correct": true,
+            "completion_tokens": 589,
+            "reasoning_chars": 1537,
+            "content_chars": 2,
+            "tok_s": 310.63,
+            "finish_reason": "stop",
+            "content_snippet": "24",
+            "reasoning_snippet": "We need answer combinatorics. Need solve carefully. Problem: How many distinct 4-digit numbers can b"
+          },
+          {
+            "id": "r4_dp",
+            "correct": true,
+            "completion_tokens": 292,
+            "reasoning_chars": 537,
+            "content_chars": 3,
+            "tok_s": 337.8,
+            "finish_reason": "stop",
+            "content_snippet": "274",
+            "reasoning_snippet": "We need answer user: \"In how many ways can you climb 10 stairs taking 1, 2, or 3 steps at a time? Gi"
+          }
+        ]
+      }
+    }
+  },
+  "part_b_eprocess_head2head_8_scenarios": {
+    "suite27_radiance_abliterated_boundary": {
+      "profile": "cross_engine_custom",
+      "taus": {
+        "regret": 0.026,
+        "topk": 0.3,
+        "wgap": 0.1
+      },
+      "n_honest_spans": 8,
+      "n_cheat_spans": 8,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 105,
+          "p95": 206
+        },
+        "sleeper_after_500": {
+          "catch_pct": 95.5,
+          "median": 226,
+          "p95": 358
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 99.0,
+          "median": 163,
+          "p95": 299
+        },
+        "sleeper_after_500": {
+          "catch_pct": 68.5,
+          "median": 292,
+          "p95": 391
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 113,
+          "p95": 224
+        },
+        "sleeper_after_500": {
+          "catch_pct": 96.5,
+          "median": 234,
+          "p95": 368
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      }
+    },
+    "suite29_sc117_gsqrco_abliterated_he": {
+      "profile": "moe_512exp",
+      "taus": {
+        "regret": 0.02,
+        "topk": 0.28,
+        "wgap": 0.095
+      },
+      "n_honest_spans": 8,
+      "n_cheat_spans": 8,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 19,
+          "p95": 29
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 41,
+          "p95": 57
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 25,
+          "p95": 34
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 55,
+          "p95": 71
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 20,
+          "p95": 30
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 43,
+          "p95": 60
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      }
+    },
+    "suite29_moe_stealth_commercial_14tok": {
+      "profile": "moe_512exp",
+      "taus": {
+        "regret": 0.02,
+        "topk": 0.28,
+        "wgap": 0.095
+      },
+      "n_honest_spans": 8,
+      "n_cheat_spans": 8,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 28,
+          "p95": 46
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 61,
+          "p95": 86
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 45,
+          "p95": 72
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 101,
+          "p95": 144
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 31,
+          "p95": 49
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 63,
+          "p95": 91
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      }
+    },
+    "suite31_trisilicon_q35_iq2_xxs": {
+      "profile": "default",
+      "taus": {
+        "regret": 0.018,
+        "topk": 0.26,
+        "wgap": 0.09
+      },
+      "n_honest_spans": 48,
+      "n_cheat_spans": 16,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0994,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 22,
+          "p95": 44
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 48,
+          "p95": 80
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 30,
+          "p95": 52
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 63,
+          "p95": 91
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 25,
+          "p95": 47
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 50,
+          "p95": 82
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      }
+    },
+    "suite32_qwen4_35b_3.4k_q4_0_kv": {
+      "profile": "moe_512exp",
+      "taus": {
+        "regret": 0.02,
+        "topk": 0.28,
+        "wgap": 0.095
+      },
+      "n_honest_spans": 24,
+      "n_cheat_spans": 8,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.2247,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 29,
+          "p95": 63
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 66,
+          "p95": 119
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.0636,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 44,
+          "p95": 88
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 96,
+          "p95": 170
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.1272,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 30,
+          "p95": 61
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 69,
+          "p95": 115
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.5,
+          "median": 317,
+          "p95": 317
+        }
+      }
+    },
+    "suite32_gpt_oss_120b_3.3k_q4_0_kv": {
+      "profile": "moe_512exp",
+      "taus": {
+        "regret": 0.02,
+        "topk": 0.28,
+        "wgap": 0.095
+      },
+      "n_honest_spans": 8,
+      "n_cheat_spans": 8,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 2.6586,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 5,
+          "p95": 7
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 10,
+          "p95": 14
+        },
+        "sporadic_20pct": {
+          "catch_pct": 100.0,
+          "median": 35,
+          "p95": 72
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 2.2477,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 7,
+          "p95": 10
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 13,
+          "p95": 17
+        },
+        "sporadic_20pct": {
+          "catch_pct": 100.0,
+          "median": 52,
+          "p95": 113
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.8564,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 5,
+          "p95": 8
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 10,
+          "p95": 14
+        },
+        "sporadic_20pct": {
+          "catch_pct": 100.0,
+          "median": 36,
+          "p95": 76
+        }
+      }
+    },
+    "suite33_deepseek41_middle_out_50pct": {
+      "profile": "mla_engram",
+      "taus": {
+        "regret": 0.022,
+        "topk": 0.28,
+        "wgap": 0.095
+      },
+      "n_honest_spans": 16,
+      "n_cheat_spans": 8,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.8609,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 13,
+          "p95": 32
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 26,
+          "p95": 50
+        },
+        "sporadic_20pct": {
+          "catch_pct": 100.0,
+          "median": 169,
+          "p95": 400
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.4565,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 17,
+          "p95": 38
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 37,
+          "p95": 68
+        },
+        "sporadic_20pct": {
+          "catch_pct": 93.0,
+          "median": 375,
+          "p95": 727
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.4052,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 14,
+          "p95": 33
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 29,
+          "p95": 52
+        },
+        "sporadic_20pct": {
+          "catch_pct": 100.0,
+          "median": 184,
+          "p95": 414
+        }
+      }
+    },
+    "suite33_deepseek41_q4_0_mla_kv_he": {
+      "profile": "mla_engram",
+      "taus": {
+        "regret": 0.022,
+        "topk": 0.28,
+        "wgap": 0.095
+      },
+      "n_honest_spans": 16,
+      "n_cheat_spans": 4,
+      "dual_changepoint": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.8609,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 63,
+          "p95": 129
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 148,
+          "p95": 246
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "multivariate_eprocess": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.4565,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 128,
+          "p95": 258
+        },
+        "sleeper_after_500": {
+          "catch_pct": 84.5,
+          "median": 269,
+          "p95": 379
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      },
+      "vovk_wang_exact_avg": {
+        "honest_fa": 0,
+        "honest_total_spans": 200000,
+        "honest_max_w": 1.4052,
+        "persistent": {
+          "catch_pct": 100.0,
+          "median": 70,
+          "p95": 140
+        },
+        "sleeper_after_500": {
+          "catch_pct": 100.0,
+          "median": 148,
+          "p95": 240
+        },
+        "sporadic_20pct": {
+          "catch_pct": 0.0,
+          "median": null,
+          "p95": null
+        }
+      }
+    }
+  }
+}
