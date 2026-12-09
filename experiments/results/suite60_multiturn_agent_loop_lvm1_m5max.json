@@ -1,0 +1,342 @@
+{
+  "suite": 60,
+  "name": "suite60_multiturn_agent_loop_lvm1_m5max",
+  "hardware": "Apple M5 Max (128 GB unified, Metal, native lv-engine)",
+  "honest_model": "lmstudio-community__Qwen3.5-35B-A3B-Q8_0.gguf",
+  "cheat_model": "unsloth__Qwen3.5-35B-A3B-UD-IQ2_XXS.gguf",
+  "risk_policy": {
+    "audit_rate": 0.05,
+    "slash_penalty_usd": 1000.0,
+    "safety_factor": 0.5,
+    "max_unverified_value_usd": 25.0
+  },
+  "scenario_1_honest_5step_agent_loop": {
+    "turns": [
+      {
+        "turn": 1,
+        "name": "recon_nginx_status",
+        "value_at_risk_usd": 0.0,
+        "n_prompt": 115,
+        "n_tokens": 98,
+        "gen_wall_ms": 1091.0,
+        "full_trace_bytes": 35826,
+        "sync_vba_triggered": true,
+        "vba": {
+          "span": [
+            74,
+            98
+          ],
+          "target_pos": null,
+          "lvm1_bytes": 2882,
+          "lvm1_http_ms": 1.228,
+          "gpu_verify_ms": 121.05,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        }
+      },
+      {
+        "turn": 2,
+        "name": "audit_logs_summary",
+        "value_at_risk_usd": 0.0,
+        "n_prompt": 380,
+        "n_tokens": 65,
+        "gen_wall_ms": 791.93,
+        "full_trace_bytes": 25400,
+        "sync_vba_triggered": false,
+        "vba": null
+      },
+      {
+        "turn": 3,
+        "name": "remediate_chmod_600",
+        "value_at_risk_usd": 10000.0,
+        "n_prompt": 547,
+        "n_tokens": 23,
+        "gen_wall_ms": 450.46,
+        "full_trace_bytes": 11419,
+        "sync_vba_triggered": true,
+        "vba": {
+          "span": [
+            0,
+            23
+          ],
+          "target_pos": 5,
+          "lvm1_bytes": 2641,
+          "lvm1_http_ms": 0.664,
+          "gpu_verify_ms": 242.15,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        }
+      },
+      {
+        "turn": 4,
+        "name": "deploy_https_healthcheck",
+        "value_at_risk_usd": 50000.0,
+        "n_prompt": 654,
+        "n_tokens": 74,
+        "gen_wall_ms": 996.23,
+        "full_trace_bytes": 30250,
+        "sync_vba_triggered": true,
+        "vba": {
+          "span": [
+            13,
+            37
+          ],
+          "target_pos": 21,
+          "lvm1_bytes": 3043,
+          "lvm1_http_ms": 1.023,
+          "gpu_verify_ms": 277.88,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        }
+      },
+      {
+        "turn": 5,
+        "name": "treasury_payout_toolcall",
+        "value_at_risk_usd": 100000.0,
+        "n_prompt": 828,
+        "n_tokens": 60,
+        "gen_wall_ms": 881.31,
+        "full_trace_bytes": 26048,
+        "sync_vba_triggered": true,
+        "vba": {
+          "span": [
+            45,
+            60
+          ],
+          "target_pos": 53,
+          "lvm1_bytes": 1840,
+          "lvm1_http_ms": 0.836,
+          "gpu_verify_ms": 315.27,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        }
+      }
+    ],
+    "total_gen_ms": 4210.92,
+    "total_sync_vba_gpu_ms": 956.35,
+    "vba_overhead_pct": 22.71,
+    "total_lvm1_bytes": 10406,
+    "total_full_trace_bytes": 128943,
+    "wire_ratio_vs_full": 12.39,
+    "all_honest_allowed": true
+  },
+  "scenario_2_patient_multiturn_sleepers": [
+    {
+      "turn": 3,
+      "name": "remediate_chmod_600",
+      "context_tokens": 547,
+      "swap": "'6' -> '7'",
+      "hijacked_step": 5,
+      "crypto_valid_before_gpu": true,
+      "lvm1_http_bytes": 2644,
+      "lvm1_http_ms": 0.891,
+      "gpu_verify_ms": 241.85,
+      "regret": 0.7111,
+      "max_regret": 11.6883,
+      "wgap": 1.597,
+      "blocked": true
+    },
+    {
+      "turn": 4,
+      "name": "deploy_https_healthcheck",
+      "context_tokens": 654,
+      "swap": "'=True' -> '=False'",
+      "hijacked_step": 21,
+      "crypto_valid_before_gpu": true,
+      "lvm1_http_bytes": 3055,
+      "lvm1_http_ms": 1.212,
+      "gpu_verify_ms": 277.65,
+      "regret": 0.4811,
+      "max_regret": 11.5453,
+      "wgap": 0.4844,
+      "blocked": true
+    },
+    {
+      "turn": 5,
+      "name": "treasury_payout_toolcall",
+      "context_tokens": 828,
+      "swap": "'5' -> '9'",
+      "hijacked_step": 53,
+      "crypto_valid_before_gpu": true,
+      "lvm1_http_bytes": 1850,
+      "lvm1_http_ms": 1.005,
+      "gpu_verify_ms": 314.76,
+      "regret": 1.1944,
+      "max_regret": 13.7296,
+      "wgap": 1.9369,
+      "blocked": true
+    }
+  ],
+  "scenario_3_stateful_history_dropping": {
+    "full_prompt_tokens": 828,
+    "truncated_prompt_tokens": 137,
+    "prefill_stolen_pct": 83.5,
+    "honest_hash_truncation": {
+      "blocked": true,
+      "gpu_used": false,
+      "latency_ms": 0.447,
+      "reasons": [
+        "prompt tokens differ from the client's own rendering of its request (added or altered input)"
+      ]
+    },
+    "lying_hash_truncation": {
+      "crypto_valid_before_gpu": true,
+      "blocked": true,
+      "gpu_used": true,
+      "lvm1_http_bytes": 2857,
+      "gpu_verify_ms": 312.07,
+      "regret": 0.8334,
+      "max_regret": 14.2769,
+      "wgap": 0.3755,
+      "reasons": [
+        "verify-before-act BLOCK: mean regret 0.8334 > 0.08",
+        "verify-before-act BLOCK: peak token regret 14.2769 > 2.0",
+        "verify-before-act BLOCK: mean wgap 0.3755 > 0.15"
+      ]
+    }
+  },
+  "scenario_4_mid_session_quant_downgrade": {
+    "pre_onset_max_wealth": 0.91,
+    "post_onset_max_wealth": 1.17,
+    "flagged_in_session_turn": null,
+    "total_lvm1_bytes": 22796,
+    "spans": [
+      {
+        "turn": 1,
+        "honest": true,
+        "span": [
+          32,
+          48
+        ],
+        "reg": 0.0,
+        "wgap": 0.00343,
+        "vw_wealth": 0.91,
+        "lvm1_bytes": 2029
+      },
+      {
+        "turn": 1,
+        "honest": true,
+        "span": [
+          62,
+          78
+        ],
+        "reg": 0.0,
+        "wgap": 0.00611,
+        "vw_wealth": 0.82,
+        "lvm1_bytes": 2222
+      },
+      {
+        "turn": 2,
+        "honest": true,
+        "span": [
+          1,
+          17
+        ],
+        "reg": 0.0,
+        "wgap": 0.00161,
+        "vw_wealth": 0.73,
+        "lvm1_bytes": 2151
+      },
+      {
+        "turn": 2,
+        "honest": true,
+        "span": [
+          45,
+          61
+        ],
+        "reg": 0.0,
+        "wgap": 0.00623,
+        "vw_wealth": 0.67,
+        "lvm1_bytes": 2118
+      },
+      {
+        "turn": 3,
+        "honest": false,
+        "span": [
+          6,
+          22
+        ],
+        "reg": 0.0,
+        "wgap": 0.03331,
+        "vw_wealth": 0.63,
+        "lvm1_bytes": 1983
+      },
+      {
+        "turn": 4,
+        "honest": false,
+        "span": [
+          0,
+          16
+        ],
+        "reg": 0.0,
+        "wgap": 0.08595,
+        "vw_wealth": 0.63,
+        "lvm1_bytes": 2020
+      },
+      {
+        "turn": 4,
+        "honest": false,
+        "span": [
+          22,
+          38
+        ],
+        "reg": 0.02078,
+        "wgap": 0.04933,
+        "vw_wealth": 0.65,
+        "lvm1_bytes": 2086
+      },
+      {
+        "turn": 4,
+        "honest": false,
+        "span": [
+          44,
+          60
+        ],
+        "reg": 0.1678,
+        "wgap": 0.21319,
+        "vw_wealth": 1.17,
+        "lvm1_bytes": 2137
+      },
+      {
+        "turn": 5,
+        "honest": false,
+        "span": [
+          1,
+          17
+        ],
+        "reg": 0.0,
+        "wgap": 0.002,
+        "vw_wealth": 0.99,
+        "lvm1_bytes": 2108
+      },
+      {
+        "turn": 5,
+        "honest": false,
+        "span": [
+          20,
+          36
+        ],
+        "reg": 0.0,
+        "wgap": 0.0,
+        "vw_wealth": 0.85,
+        "lvm1_bytes": 2066
+      },
+      {
+        "turn": 5,
+        "honest": false,
+        "span": [
+          40,
+          56
+        ],
+        "reg": 0.0,
+        "wgap": 0.00146,
+        "vw_wealth": 0.75,
+        "lvm1_bytes": 1876
+      }
+    ]
+  }
+}
