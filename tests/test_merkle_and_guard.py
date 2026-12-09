@@ -580,3 +580,41 @@ def test_http_server_serves_binary_lvm1_span_proof_and_client_fetches_it():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_guard_verify_merkle_span_handles_zero_n_vocab_referee():
+    """Stock llama-server /props omits n_vocab (0); guard & HttpLlamaReferee must treat <=0 as None."""
+    from llmverify.client import VerifyingClient
+    from llmverify.engine import HttpLlamaReferee
+    from llmverify.guard import VerifyBeforeActGuard
+    from llmverify.merkle import make_span_proof
+    from llmverify.provider import VerifiableProvider
+    from llmverify.receipt import Signer, new_nonce
+    from llmverify.sampling import SamplingSpec
+    from llmverify.toy import ToyLM
+
+    ref_http = HttpLlamaReferee("http://127.0.0.1:1")
+    ref_http._meta = {"n_vocab": 0, "eos": [], "bos": -1, "add_bos": False, "chat_template": "", "desc": "mock"}
+    assert ref_http.n_vocab is None
+
+    lm = ToyLM(vocab=128, weights_seed=77)
+    lm.n_vocab = 0
+    signer = Signer()
+    prov = VerifiableProvider(lm, signer, {"id": "toy-zero-vocab"}, merkle=True)
+    spec = SamplingSpec(temperature=0.0, top_k=20, top_p=1.0, seed=7)
+    nonce = new_nonce()
+    prompt_ids = lm.tokenize("1 2 3 4")
+    gen = prov.generate(prompt_ids, spec, max_tokens=20, client_nonce=nonce)
+    n = len(gen.trace.tokens)
+    s0 = max(0, n // 2)
+    proof = make_span_proof(gen.trace.tokens, gen.trace.tops, s0, n)
+
+    client = VerifyingClient("http://127.0.0.1:1", tokenizer=lm, template="{{ messages[0].content }}",
+                             pinned_key=signer.public_hex, referee=lm, expected_model={"id": "toy-zero-vocab"})
+    guard = VerifyBeforeActGuard(client)
+    dec = guard.verify_merkle_span(
+        gen.receipt, proof, prompt_ids, gen.trace.tokens[:s0],
+        text=gen.text, expected_spec=spec, expected_nonce=nonce, expected_max_tokens=20,
+    )
+    assert dec.allowed, dec.reasons
+    assert dec.action_audit is not None and dec.action_audit["regret"] == 0.0

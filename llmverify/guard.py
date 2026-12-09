@@ -306,7 +306,8 @@ class VerifyBeforeActGuard:
         self.stats["total"] += 1
         self.stats["high_stakes"] += 1
         self.stats["escalated_audits"] += 1
-        vocab = getattr(self.client.referee, "n_vocab", None)
+        raw_vocab = getattr(self.client.referee, "n_vocab", None)
+        vocab = raw_vocab if (isinstance(raw_vocab, int) and raw_vocab > 0) else None
         chk = check_span_proof(
             receipt, proof, text=text,
             expected_prompt_ids=prompt_ids,

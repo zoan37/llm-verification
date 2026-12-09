@@ -231,8 +231,9 @@ class HttpLlamaReferee:
         return list(self.meta.get("eos") or [])
 
     @property
-    def n_vocab(self) -> int:
-        return int(self.meta.get("n_vocab") or 0)
+    def n_vocab(self) -> Optional[int]:
+        v = int(self.meta.get("n_vocab") or 0)
+        return v if v > 0 else None
 
     def tokenize(self, text: str, special: bool = False) -> List[int]:
         r = self._post("/tokenize", {
@@ -448,8 +449,9 @@ class HttpSglangReferee:
         return list(self.meta.get("eos") or [])
 
     @property
-    def n_vocab(self) -> int:
-        return int(self.meta.get("n_vocab") or 0)
+    def n_vocab(self) -> Optional[int]:
+        v = int(self.meta.get("n_vocab") or 0)
+        return v if v > 0 else None
 
     def tokenize(self, text: str, special: bool = False) -> List[int]:
         tok = self._ensure_tok()
