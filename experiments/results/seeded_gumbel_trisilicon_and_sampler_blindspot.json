@@ -1,0 +1,356 @@
+{
+  "suite": 42,
+  "title": "Tri-Silicon Seeded Gumbel-Max Verification (T=0.8) & Closing the Unseeded Z_stoch min_p/top_k Blind Spot",
+  "hardware": "Apple M5 Max 128 GB Metal (referee) <-> NVIDIA DGX Spark GB10 128 GB CUDA <-> AMD Radeon 8060S 128 GB Vulkan",
+  "model": "lmstudio-community/Qwen3.5-35B-A3B-Q4_K_M.gguf (exact same GGUF across all 3 GPU vendors) + UD-IQ2_XXS",
+  "claimed_spec": {
+    "mode": "gumbel",
+    "temperature": 0.8,
+    "top_k": 20,
+    "top_p": 1.0,
+    "min_p": 0.0,
+    "seed": 4242
+  },
+  "date": "2026-12-09",
+  "elapsed_sec": 152.1,
+  "conditions": {
+    "honest_metal_self": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.0,
+      "mean_wgap": 0.0,
+      "agree_rate": 1.0,
+      "unseeded_z_stoch": -0.257,
+      "unseeded_t_eff": 0.79,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "moe_512exp": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      }
+    },
+    "honest_cuda_spark": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.00717,
+      "mean_wgap": 0.04119,
+      "agree_rate": 0.9635,
+      "unseeded_z_stoch": -1.005,
+      "unseeded_t_eff": 0.75,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 200,
+          "total_spans": 200000,
+          "max_wealth": 2342.7786
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.055
+        },
+        "moe_512exp": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0459
+        }
+      }
+    },
+    "honest_vulkan_evo": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.0009,
+      "mean_wgap": 0.03254,
+      "agree_rate": 0.9818,
+      "unseeded_z_stoch": -1.172,
+      "unseeded_t_eff": 0.74,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 200,
+          "total_spans": 200000,
+          "max_wealth": 1771.9019
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "moe_512exp": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      }
+    },
+    "honest_metal_q8_kv": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.00143,
+      "mean_wgap": 0.01501,
+      "agree_rate": 0.987,
+      "unseeded_z_stoch": -0.894,
+      "unseeded_t_eff": 0.75,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0196
+        },
+        "default": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        },
+        "moe_512exp": {
+          "fa_streams": 0,
+          "total_spans": 200000,
+          "max_wealth": 1.0
+        }
+      }
+    },
+    "cheat_wrong_seed": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.45578,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.7161,
+      "unseeded_z_stoch": 2.591,
+      "unseeded_t_eff": 0.92,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 4,
+          "p95_spans": 5
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 7
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 8
+        }
+      }
+    },
+    "cheat_min_p_015": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.05133,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9401,
+      "unseeded_z_stoch": -4.67,
+      "unseeded_t_eff": 0.49,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 22,
+          "p95_spans": 44
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 93,
+          "p95_spans": 198
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 121,
+          "p95_spans": 247
+        }
+      }
+    },
+    "cheat_top_k_3": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.03315,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9479,
+      "unseeded_z_stoch": -2.604,
+      "unseeded_t_eff": 0.65,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 33,
+          "p95_spans": 68
+        },
+        "default": {
+          "catch_rate_pct": 10.6,
+          "median_spans": 267,
+          "p95_spans": 387
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 2.2,
+          "median_spans": 256,
+          "p95_spans": 294
+        }
+      }
+    },
+    "cheat_top_k_5": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.01181,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9818,
+      "unseeded_z_stoch": -1.158,
+      "unseeded_t_eff": 0.74,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "default": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 0.0,
+          "median_spans": null,
+          "p95_spans": null
+        }
+      }
+    },
+    "cheat_top_p_05": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.1656,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.8203,
+      "unseeded_z_stoch": -6.533,
+      "unseeded_t_eff": 0.29,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 7,
+          "p95_spans": 11
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 11,
+          "p95_spans": 18
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 12,
+          "p95_spans": 19
+        }
+      }
+    },
+    "cheat_temp_04": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.04324,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.9245,
+      "unseeded_z_stoch": -5.311,
+      "unseeded_t_eff": 0.43,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 20,
+          "p95_spans": 35
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 103,
+          "p95_spans": 215
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 99.8,
+          "median_spans": 140,
+          "p95_spans": 280
+        }
+      }
+    },
+    "cheat_temp_12": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.05691,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.8932,
+      "unseeded_z_stoch": 9.809,
+      "unseeded_t_eff": 1.2,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 15,
+          "p95_spans": 25
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 46,
+          "p95_spans": 87
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 54,
+          "p95_spans": 109
+        }
+      }
+    },
+    "cheat_greedy_t0": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.21505,
+      "mean_wgap": 0.0,
+      "agree_rate": 0.8099,
+      "unseeded_z_stoch": -7.421,
+      "unseeded_t_eff": 0.05,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 6,
+          "p95_spans": 9
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 9,
+          "p95_spans": 13
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 9,
+          "p95_spans": 13
+        }
+      }
+    },
+    "cheat_iq2_xxs": {
+      "n_tokens": 384,
+      "n_spans": 24,
+      "mean_regret": 0.24184,
+      "mean_wgap": 0.32894,
+      "agree_rate": 0.7995,
+      "unseeded_z_stoch": 7.114,
+      "unseeded_t_eff": 1.1,
+      "eprocess_gumbel_vovk_wang": {
+        "hw_pinned": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 5,
+          "p95_spans": 7
+        },
+        "default": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 8,
+          "p95_spans": 12
+        },
+        "moe_512exp": {
+          "catch_rate_pct": 100.0,
+          "median_spans": 9,
+          "p95_spans": 12
+        }
+      }
+    }
+  }
+}
