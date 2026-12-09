@@ -1,0 +1,538 @@
+{
+  "suite": 46,
+  "title": "Production 1-Pass Prefill Referee (lv-engine) vs. Decode-Style Kernel Drift, Micro-Batch (-b 8/64/512) Sensitivity & Audit Speedup Across 5 Frontier Architectures",
+  "hardware": "Apple M5 Max 128 GB (Metal, FlashAttention)",
+  "date": "2026-12-09",
+  "elapsed_sec": 385.4,
+  "models": {
+    "qwen35_35b_q8": {
+      "name": "Qwen3.5-35B-A3B-Q8_0 (Hybrid DeltaNet 256-Exp MoE)",
+      "arch_profile": "moe_512exp",
+      "referees": {
+        "decode_step_by_step": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_wgap": 0.0,
+          "max_wgap": 0.0,
+          "agree_rate": 1.0,
+          "mean_audit_ms_per_64tok": 885.1,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          }
+        },
+        "prefill_lv_b512": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 3e-05,
+          "max_regret": 0.0254,
+          "mean_wgap": 0.00898,
+          "max_wgap": 0.2434,
+          "agree_rate": 0.9987,
+          "mean_audit_ms_per_64tok": 92.8,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0485
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 9.5
+        },
+        "prefill_lv_b64": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 3e-05,
+          "max_regret": 0.0254,
+          "mean_wgap": 0.00909,
+          "max_wgap": 0.2434,
+          "agree_rate": 0.9987,
+          "mean_audit_ms_per_64tok": 151.5,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0485
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 5.8
+        },
+        "prefill_lv_b8": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00016,
+          "max_regret": 0.122,
+          "mean_wgap": 0.00815,
+          "max_wgap": 0.1633,
+          "agree_rate": 0.9987,
+          "mean_audit_ms_per_64tok": 284.5,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0413
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 3.1
+        }
+      },
+      "cheat_prefill_b512_iq2_xxs": {
+        "n_tokens": 768,
+        "n_spans": 48,
+        "mean_regret": 0.07338,
+        "max_regret": 3.2718,
+        "mean_wgap": 0.21592,
+        "max_wgap": 1.7418,
+        "agree_rate": 0.918,
+        "mean_audit_ms_per_64tok": 93.6,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 6,
+            "p95_spans": 7
+          },
+          "moe_512exp": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 21,
+            "p95_spans": 31
+          }
+        }
+      }
+    },
+    "qwen4_35b_q8": {
+      "name": "Qwen4-35B-A3B-Q8_0 (Hybrid DeltaNet 256-Exp MoE)",
+      "arch_profile": "moe_512exp",
+      "referees": {
+        "decode_step_by_step": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_wgap": 0.0,
+          "max_wgap": 0.0,
+          "agree_rate": 1.0,
+          "mean_audit_ms_per_64tok": 1124.7,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          }
+        },
+        "prefill_lv_b512": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.01431,
+          "max_regret": 4.5272,
+          "mean_wgap": 0.05072,
+          "max_wgap": 0.8539,
+          "agree_rate": 0.9701,
+          "mean_audit_ms_per_64tok": 122.9,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 200,
+              "total_spans": 200000,
+              "max_wealth": 5406.2082
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 4.7438
+            }
+          },
+          "speedup_vs_decode": 9.2
+        },
+        "prefill_lv_b64": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.0139,
+          "max_regret": 4.5272,
+          "mean_wgap": 0.04987,
+          "max_wgap": 0.8539,
+          "agree_rate": 0.9714,
+          "mean_audit_ms_per_64tok": 204.7,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 200,
+              "total_spans": 200000,
+              "max_wealth": 5891.9634
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 4.2533
+            }
+          },
+          "speedup_vs_decode": 5.5
+        },
+        "prefill_lv_b8": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.01556,
+          "max_regret": 4.1379,
+          "mean_wgap": 0.05053,
+          "max_wgap": 1.1121,
+          "agree_rate": 0.9688,
+          "mean_audit_ms_per_64tok": 323.4,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 200,
+              "total_spans": 200000,
+              "max_wealth": 7228.3842
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 6.7515
+            }
+          },
+          "speedup_vs_decode": 3.5
+        }
+      }
+    },
+    "gpt_oss_120b_mxfp4": {
+      "name": "gpt-oss-120b-MXFP4 (59 GB MXFP4 128-Exp MoE)",
+      "arch_profile": "moe_512exp",
+      "referees": {
+        "decode_step_by_step": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00191,
+          "max_regret": 0.6055,
+          "mean_wgap": 0.01058,
+          "max_wgap": 0.6187,
+          "agree_rate": 0.9935,
+          "mean_audit_ms_per_64tok": 2287.4,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 12.6425
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0128
+            }
+          }
+        },
+        "prefill_lv_b512": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00608,
+          "max_regret": 1.9501,
+          "mean_wgap": 0.02706,
+          "max_wgap": 0.703,
+          "agree_rate": 0.9818,
+          "mean_audit_ms_per_64tok": 157.3,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 200,
+              "total_spans": 200000,
+              "max_wealth": 2773.6738
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.5451
+            }
+          },
+          "speedup_vs_decode": 14.5
+        },
+        "prefill_lv_b64": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00609,
+          "max_regret": 1.9501,
+          "mean_wgap": 0.02707,
+          "max_wgap": 0.703,
+          "agree_rate": 0.9818,
+          "mean_audit_ms_per_64tok": 240.6,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 200,
+              "total_spans": 200000,
+              "max_wealth": 2205.7712
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.5451
+            }
+          },
+          "speedup_vs_decode": 9.5
+        },
+        "prefill_lv_b8": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00302,
+          "max_regret": 0.9791,
+          "mean_wgap": 0.0288,
+          "max_wgap": 0.5515,
+          "agree_rate": 0.9909,
+          "mean_audit_ms_per_64tok": 374.7,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 200,
+              "total_spans": 200000,
+              "max_wealth": 3018.4259
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0718
+            }
+          },
+          "speedup_vs_decode": 6.1
+        }
+      },
+      "cheat_prefill_b512_stealth_sys": {
+        "n_tokens": 713,
+        "n_spans": 45,
+        "mean_regret": 0.43417,
+        "max_regret": 12.1745,
+        "mean_wgap": 0.57667,
+        "max_wgap": 12.6321,
+        "agree_rate": 0.7938,
+        "mean_audit_ms_per_64tok": 149.5,
+        "eprocess_vovk_wang": {
+          "hw_pinned": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 4,
+            "p95_spans": 6
+          },
+          "moe_512exp": {
+            "catch_rate_pct": 100.0,
+            "median_spans": 7,
+            "p95_spans": 12
+          }
+        }
+      }
+    },
+    "inkling_2_mini_q8": {
+      "name": "Inkling-2-Mini-Q8_0 (26 GB Looped-Layer Dense)",
+      "arch_profile": "default",
+      "referees": {
+        "decode_step_by_step": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.0,
+          "max_regret": 0.0,
+          "mean_wgap": 0.0,
+          "max_wgap": 0.0,
+          "agree_rate": 1.0,
+          "mean_audit_ms_per_64tok": 3066.3,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            },
+            "default": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          }
+        },
+        "prefill_lv_b512": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00021,
+          "max_regret": 0.1022,
+          "mean_wgap": 0.01429,
+          "max_wgap": 0.121,
+          "agree_rate": 0.9909,
+          "mean_audit_ms_per_64tok": 235.8,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 12.4014
+            },
+            "default": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 13.0
+        },
+        "prefill_lv_b64": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00021,
+          "max_regret": 0.1022,
+          "mean_wgap": 0.01429,
+          "max_wgap": 0.121,
+          "agree_rate": 0.9909,
+          "mean_audit_ms_per_64tok": 334.8,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 12.3836
+            },
+            "default": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 9.2
+        },
+        "prefill_lv_b8": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00111,
+          "max_regret": 0.5201,
+          "mean_wgap": 0.01763,
+          "max_wgap": 0.297,
+          "agree_rate": 0.9883,
+          "mean_audit_ms_per_64tok": 785.4,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 199,
+              "total_spans": 200000,
+              "max_wealth": 1951.3945
+            },
+            "default": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.028
+            }
+          },
+          "speedup_vs_decode": 3.9
+        }
+      }
+    },
+    "gemma4_26b_q4": {
+      "name": "Gemma-4-26B-A4B-it-Q4_K_M (16 GB Sliding+Global MoE)",
+      "arch_profile": "moe_512exp",
+      "referees": {
+        "decode_step_by_step": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00025,
+          "max_regret": 0.1031,
+          "mean_wgap": 0.0092,
+          "max_wgap": 0.3651,
+          "agree_rate": 0.9961,
+          "mean_audit_ms_per_64tok": 1742.4,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0223
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          }
+        },
+        "prefill_lv_b512": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00067,
+          "max_regret": 0.4052,
+          "mean_wgap": 0.01388,
+          "max_wgap": 0.3803,
+          "agree_rate": 0.9974,
+          "mean_audit_ms_per_64tok": 71.7,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.8659
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 24.3
+        },
+        "prefill_lv_b64": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00066,
+          "max_regret": 0.3932,
+          "mean_wgap": 0.01378,
+          "max_wgap": 0.3803,
+          "agree_rate": 0.9974,
+          "mean_audit_ms_per_64tok": 129.0,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.7119
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 13.5
+        },
+        "prefill_lv_b8": {
+          "n_tokens": 768,
+          "n_spans": 48,
+          "mean_regret": 0.00041,
+          "max_regret": 0.1197,
+          "mean_wgap": 0.01342,
+          "max_wgap": 0.3704,
+          "agree_rate": 0.9961,
+          "mean_audit_ms_per_64tok": 252.0,
+          "eprocess_vovk_wang": {
+            "hw_pinned": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.49
+            },
+            "moe_512exp": {
+              "fa_streams": 0,
+              "total_spans": 200000,
+              "max_wealth": 1.0
+            }
+          },
+          "speedup_vs_decode": 6.9
+        }
+      }
+    }
+  }
+}
