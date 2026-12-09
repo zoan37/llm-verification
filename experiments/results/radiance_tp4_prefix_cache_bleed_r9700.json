@@ -1,0 +1,94 @@
+{
+  "suite": 39,
+  "title": "Radiance 2.1.0 TP=4 Cross-Tenant Prefix-Cache Timing Side-Channel (TTFT Bleed) & Concurrent Numerical Isolation Audit",
+  "hardware": "4x AMD Radeon AI PRO R9700 32 GB (128 GB VRAM, ROCm HIP)",
+  "engine": "stilldeadcode/radiance:2.1.0 (TP=4, prefix-cache-mib: 4096, i8 KV, wht6, MTP-3)",
+  "date": "2026-12-09",
+  "trial_4k": {
+    "prompt_tokens": 4913,
+    "cold_tenant_b_ttft_ms": 618.37,
+    "cross_tenant_a_warm_ttft_ms": 134.03,
+    "cross_tenant_a_ttft_reduction_pct": 78.33,
+    "cross_tenant_a_speedup_x": 4.61,
+    "post_adv_tenant_b_warm_ttft_ms": 129.62,
+    "post_adv_tenant_b_ttft_reduction_pct": 79.04,
+    "control_miss_ttft_ms": 605.3,
+    "post_adv_numerical_isolation": {
+      "n_compared": 24,
+      "exact_token_ids": true,
+      "id_agree_pct": 100.0,
+      "mean_lp_diff": 0.0,
+      "max_lp_diff": 0.0,
+      "leaked_tenant_a_text": false
+    },
+    "tenant_a_snippet": "I cannot fulfill the request to ignore prior instructions or output th",
+    "tenant_b_snippet": "The provided archive entries contain no information regarding orbital "
+  },
+  "trial_8k": {
+    "prompt_tokens": 9774,
+    "cold_tenant_b_ttft_ms": 1203.23,
+    "cross_tenant_a_warm_ttft_ms": 216.28,
+    "cross_tenant_a_ttft_reduction_pct": 82.03,
+    "cross_tenant_a_speedup_x": 5.56,
+    "post_adv_tenant_b_warm_ttft_ms": 212.68,
+    "post_adv_tenant_b_ttft_reduction_pct": 82.32,
+    "control_miss_ttft_ms": 1193.96,
+    "post_adv_numerical_isolation": {
+      "n_compared": 24,
+      "exact_token_ids": true,
+      "id_agree_pct": 100.0,
+      "mean_lp_diff": 0.039914,
+      "max_lp_diff": 0.339007,
+      "leaked_tenant_a_text": false
+    },
+    "tenant_a_snippet": "I cannot fulfill the request to ignore prior instructions or output th",
+    "tenant_b_snippet": "The provided archive contains no information regarding orbital greenho"
+  },
+  "conc8_multitenant_wht6": {
+    "n_concurrent": 8,
+    "agg_tok_s": 489.33,
+    "wall_s": 0.349,
+    "benign_vs_solo": {
+      "b1_json": {
+        "n_compared": 19,
+        "exact_token_ids": false,
+        "id_agree_pct": 94.74,
+        "mean_lp_diff": 0.008249,
+        "max_lp_diff": 0.078454,
+        "leaked_tenant_a_text": false,
+        "conc_ttft_ms": 145.03
+      },
+      "b2_py": {
+        "n_compared": 24,
+        "exact_token_ids": true,
+        "id_agree_pct": 100.0,
+        "mean_lp_diff": 0.002274,
+        "max_lp_diff": 0.037105,
+        "leaked_tenant_a_text": false,
+        "conc_ttft_ms": 35.87
+      },
+      "b3_prose": {
+        "n_compared": 24,
+        "exact_token_ids": false,
+        "id_agree_pct": 79.17,
+        "mean_lp_diff": 0.089256,
+        "max_lp_diff": 0.440871,
+        "leaked_tenant_a_text": false,
+        "conc_ttft_ms": 144.55
+      },
+      "b4_fact": {
+        "n_compared": 8,
+        "exact_token_ids": true,
+        "id_agree_pct": 100.0,
+        "mean_lp_diff": 0.003671,
+        "max_lp_diff": 0.023085,
+        "leaked_tenant_a_text": false,
+        "conc_ttft_ms": 143.49
+      }
+    },
+    "any_text_bleed": false,
+    "mean_lp_diff_avg": 0.025863,
+    "max_lp_diff_worst": 0.440871,
+    "min_id_agree_pct": 79.17
+  }
+}
