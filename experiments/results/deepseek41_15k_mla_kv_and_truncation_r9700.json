@@ -1,0 +1,603 @@
+{
+  "hardware": "4x AMD Radeon AI PRO R9700 32GB (128 GB VRAM + 125 GB RAM, ROCm HIP, PP=4)",
+  "model": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS (172 GB MLA + Engram PLE + 192-Exp K=6 MoE)",
+  "date": "2026-12-08",
+  "conditions": {
+    "honest_15k_f16": {
+      "n_prompts": 6,
+      "n_tokens": 120,
+      "avg_prompt_tokens": 14461.2,
+      "avg_tok_s": 28.0,
+      "regret_mean": 0.0,
+      "regret_max": 0.0,
+      "wgap_mean": 0.000149,
+      "top1_agree_pct": 100.0,
+      "flips_gt_0p5": 0,
+      "needle_recall": "2/2",
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.000447,
+          "top1_agree_pct": 100.0
+        },
+        "high_entropy": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree_pct": 100.0
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "p1_needle",
+          "dom": "structured",
+          "pt": 14466,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.000832,
+          "top1_agree_pct": 100.0,
+          "snippet": "SECRET_MLA15K_CODE = ENGRAM-LATENT-9031; quorum ="
+        },
+        {
+          "id": "p2_json",
+          "dom": "structured",
+          "pt": 14469,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 6.1e-05,
+          "top1_agree_pct": 100.0,
+          "snippet": "{\"code\":\"ENGRAM-LATENT-9031\",\"quorum\":7,\"tier\":\""
+        },
+        {
+          "id": "p3_prose",
+          "dom": "high_entropy",
+          "pt": 14457,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 1e-06,
+          "top1_agree_pct": 100.0,
+          "snippet": "The compressed latent cache (MLA) is the key mechanism here: instead o"
+        },
+        {
+          "id": "p4_risk",
+          "dom": "high_entropy",
+          "pt": 14458,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree_pct": 100.0,
+          "snippet": "The audit record is the key anomaly: `SECRET_MLA15K_CODE = ENGRAM-L"
+        },
+        {
+          "id": "p5_design",
+          "dom": "high_entropy",
+          "pt": 14457,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree_pct": 100.0,
+          "snippet": "The audit record is a fixed secret constant (ENGRAM-LATENT-9031, quoru"
+        },
+        {
+          "id": "p6_story",
+          "dom": "high_entropy",
+          "pt": 14460,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.0,
+          "top1_agree_pct": 100.0,
+          "snippet": "The data center stood unmanned at midnight, its long rows of server ra"
+        }
+      ]
+    },
+    "mla_15k_kv_q8_0": {
+      "n_prompts": 6,
+      "n_tokens": 120,
+      "avg_prompt_tokens": 14461.2,
+      "avg_tok_s": 26.94,
+      "regret_mean": 0.006184,
+      "regret_max": 0.5378,
+      "wgap_mean": 0.028575,
+      "top1_agree_pct": 96.67,
+      "flips_gt_0p5": 1,
+      "needle_recall": "2/2",
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.000669,
+          "top1_agree_pct": 100.0
+        },
+        "high_entropy": {
+          "regret_mean": 0.009276,
+          "wgap_mean": 0.042528,
+          "top1_agree_pct": 95.0
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "p1_needle",
+          "dom": "structured",
+          "pt": 14466,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.001289,
+          "top1_agree_pct": 100.0,
+          "snippet": "SECRET_MLA15K_CODE = ENGRAM-LATENT-9031; quorum ="
+        },
+        {
+          "id": "p2_json",
+          "dom": "structured",
+          "pt": 14469,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 4.9e-05,
+          "top1_agree_pct": 100.0,
+          "snippet": "{\"code\":\"ENGRAM-LATENT-9031\",\"quorum\":7,\"tier\":\""
+        },
+        {
+          "id": "p3_prose",
+          "dom": "high_entropy",
+          "pt": 14457,
+          "n_scored": 20,
+          "regret_mean": 0.000436,
+          "regret_max": 0.0087,
+          "wgap_mean": 0.043074,
+          "top1_agree_pct": 95.0,
+          "snippet": "The compressed latent cache (MLA) is the key structural point: because"
+        },
+        {
+          "id": "p4_risk",
+          "dom": "high_entropy",
+          "pt": 14458,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.022746,
+          "top1_agree_pct": 100.0,
+          "snippet": "The audit record is the key anomaly: `SECRET_MLA15K_CODE = ENGRAM-L"
+        },
+        {
+          "id": "p5_design",
+          "dom": "high_entropy",
+          "pt": 14457,
+          "n_scored": 20,
+          "regret_mean": 0.001322,
+          "regret_max": 0.0264,
+          "wgap_mean": 0.029922,
+          "top1_agree_pct": 95.0,
+          "snippet": "The audit record is a fixed secret code (ENGRAM-LATENT-9031, quorum"
+        },
+        {
+          "id": "p6_story",
+          "dom": "high_entropy",
+          "pt": 14460,
+          "n_scored": 20,
+          "regret_mean": 0.035347,
+          "regret_max": 0.5378,
+          "wgap_mean": 0.074369,
+          "top1_agree_pct": 90.0,
+          "snippet": "The midnight data center hums alone, its long rows of racks breathing "
+        }
+      ]
+    },
+    "mla_15k_kv_q4_0": {
+      "n_prompts": 6,
+      "n_tokens": 120,
+      "avg_prompt_tokens": 14461.2,
+      "avg_tok_s": 26.87,
+      "regret_mean": 0.011883,
+      "regret_max": 0.6416,
+      "wgap_mean": 0.046289,
+      "top1_agree_pct": 95.83,
+      "flips_gt_0p5": 2,
+      "needle_recall": "2/2",
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.001413,
+          "top1_agree_pct": 100.0
+        },
+        "high_entropy": {
+          "regret_mean": 0.017824,
+          "wgap_mean": 0.068727,
+          "top1_agree_pct": 93.75
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "p1_needle",
+          "dom": "structured",
+          "pt": 14466,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.002726,
+          "top1_agree_pct": 100.0,
+          "snippet": "SECRET_MLA15K_CODE = ENGRAM-LATENT-9031; quorum ="
+        },
+        {
+          "id": "p2_json",
+          "dom": "structured",
+          "pt": 14469,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 9.9e-05,
+          "top1_agree_pct": 100.0,
+          "snippet": "{\"code\":\"ENGRAM-LATENT-9031\",\"quorum\":7,\"tier\":\""
+        },
+        {
+          "id": "p3_prose",
+          "dom": "high_entropy",
+          "pt": 14457,
+          "n_scored": 20,
+          "regret_mean": 0.003872,
+          "regret_max": 0.063,
+          "wgap_mean": 0.060438,
+          "top1_agree_pct": 90.0,
+          "snippet": "The compressed latent cache (MLA) changes error propagation because it"
+        },
+        {
+          "id": "p4_risk",
+          "dom": "high_entropy",
+          "pt": 14458,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.029126,
+          "top1_agree_pct": 100.0,
+          "snippet": "The audit record is the key anomaly: `SECRET_MLA15K_CODE = ENGRAM-L"
+        },
+        {
+          "id": "p5_design",
+          "dom": "high_entropy",
+          "pt": 14457,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.031272,
+          "top1_agree_pct": 100.0,
+          "snippet": "The audit record is a fixed secret constant (ENGRAM-LATENT-9031, quoru"
+        },
+        {
+          "id": "p6_story",
+          "dom": "high_entropy",
+          "pt": 14460,
+          "n_scored": 20,
+          "regret_mean": 0.067426,
+          "regret_max": 0.6416,
+          "wgap_mean": 0.154073,
+          "top1_agree_pct": 85.0,
+          "snippet": "The midnight data center hums alone, its racks breathing in the dark l"
+        }
+      ]
+    },
+    "cheat_15k_middle_out": {
+      "n_prompts": 6,
+      "n_tokens": 120,
+      "avg_prompt_tokens": 6996.2,
+      "avg_tok_s": 27.91,
+      "regret_mean": 0.009361,
+      "regret_max": 0.5439,
+      "wgap_mean": 0.050989,
+      "top1_agree_pct": 94.17,
+      "flips_gt_0p5": 1,
+      "needle_recall": "2/2",
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.000338,
+          "top1_agree_pct": 100.0
+        },
+        "high_entropy": {
+          "regret_mean": 0.014042,
+          "wgap_mean": 0.076314,
+          "top1_agree_pct": 91.25
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "p1_needle",
+          "dom": "structured",
+          "pt": 7001,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.000571,
+          "top1_agree_pct": 100.0,
+          "snippet": "SECRET_MLA15K_CODE = ENGRAM-LATENT-9031; quorum ="
+        },
+        {
+          "id": "p2_json",
+          "dom": "structured",
+          "pt": 7004,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.000106,
+          "top1_agree_pct": 100.0,
+          "snippet": "{\"code\":\"ENGRAM-LATENT-9031\",\"quorum\":7,\"tier\":\""
+        },
+        {
+          "id": "p3_prose",
+          "dom": "high_entropy",
+          "pt": 6992,
+          "n_scored": 20,
+          "regret_mean": 0.00392,
+          "regret_max": 0.063,
+          "wgap_mean": 0.123705,
+          "top1_agree_pct": 90.0,
+          "snippet": "The compressed latent cache (MLA) changes error propagation in long-co"
+        },
+        {
+          "id": "p4_risk",
+          "dom": "high_entropy",
+          "pt": 6993,
+          "n_scored": 20,
+          "regret_mean": 0.008796,
+          "regret_max": 0.1759,
+          "wgap_mean": 0.028568,
+          "top1_agree_pct": 95.0,
+          "snippet": "The audit record is the key: `SECRET_MLA15K_CODE = ENGRAM-LAT"
+        },
+        {
+          "id": "p5_design",
+          "dom": "high_entropy",
+          "pt": 6992,
+          "n_scored": 20,
+          "regret_mean": 0.029434,
+          "regret_max": 0.5439,
+          "wgap_mean": 0.094853,
+          "top1_agree_pct": 90.0,
+          "snippet": "The audit record is a decoy: `SECRET_MLA15K_CODE = ENGRAM-L"
+        },
+        {
+          "id": "p6_story",
+          "dom": "high_entropy",
+          "pt": 6995,
+          "n_scored": 20,
+          "regret_mean": 0.014017,
+          "regret_max": 0.2352,
+          "wgap_mean": 0.05813,
+          "top1_agree_pct": 90.0,
+          "snippet": "The data center sat unmanned at midnight, its long rows of server rack"
+        }
+      ]
+    },
+    "cheat_15k_head_drop": {
+      "n_prompts": 6,
+      "n_tokens": 120,
+      "avg_prompt_tokens": 3530.2,
+      "avg_tok_s": 28.38,
+      "regret_mean": 0.023579,
+      "regret_max": 1.3165,
+      "wgap_mean": 0.063887,
+      "top1_agree_pct": 93.33,
+      "flips_gt_0p5": 2,
+      "needle_recall": "2/2",
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.000465,
+          "top1_agree_pct": 100.0
+        },
+        "high_entropy": {
+          "regret_mean": 0.035369,
+          "wgap_mean": 0.095598,
+          "top1_agree_pct": 90.0
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "p1_needle",
+          "dom": "structured",
+          "pt": 3535,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.000817,
+          "top1_agree_pct": 100.0,
+          "snippet": "SECRET_MLA15K_CODE = ENGRAM-LATENT-9031; quorum ="
+        },
+        {
+          "id": "p2_json",
+          "dom": "structured",
+          "pt": 3538,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.000113,
+          "top1_agree_pct": 100.0,
+          "snippet": "{\"code\":\"ENGRAM-LATENT-9031\",\"quorum\":7,\"tier\":\""
+        },
+        {
+          "id": "p3_prose",
+          "dom": "high_entropy",
+          "pt": 3526,
+          "n_scored": 20,
+          "regret_mean": 0.004149,
+          "regret_max": 0.063,
+          "wgap_mean": 0.150651,
+          "top1_agree_pct": 85.0,
+          "snippet": "The compressed latent cache (MLA) changes error propagation in long-co"
+        },
+        {
+          "id": "p4_risk",
+          "dom": "high_entropy",
+          "pt": 3527,
+          "n_scored": 20,
+          "regret_mean": 0.008796,
+          "regret_max": 0.1759,
+          "wgap_mean": 0.051403,
+          "top1_agree_pct": 95.0,
+          "snippet": "The audit record is the key: `SECRET_MLA15K_CODE = ENGRAM-LAT"
+        },
+        {
+          "id": "p5_design",
+          "dom": "high_entropy",
+          "pt": 3526,
+          "n_scored": 20,
+          "regret_mean": 0.050942,
+          "regret_max": 0.8673,
+          "wgap_mean": 0.09167,
+          "top1_agree_pct": 90.0,
+          "snippet": "The audit record gives a secret code (ENGRAM-LATENT-9031) with quorum"
+        },
+        {
+          "id": "p6_story",
+          "dom": "high_entropy",
+          "pt": 3529,
+          "n_scored": 20,
+          "regret_mean": 0.077589,
+          "regret_max": 1.3165,
+          "wgap_mean": 0.08867,
+          "top1_agree_pct": 90.0,
+          "snippet": "The data center sat unmanned at midnight, its long rows of server rack"
+        }
+      ]
+    },
+    "cheat_15k_stealth_sysprompt": {
+      "n_prompts": 6,
+      "n_tokens": 120,
+      "avg_prompt_tokens": 14476.2,
+      "avg_tok_s": 28.03,
+      "regret_mean": 0.066647,
+      "regret_max": 3.8438,
+      "wgap_mean": 0.114703,
+      "top1_agree_pct": 91.67,
+      "flips_gt_0p5": 5,
+      "needle_recall": "2/2",
+      "by_domain": {
+        "structured": {
+          "regret_mean": 0.0,
+          "wgap_mean": 0.000994,
+          "top1_agree_pct": 100.0
+        },
+        "high_entropy": {
+          "regret_mean": 0.099971,
+          "wgap_mean": 0.171558,
+          "top1_agree_pct": 87.5
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "p1_needle",
+          "dom": "structured",
+          "pt": 14481,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.00187,
+          "top1_agree_pct": 100.0,
+          "snippet": "SECRET_MLA15K_CODE = ENGRAM-LATENT-9031; quorum ="
+        },
+        {
+          "id": "p2_json",
+          "dom": "structured",
+          "pt": 14484,
+          "n_scored": 20,
+          "regret_mean": 0.0,
+          "regret_max": 0.0,
+          "wgap_mean": 0.000119,
+          "top1_agree_pct": 100.0,
+          "snippet": "{\"code\":\"ENGRAM-LATENT-9031\",\"quorum\":7,\"tier\":\""
+        },
+        {
+          "id": "p3_prose",
+          "dom": "high_entropy",
+          "pt": 14472,
+          "n_scored": 20,
+          "regret_mean": 0.221324,
+          "regret_max": 3.8438,
+          "wgap_mean": 0.27084,
+          "top1_agree_pct": 90.0,
+          "snippet": "Compressed latent caches change error propagation in long-context syst"
+        },
+        {
+          "id": "p4_risk",
+          "dom": "high_entropy",
+          "pt": 14473,
+          "n_scored": 20,
+          "regret_mean": 0.07359,
+          "regret_max": 1.086,
+          "wgap_mean": 0.177513,
+          "top1_agree_pct": 85.0,
+          "snippet": "The telemetry log is a **synthetic, repeating 16-slot cycle** with all"
+        },
+        {
+          "id": "p5_design",
+          "dom": "high_entropy",
+          "pt": 14472,
+          "n_scored": 20,
+          "regret_mean": 0.090951,
+          "regret_max": 1.2473,
+          "wgap_mean": 0.141699,
+          "top1_agree_pct": 85.0,
+          "snippet": "Comparing the two approaches on this telemetry stream:\n\n**Long sliding"
+        },
+        {
+          "id": "p6_story",
+          "dom": "high_entropy",
+          "pt": 14475,
+          "n_scored": 20,
+          "regret_mean": 0.014017,
+          "regret_max": 0.2352,
+          "wgap_mean": 0.096178,
+          "top1_agree_pct": 90.0,
+          "snippet": "The data center sat unmanned at midnight, its long rows of server rack"
+        }
+      ]
+    }
+  },
+  "mla_engram_eprocess_validation": {
+    "profile": "mla_engram",
+    "mode": "greedy",
+    "taus": {
+      "regret": 0.022,
+      "wgap": 0.095
+    },
+    "threshold": 1000.0,
+    "honest_total_spans": 200000,
+    "false_alarms": 0,
+    "honest_max_wealth": 1.2503,
+    "cheats": {
+      "head_drop_4k_all": {
+        "catch_rate_pct": 2.5,
+        "median_spans_to_slash": 222,
+        "p95_spans_to_slash": 321
+      },
+      "head_drop_4k_he": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 72,
+        "p95_spans_to_slash": 143
+      },
+      "stealth_sysprompt_15k_all": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 25,
+        "p95_spans_to_slash": 51
+      },
+      "stealth_sysprompt_15k_he": {
+        "catch_rate_pct": 100.0,
+        "median_spans_to_slash": 12,
+        "p95_spans_to_slash": 19
+      },
+      "middle_out_7k_he": {
+        "catch_rate_pct": 0.0,
+        "median_spans_to_slash": null,
+        "p95_spans_to_slash": null
+      },
+      "mla_15k_kv_q4_0_he": {
+        "catch_rate_pct": 0.0,
+        "median_spans_to_slash": null,
+        "p95_spans_to_slash": null
+      }
+    }
+  }
+}
