@@ -37,7 +37,7 @@ class VerifiedReply:
     audit: Optional[dict] = None
 
 
-MAX_TOKENS_CAP = 4096  # must match the server's
+MAX_TOKENS_CAP = 16384  # must match the server's
 
 
 class VerifyingClient:

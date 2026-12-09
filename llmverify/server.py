@@ -29,7 +29,7 @@ from .receipt import VERSION as RECEIPT_VERSION, check_nonce, new_nonce
 from .sampling import SamplingSpec
 from .templates import render_chat, with_bos
 
-MAX_TOKENS_CAP = 4096
+MAX_TOKENS_CAP = 16384
 
 
 class TraceStore:
