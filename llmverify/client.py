@@ -19,7 +19,7 @@ import secrets
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from .audit import Ledger, audit_trace
 from .metrics import TokenScore, means
@@ -65,12 +65,23 @@ class VerifyingClient:
         with urllib.request.urlopen(self.base + path, timeout=self.timeout) as r:
             return json.load(r)
 
+    def _get_bytes(self, path: str) -> Tuple[bytes, str]:
+        with urllib.request.urlopen(self.base + path, timeout=self.timeout) as r:
+            ctype = str(r.headers.get("Content-Type") or "")
+            return r.read(), ctype
+
     def fetch_trace(self, trace_id: str) -> dict:
         return self._get("/v1/verification/trace/" + trace_id)
 
-    def fetch_span(self, trace_id: str, start: int, end: int):
-        from .merkle import SpanProof
-        return SpanProof.from_dict(self._get(f"/v1/verification/span/{trace_id}?start={int(start)}&end={int(end)}"))
+    def fetch_span(self, trace_id: str, start: int, end: int, *, binary: bool = True):
+        from .merkle import BINARY_PROOF_MAGIC, SpanProof, unpack_span_proof
+        qs = f"/v1/verification/span/{trace_id}?start={int(start)}&end={int(end)}"
+        if binary:
+            raw, _ = self._get_bytes(qs + "&format=lvm1")
+            if raw.startswith(BINARY_PROOF_MAGIC):
+                return unpack_span_proof(raw)
+            return SpanProof.from_dict(json.loads(raw.decode("utf-8")))
+        return SpanProof.from_dict(self._get(qs))
 
     def chat(self, messages: List[dict], max_tokens: int = 256, temperature: float = 0.0, top_p: float = 1.0,
              top_k: int = 20, min_p: float = 0.0, seed: Optional[int] = None, audit: bool = True,

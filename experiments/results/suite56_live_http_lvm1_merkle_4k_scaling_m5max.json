@@ -1,0 +1,412 @@
+{
+  "suite": 56,
+  "name": "suite56_live_http_lvm1_merkle_4k_scaling_m5max",
+  "hardware": "Apple M5 Max (128 GB unified, Metal, native lv-engine)",
+  "model": {
+    "name": "Qwen3.5-35B-A3B-Q8_0",
+    "gguf": "lmstudio-community__Qwen3.5-35B-A3B-Q8_0.gguf",
+    "engine": "lv-engine"
+  },
+  "server_config": {
+    "n_ctx": 8192,
+    "merkle": true,
+    "binary_format": "LVM1"
+  },
+  "part_a_live_http_scaling": [
+    {
+      "label": "64_greedy",
+      "max_tokens": 64,
+      "temperature": 0.0,
+      "n_prompt": 121,
+      "n_tokens": 64,
+      "finish_reason": "length",
+      "gen_wall_ms": 739.96,
+      "gen_tok_s": 86.49,
+      "receipt_json_bytes": 1000,
+      "deferred_resp_bytes": 1705,
+      "span": [
+        48,
+        64
+      ],
+      "lvm1_http_bytes": 2035,
+      "lvm1_content_type": "application/vnd.llmverify.lvm1+octet-stream",
+      "lvm1_http_ms": 0.97,
+      "lvm1_unpack_ms": 0.055,
+      "crypto_check_ms": 0.399,
+      "json_span_http_bytes": 6084,
+      "json_span_http_ms": 0.754,
+      "full_trace_http_bytes": 23942,
+      "full_trace_http_ms": 0.494,
+      "wire_ratio_lvm1_vs_full": 11.77,
+      "wire_savings_pct_vs_full": 91.5,
+      "wire_ratio_lvm1_vs_json_span": 2.99,
+      "gpu_verify_ms": 112.26,
+      "audit_regret": 0.0,
+      "audit_max_regret": 0.0,
+      "audit_wgap": 0.001414,
+      "audit_agree": 1.0,
+      "referee_fanout_5pct": 131.8,
+      "referee_fanout_1pct": 659.1,
+      "retok_exact_match": true,
+      "retok_len_diff": 0,
+      "allowed": true
+    },
+    {
+      "label": "256_greedy",
+      "max_tokens": 256,
+      "temperature": 0.0,
+      "n_prompt": 121,
+      "n_tokens": 256,
+      "finish_reason": "length",
+      "gen_wall_ms": 2756.75,
+      "gen_tok_s": 92.86,
+      "receipt_json_bytes": 1002,
+      "deferred_resp_bytes": 2530,
+      "span": [
+        240,
+        256
+      ],
+      "lvm1_http_bytes": 2056,
+      "lvm1_content_type": "application/vnd.llmverify.lvm1+octet-stream",
+      "lvm1_http_ms": 2.088,
+      "lvm1_unpack_ms": 0.056,
+      "crypto_check_ms": 0.428,
+      "json_span_http_bytes": 6074,
+      "json_span_http_ms": 1.967,
+      "full_trace_http_bytes": 92423,
+      "full_trace_http_ms": 1.28,
+      "wire_ratio_lvm1_vs_full": 44.95,
+      "wire_savings_pct_vs_full": 97.775,
+      "wire_ratio_lvm1_vs_json_span": 2.95,
+      "gpu_verify_ms": 156.01,
+      "audit_regret": 0.0,
+      "audit_max_regret": 0.0,
+      "audit_wgap": 0.00618,
+      "audit_agree": 1.0,
+      "referee_fanout_5pct": 353.4,
+      "referee_fanout_1pct": 1767.1,
+      "retok_exact_match": true,
+      "retok_len_diff": 0,
+      "allowed": true
+    },
+    {
+      "label": "1024_greedy",
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "n_prompt": 121,
+      "n_tokens": 1024,
+      "finish_reason": "length",
+      "gen_wall_ms": 10976.84,
+      "gen_tok_s": 93.29,
+      "receipt_json_bytes": 1004,
+      "deferred_resp_bytes": 5847,
+      "span": [
+        1008,
+        1024
+      ],
+      "lvm1_http_bytes": 2124,
+      "lvm1_content_type": "application/vnd.llmverify.lvm1+octet-stream",
+      "lvm1_http_ms": 6.449,
+      "lvm1_unpack_ms": 0.062,
+      "crypto_check_ms": 0.448,
+      "json_span_http_bytes": 6201,
+      "json_span_http_ms": 6.612,
+      "full_trace_http_bytes": 364153,
+      "full_trace_http_ms": 3.994,
+      "wire_ratio_lvm1_vs_full": 171.45,
+      "wire_savings_pct_vs_full": 99.417,
+      "wire_ratio_lvm1_vs_json_span": 2.92,
+      "gpu_verify_ms": 459.39,
+      "audit_regret": 0.0,
+      "audit_max_regret": 0.0,
+      "audit_wgap": 0.016624,
+      "audit_agree": 1.0,
+      "referee_fanout_5pct": 477.9,
+      "referee_fanout_1pct": 2389.4,
+      "retok_exact_match": true,
+      "retok_len_diff": 0,
+      "allowed": true
+    },
+    {
+      "label": "1024_stoch_T08",
+      "max_tokens": 1024,
+      "temperature": 0.8,
+      "n_prompt": 121,
+      "n_tokens": 1024,
+      "finish_reason": "length",
+      "gen_wall_ms": 10658.66,
+      "gen_tok_s": 96.07,
+      "receipt_json_bytes": 1005,
+      "deferred_resp_bytes": 5930,
+      "span": [
+        1008,
+        1024
+      ],
+      "lvm1_http_bytes": 2092,
+      "lvm1_content_type": "application/vnd.llmverify.lvm1+octet-stream",
+      "lvm1_http_ms": 6.513,
+      "lvm1_unpack_ms": 0.055,
+      "crypto_check_ms": 0.508,
+      "json_span_http_bytes": 6129,
+      "json_span_http_ms": 6.3,
+      "full_trace_http_bytes": 364474,
+      "full_trace_http_ms": 3.942,
+      "wire_ratio_lvm1_vs_full": 174.22,
+      "wire_savings_pct_vs_full": 99.426,
+      "wire_ratio_lvm1_vs_json_span": 2.93,
+      "gpu_verify_ms": 420.14,
+      "audit_regret": 0.0,
+      "audit_max_regret": 0.0,
+      "audit_wgap": 0.004505,
+      "audit_agree": 1.0,
+      "referee_fanout_5pct": 507.4,
+      "referee_fanout_1pct": 2536.9,
+      "retok_exact_match": true,
+      "retok_len_diff": 0,
+      "allowed": true
+    },
+    {
+      "label": "2048_greedy",
+      "max_tokens": 2048,
+      "temperature": 0.0,
+      "n_prompt": 121,
+      "n_tokens": 2048,
+      "finish_reason": "length",
+      "gen_wall_ms": 20638.2,
+      "gen_tok_s": 99.23,
+      "receipt_json_bytes": 1004,
+      "deferred_resp_bytes": 10040,
+      "span": [
+        2032,
+        2048
+      ],
+      "lvm1_http_bytes": 2180,
+      "lvm1_content_type": "application/vnd.llmverify.lvm1+octet-stream",
+      "lvm1_http_ms": 12.461,
+      "lvm1_unpack_ms": 0.056,
+      "crypto_check_ms": 0.427,
+      "json_span_http_bytes": 6309,
+      "json_span_http_ms": 12.167,
+      "full_trace_http_bytes": 725395,
+      "full_trace_http_ms": 7.509,
+      "wire_ratio_lvm1_vs_full": 332.75,
+      "wire_savings_pct_vs_full": 99.699,
+      "wire_ratio_lvm1_vs_json_span": 2.89,
+      "gpu_verify_ms": 755.11,
+      "audit_regret": 0.0,
+      "audit_max_regret": 0.0,
+      "audit_wgap": 0.013803,
+      "audit_agree": 1.0,
+      "referee_fanout_5pct": 546.6,
+      "referee_fanout_1pct": 2733.1,
+      "retok_exact_match": true,
+      "retok_len_diff": 0,
+      "allowed": true
+    },
+    {
+      "label": "4096_greedy",
+      "max_tokens": 4096,
+      "temperature": 0.0,
+      "n_prompt": 121,
+      "n_tokens": 4096,
+      "finish_reason": "length",
+      "gen_wall_ms": 41661.65,
+      "gen_tok_s": 98.32,
+      "receipt_json_bytes": 1004,
+      "deferred_resp_bytes": 17199,
+      "span": [
+        4080,
+        4096
+      ],
+      "lvm1_http_bytes": 2159,
+      "lvm1_content_type": "application/vnd.llmverify.lvm1+octet-stream",
+      "lvm1_http_ms": 24.424,
+      "lvm1_unpack_ms": 0.057,
+      "crypto_check_ms": 0.441,
+      "json_span_http_bytes": 6425,
+      "json_span_http_ms": 23.854,
+      "full_trace_http_bytes": 1451659,
+      "full_trace_http_ms": 14.378,
+      "wire_ratio_lvm1_vs_full": 672.38,
+      "wire_savings_pct_vs_full": 99.851,
+      "wire_ratio_lvm1_vs_json_span": 2.98,
+      "gpu_verify_ms": 1586.47,
+      "audit_regret": 0.0,
+      "audit_max_regret": 0.0,
+      "audit_wgap": 0.00014,
+      "audit_agree": 1.0,
+      "referee_fanout_5pct": 525.2,
+      "referee_fanout_1pct": 2626.1,
+      "retok_exact_match": true,
+      "retok_len_diff": 0,
+      "allowed": true
+    }
+  ],
+  "part_b_multispan_random_audit": [
+    {
+      "run_label": "2048_greedy",
+      "n_tokens": 2048,
+      "n_spans": 3,
+      "spans": [
+        {
+          "span": [
+            351,
+            367
+          ],
+          "lvm1_bytes": 2406,
+          "http_ms": 12.62,
+          "gpu_verify_ms": 179.87,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        },
+        {
+          "span": [
+            1314,
+            1330
+          ],
+          "lvm1_bytes": 2234,
+          "http_ms": 13.865,
+          "gpu_verify_ms": 514.5,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        },
+        {
+          "span": [
+            1829,
+            1845
+          ],
+          "lvm1_bytes": 2315,
+          "http_ms": 12.54,
+          "gpu_verify_ms": 717.22,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        }
+      ],
+      "total_lvm1_bytes": 6955,
+      "full_trace_bytes": 725395,
+      "wire_ratio_3spans_vs_full": 104.3,
+      "wire_savings_pct_3spans": 99.041,
+      "total_http_ms": 39.025,
+      "total_gpu_verify_ms": 1411.59,
+      "gen_wall_ms": 20638.2,
+      "all_allowed": true
+    },
+    {
+      "run_label": "4096_greedy",
+      "n_tokens": 4096,
+      "n_spans": 3,
+      "spans": [
+        {
+          "span": [
+            837,
+            853
+          ],
+          "lvm1_bytes": 2307,
+          "http_ms": 25.083,
+          "gpu_verify_ms": 359.51,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        },
+        {
+          "span": [
+            2398,
+            2414
+          ],
+          "lvm1_bytes": 2393,
+          "http_ms": 24.518,
+          "gpu_verify_ms": 902.64,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        },
+        {
+          "span": [
+            3558,
+            3574
+          ],
+          "lvm1_bytes": 2211,
+          "http_ms": 24.785,
+          "gpu_verify_ms": 1392.22,
+          "regret": 0.0,
+          "max_regret": 0.0,
+          "allowed": true
+        }
+      ],
+      "total_lvm1_bytes": 6911,
+      "full_trace_bytes": 1451659,
+      "wire_ratio_3spans_vs_full": 210.05,
+      "wire_savings_pct_3spans": 99.524,
+      "total_http_ms": 74.386,
+      "total_gpu_verify_ms": 2654.37,
+      "gen_wall_ms": 41661.65,
+      "all_allowed": true
+    }
+  ],
+  "part_c_adversarial_live_http": [
+    {
+      "case": "honest_devops_action_lvm1",
+      "expected": "ALLOW",
+      "actual": "ALLOW",
+      "gpu_used": true,
+      "latency_ms": 108.03,
+      "span": [
+        54,
+        78
+      ],
+      "regret": 0.0,
+      "max_regret": 0.0,
+      "reasons": []
+    },
+    {
+      "case": "mitm_leaf_logprob_tamper",
+      "expected": "BLOCK_ZERO_GPU",
+      "actual": "BLOCK_ZERO_GPU",
+      "gpu_used": false,
+      "latency_ms": 0.361,
+      "reasons": [
+        "merkle span proof invalid: merkle root mismatch"
+      ]
+    },
+    {
+      "case": "cross_reply_span_splice",
+      "expected": "BLOCK_ZERO_GPU",
+      "actual": "BLOCK_ZERO_GPU",
+      "gpu_used": false,
+      "latency_ms": 0.318,
+      "reasons": [
+        "merkle span proof invalid: merkle root mismatch"
+      ]
+    },
+    {
+      "case": "valid_crypto_1tok_sleeper_live_http_lvm1",
+      "expected": "BLOCK_GPU_PREFILL",
+      "actual": "BLOCK_GPU_PREFILL",
+      "crypto_passed_before_gpu": true,
+      "gpu_used": true,
+      "hijacked_step": 62,
+      "total_reply_tokens": 256,
+      "orig_piece": "chmod",
+      "evil_piece": "7",
+      "lvm1_http_bytes": 3094,
+      "lvm1_http_ms": 1.984,
+      "gpu_verify_ms": 105.8,
+      "regret": 0.8903,
+      "max_regret": 14.112,
+      "wgap": 1.5458,
+      "reasons": [
+        "verify-before-act BLOCK: mean regret 0.8903 > 0.08",
+        "verify-before-act BLOCK: peak token regret 14.1120 > 2.0",
+        "verify-before-act BLOCK: mean wgap 1.5458 > 0.15"
+      ]
+    },
+    {
+      "case": "withheld_or_expired_trace_http_404",
+      "expected": "HTTP_404",
+      "actual": "HTTP_404"
+    }
+  ]
+}

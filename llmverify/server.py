@@ -244,6 +244,13 @@ class App:
         from .merkle import make_span_proof
         return make_span_proof(t["tokens"], t["tops"], start, end).to_dict()
 
+    def span_proof_binary(self, trace_id: str, start: int, end: int) -> Optional[bytes]:
+        t = self.traces.get(trace_id)
+        if t is None:
+            return None
+        from .merkle import make_span_proof, pack_span_proof
+        return pack_span_proof(make_span_proof(t["tokens"], t["tops"], start, end), compress=True)
+
 
 def make_handler(app: App):
     class Handler(BaseHTTPRequestHandler):
@@ -251,6 +258,13 @@ def make_handler(app: App):
             raw = json.dumps(obj).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_bytes(self, code: int, raw: bytes, content_type: str = "application/octet-stream"):
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
@@ -266,8 +280,16 @@ def make_handler(app: App):
                 parts = urlsplit(self.path)
                 tid = parts.path.rsplit("/", 1)[-1]
                 qs = parse_qs(parts.query)
+                fmt = (qs.get("format") or ["json"])[0].lower()
                 try:
                     start, end = int(qs["start"][0]), int(qs["end"][0])
+                    if fmt in ("lvm1", "bin", "binary"):
+                        blob = app.span_proof_binary(tid, start, end)
+                        return (
+                            self._send_bytes(200, blob, "application/vnd.llmverify.lvm1+octet-stream")
+                            if blob is not None
+                            else self._send(404, {"error": "unknown or expired trace"})
+                        )
                     sp = app.span_proof(tid, start, end)
                 except (KeyError, ValueError, IndexError) as e:
                     return self._send(400, {"error": f"bad span query: {e}"})

@@ -525,3 +525,58 @@ def test_http_llama_referee_pins_ignore_eos_and_zero_penalties():
         assert p["presence_penalty"] == 0.0
         assert p["frequency_penalty"] == 0.0
         assert p["post_sampling_probs"] is False
+
+
+def test_http_server_serves_binary_lvm1_span_proof_and_client_fetches_it():
+    """Suite 56: live HTTP `/v1/verification/span/{tid}?format=lvm1` returns compact binary LVM1
+    and `VerifyingClient.fetch_span(..., binary=True)` verifies it end-to-end."""
+    import threading
+    from http.server import ThreadingHTTPServer
+    from llmverify.client import VerifyingClient
+    from llmverify.merkle import BINARY_PROOF_MAGIC, check_span_proof
+    from llmverify.provider import VerifiableProvider
+    from llmverify.receipt import Receipt, Signer, new_nonce
+    from llmverify.sampling import SamplingSpec
+    from llmverify.server import App, make_handler
+    from llmverify.toy import ToyLM
+
+    lm = ToyLM(vocab=128, weights_seed=123)
+    signer = Signer()
+    prov = VerifiableProvider(lm, signer, {"id": "toy-merkle"}, merkle=True)
+    tpl = "{{ messages[0].content }}"
+    app = App(prov, tpl, batch_wait=0.0)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(app))
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        client = VerifyingClient(f"http://127.0.0.1:{port}", tokenizer=lm, template=tpl, pinned_key=signer.public_hex)
+        nonce = new_nonce()
+        req_body = {
+            "messages": [{"role": "user", "content": "3 5 7 9"}],
+            "max_tokens": 32,
+            "temperature": 0.0,
+            "seed": 42,
+            "verification": {"nonce": nonce, "trace": "deferred"},
+        }
+        resp = client._post(req_body)
+        tid = resp["verification"]["trace_id"]
+        rcpt = Receipt.from_dict(resp["verification"]["receipt"])
+        assert rcpt.steps_merkle_root
+        raw_bin, ctype = client._get_bytes(f"/v1/verification/span/{tid}?start=16&end=32&format=lvm1")
+        assert raw_bin.startswith(BINARY_PROOF_MAGIC)
+        assert "lvm1" in ctype
+        raw_json, _ = client._get_bytes(f"/v1/verification/span/{tid}?start=16&end=32&format=json")
+        assert len(raw_bin) < len(raw_json)
+        sp_bin = client.fetch_span(tid, 16, 32, binary=True)
+        sp_js = client.fetch_span(tid, 16, 32, binary=False)
+        assert sp_bin.tokens == sp_js.tokens and sp_bin.siblings == sp_js.siblings
+        chk = check_span_proof(
+            rcpt, sp_bin, text=resp["choices"][0]["message"]["content"],
+            expected_spec=SamplingSpec.from_request(req_body),
+            expected_nonce=nonce, expected_max_tokens=32, pinned_key=signer.public_hex,
+        )
+        assert chk.ok, chk.problems
+    finally:
+        srv.shutdown()
+        srv.server_close()
