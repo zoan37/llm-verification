@@ -52,6 +52,7 @@ from .suite import (
 )
 from .neural import (
     ActionRiskTxNumpy,
+    Axial2DScaleTxNumpy,
     BlindSpliceRouterTxNumpy,
     EnvelopeConformalCalibrator,
     FiveWayVovkWangVerifier,
@@ -62,6 +63,7 @@ from .neural import (
     TailJaccardCalibrator,
     ThreeWayVovkWangVerifier,
     UniversalScaleTxNumpy,
+    build_axial2d_features,
     extract_blind_span_features,
     extract_span_raw120,
     rank_displacement_rms,
@@ -81,6 +83,7 @@ __all__ = [
     "SharedBackendPair",
     "SnpPage",
     "TdxSection",
+    "Axial2DScaleTxNumpy",
     "ThreeWayVovkWangVerifier",
     "UniversalScaleTxNumpy",
     "VisionCanaryReport",

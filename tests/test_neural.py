@@ -227,3 +227,45 @@ def test_cycle2_zero_weight_laws_and_five_way_verifier():
             break
     assert flagged_at is not None and flagged_at <= 65
     assert "torch" not in sys.modules
+
+
+def test_axial2d_pure_numpy_zero_gate_and_5way_dropin():
+    import sys
+    from llmverify.neural import (
+        Axial2DScaleTxNumpy,
+        FiveWayVovkWangVerifier,
+        fit_sku_scale,
+    )
+
+    ax = Axial2DScaleTxNumpy()
+    assert ax.param_count == 182931
+    assert ax.d_model == 64 and ax.n_layers == 3
+
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(1800 + i, noise_std=0.04)) for i in range(24)])
+    sku = fit_sku_scale(cal_h)
+
+    # 1) Hard zero-diff monotonicity gate: bit-exact spans ALWAYS score 0.0
+    exact = extract_span_raw120(*_make_synthetic_span(999, noise_std=0.0))
+    assert float(ax.anomaly_score(exact, sku)[0]) == 0.0
+
+    # 2) Clear separation on tail-biased rank-swap cheat
+    hon = np.stack([extract_span_raw120(*_make_synthetic_span(1900 + i, noise_std=0.04)) for i in range(12)])
+    cht = np.stack([extract_span_raw120(*_make_synthetic_span(2000 + i, noise_std=0.04, tail_bias=0.35, rank_swap=True)) for i in range(12)])
+    assert float(ax.anomaly_score(cht, sku).mean()) > float(ax.anomaly_score(hon, sku).mean())
+
+    # 3) Drop-in compatibility with FiveWayVovkWangVerifier (zero PyTorch!)
+    ver5_exact = FiveWayVovkWangVerifier({"honest": cal_h}, model=ax)
+    for _ in range(20):
+        r0 = ver5_exact.update_raw120(exact, regret=0.0, wgap=0.0)
+        assert r0["anomaly_tx"] == 0.0 and not r0["flagged"]
+    ver5_ax = FiveWayVovkWangVerifier({"honest": cal_h}, model=ax)
+    flagged_at = None
+    for i in range(1, 80):
+        wt, rs = _make_synthetic_span(2100 + i, noise_std=0.04, tail_bias=0.35, rank_swap=True)
+        wm = [list(step[:-3]) + [(9800 + j, step[-3 + j][1]) for j in range(3)] for step in wt]
+        res = ver5_ax.update_span(wm, rs, regret=0.0, wgap=0.0)
+        if res["flagged"]:
+            flagged_at = i
+            break
+    assert flagged_at is not None and flagged_at <= 65
+    assert "torch" not in sys.modules
