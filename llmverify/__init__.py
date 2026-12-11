@@ -13,7 +13,11 @@ from .consensus import (
     load_raw_dir,
 )
 from .forensics import check_engine_privacy_config
-from .gauntlet import GauntletReport, run_gauntlet
+try:
+    from .gauntlet import GauntletReport, run_gauntlet
+except ImportError:  # optional cryptography dep
+    GauntletReport = None  # type: ignore[assignment,misc]
+    run_gauntlet = None  # type: ignore[assignment]
 from .measure import (
     EnclaveManifest,
     SnpPage,
@@ -47,10 +51,13 @@ from .suite import (
     update_timeseries,
 )
 from .neural import (
+    ActionRiskTxNumpy,
+    BlindSpliceRouterTxNumpy,
     EnvelopeConformalCalibrator,
     NeuralSpanVerdict,
     ThreeWayVovkWangVerifier,
     UniversalScaleTxNumpy,
+    extract_blind_span_features,
     extract_span_raw120,
 )
 from .xray import XrayReport, xray_attestation, xray_url

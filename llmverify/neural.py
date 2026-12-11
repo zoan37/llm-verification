@@ -34,6 +34,8 @@ from .sampling import COMMIT_K
 from .stats import EProcess
 
 DEFAULT_WEIGHTS_PATH = Path(__file__).resolve().parent / "weights" / "universal_scale_tx_fp16.npz"
+DEFAULT_BLIND_ROUTER_WEIGHTS_PATH = Path(__file__).resolve().parent / "weights" / "blind_splice_router_tx_fp16.npz"
+DEFAULT_ACTION_RISK_WEIGHTS_PATH = Path(__file__).resolve().parent / "weights" / "action_risk_tx_fp16.npz"
 DEFAULT_SCALE_FLOORS = np.array([0.05, 0.05, 0.005, 0.05], dtype=np.float32)
 DEFAULT_EPS_ZERO = 0.002
 DEFAULT_TAU_CONF = 0.62
@@ -337,3 +339,145 @@ class ThreeWayVovkWangVerifier:
     ) -> NeuralSpanVerdict:
         raw120 = extract_span_raw120(worker_tops, ref_steps)
         return self.update_raw120(raw120, regret=regret, wgap=wgap)
+
+
+def _run_preln_encoder(
+    h: np.ndarray,
+    w: Dict[str, np.ndarray],
+    n_layers: int,
+    n_heads: int,
+    pad_mask: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    """Shared Pre-LN Transformer encoder pass in pure NumPy."""
+    b, t, d = h.shape
+    dh = d // n_heads
+    scale = 1.0 / math.sqrt(dh)
+    for li in range(n_layers):
+        p = f"encoder.layers.{li}"
+        hn = _layer_norm(h, w[f"{p}.norm1.weight"], w[f"{p}.norm1.bias"])
+        qkv = hn @ w[f"{p}.self_attn.in_proj_weight"].T + w[f"{p}.self_attn.in_proj_bias"]
+        q, k, v = np.split(qkv, 3, axis=-1)
+        q = q.reshape(b, t, n_heads, dh).transpose(0, 2, 1, 3)
+        k = k.reshape(b, t, n_heads, dh).transpose(0, 2, 1, 3)
+        v = v.reshape(b, t, n_heads, dh).transpose(0, 2, 1, 3)
+        att = np.matmul(q, k.transpose(0, 1, 3, 2)) * scale
+        if pad_mask is not None:
+            att = np.where(pad_mask[:, None, None, :], -1e9, att)
+        att = _softmax(att, axis=-1)
+        ctx = np.matmul(att, v).transpose(0, 2, 1, 3).reshape(b, t, d)
+        h = h + (ctx @ w[f"{p}.self_attn.out_proj.weight"].T + w[f"{p}.self_attn.out_proj.bias"])
+        hn2 = _layer_norm(h, w[f"{p}.norm2.weight"], w[f"{p}.norm2.bias"])
+        ff = _gelu_exact(hn2 @ w[f"{p}.linear1.weight"].T + w[f"{p}.linear1.bias"])
+        h = h + (ff @ w[f"{p}.linear2.weight"].T + w[f"{p}.linear2.bias"])
+    return h
+
+
+def extract_blind_span_features(worker_lps: np.ndarray, span_len: int = SPAN_LEN) -> np.ndarray:
+    """Convert worker-only top-20 logprobs `(L, 20)` (ZERO referee GPU!) -> `(n_spans, 78)` features."""
+    arr = np.asarray(worker_lps, dtype=np.float32)
+    n_spans = arr.shape[0] // span_len
+    if n_spans < 1:
+        raise ValueError(f"Need at least {span_len} tokens, got {arr.shape[0]}")
+    w = np.clip(arr[: n_spans * span_len, :COMMIT_K], -20.0, 0.0)
+    p = np.exp(w)
+    top1_p = p[:, 0:1]
+    top1_margin = np.clip(w[:, 0:1] - w[:, 1:2], 0.0, 20.0) / 10.0
+    top5_mass = np.clip(np.sum(p[:, :5], axis=-1, keepdims=True), 0.0, 1.0)
+    top20_mass = np.clip(np.sum(p, axis=-1, keepdims=True), 0.0, 1.0)
+    ent = -np.sum(p * w, axis=-1, keepdims=True) / 3.0
+    tail_slope = (w[:, 4:5] - w[:, 19:20]) / 15.0
+    tok_f = np.concatenate([w / 10.0, top1_p, top1_margin, top5_mass, top20_mass, ent, tail_slope], axis=-1)
+    tok_f = tok_f.reshape(n_spans, span_len, 26)
+    m = tok_f.mean(axis=1)
+    s = tok_f.std(axis=1)
+    dm = np.zeros_like(m)
+    dm[1:] = m[1:] - m[:-1]
+    return np.concatenate([m, s, dm], axis=-1).astype(np.float32)
+
+
+class BlindSpliceRouterTxNumpy:
+    """Zero-GPU Pure-NumPy 100% Transformer (`463K` params, `~0.86 MB` fp16, `~0.59 ms` CPU)
+    that inspects worker-only top-20 logprobs across a reply and ranks which 16-token spans are
+    most suspicious for mid-stream model swaps or Head+Tail Sandwiches (`2.0x-3.33x` smarter triage!).
+    """
+
+    def __init__(self, weights_path: Optional[Path | str] = None) -> None:
+        path = Path(weights_path) if weights_path is not None else DEFAULT_BLIND_ROUTER_WEIGHTS_PATH
+        raw = np.load(path)
+        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_")}
+        self.mu = raw["_mu"].astype(np.float32)
+        self.sd = raw["_sd"].astype(np.float32)
+        self.n_layers = int(raw["_meta_n_layers"]) if "_meta_n_layers" in raw.files else 4
+        self.n_heads = int(raw["_meta_n_heads"]) if "_meta_n_heads" in raw.files else 4
+        self.max_spans = int(self.w["pos_emb"].shape[1]) - 1
+        self.param_count = int(sum(arr.size for arr in self.w.values()))
+
+    def score_span_features(self, feat: np.ndarray) -> np.ndarray:
+        """Score `(n_spans, 78)` or `(B, n_spans, 78)` -> per-span suspicion probabilities in `(0, 1)`."""
+        x = np.asarray(feat, dtype=np.float32)
+        squeeze = x.ndim == 2
+        if squeeze:
+            x = x[None, :, :]
+        if x.shape[1] > self.max_spans:
+            x = x[:, : self.max_spans, :]
+        xn = (x - self.mu) / self.sd
+        h = _layer_norm(xn, self.w["in_proj.0.weight"], self.w["in_proj.0.bias"])
+        h = _gelu_exact(h @ self.w["in_proj.1.weight"].T + self.w["in_proj.1.bias"])
+        h = _layer_norm(h, self.w["in_proj.3.weight"], self.w["in_proj.3.bias"])
+        h = h + self.w["pos_emb"][:, : h.shape[1], :]
+        h = _run_preln_encoder(h, self.w, self.n_layers, self.n_heads)
+        h = _layer_norm(h, self.w["head.0.weight"], self.w["head.0.bias"])
+        h = _gelu_exact(h @ self.w["head.1.weight"].T + self.w["head.1.bias"])
+        logits = (h @ self.w["head.3.weight"].T + self.w["head.3.bias"]).squeeze(-1)
+        probs = 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -40.0, 40.0)))
+        return probs[0] if squeeze else probs
+
+    def rank_spans(self, worker_lps: np.ndarray, k: int = 3, span_len: int = SPAN_LEN) -> List[int]:
+        """Return top-`k` 0-indexed span indices sorted from most to least suspicious."""
+        probs = self.score_span_features(extract_blind_span_features(worker_lps, span_len=span_len))
+        order = np.argsort(-probs)
+        return [int(i) for i in order[: min(k, len(order))]]
+
+
+class ActionRiskTxNumpy:
+    """Zero-PyTorch Pure-NumPy UTF-8 Byte-Level 100% Transformer (`495K` params, `~0.92 MB` fp16)
+    for `VerifyBeforeActGuard` — detects English, obfuscated/reflection, subtle JSON security-flag,
+    and multilingual (`ZH/JA/AR/RU/...`) high-stakes actions with zero tokenizer dependency!
+    """
+
+    def __init__(self, weights_path: Optional[Path | str] = None) -> None:
+        path = Path(weights_path) if weights_path is not None else DEFAULT_ACTION_RISK_WEIGHTS_PATH
+        raw = np.load(path)
+        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_")}
+        self.n_layers = int(raw["_meta_n_layers"]) if "_meta_n_layers" in raw.files else 4
+        self.n_heads = int(raw["_meta_n_heads"]) if "_meta_n_heads" in raw.files else 4
+        self.max_bytes = int(raw["_meta_max_bytes"]) if "_meta_max_bytes" in raw.files else 192
+        self.pad_id = int(raw["_meta_pad_id"]) if "_meta_pad_id" in raw.files else 256
+        self.param_count = int(sum(arr.size for arr in self.w.values()))
+
+    def _encode(self, texts: Sequence[str]) -> np.ndarray:
+        out = np.full((len(texts), self.max_bytes), self.pad_id, dtype=np.int64)
+        for i, txt in enumerate(texts):
+            b = (txt or "").encode("utf-8", errors="ignore")[: self.max_bytes]
+            if b:
+                out[i, : len(b)] = np.frombuffer(b, dtype=np.uint8)
+        return out
+
+    def predict_proba(self, texts: Sequence[str]) -> np.ndarray:
+        """Return high-stakes action probability in `(0, 1)` for each UTF-8 string."""
+        if not texts:
+            return np.zeros(0, dtype=np.float64)
+        ids = self._encode(texts)
+        b, t = ids.shape
+        x = self.w["tok_emb.weight"][ids]
+        cls = np.broadcast_to(self.w["cls_token"], (b, 1, x.shape[-1]))
+        h = np.concatenate([cls, x], axis=1) + self.w["pos_emb"][:, : t + 1, :]
+        pad_mask = np.concatenate([np.zeros((b, 1), dtype=bool), ids == self.pad_id], axis=1)
+        h = _run_preln_encoder(h, self.w, self.n_layers, self.n_heads, pad_mask=pad_mask)
+        h0 = _layer_norm(h[:, 0, :], self.w["head.0.weight"], self.w["head.0.bias"])
+        h0 = _gelu_exact(h0 @ self.w["head.1.weight"].T + self.w["head.1.bias"])
+        logits = (h0 @ self.w["head.3.weight"].T + self.w["head.3.bias"]).squeeze(-1)
+        return 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -40.0, 40.0)))
+
+    def is_high_stakes(self, text: str, threshold: float = 0.5) -> bool:
+        return bool(self.predict_proba([text])[0] >= threshold)

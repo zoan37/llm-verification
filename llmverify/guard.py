@@ -96,11 +96,24 @@ class VerifyBeforeActGuard:
         max_action_wgap: Optional[float] = 0.15,
         background_challenge_rate: float = 0.05,
         action_span_finder: Optional[Callable[[Trace, str], Tuple[int, int]]] = None,
+        neural_action_risk: bool = False,
+        neural_action_threshold: float = 0.5,
     ):
         if client.referee is None:
             raise ValueError("VerifyBeforeActGuard requires a client with a local referee")
         self.client = client
-        self.is_high_stakes = is_high_stakes or (lambda text: bool(DEFAULT_ACTION_RE.search(text or "")))
+        self._action_risk_tx = None
+        if is_high_stakes is not None:
+            self.is_high_stakes = is_high_stakes
+        elif neural_action_risk:
+            from .neural import ActionRiskTxNumpy
+            self._action_risk_tx = ActionRiskTxNumpy()
+            self.is_high_stakes = (
+                lambda text: bool(DEFAULT_ACTION_RE.search(text or ""))
+                or self._action_risk_tx.is_high_stakes(text or "", threshold=neural_action_threshold)
+            )
+        else:
+            self.is_high_stakes = lambda text: bool(DEFAULT_ACTION_RE.search(text or ""))
         self.risk_policy = risk_policy or RiskPolicy()
         self.max_action_regret = max_action_regret
         self.max_single_token_regret = max_single_token_regret
