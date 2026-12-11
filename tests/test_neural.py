@@ -108,7 +108,8 @@ def test_blind_splice_router_and_action_risk_pure_numpy():
 
     # 1) BlindSpliceRouterTxNumpy: ranks 32 spans cleanly from worker-only logprobs
     router = BlindSpliceRouterTxNumpy()
-    assert router.param_count == 463_453
+    assert router.param_count == 279_073
+    assert router.version == 2
     rng = np.random.default_rng(7)
     base = np.array([-0.15 - 0.35 * k for k in range(20)], dtype=np.float32)
     w512 = np.tile(base, (512, 1)) + rng.normal(0.0, 0.02, size=(512, 20)).astype(np.float32)
