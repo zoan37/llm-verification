@@ -54,6 +54,7 @@ from .neural import (
     ActionRiskTxNumpy,
     BlindSpliceRouterTxNumpy,
     EnvelopeConformalCalibrator,
+    FourWayVovkWangVerifier,
     NeuralSpanVerdict,
     RankDisplacementCalibrator,
     ThreeWayVovkWangVerifier,

@@ -43,7 +43,8 @@ def _make_synthetic_span(seed: int, noise_std: float = 0.02, tail_bias: float = 
 def test_default_weights_load_and_zero_diff_gate():
     assert DEFAULT_WEIGHTS_PATH.is_file()
     model = UniversalScaleTxNumpy()
-    assert model.param_count == 825_153
+    assert model.param_count == 826_713
+    assert model.d_in == 172
 
     # Calibrate ONLY on noisy honest spans (exact Suite 62/63 TP=4 stress test!)
     cal_noisy = np.stack([extract_span_raw120(*_make_synthetic_span(100 + i, noise_std=0.05)) for i in range(24)])
@@ -154,3 +155,30 @@ def test_rank_displacement_rms_zero_weight_discovery():
     sc_c, cf_c = cal.score_raw120(cheat)
     assert float(rank_displacement_rms(cheat).mean()) > float(rank_displacement_rms(cal_h).mean())
     assert float(cf_c.mean()) > 0.85
+
+
+def test_four_way_vovk_wang_verifier_catches_zero_wgap_rank_swap():
+    import sys
+    from llmverify.neural import FourWayVovkWangVerifier
+
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(900 + i, noise_std=0.03)) for i in range(24)])
+
+    # 1) Bit-exact spans NEVER move wealth above 1.0
+    ver_exact = FourWayVovkWangVerifier({"honest": cal_h})
+    exact = extract_span_raw120(*_make_synthetic_span(999, noise_std=0.0))
+    for _ in range(50):
+        res = ver_exact.update_raw120(exact, regret=0.0, wgap=0.0)
+        assert res["anomaly_tx"] == 0.0 and res["rshift_rms"] == 0.0
+        assert res["wealth_4way"] <= 1.0 and not res["flagged"]
+
+    # 2) Even if an oracle crushes scalar regret=0 & wgap=0, ordinal rshift_rms + UniTx v2 flag promptly!
+    ver_cheat = FourWayVovkWangVerifier({"honest": cal_h})
+    flagged_at = None
+    for i in range(1, 80):
+        w_t, r_s = _make_synthetic_span(1200 + i, noise_std=0.04, tail_bias=0.4, rank_swap=True)
+        res = ver_cheat.update_span(w_t, r_s, regret=0.0, wgap=0.0)
+        if res["flagged"]:
+            flagged_at = i
+            break
+    assert flagged_at is not None and flagged_at <= 65, f"4-way failed to flag zero-wgap cheat: {flagged_at}"
+    assert "torch" not in sys.modules
