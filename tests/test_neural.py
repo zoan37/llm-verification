@@ -182,3 +182,47 @@ def test_four_way_vovk_wang_verifier_catches_zero_wgap_rank_swap():
             break
     assert flagged_at is not None and flagged_at <= 65, f"4-way failed to flag zero-wgap cheat: {flagged_at}"
     assert "torch" not in sys.modules
+
+
+def test_cycle2_zero_weight_laws_and_five_way_verifier():
+    import sys
+    from llmverify.neural import (
+        FiveWayVovkWangVerifier,
+        SpanCoherentDiffCalibrator,
+        TailJaccardCalibrator,
+        span_coherent_diff,
+        tail_jaccard_deficit,
+    )
+
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(1400 + i, noise_std=0.04)) for i in range(24)])
+    exact = extract_span_raw120(*_make_synthetic_span(999, noise_std=0.0))
+
+    # 1) Bit-exact spans MUST score 0.0 on BOTH Cycle-2 zero-weight laws
+    assert tail_jaccard_deficit(exact)[0] == 0.0
+    assert span_coherent_diff(exact)[0] == 0.0
+
+    # 2) span_coherent_diff catches subtle directional tail bias buried inside noisy honest HW
+    sc_cal = SpanCoherentDiffCalibrator({"honest": cal_h})
+    biased = np.stack([extract_span_raw120(*_make_synthetic_span(1500 + i, noise_std=0.04, tail_bias=0.06)) for i in range(16)])
+    _, cf_b = sc_cal.score_raw120(biased)
+    assert float(cf_b.mean()) > 0.85
+
+    # 3) tail_jaccard_deficit catches out-of-top-20 tail token mismatch & FiveWayVovkWangVerifier flags!
+    w_t, r_s = _make_synthetic_span(1600, noise_std=0.03)
+    # Replace last 3 tail worker tokens with unseen IDs (ref_rank = 50 -> missing from ref top-20!)
+    w_miss = [list(step[:-3]) + [(9900 + j, step[-3 + j][1]) for j in range(3)] for step in w_t]
+    tj_cal = TailJaccardCalibrator({"honest": cal_h})
+    sc_m, cf_m = tj_cal.score_raw120(extract_span_raw120(w_miss, r_s))
+    assert sc_m[0] > 0.10 and cf_m[0] > 0.90
+
+    ver5 = FiveWayVovkWangVerifier({"honest": cal_h})
+    flagged_at = None
+    for i in range(1, 80):
+        wt, rs = _make_synthetic_span(1700 + i, noise_std=0.03)
+        wm = [list(step[:-3]) + [(9900 + j, step[-3 + j][1]) for j in range(3)] for step in wt]
+        res = ver5.update_span(wm, rs, regret=0.0, wgap=0.0)
+        if res["flagged"]:
+            flagged_at = i
+            break
+    assert flagged_at is not None and flagged_at <= 65
+    assert "torch" not in sys.modules

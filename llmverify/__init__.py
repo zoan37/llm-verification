@@ -54,14 +54,19 @@ from .neural import (
     ActionRiskTxNumpy,
     BlindSpliceRouterTxNumpy,
     EnvelopeConformalCalibrator,
+    FiveWayVovkWangVerifier,
     FourWayVovkWangVerifier,
     NeuralSpanVerdict,
     RankDisplacementCalibrator,
+    SpanCoherentDiffCalibrator,
+    TailJaccardCalibrator,
     ThreeWayVovkWangVerifier,
     UniversalScaleTxNumpy,
     extract_blind_span_features,
     extract_span_raw120,
     rank_displacement_rms,
+    span_coherent_diff,
+    tail_jaccard_deficit,
 )
 from .xray import XrayReport, xray_attestation, xray_url
 
