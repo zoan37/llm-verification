@@ -55,10 +55,12 @@ from .neural import (
     BlindSpliceRouterTxNumpy,
     EnvelopeConformalCalibrator,
     NeuralSpanVerdict,
+    RankDisplacementCalibrator,
     ThreeWayVovkWangVerifier,
     UniversalScaleTxNumpy,
     extract_blind_span_features,
     extract_span_raw120,
+    rank_displacement_rms,
 )
 from .xray import XrayReport, xray_attestation, xray_url
 

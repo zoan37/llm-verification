@@ -136,3 +136,21 @@ def test_blind_splice_router_and_action_risk_pure_numpy():
     for s in sleepers:
         assert guard.should_verify(s), f"Guard failed to escalate on {s!r}"
     assert "torch" not in sys.modules
+
+
+def test_rank_displacement_rms_zero_weight_discovery():
+    from llmverify.neural import RankDisplacementCalibrator, rank_displacement_rms
+
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(700 + i, noise_std=0.03)) for i in range(24)])
+    cal = RankDisplacementCalibrator({"honest": cal_h})
+
+    # Bit-exact span MUST score 0.0 identically
+    exact = extract_span_raw120(*_make_synthetic_span(999, noise_std=0.0))
+    sc_e, cf_e = cal.score_raw120(exact)
+    assert sc_e[0] == 0.0 and cf_e[0] == 0.0
+
+    # Tail rank-swapped cheat MUST score high conformal anomaly (>0.85) with ZERO neural weights!
+    cheat = np.stack([extract_span_raw120(*_make_synthetic_span(800 + i, noise_std=0.03, rank_swap=True)) for i in range(16)])
+    sc_c, cf_c = cal.score_raw120(cheat)
+    assert float(rank_displacement_rms(cheat).mean()) > float(rank_displacement_rms(cal_h).mean())
+    assert float(cf_c.mean()) > 0.85
