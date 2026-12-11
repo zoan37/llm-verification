@@ -1,0 +1,770 @@
+{
+  "suite": 74,
+  "pooling_and_aug_lofo_ablation": {
+    "v1_mean_c9": {
+      "params": 182931,
+      "fa": "0/3200000",
+      "cheats100": "25/27",
+      "4b_p99": [
+        0.9584,
+        33
+      ],
+      "cuda_q3": [
+        0.916,
+        39
+      ],
+      "vulkan_q3": [
+        0.9236,
+        40
+      ],
+      "r9700_s050": [
+        0.0,
+        null
+      ],
+      "r9700_s025_auc": null
+    },
+    "v2_mean_c11": {
+      "params": 183063,
+      "fa": "0/3200000",
+      "cheats100": "26/27",
+      "4b_p99": [
+        0.9887,
+        31
+      ],
+      "cuda_q3": [
+        0.9174,
+        42
+      ],
+      "vulkan_q3": [
+        0.9244,
+        42
+      ],
+      "r9700_s050": [
+        0.9861,
+        44
+      ],
+      "r9700_s025_auc": 0.8767
+    },
+    "v2_mean_rms_c11_CHAMPION": {
+      "params": 187159,
+      "fa": "0/3200000",
+      "cheats100": "26/27",
+      "4b_p99": [
+        0.995,
+        30
+      ],
+      "cuda_q3": [
+        0.9437,
+        34
+      ],
+      "vulkan_q3": [
+        0.9498,
+        37
+      ],
+      "r9700_s050": [
+        0.9809,
+        43
+      ],
+      "r9700_s025_auc": 0.8351
+    },
+    "v2_attn_c11": {
+      "params": 187224,
+      "fa": "0/3200000",
+      "cheats100": "26/27",
+      "4b_p99": [
+        0.9869,
+        32
+      ],
+      "cuda_q3": [
+        0.9028,
+        42
+      ],
+      "vulkan_q3": [
+        0.9205,
+        44
+      ],
+      "r9700_s050": [
+        0.9878,
+        53
+      ],
+      "r9700_s025_auc": 0.8056
+    },
+    "v2_mean_rms_c11_physaug": {
+      "params": 187159,
+      "fa": "0/3200000",
+      "cheats100": "26/27",
+      "4b_p99": [
+        0.9982,
+        29
+      ],
+      "cuda_q3": [
+        0.9213,
+        44
+      ],
+      "vulkan_q3": [
+        0.9113,
+        38
+      ],
+      "r9700_s050": [
+        0.934,
+        106
+      ],
+      "r9700_s025_auc": 0.7569
+    }
+  },
+  "unified_export": {
+    "pool": "mean_rms",
+    "c_in": 11,
+    "n_params": 187159,
+    "weights_mb": 0.357,
+    "train_sec": 8.51,
+    "cpu_ms_per_span": 2.752,
+    "max_diff_np_fp16_vs_torch_honest": 0.0,
+    "max_diff_np_fp16_vs_torch_q6k": 0.002829,
+    "unified_honest_fa_axial_v2": "0/3200000",
+    "unified_honest_fa_5way": "0/3200000",
+    "unified_honest_fa_6way": "0/3200000",
+    "cheats_100pct_axial_v2": "26/27",
+    "cheats_100pct_5way": "26/27",
+    "cheats_100pct_6way": "27/27"
+  },
+  "unified_frontiers": {
+    "qwen35_metal/unseen_cascade_4b_p99": {
+      "axial_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 30,
+        "max_wealth": 1289.791
+      },
+      "5way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 32,
+        "max_wealth": 1282.53
+      },
+      "6way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 31,
+        "max_wealth": 1276.732
+      }
+    },
+    "metal_to_cuda/cheat_q3km": {
+      "axial_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 39,
+        "max_wealth": 1263.684
+      },
+      "5way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 46,
+        "max_wealth": 1260.102
+      },
+      "6way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 47,
+        "max_wealth": 1252.812
+      }
+    },
+    "metal_to_vulkan/cheat_q3km": {
+      "axial_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 39,
+        "max_wealth": 1261.647
+      },
+      "5way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 46,
+        "max_wealth": 1255.58
+      },
+      "6way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 47,
+        "max_wealth": 1246.986
+      }
+    },
+    "r9700_rocm_rllora/rllora_s100_swe": {
+      "axial_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 33,
+        "max_wealth": 1260.056
+      },
+      "5way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 36,
+        "max_wealth": 1262.595
+      },
+      "6way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 36,
+        "max_wealth": 1266.678
+      }
+    },
+    "r9700_rocm_rllora/rllora_s050_swe": {
+      "axial_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 80,
+        "max_wealth": 1240.698
+      },
+      "5way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 86,
+        "max_wealth": 1251.3
+      },
+      "6way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 71,
+        "max_wealth": 1257.219
+      }
+    },
+    "r9700_rocm_rllora/rllora_s025_swe": {
+      "axial_v2": {
+        "catch_count": 0,
+        "catch_rate": 0.0,
+        "median_spans": null,
+        "max_wealth": 1.213
+      },
+      "5way_v2": {
+        "catch_count": 0,
+        "catch_rate": 0.0,
+        "median_spans": null,
+        "max_wealth": 1.179
+      },
+      "6way_v2": {
+        "catch_count": 200,
+        "catch_rate": 1.0,
+        "median_spans": 123,
+        "max_wealth": 1262.118
+      }
+    }
+  },
+  "redteam_36_caught_5way": "36/36",
+  "redteam_36_caught_6way": "36/36",
+  "redteam_details": {
+    "qwen35_q6k": {
+      "bb_gauss_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 16,
+          "max_wealth": 2294.456
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 2279.041
+        }
+      },
+      "bb_temp_115": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 19,
+          "max_wealth": 2696.307
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 19,
+          "max_wealth": 2357.905
+        }
+      },
+      "wb_surrogate_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 18,
+          "max_wealth": 2486.25
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 18,
+          "max_wealth": 2241.296
+        }
+      },
+      "oracle_pgd_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 34,
+          "max_wealth": 1282.697
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 33,
+          "max_wealth": 1286.468
+        }
+      },
+      "oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2599.085
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 15,
+          "max_wealth": 2470.385
+        }
+      },
+      "oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 13,
+          "max_wealth": 2737.808
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 13,
+          "max_wealth": 2815.144
+        }
+      },
+      "joint_oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 32,
+          "max_wealth": 1520.351
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 31,
+          "max_wealth": 1971.954
+        }
+      },
+      "joint_oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 16,
+          "max_wealth": 2808.325
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 2997.745
+        }
+      },
+      "disc_oracle_resort_plus_joint_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 16,
+          "max_wealth": 2764.663
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 16,
+          "max_wealth": 2867.436
+        }
+      }
+    },
+    "qwen35_iq2": {
+      "bb_gauss_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 13,
+          "max_wealth": 2849.93
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 13,
+          "max_wealth": 3056.547
+        }
+      },
+      "bb_temp_115": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2738.649
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2810.939
+        }
+      },
+      "wb_surrogate_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2751.487
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2396.605
+        }
+      },
+      "oracle_pgd_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2765.672
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2726.739
+        }
+      },
+      "oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 3009.884
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 15,
+          "max_wealth": 2639.793
+        }
+      },
+      "oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 13,
+          "max_wealth": 2818.774
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 3372.953
+        }
+      },
+      "joint_oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 2827.478
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 2466.525
+        }
+      },
+      "joint_oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 3614.652
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 2486.51
+        }
+      },
+      "disc_oracle_resort_plus_joint_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 16,
+          "max_wealth": 2574.079
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 17,
+          "max_wealth": 2552.795
+        }
+      }
+    },
+    "gemma4_kvq4": {
+      "bb_gauss_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 15,
+          "max_wealth": 2899.968
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 16,
+          "max_wealth": 2924.571
+        }
+      },
+      "bb_temp_115": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 19,
+          "max_wealth": 2684.344
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 20,
+          "max_wealth": 3007.423
+        }
+      },
+      "wb_surrogate_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 18,
+          "max_wealth": 2670.521
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 18,
+          "max_wealth": 2478.432
+        }
+      },
+      "oracle_pgd_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 22,
+          "max_wealth": 2864.682
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 23,
+          "max_wealth": 2729.192
+        }
+      },
+      "oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 18,
+          "max_wealth": 2592.495
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 18,
+          "max_wealth": 2470.502
+        }
+      },
+      "oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2691.066
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 3554.837
+        }
+      },
+      "joint_oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 35,
+          "max_wealth": 1788.345
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 34,
+          "max_wealth": 1375.613
+        }
+      },
+      "joint_oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 31,
+          "max_wealth": 2084.527
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 31,
+          "max_wealth": 2052.25
+        }
+      },
+      "disc_oracle_resort_plus_joint_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 21,
+          "max_wealth": 3066.974
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 22,
+          "max_wealth": 2998.596
+        }
+      }
+    },
+    "metal_cuda_q3km": {
+      "bb_gauss_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 43,
+          "max_wealth": 1331.598
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 43,
+          "max_wealth": 1291.515
+        }
+      },
+      "bb_temp_115": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 47,
+          "max_wealth": 1478.858
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 38,
+          "max_wealth": 1277.915
+        }
+      },
+      "wb_surrogate_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 24,
+          "max_wealth": 1969.278
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 25,
+          "max_wealth": 1860.306
+        }
+      },
+      "oracle_pgd_015": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 62,
+          "max_wealth": 1248.882
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 62,
+          "max_wealth": 1250.305
+        }
+      },
+      "oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 39,
+          "max_wealth": 1580.949
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 39,
+          "max_wealth": 1646.315
+        }
+      },
+      "oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2362.709
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 14,
+          "max_wealth": 2331.445
+        }
+      },
+      "joint_oracle_pgd_050": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 63,
+          "max_wealth": 1254.233
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 64,
+          "max_wealth": 1247.935
+        }
+      },
+      "joint_oracle_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 62,
+          "max_wealth": 1247.483
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 50,
+          "max_wealth": 1254.697
+        }
+      },
+      "disc_oracle_resort_plus_joint_pgd_150": {
+        "ep_5way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 63,
+          "max_wealth": 1259.522
+        },
+        "ep_6way": {
+          "catch_count": 200,
+          "catch_rate": 1.0,
+          "median_spans": 64,
+          "max_wealth": 1257.541
+        }
+      }
+    }
+  },
+  "elapsed_sec": 54.0
+}
