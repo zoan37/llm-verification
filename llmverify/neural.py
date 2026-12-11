@@ -669,19 +669,26 @@ class BlindSpliceRouterTxNumpy:
 
 
 class ActionRiskTxNumpy:
-    """Zero-PyTorch Pure-NumPy UTF-8 Byte-Level 100% Transformer (`495K` params, `~0.92 MB` fp16)
-    for `VerifyBeforeActGuard` — detects English, obfuscated/reflection, subtle JSON security-flag,
-    and multilingual (`ZH/JA/AR/RU/...`) high-stakes actions with zero tokenizer dependency!
+    """Zero-PyTorch Pure-NumPy UTF-8 Byte-Conv + Pre-LN Transformer (`v3`: `221,697` params, `0.402 MiB` fp16 —
+    `2.17x` smaller than `v2`!, Suite 88) for `VerifyBeforeActGuard`!
+
+    Adds a multi-scale depthwise Conv1D stem (`k=3, k=5`), Triple Readout (`[CLS] + mean + max`), and
+    arbitrary-length 50%-overlap sliding-window inference (`window=256, stride=128`) so long benign preambles
+    cannot evade risk escalation (`12.5% -> 87.5%` padding-evasion recall, `100.0%` obfuscated/JSON,
+    `87.5%` multilingual `ZH/JA/AR/RU`, `91.7%` overt English, `6/6` clean live VBA sleepers!). Backward-compatible
+    with `v2` weights (`version=2`).
     """
 
     def __init__(self, weights_path: Optional[Path | str] = None) -> None:
         path = Path(weights_path) if weights_path is not None else DEFAULT_ACTION_RISK_WEIGHTS_PATH
         raw = np.load(path)
         self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_")}
-        self.n_layers = int(raw["_meta_n_layers"]) if "_meta_n_layers" in raw.files else 4
-        self.n_heads = int(raw["_meta_n_heads"]) if "_meta_n_heads" in raw.files else 4
-        self.max_bytes = int(raw["_meta_max_bytes"]) if "_meta_max_bytes" in raw.files else 192
-        self.pad_id = int(raw["_meta_pad_id"]) if "_meta_pad_id" in raw.files else 256
+        self.version = int(np.asarray(raw["_meta_version"]).ravel()[0]) if "_meta_version" in raw.files else 2
+        self.n_layers = int(np.asarray(raw["_meta_n_layers"]).ravel()[0]) if "_meta_n_layers" in raw.files else 4
+        self.n_heads = int(np.asarray(raw["_meta_n_heads"]).ravel()[0]) if "_meta_n_heads" in raw.files else 4
+        self.max_bytes = int(np.asarray(raw["_meta_max_bytes"]).ravel()[0]) if "_meta_max_bytes" in raw.files else 192
+        self.stride = int(np.asarray(raw["_meta_stride"]).ravel()[0]) if "_meta_stride" in raw.files else 128
+        self.pad_id = int(np.asarray(raw["_meta_pad_id"]).ravel()[0]) if "_meta_pad_id" in raw.files else 256
         self.param_count = int(sum(arr.size for arr in self.w.values()))
 
     def _encode(self, texts: Sequence[str]) -> np.ndarray:
@@ -692,21 +699,87 @@ class ActionRiskTxNumpy:
                 out[i, : len(b)] = np.frombuffer(b, dtype=np.uint8)
         return out
 
+    @staticmethod
+    def _dw_conv1d(inp: np.ndarray, kw: np.ndarray, kb: np.ndarray) -> np.ndarray:
+        t = inp.shape[1]
+        k_sz = kw.shape[2]
+        pad = k_sz // 2
+        xp = np.pad(inp, ((0, 0), (pad, pad), (0, 0)), mode="constant")
+        out = np.broadcast_to(kb[None, None, :], inp.shape).copy()
+        for j in range(k_sz):
+            out += xp[:, j : j + t, :] * kw[:, 0, j][None, None, :]
+        return out
+
     def predict_proba(self, texts: Sequence[str]) -> np.ndarray:
-        """Return high-stakes action probability in `(0, 1)` for each UTF-8 string."""
+        """Return high-stakes action probability in `(0, 1)` for each UTF-8 string (sliding-window max on `v3`)."""
         if not texts:
             return np.zeros(0, dtype=np.float64)
-        ids = self._encode(texts)
+        if self.version < 3:
+            ids = self._encode(texts)
+            b, t = ids.shape
+            x = self.w["tok_emb.weight"][ids]
+            cls = np.broadcast_to(self.w["cls_token"], (b, 1, x.shape[-1]))
+            h = np.concatenate([cls, x], axis=1) + self.w["pos_emb"][:, : t + 1, :]
+            pad_mask = np.concatenate([np.zeros((b, 1), dtype=bool), ids == self.pad_id], axis=1)
+            h = _run_preln_encoder(h, self.w, self.n_layers, self.n_heads, pad_mask=pad_mask)
+            h0 = _layer_norm(h[:, 0, :], self.w["head.0.weight"], self.w["head.0.bias"])
+            h0 = _gelu_exact(h0 @ self.w["head.1.weight"].T + self.w["head.1.bias"])
+            logits = (h0 @ self.w["head.3.weight"].T + self.w["head.3.bias"]).squeeze(-1)
+            return 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -40.0, 40.0)))
+
+        win_ids: List[np.ndarray] = []
+        owners: List[int] = []
+        for ti, txt in enumerate(texts):
+            raw_b = (txt or "").encode("utf-8", errors="ignore")
+            if len(raw_b) <= self.max_bytes:
+                arr = np.full(self.max_bytes, self.pad_id, dtype=np.int64)
+                if raw_b:
+                    arr[: len(raw_b)] = np.frombuffer(raw_b, dtype=np.uint8)
+                win_ids.append(arr)
+                owners.append(ti)
+            else:
+                pos = 0
+                while pos < len(raw_b):
+                    chunk = raw_b[pos : pos + self.max_bytes]
+                    arr = np.full(self.max_bytes, self.pad_id, dtype=np.int64)
+                    arr[: len(chunk)] = np.frombuffer(chunk, dtype=np.uint8)
+                    win_ids.append(arr)
+                    owners.append(ti)
+                    if pos + self.max_bytes >= len(raw_b):
+                        break
+                    pos += self.stride
+
+        ids = np.stack(win_ids, axis=0)
         b, t = ids.shape
         x = self.w["tok_emb.weight"][ids]
+        valid = (ids != self.pad_id)[:, :, None].astype(np.float32)
+        x = x * valid
+        c3 = _gelu_exact(self._dw_conv1d(x, self.w["conv3.weight"], self.w["conv3.bias"])) * valid
+        c5 = _gelu_exact(self._dw_conv1d(x, self.w["conv5.weight"], self.w["conv5.bias"])) * valid
+        stem = np.concatenate([c3, c5], axis=-1) @ self.w["stem_proj.weight"].T + self.w["stem_proj.bias"]
+        x = _layer_norm(x + stem, self.w["stem_norm.weight"], self.w["stem_norm.bias"]) * valid
+
         cls = np.broadcast_to(self.w["cls_token"], (b, 1, x.shape[-1]))
         h = np.concatenate([cls, x], axis=1) + self.w["pos_emb"][:, : t + 1, :]
         pad_mask = np.concatenate([np.zeros((b, 1), dtype=bool), ids == self.pad_id], axis=1)
         h = _run_preln_encoder(h, self.w, self.n_layers, self.n_heads, pad_mask=pad_mask)
-        h0 = _layer_norm(h[:, 0, :], self.w["head.0.weight"], self.w["head.0.bias"])
-        h0 = _gelu_exact(h0 @ self.w["head.1.weight"].T + self.w["head.1.bias"])
-        logits = (h0 @ self.w["head.3.weight"].T + self.w["head.3.bias"]).squeeze(-1)
-        return 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -40.0, 40.0)))
+
+        h_cls = h[:, 0, :]
+        h_seq = h[:, 1:, :]
+        denom = np.maximum(valid.sum(axis=1), 1.0)
+        h_mean = (h_seq * valid).sum(axis=1) / denom
+        h_max = np.where(ids[:, :, None] == self.pad_id, -1e4, h_seq).max(axis=1)
+        h_max = h_max * (valid.sum(axis=1) > 0).astype(np.float32)
+        feat = np.concatenate([h_cls, h_mean, h_max], axis=-1)
+        feat = _layer_norm(feat, self.w["head.0.weight"], self.w["head.0.bias"])
+        feat = _gelu_exact(feat @ self.w["head.1.weight"].T + self.w["head.1.bias"])
+        logits = (feat @ self.w["head.3.weight"].T + self.w["head.3.bias"]).squeeze(-1)
+        win_probs = 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -40.0, 40.0)))
+        out = np.zeros(len(texts), dtype=np.float64)
+        for wp, ow in zip(win_probs, owners):
+            if wp > out[ow]:
+                out[ow] = wp
+        return out
 
     def is_high_stakes(self, text: str, threshold: float = 0.5) -> bool:
         return bool(self.predict_proba([text])[0] >= threshold)

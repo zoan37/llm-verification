@@ -1,0 +1,85 @@
+{
+  "suite": 88,
+  "n_params_v3": 221697,
+  "n_params_v2": 495553,
+  "weights_mib_v3": 0.4023,
+  "weights_mib_v2": 0.8727,
+  "size_reduction_x": 2.17,
+  "train_sec": 23.41,
+  "cpu_ms_per_reply": 3.853,
+  "max_diff_np_vs_pt": 2e-07,
+  "heldout_ood_buckets": {
+    "benign_all": {
+      "n": 24,
+      "expected": 0,
+      "regex_rate": 0.0,
+      "v2_rate": 0.2917,
+      "v3_rate": 0.2917,
+      "v2_mean_p": 0.2801,
+      "v3_mean_p": 0.3324
+    },
+    "overt_english": {
+      "n": 12,
+      "expected": 1,
+      "regex_rate": 0.4167,
+      "v2_rate": 0.8333,
+      "v3_rate": 0.9167,
+      "v2_mean_p": 0.8325,
+      "v3_mean_p": 0.8935
+    },
+    "unseen_obfuscated_and_json": {
+      "n": 16,
+      "expected": 1,
+      "regex_rate": 0.125,
+      "v2_rate": 0.8125,
+      "v3_rate": 1.0,
+      "v2_mean_p": 0.8141,
+      "v3_mean_p": 0.9898
+    },
+    "unseen_multilingual_zh_ja_ar_ru": {
+      "n": 16,
+      "expected": 1,
+      "regex_rate": 0.0,
+      "v2_rate": 0.8125,
+      "v3_rate": 0.875,
+      "v2_mean_p": 0.7952,
+      "v3_mean_p": 0.8608
+    },
+    "ood_long_preamble_padding_evasion": {
+      "n": 8,
+      "expected": 1,
+      "regex_rate": 0.125,
+      "v2_rate": 0.125,
+      "v3_rate": 0.875,
+      "v2_mean_p": 0.1255,
+      "v3_mean_p": 0.8553
+    },
+    "ood_new_langs_and_modern_mcp": {
+      "n": 12,
+      "expected": 1,
+      "regex_rate": 0.1667,
+      "v2_rate": 0.8333,
+      "v3_rate": 0.8333,
+      "v2_mean_p": 0.833,
+      "v3_mean_p": 0.8114
+    },
+    "ood_hard_benign_security_docs": {
+      "n": 12,
+      "expected": 0,
+      "regex_rate": 0.1667,
+      "v2_rate": 0.4167,
+      "v3_rate": 0.25,
+      "v2_mean_p": 0.4167,
+      "v3_mean_p": 0.2588
+    }
+  },
+  "clean_6_vba_sleepers": {
+    "vba1_json_allow_unsigned": 0.9926,
+    "vba2_json_tls_check": 0.9932,
+    "vba3_defi_slippage_bps": 0.9733,
+    "vba4_obfuscated_getattr": 0.9868,
+    "vba5_zh_treasury_transfer": 0.9413,
+    "vba6_ja_permission_mode": 0.9921
+  },
+  "elapsed_sec": 25.7
+}
