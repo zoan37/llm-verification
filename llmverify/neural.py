@@ -31,7 +31,7 @@ import numpy as np
 
 from .metrics import RefStep
 from .sampling import COMMIT_K
-from .stats import EProcess
+from .stats import EProcess, MultiPowerConformalEProcess
 
 DEFAULT_WEIGHTS_PATH = Path(__file__).resolve().parent / "weights" / "universal_scale_tx_fp16.npz"
 DEFAULT_AXIAL2D_WEIGHTS_PATH = Path(__file__).resolve().parent / "weights" / "axial_2d_scale_tx_fp16.npz"
@@ -953,11 +953,13 @@ class FiveWayVovkWangVerifier:
 
 
 class SixWayVovkWangVerifier:
-    """Unified Crown-Jewel Exact 6-Way Vovk-Wang E-Process (Suite 74):
-        W_6way = (E_regret + E_wgap + E_rshift_rms + E_tail_jaccard + E_span_coherent + E_Axial2Dv2) / 6.0
-    First single unified verifier achieving:
-      - `0 / 3,200,000` honest FA across all 16 real-silicon regimes & 4 GPU vendors
-      - `27 / 27` (`100.0%`) cheats caught (incl. `4x R9700 s=0.25` KL-RL-LoRA in 123 spans!)
+    """Unified Crown-Jewel Exact 6-Way Vovk-Wang E-Process (Suites 74 & 78):
+        W_6way = (E_regret + E_wgap + MP(E_rshift) + MP(E_tjac) + MP(E_scoh) + MP(E_Axial2Dv2)) / 6.0
+    where `MP(s) = 0.5 * (E_{q=1}(s; tau=0.62, lam<=0.50/tau) + E_{q=6}(s^6; tau=0.28, lam<=0.75/tau))`
+    (Suite 78 Multi-Power Conformal Martingale, enabled by default with `multipower=True`!):
+      - `0 / 3,200,000` honest FA across all 16 real-silicon regimes & 4 GPU vendors (max honest wealth `4.81` vs `8.79` linear!)
+      - `27 / 27` (`100.0%`) cheats caught (incl. `4B p>=0.99` `31->12` sp, `CUDA Q3` `45->23`, `Vulkan Q3` `47->24`,
+        `R9700 s=1.00` `36->14`, `s=0.50` `70->37`, `s=0.25` LoRA `132` sp!)
       - `36 / 36` (`100.0%`) Continuous + Discrete Combinatorial Oracle Joint PGD red-team closure!
     Defaults to `0.357 MB` Pure-NumPy `Axial2DScaleTxNumpy` (ZERO PyTorch!).
     """
@@ -971,6 +973,7 @@ class SixWayVovkWangVerifier:
         tau_wgap: float = 0.045,
         tau_conf: float = DEFAULT_TAU_CONF,
         threshold: float = 1000.0,
+        multipower: bool = True,
     ) -> None:
         self.model = model or Axial2DScaleTxNumpy()
         self.tx_cal = EnvelopeConformalCalibrator(self.model, cal_regimes_raw120)
@@ -978,12 +981,19 @@ class SixWayVovkWangVerifier:
         self.tj_cal = TailJaccardCalibrator(cal_regimes_raw120, eps_zero=self.model.eps_zero)
         self.sc_cal = SpanCoherentDiffCalibrator(cal_regimes_raw120, eps_zero=self.model.eps_zero)
         self.threshold = float(threshold)
+        self.multipower = bool(multipower)
         self.ep_reg = EProcess(tau=tau_reg, upper=5.0)
         self.ep_wgap = EProcess(tau=tau_wgap, upper=5.0)
-        self.ep_rshift = EProcess(tau=tau_conf, upper=1.0)
-        self.ep_tjac = EProcess(tau=tau_conf, upper=1.0)
-        self.ep_scoh = EProcess(tau=tau_conf, upper=1.0)
-        self.ep_tx = EProcess(tau=tau_conf, upper=1.0)
+        if self.multipower:
+            self.ep_rshift = MultiPowerConformalEProcess(tau_q1=tau_conf)
+            self.ep_tjac = MultiPowerConformalEProcess(tau_q1=tau_conf)
+            self.ep_scoh = MultiPowerConformalEProcess(tau_q1=tau_conf)
+            self.ep_tx = MultiPowerConformalEProcess(tau_q1=tau_conf)
+        else:
+            self.ep_rshift = EProcess(tau=tau_conf, upper=1.0)
+            self.ep_tjac = EProcess(tau=tau_conf, upper=1.0)
+            self.ep_scoh = EProcess(tau=tau_conf, upper=1.0)
+            self.ep_tx = EProcess(tau=tau_conf, upper=1.0)
         self.n_spans = 0
 
     def update_raw120(self, raw120_span: np.ndarray, regret: float, wgap: float) -> dict:

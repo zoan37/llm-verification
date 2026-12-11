@@ -268,5 +268,28 @@ def test_axial2d_pure_numpy_zero_gate_and_6way_dropin():
         if res["flagged"]:
             flagged_at = i
             break
-    assert flagged_at is not None and flagged_at <= 65
+    assert flagged_at is not None and flagged_at <= 30, f"Multi-Power 6-way should flag fast: {flagged_at}"
     assert "torch" not in sys.modules
+
+
+def test_multipower_conformal_martingale_speedup_and_honest_safety():
+    from llmverify.stats import EProcess, MultiPowerConformalEProcess
+
+    # 1) Honest uniform-like conformal scores stay strictly safe
+    rng = np.random.default_rng(78)
+    mp_hon = MultiPowerConformalEProcess()
+    for _ in range(500):
+        mp_hon.update(float(rng.uniform(0.0, 1.0)))
+    assert mp_hon.history_max < 100.0
+
+    # 2) Sharp cheat (s = 0.96) breaks the 29-span linear floor by >= 2x!
+    ep_lin = EProcess(tau=0.62, upper=1.0)
+    mp_cht = MultiPowerConformalEProcess()
+    lin_sp = mp_sp = None
+    for step in range(1, 60):
+        if lin_sp is None and ep_lin.update(0.96) >= 1000.0:
+            lin_sp = step
+        if mp_sp is None and mp_cht.update(0.96) >= 1000.0:
+            mp_sp = step
+    assert lin_sp is not None and mp_sp is not None
+    assert mp_sp <= 15 and lin_sp >= 28 and (lin_sp / mp_sp) >= 2.0
