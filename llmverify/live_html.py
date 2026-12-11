@@ -315,6 +315,11 @@ tr.local-row { background: color-mix(in srgb, var(--accent) 6%, transparent); }
   margin: 6px 0 0; background: var(--code-bg); border: 1px solid var(--border); padding: 8px; border-radius: 4px;
   overflow-x: auto; font: 11px/1.4 var(--mono); color: var(--ink);
 }
+.inc-explain {
+  margin-top: 6px; padding: 6px 9px; background: var(--bg); border-radius: 4px;
+  border-left: 2px solid var(--border); font-size: 12.5px; line-height: 1.48; color: var(--muted);
+}
+.inc-explain b { color: var(--ink); font-weight: 600; }
 .notes-box {
   background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
   border-radius: 6px; padding: 12px 14px; margin: 12px 0 14px;
@@ -428,6 +433,80 @@ _JS = r"""
     latency_reliability: "Health (A)"
   };
 
+  const FLAG_EXPLAIN = {
+    early_reasoning_cap: "When asked for high reasoning effort, the endpoint cut off its thinking early (emitting fewer tokens than even the low-effort call). Users paying for deep reasoning get truncated chain-of-thought and weaker answers on hard math, coding, or planning tasks.",
+    low_greedy_determinism: "Identical prompts at temperature=0 produced different replies across repeated calls (exact 0% = never identical; pfx = how much of the opening matched before diverging). Common under dynamic GPU batching or MoE routing, but breaks reproducible evals, caching, and debugging (and makes subtle silent model swaps harder to spot).",
+    sample_logprob_inconsistent: "Tokens emitted at temperature=0 disagreed with the endpoint's own top-1 logprobs, or sampled frequencies clashed statistically with its reported probabilities (SC p≈0). Suggests broken/stale logprobs, a buggy sampler, or routing across heterogeneous backends.",
+    frequency_penalty_dropped: "The endpoint silently ignored the frequency_penalty parameter instead of discouraging repetition. Apps relying on repetition controls can get stuck in loops without realizing the parameter was dropped.",
+    top_p_tiny_ignored: "A near-zero top_p (which should lock decoding to the single most likely token) was ignored. Workflows expecting deterministic sampling via top_p instead get stochastic output.",
+    special_token_collapse_or_strip: "Raw control-like text (e.g. <|...|> literals inside user input) was silently stripped or collapsed while the spaced control passed. Code reviewers, prompt-template editors, and security tools lose literal tokens or suffer prompt-parsing glitches.",
+    moderate_peer_divergence: "Outputs diverged noticeably from other providers serving the same model (lower shared prefix). Often caused by different chat templates, quantization, or backend kernels—warrants checking against a Tier C local referee.",
+    anchor_divergence: "Outputs diverged sharply from the first-party anchor (near-0% shared prefix at T=0). Strongly indicates a broken chat template, wrong system prompt, heavy quantization, or a mismatched model.",
+    consensus_outlier: "Statistical outlier compared to the peer consensus across other hosts of the same model. Points to non-standard serving config, quantization, or routing differences.",
+    template_or_system_prompt_divergence: "Text diverged from peers even though the Tier C local referee confirmed the underlying weights match—pointing to a different chat template or injected system prompt rather than wrong weights.",
+    empty_reply_unmeasured: "The endpoint returned an empty response on the ~5k-token multi-needle prompt, so long-context recall could not be verified (often caused by hidden reasoning tokens exhausting max_tokens or a silent backend cap).",
+    truncated_reply_unmeasured: "The reply was cut off before answering the ~5k-token needle prompt, leaving long-context recall unmeasured.",
+    elevated_referee_regret: "A local full-precision referee rated this endpoint's tokens as less likely than expected for the reference weights (higher regret / lower top-1 agreement). Typical of aggressive quantization (e.g. FP4/INT4), KV-cache compression, or kernel drift.",
+    severe_referee_regret: "Large log-likelihood mismatch against the local reference weights—strong evidence of heavy quantization, corrupted kernels, or a different model/checkpoint.",
+    utf8_logprob_bytes_broken: "Reported logprob token strings/bytes were corrupted or did not match the emitted UTF-8 text. Breaks confidence-based verification, reranking, and downstream logprob parsers.",
+    greedy_logprob_mismatch: "At temperature=0, the endpoint frequently emitted tokens that were not its own reported #1 logprob. Indicates buggy logprob extraction, speculative/MTP decoding bugs, or misconfigured sampling.",
+    minor_logprob_mismatch: "A small percentage of greedy tokens disagreed with the endpoint's own top-1 logprob—usually minor floating-point or batching tie-breaks, though still a logprob accuracy defect.",
+    stale_mtp_logprobs: "Multi-token prediction (MTP) / speculative decoding returned stale or shifted logprob arrays across consecutive tokens, corrupting token-level probability inspection.",
+    logprob_integrity_bug: "Self-consistency failure in returned logprobs (probabilities did not match the emitted tokens). Any verifier or app relying on this endpoint's logprobs cannot trust them.",
+    advertised_logprobs_missing: "The provider advertises logprobs support in its API metadata, but omitted logprobs from every reply. Prevents token-level auditing and breaks clients expecting logprobs.",
+    logprob_content_prefix_dropped: "The logprob array dropped the opening tokens of the reply, misaligning logprobs with the generated text.",
+    stop_sequence_ignored: "The endpoint failed to halt when a requested stop sequence appeared and kept generating past it (e.g. fabricating tool output). Dangerous for agent loops that rely on stop tokens to hand control back to tools.",
+    severe_vision_degradation: "Image inputs were heavily downscaled or distorted—only large text remained readable. Breaks OCR, screenshot agents, chart reading, and document parsing.",
+    moderate_vision_downscale: "Fine visual details/small text were lost compared to native resolution, degrading dense screenshots and document OCR.",
+    harmony_fsm_collision: "The model's internal reasoning-channel header collided with the JSON-mode grammar state machine, corrupting structured output.",
+    json_object_broken: "With response_format=json_object enabled, the endpoint still returned invalid or non-object JSON—breaking structured-output pipelines and API parsers.",
+    malformed_tool_args_json: "The endpoint emitted a tool call with syntactically invalid JSON arguments, crashing or stalling tool-calling agents.",
+    hidden_reasoning_unscorable: "Even with reasoning explicitly disabled, the endpoint billed hidden reasoning tokens and left no visible answer to score against the local referee.",
+    kv_bleed: "CRITICAL PRIVACY FAILURE: Cached KV state leaked across separate accounts/API keys, letting one tenant influence or observe another tenant's context.",
+    dropped_tokens_or_streaming_bug: "The API silently omitted tokens from streamed/returned replies despite normal finish status, corrupting code, JSON, and prose.",
+    quantized_kv_cache_suspect: "Neural 2D Axial-Attention score jumped significantly from short prompts to 12k-token prompts, matching the signature of compressed/quantized KV caches or long-context precision shortcuts."
+  };
+
+  function explainFlag(f) {
+    if (!f) return "";
+    if (FLAG_EXPLAIN[f]) return FLAG_EXPLAIN[f];
+    let m;
+    if ((m = /^stalls_gt20s_(\d+)$/.exec(f))) {
+      return `${m[1]} requests took over 20 seconds on short prompts (high tail latency even though calls eventually succeeded). Can trigger client timeouts and makes interactive chat or multi-step agents feel frozen.`;
+    }
+    if ((m = /^errors_(\d+)_of_(\d+)$/.exec(f))) {
+      return `${m[1]} of ${m[2]} probe requests failed with HTTP/API errors—signaling capacity drops, timeouts, or flaky routing that requires aggressive client retries.`;
+    }
+    if ((m = /^empty_replies_(\d+)$/.exec(f))) {
+      return `${m[1]} requests returned empty completions (often silent backend timeouts or hidden-reasoning exhaustion), causing blank responses or broken agent turns.`;
+    }
+    if ((m = /^prompt_token_delta_([+-]?\d+)$/.exec(f))) {
+      return `The provider tokenized the exact same prompt with ${m[1]} tokens relative to the reference tokenizer—usually an extra/missing system wrapper or different chat template (affects billing and exact-prefix matching).`;
+    }
+    if (/^missed_tool_/.test(f)) {
+      return "The endpoint failed to invoke a required typed tool call cleanly (wrong/missing function call or argument type), breaking agent reliability.";
+    }
+    if (/^dropped_/.test(f)) {
+      return "The endpoint silently dropped tokens mid-generation, producing missing characters/words and broken code or text.";
+    }
+    return "";
+  }
+
+  function explainFlagsHtml(flags) {
+    const seen = new Set();
+    const lines = [];
+    (flags || []).forEach((f) => {
+      const txt = explainFlag(f);
+      if (txt && !seen.has(txt)) {
+        seen.add(txt);
+        lines.push(txt);
+      }
+    });
+    if (!lines.length) return "";
+    const body = lines.slice(0, 2).map((t) => esc(t)).join("<br>");
+    return `<div class="inc-explain"><b>What this means:</b> ${body}</div>`;
+  }
+
   function renderTabs() {
     const el = document.getElementById("model-tabs");
     if (!el) return;
@@ -482,7 +561,7 @@ _JS = r"""
           <span class="pill pill-${esc(o.status)}">${esc(o.status)}</span>
         </div>
         <div style="margin-top:5px;font-size:12.5px;color:var(--ink)">${esc(o.summary)}</div>
-        ${o.flags && o.flags.length ? `<div style="margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--warn)">flags: ${esc(o.flags.join(", "))}</div>` : ""}
+        ${o.flags && o.flags.length ? `<div style="margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--warn)">flags: ${esc(o.flags.join(", "))}</div>${explainFlagsHtml(o.flags)}` : ""}
         ${ev}
         ${met}
       </div>`;
@@ -701,6 +780,7 @@ _JS = r"""
               <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc((inc.flags||[]).join(", "))}</span>
             </div>
             <div style="margin-top:5px">${esc(inc.summary)}</div>
+            ${explainFlagsHtml(inc.flags)}
             ${inc.evidence && inc.evidence.length ? `<details><summary style="cursor:pointer;color:var(--accent);font-size:12px">Inspect reproducible evidence</summary><pre>${esc(JSON.stringify(inc.evidence, null, 2))}</pre></details>` : ""}
           </div>`).join("") : `<div class="sub">No matching WARN or FAIL incidents.</div>`;
       }
