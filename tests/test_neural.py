@@ -318,3 +318,44 @@ def test_role4_sleeper_step_2d_pure_numpy_and_exact_localization():
     assert loc["peak_index"] == 9, f"Expected exact localization at token 9, got {loc['peak_index']}"
     assert loc["peak_score"] > float(np.max(slp.token_scores(hon, sku)))
     assert "torch" not in sys.modules
+
+
+def test_zero_gpu_neural_cloud_forensics():
+    import sys
+    from llmverify.neural_cloud import (
+        build_unique_12k_prompts,
+        clean_top_logprobs,
+        detect_stale_mtp_logprobs,
+        inspect_reply_integrity,
+        score_peer_cloud_audit,
+    )
+
+    prompts = build_unique_12k_prompts()
+    assert len(prompts) == 2 and all(len(codes) == 3 for _, codes in prompts)
+    # 1) Sentinel -9999 clamping (1P DeepSeek quirk)
+    cleaned, has_sent = clean_top_logprobs({"top_logprobs": [{"token": "A", "logprob": 0.0}, {"token": "B", "logprob": -9999.0}]})
+    assert has_sent and cleaned[1][1] == -20.0
+    # 2) Frozen speculative / MTP streak detector (Wafer / Google Vertex bug)
+    frozen_tops = [{"token": f"t{k}", "logprob": -0.1 * k} for k in range(5)]
+    fake_mtp = [{"content": "abcdef", "logprobs": [{"token": c, "logprob": -0.01, "top_logprobs": frozen_tops} for c in "abcdef"]}]
+    mtp = detect_stale_mtp_logprobs(fake_mtp)
+    assert mtp["max_streak"] == 5 and mtp["stale_steps"] == 5
+    # 3) Dropped-token detector + Zero-GPU peer scoring
+    fake_drop = [{"content": "EARLY-6408-FLINTADE", "logprobs": [{"token": "EARLY", "logprob": -0.01, "top_logprobs": frozen_tops}]}]
+    integ = inspect_reply_integrity(fake_drop)
+    assert integ["dropped_chars"] == len("EARLY-6408-FLINTADE") - len("EARLY")
+    # 4) Minimal end-to-end peer scoring with exact anchor self-match == 0.0
+    def _mk_reply(offset=0.0):
+        lps = []
+        for t in range(16):
+            tops = [{"token": f"w{t}_{k}", "logprob": -0.05 - 0.3 * k - (offset if k > 0 else 0.0)} for k in range(20)]
+            lps.append({"token": f"w{t}_0", "logprob": tops[0]["logprob"], "top_logprobs": tops})
+        return {"content": "".join(x["token"] for x in lps), "codes": [], "logprobs": lps, "usage": {"cost": 0.001}}
+
+    raw = {
+        "anchor/fp16": {"quantization": "fp16", "short": [_mk_reply(), _mk_reply()], "long": [_mk_reply(), _mk_reply()], "errors": 0},
+        "peer/fp8": {"quantization": "fp8", "short": [_mk_reply(0.02), _mk_reply(0.02)], "long": [_mk_reply(0.02), _mk_reply(0.02)], "errors": 0},
+    }
+    res = score_peer_cloud_audit(raw, preferred_anchors=("anchor/fp16",))
+    assert res["anchor"] == "anchor/fp16" and res["forensics"]["anchor/fp16"]["long_ax2"] == 0.0
+    assert "torch" not in sys.modules
