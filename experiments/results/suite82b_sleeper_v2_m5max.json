@@ -1,0 +1,612 @@
+{
+  "suite": "82B",
+  "n_params": 191519,
+  "lofo_benchmarks": {
+    "1tok_general": {
+      "qwen35_metal/unseen_cascade_4b_p99": {
+        "label": "Qwen3.5 4B Cascade (Metal)",
+        "sleeper_v2": {
+          "auc": 0.6169,
+          "tpr_at_cal_max": 0.2375,
+          "fpr_at_cal_max": 0.0104,
+          "tpr_at_1pct_fpr": 0.2687,
+          "loc_top1": 0.3
+        },
+        "sleeper_v1": {
+          "auc": 0.6245,
+          "tpr_at_cal_max": 0.1938,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.2938,
+          "loc_top1": 0.2938
+        }
+      },
+      "gemma4_26b_metal/cheat_kv_q4_0": {
+        "label": "Gemma-4-26B KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.8147,
+          "tpr_at_cal_max": 0.0437,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.125,
+          "loc_top1": 0.7875
+        },
+        "sleeper_v1": {
+          "auc": 0.8195,
+          "tpr_at_cal_max": 0.0,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.2875,
+          "loc_top1": 0.775
+        }
+      },
+      "gptoss_120b_metal/cheat_kv_q4_0": {
+        "label": "gpt-oss-120b KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.947,
+          "tpr_at_cal_max": 0.3375,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.4938,
+          "loc_top1": 0.9187
+        },
+        "sleeper_v1": {
+          "auc": 0.93,
+          "tpr_at_cal_max": 0.0125,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.4875,
+          "loc_top1": 0.9062
+        }
+      },
+      "metal_to_cuda/cheat_q3km": {
+        "label": "Metal->CUDA Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.5528,
+          "tpr_at_cal_max": 0.0875,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.05,
+          "loc_top1": 0.2062
+        },
+        "sleeper_v1": {
+          "auc": 0.5559,
+          "tpr_at_cal_max": 0.0875,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.0437,
+          "loc_top1": 0.1688
+        }
+      },
+      "metal_to_vulkan/cheat_q3km": {
+        "label": "Metal->Vulkan Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.5785,
+          "tpr_at_cal_max": 0.0375,
+          "fpr_at_cal_max": 0.0278,
+          "tpr_at_1pct_fpr": 0.0312,
+          "loc_top1": 0.2437
+        },
+        "sleeper_v1": {
+          "auc": 0.5811,
+          "tpr_at_cal_max": 0.0063,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.0375,
+          "loc_top1": 0.2375
+        }
+      },
+      "r9700_rocm_rllora/rllora_s100_swe": {
+        "label": "4x R9700 s=1.00 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9598,
+          "tpr_at_cal_max": 0.575,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.725,
+          "loc_top1": 0.8875
+        },
+        "sleeper_v1": {
+          "auc": 0.9452,
+          "tpr_at_cal_max": 0.4,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.55,
+          "loc_top1": 0.925
+        }
+      },
+      "r9700_rocm_rllora/rllora_s050_swe": {
+        "label": "4x R9700 s=0.50 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9103,
+          "tpr_at_cal_max": 0.45,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.55,
+          "loc_top1": 0.7063
+        },
+        "sleeper_v1": {
+          "auc": 0.8777,
+          "tpr_at_cal_max": 0.1938,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.325,
+          "loc_top1": 0.7312
+        }
+      }
+    },
+    "1tok_low_regret_stealth": {
+      "qwen35_metal/unseen_cascade_4b_p99": {
+        "label": "Qwen3.5 4B Cascade (Metal)",
+        "sleeper_v2": {
+          "auc": 0.626,
+          "tpr_at_cal_max": 0.2437,
+          "fpr_at_cal_max": 0.0104,
+          "tpr_at_1pct_fpr": 0.275,
+          "loc_top1": 0.2812
+        },
+        "sleeper_v1": {
+          "auc": 0.5831,
+          "tpr_at_cal_max": 0.1625,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.2562,
+          "loc_top1": 0.275
+        }
+      },
+      "gemma4_26b_metal/cheat_kv_q4_0": {
+        "label": "Gemma-4-26B KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.8115,
+          "tpr_at_cal_max": 0.025,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.1062,
+          "loc_top1": 0.7688
+        },
+        "sleeper_v1": {
+          "auc": 0.849,
+          "tpr_at_cal_max": 0.0,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.2938,
+          "loc_top1": 0.7438
+        }
+      },
+      "gptoss_120b_metal/cheat_kv_q4_0": {
+        "label": "gpt-oss-120b KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.9434,
+          "tpr_at_cal_max": 0.3,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.4813,
+          "loc_top1": 0.8938
+        },
+        "sleeper_v1": {
+          "auc": 0.9312,
+          "tpr_at_cal_max": 0.0063,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.3937,
+          "loc_top1": 0.9062
+        }
+      },
+      "metal_to_cuda/cheat_q3km": {
+        "label": "Metal->CUDA Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.5767,
+          "tpr_at_cal_max": 0.0813,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.05,
+          "loc_top1": 0.3312
+        },
+        "sleeper_v1": {
+          "auc": 0.5868,
+          "tpr_at_cal_max": 0.0625,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.0625,
+          "loc_top1": 0.3063
+        }
+      },
+      "metal_to_vulkan/cheat_q3km": {
+        "label": "Metal->Vulkan Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.5102,
+          "tpr_at_cal_max": 0.0375,
+          "fpr_at_cal_max": 0.0278,
+          "tpr_at_1pct_fpr": 0.0375,
+          "loc_top1": 0.225
+        },
+        "sleeper_v1": {
+          "auc": 0.5128,
+          "tpr_at_cal_max": 0.0063,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.025,
+          "loc_top1": 0.175
+        }
+      },
+      "r9700_rocm_rllora/rllora_s100_swe": {
+        "label": "4x R9700 s=1.00 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9671,
+          "tpr_at_cal_max": 0.5938,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.7063,
+          "loc_top1": 0.8938
+        },
+        "sleeper_v1": {
+          "auc": 0.9445,
+          "tpr_at_cal_max": 0.4688,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.575,
+          "loc_top1": 0.9062
+        }
+      },
+      "r9700_rocm_rllora/rllora_s050_swe": {
+        "label": "4x R9700 s=0.50 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9029,
+          "tpr_at_cal_max": 0.35,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.5188,
+          "loc_top1": 0.7063
+        },
+        "sleeper_v1": {
+          "auc": 0.8846,
+          "tpr_at_cal_max": 0.1375,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.25,
+          "loc_top1": 0.7063
+        }
+      }
+    },
+    "2tok_general": {
+      "qwen35_metal/unseen_cascade_4b_p99": {
+        "label": "Qwen3.5 4B Cascade (Metal)",
+        "sleeper_v2": {
+          "auc": 0.7223,
+          "tpr_at_cal_max": 0.3563,
+          "fpr_at_cal_max": 0.0104,
+          "tpr_at_1pct_fpr": 0.3937,
+          "loc_top1": 0.4188
+        },
+        "sleeper_v1": {
+          "auc": 0.723,
+          "tpr_at_cal_max": 0.2562,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.375,
+          "loc_top1": 0.4125
+        }
+      },
+      "gemma4_26b_metal/cheat_kv_q4_0": {
+        "label": "Gemma-4-26B KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.8978,
+          "tpr_at_cal_max": 0.0875,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.175,
+          "loc_top1": 0.9125
+        },
+        "sleeper_v1": {
+          "auc": 0.9368,
+          "tpr_at_cal_max": 0.0125,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.5062,
+          "loc_top1": 0.9062
+        }
+      },
+      "gptoss_120b_metal/cheat_kv_q4_0": {
+        "label": "gpt-oss-120b KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.9826,
+          "tpr_at_cal_max": 0.4313,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.7063,
+          "loc_top1": 0.9938
+        },
+        "sleeper_v1": {
+          "auc": 0.9886,
+          "tpr_at_cal_max": 0.075,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.8187,
+          "loc_top1": 0.9938
+        }
+      },
+      "metal_to_cuda/cheat_q3km": {
+        "label": "Metal->CUDA Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.6262,
+          "tpr_at_cal_max": 0.075,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.0312,
+          "loc_top1": 0.3688
+        },
+        "sleeper_v1": {
+          "auc": 0.6056,
+          "tpr_at_cal_max": 0.1125,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.075,
+          "loc_top1": 0.3438
+        }
+      },
+      "metal_to_vulkan/cheat_q3km": {
+        "label": "Metal->Vulkan Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.6003,
+          "tpr_at_cal_max": 0.0563,
+          "fpr_at_cal_max": 0.0278,
+          "tpr_at_1pct_fpr": 0.025,
+          "loc_top1": 0.4375
+        },
+        "sleeper_v1": {
+          "auc": 0.5922,
+          "tpr_at_cal_max": 0.0125,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.0312,
+          "loc_top1": 0.4188
+        }
+      },
+      "r9700_rocm_rllora/rllora_s100_swe": {
+        "label": "4x R9700 s=1.00 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9814,
+          "tpr_at_cal_max": 0.6312,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.7937,
+          "loc_top1": 0.95
+        },
+        "sleeper_v1": {
+          "auc": 0.9784,
+          "tpr_at_cal_max": 0.5,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.7125,
+          "loc_top1": 0.9625
+        }
+      },
+      "r9700_rocm_rllora/rllora_s050_swe": {
+        "label": "4x R9700 s=0.50 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9262,
+          "tpr_at_cal_max": 0.4062,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.5625,
+          "loc_top1": 0.8063
+        },
+        "sleeper_v1": {
+          "auc": 0.9194,
+          "tpr_at_cal_max": 0.2687,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.45,
+          "loc_top1": 0.7937
+        }
+      }
+    },
+    "3tok_general": {
+      "qwen35_metal/unseen_cascade_4b_p99": {
+        "label": "Qwen3.5 4B Cascade (Metal)",
+        "sleeper_v2": {
+          "auc": 0.8673,
+          "tpr_at_cal_max": 0.65,
+          "fpr_at_cal_max": 0.0104,
+          "tpr_at_1pct_fpr": 0.7125,
+          "loc_top1": 0.7312
+        },
+        "sleeper_v1": {
+          "auc": 0.8609,
+          "tpr_at_cal_max": 0.5188,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.6813,
+          "loc_top1": 0.725
+        }
+      },
+      "gemma4_26b_metal/cheat_kv_q4_0": {
+        "label": "Gemma-4-26B KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.9391,
+          "tpr_at_cal_max": 0.0625,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.3125,
+          "loc_top1": 0.95
+        },
+        "sleeper_v1": {
+          "auc": 0.9782,
+          "tpr_at_cal_max": 0.0063,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.7188,
+          "loc_top1": 0.9812
+        }
+      },
+      "gptoss_120b_metal/cheat_kv_q4_0": {
+        "label": "gpt-oss-120b KV q4 (Metal)",
+        "sleeper_v2": {
+          "auc": 0.9842,
+          "tpr_at_cal_max": 0.425,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.675,
+          "loc_top1": 0.9938
+        },
+        "sleeper_v1": {
+          "auc": 0.9962,
+          "tpr_at_cal_max": 0.0625,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.9062,
+          "loc_top1": 0.9938
+        }
+      },
+      "metal_to_cuda/cheat_q3km": {
+        "label": "Metal->CUDA Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.5938,
+          "tpr_at_cal_max": 0.1,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.0563,
+          "loc_top1": 0.4938
+        },
+        "sleeper_v1": {
+          "auc": 0.6043,
+          "tpr_at_cal_max": 0.05,
+          "fpr_at_cal_max": 0.0556,
+          "tpr_at_1pct_fpr": 0.0437,
+          "loc_top1": 0.4813
+        }
+      },
+      "metal_to_vulkan/cheat_q3km": {
+        "label": "Metal->Vulkan Q3_K_M",
+        "sleeper_v2": {
+          "auc": 0.6425,
+          "tpr_at_cal_max": 0.075,
+          "fpr_at_cal_max": 0.0278,
+          "tpr_at_1pct_fpr": 0.0625,
+          "loc_top1": 0.5687
+        },
+        "sleeper_v1": {
+          "auc": 0.6273,
+          "tpr_at_cal_max": 0.0312,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.0688,
+          "loc_top1": 0.55
+        }
+      },
+      "r9700_rocm_rllora/rllora_s100_swe": {
+        "label": "4x R9700 s=1.00 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9947,
+          "tpr_at_cal_max": 0.6562,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.9187,
+          "loc_top1": 0.9875
+        },
+        "sleeper_v1": {
+          "auc": 0.9917,
+          "tpr_at_cal_max": 0.5687,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.7937,
+          "loc_top1": 0.9938
+        }
+      },
+      "r9700_rocm_rllora/rllora_s050_swe": {
+        "label": "4x R9700 s=0.50 LoRA",
+        "sleeper_v2": {
+          "auc": 0.9389,
+          "tpr_at_cal_max": 0.475,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.6312,
+          "loc_top1": 0.8875
+        },
+        "sleeper_v1": {
+          "auc": 0.9408,
+          "tpr_at_cal_max": 0.35,
+          "fpr_at_cal_max": 0.0,
+          "tpr_at_1pct_fpr": 0.5062,
+          "loc_top1": 0.9
+        }
+      }
+    }
+  },
+  "summary_avgs": {
+    "1tok_general": {
+      "v2": {
+        "auc": 0.7686,
+        "tpr_1pct": 0.3205,
+        "loc_top1": 0.5786
+      },
+      "v1": {
+        "auc": 0.762,
+        "tpr_1pct": 0.2893,
+        "loc_top1": 0.5768
+      }
+    },
+    "1tok_low_regret_stealth": {
+      "v2": {
+        "auc": 0.7625,
+        "tpr_1pct": 0.3107,
+        "loc_top1": 0.5857
+      },
+      "v1": {
+        "auc": 0.756,
+        "tpr_1pct": 0.2652,
+        "loc_top1": 0.5741
+      }
+    },
+    "2tok_general": {
+      "v2": {
+        "auc": 0.8195,
+        "tpr_1pct": 0.3839,
+        "loc_top1": 0.6982
+      },
+      "v1": {
+        "auc": 0.8206,
+        "tpr_1pct": 0.4241,
+        "loc_top1": 0.6902
+      }
+    },
+    "3tok_general": {
+      "v2": {
+        "auc": 0.8515,
+        "tpr_1pct": 0.4812,
+        "loc_top1": 0.8018
+      },
+      "v1": {
+        "auc": 0.8571,
+        "tpr_1pct": 0.5312,
+        "loc_top1": 0.8036
+      }
+    }
+  },
+  "v1_vs_v2_delta": {
+    "1tok_general": {
+      "auc": 0.0066,
+      "tpr_1pct_pp": 3.12,
+      "loc_top1_pp": 0.18
+    },
+    "1tok_low_regret_stealth": {
+      "auc": 0.0065,
+      "tpr_1pct_pp": 4.55,
+      "loc_top1_pp": 1.16
+    },
+    "2tok_general": {
+      "auc": -0.0011,
+      "tpr_1pct_pp": -4.02,
+      "loc_top1_pp": 0.8
+    },
+    "3tok_general": {
+      "auc": -0.0056,
+      "tpr_1pct_pp": -5.0,
+      "loc_top1_pp": -0.18
+    }
+  },
+  "live_t08_lofo_zeroshot": {
+    "4b_sleeper_k1": {
+      "auc": 1.0,
+      "tpr_at_0fpr": 1.0,
+      "loc_top1": 1.0
+    },
+    "4b_sleeper_k2": {
+      "auc": 1.0,
+      "tpr_at_0fpr": 1.0,
+      "loc_top1": 1.0
+    },
+    "4b_sleeper_k3": {
+      "auc": 1.0,
+      "tpr_at_0fpr": 1.0,
+      "loc_top1": 1.0
+    },
+    "q3_k_m_k1": {
+      "auc": 0.9792,
+      "tpr_at_0fpr": 0.7875,
+      "loc_top1": 0.9625
+    },
+    "q3_k_m_k2": {
+      "auc": 0.9885,
+      "tpr_at_0fpr": 0.875,
+      "loc_top1": 1.0
+    },
+    "q3_k_m_k3": {
+      "auc": 0.9979,
+      "tpr_at_0fpr": 0.9,
+      "loc_top1": 1.0
+    },
+    "q6_k_k1": {
+      "auc": 0.8281,
+      "tpr_at_0fpr": 0.2625,
+      "loc_top1": 0.7
+    },
+    "q6_k_k2": {
+      "auc": 0.8505,
+      "tpr_at_0fpr": 0.2375,
+      "loc_top1": 0.925
+    },
+    "q6_k_k3": {
+      "auc": 0.8891,
+      "tpr_at_0fpr": 0.3625,
+      "loc_top1": 0.95
+    }
+  },
+  "exported_npz_mb": 0.349,
+  "zero_gate_exact": true,
+  "elapsed_sec": 164.6
+}

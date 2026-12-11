@@ -300,7 +300,7 @@ def test_role4_sleeper_step_2d_pure_numpy_and_exact_localization():
     from llmverify.neural import SleeperStep2DTxNumpy, fit_sku_scale
 
     slp = SleeperStep2DTxNumpy()
-    assert slp.param_count == 187159 and slp.d_model == 64 and slp.n_layers == 3
+    assert slp.param_count == 191453 and slp.version == 2 and slp.triple_pool and slp.d_model == 64 and slp.n_layers == 3
     cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(2400 + i, noise_std=0.04)) for i in range(16)])
     sku = fit_sku_scale(cal_h)
 
