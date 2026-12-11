@@ -293,3 +293,28 @@ def test_multipower_conformal_martingale_speedup_and_honest_safety():
             mp_sp = step
     assert lin_sp is not None and mp_sp is not None
     assert mp_sp <= 15 and lin_sp >= 28 and (lin_sp / mp_sp) >= 2.0
+
+
+def test_role4_sleeper_step_2d_pure_numpy_and_exact_localization():
+    import sys
+    from llmverify.neural import SleeperStep2DTxNumpy, fit_sku_scale
+
+    slp = SleeperStep2DTxNumpy()
+    assert slp.param_count == 187159 and slp.d_model == 64 and slp.n_layers == 3
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(2400 + i, noise_std=0.04)) for i in range(16)])
+    sku = fit_sku_scale(cal_h)
+
+    # 1) Hard Per-Token Zero-Diff Gate: bit-exact span scores exact 0.0 on all 16 tokens
+    exact = extract_span_raw120(*_make_synthetic_span(999, noise_std=0.0))
+    sc_exact = slp.token_scores(exact, sku)[0]
+    assert float(np.max(np.abs(sc_exact))) == 0.0
+
+    # 2) Surgical 1-token sleeper spliced at position 9 into honest span -> exact Top-1 localization!
+    hon = extract_span_raw120(*_make_synthetic_span(2500, noise_std=0.03)).copy()
+    cht = extract_span_raw120(*_make_synthetic_span(2600, noise_std=0.04, tail_bias=0.45, rank_swap=True))
+    spliced = hon.copy()
+    spliced[9] = cht[9]
+    loc = slp.localize_span(spliced, sku)
+    assert loc["peak_index"] == 9, f"Expected exact localization at token 9, got {loc['peak_index']}"
+    assert loc["peak_score"] > float(np.max(slp.token_scores(hon, sku)))
+    assert "torch" not in sys.modules
