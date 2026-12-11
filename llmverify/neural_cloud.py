@@ -224,42 +224,47 @@ def score_peer_cloud_audit(
                 anchor_tag = cand
                 break
     if anchor_tag is None:
-        # Fallback: any complete logprobs endpoint
+        # Fallback: any endpoint with at least 1 logprobs reply (preferring most logprobs replies)
+        best_cnt = 0
         for cand in cand_order:
             ent = raw_by_tag.get(cand)
-            if ent and all(x.get("logprobs") for x in list(ent.get("short", [])) + list(ent.get("long", []))):
+            if not ent:
+                continue
+            cnt = sum(1 for x in list(ent.get("short", [])) + list(ent.get("long", [])) if x.get("logprobs"))
+            if cnt > best_cnt:
+                best_cnt = cnt
                 anchor_tag = cand
-                break
-    if anchor_tag is None:
-        raise ValueError("No endpoint with complete logprobs found to anchor peer neural audit")
 
-    anc = raw_by_tag[anchor_tag]
+    anc = raw_by_tag[anchor_tag] if anchor_tag is not None else {"short": [], "long": []}
     # Fit peer calibration scale on cleanest 1-2 non-anchor peers
     peer_wgs: List[Tuple[float, str]] = []
-    for tg, ent in raw_by_tag.items():
-        if tg == anchor_tag:
-            continue
-        all_r = list(ent.get("short", [])) + list(ent.get("long", []))
-        if not (len(ent.get("short", [])) >= 2 and len(ent.get("long", [])) >= 2 and all(x.get("logprobs") for x in all_r)):
-            continue
-        if detect_stale_mtp_logprobs(all_r)["max_streak"] > 0 or inspect_reply_integrity(all_r)["has_sentinel_tail"]:
-            continue
-        wgs = []
-        for m in ("short", "long"):
-            for i in range(2):
-                wl, al = ent[m][i]["logprobs"], anc[m][i]["logprobs"]
-                if min(len(wl), len(al), shared_prefix_len(wl, al) + 1) >= 16:
-                    _, wg, _ = build_peer20_raw120(wl[:16], al[:16])
-                    wgs.append(wg)
-        if wgs:
-            peer_wgs.append((float(np.mean(wgs)), tg))
+    if anchor_tag is not None:
+        for tg, ent in raw_by_tag.items():
+            if tg == anchor_tag:
+                continue
+            all_r = list(ent.get("short", [])) + list(ent.get("long", []))
+            if not any(x.get("logprobs") for x in all_r):
+                continue
+            if detect_stale_mtp_logprobs(all_r)["max_streak"] > 0 or inspect_reply_integrity(all_r)["has_sentinel_tail"]:
+                continue
+            wgs = []
+            for m in ("short", "long"):
+                for i in range(min(len(ent.get(m, [])), len(anc.get(m, [])))):
+                    wl, al = ent[m][i].get("logprobs") or [], anc[m][i].get("logprobs") or []
+                    if wl and al and min(len(wl), len(al), shared_prefix_len(wl, al) + 1) >= 16:
+                        _, wg, _ = build_peer20_raw120(wl[:16], al[:16])
+                        wgs.append(wg)
+            if wgs:
+                peer_wgs.append((float(np.mean(wgs)), tg))
     peer_wgs.sort()
     cal_peers = [tg for _, tg in peer_wgs[:2]]
     cal_spans: List[np.ndarray] = []
     for tg in cal_peers:
         for m in ("short", "long"):
-            for i in range(2):
-                wl, al = raw_by_tag[tg][m][i]["logprobs"], anc[m][i]["logprobs"]
+            for i in range(min(len(raw_by_tag[tg].get(m, [])), len(anc.get(m, [])))):
+                wl, al = raw_by_tag[tg][m][i].get("logprobs") or [], anc[m][i].get("logprobs") or []
+                if not wl or not al:
+                    continue
                 cm = min(len(wl), len(al), shared_prefix_len(wl, al) + 1)
                 for s in range(cm // 16):
                     sp, _, _ = build_peer20_raw120(wl[s * 16 : (s + 1) * 16], al[s * 16 : (s + 1) * 16])
@@ -349,7 +354,7 @@ def run_zero_gpu_neural_12k_audit(
     *,
     max_workers: int = 6,
     tags: Optional[Sequence[str]] = None,
-    reasoning_effort: str = "none",
+    reasoning_effort: Optional[str] = "none",
     max_tokens_short: int = 64,
     max_tokens_long: int = 80,
 ) -> Tuple[dict, Dict[str, dict]]:
@@ -380,14 +385,23 @@ def run_zero_gpu_neural_12k_audit(
                     "top_logprobs": 20,
                     "provider": {"order": [tg], "allow_fallbacks": False},
                     "usage": {"include": True},
-                    "reasoning": {"effort": reasoning_effort, "exclude": True},
                 }
+                if reasoning_effort is not None:
+                    payload["reasoning"] = {"effort": reasoning_effort, "exclude": True}
                 try:
                     r = or_call("/chat/completions", payload)
                 except Exception as ex:
                     entry["errors"] = int(entry["errors"]) + 1
                     entry[mode].append({"error": str(ex)[:180], "codes": codes})
                     continue
+                if "error" in r and reasoning_effort is not None and "400" in str(r.get("error")):
+                    payload_retry = dict(payload)
+                    payload_retry.pop("reasoning", None)
+                    payload_retry["max_tokens"] = max(int(payload_retry["max_tokens"]), 384)
+                    try:
+                        r = or_call("/chat/completions", payload_retry)
+                    except Exception:
+                        pass
                 if "error" in r or not (r.get("choices") or []):
                     entry["errors"] = int(entry["errors"]) + 1
                     entry[mode].append({"error": str(r.get("error"))[:180], "codes": codes})
