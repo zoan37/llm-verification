@@ -11,7 +11,7 @@ across three explicit epistemic tiers (matching `docs/soundness.md`):
     universal degradation shared by all endpoints.
   - **Tier C — Local Referee Ground Truth**: replays replies against real local
     weights (e.g. home-lab NVIDIA / AMD / Apple Silicon referee + optional local
-    Tesseract/home-lab baseline rows) to establish weight & sampling fidelity.
+    home-lab baseline rows) to establish weight & sampling fidelity.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from . import blackbox, consensus, engine as engine_mod, forensics, openrouter, 
 SUITE_SCHEMA = "llmverify-live-suite-v1"
 HUB_INDEX_SCHEMA = "llmverify-live-hub-index-v1"
 TIMESERIES_SCHEMA = "llmverify-live-timeseries-v1"
-GRADER_VERSION = "2026-12-07.4"
+GRADER_VERSION = "2026-12-11.1"
 
 EPISTEMIC_CAVEAT_WITH_REFEREE = (
     "Tier C local-referee scoring measures distance against real local weights "
@@ -240,6 +240,16 @@ PROBE_CATALOG: Tuple[ProbeSpec, ...] = (
         cost_class="local_gpu",
         proves="1-pass teacher-forced distance (greedy_regret with 95% CI, agreement, and wgap when logprobs exist) against real local weights.",
         does_not_prove="Exact bit-identity across uncalibrated heterogeneous GPUs (use cooperative exact tier for 0-tolerance proofs).",
+    ),
+    ProbeSpec(
+        id="neural_12k_kv_audit",
+        name="Neural Axial2D v2 + 12k KV & Drop-Token Forensics",
+        tier="C",
+        category="weights",
+        requires=("referee", "logprobs"),
+        cost_class="local_gpu",
+        proves="Zero-PyTorch 0.357 MB Axial2D v2 + Role 4 SleeperStep2DTx + Cycle-1/2 tail laws over 10.5k-11.8k unique 3-needle prose with repair_dropped() output-path bug detection and peer-anchored FP8/BF16 precision tiering.",
+        does_not_prove="Silent degradation beyond the tested 12k prompt length or on endpoints that omit top_logprobs.",
     ),
 )
 
@@ -1839,7 +1849,7 @@ def _collect_local_openai_baseline(
     reasoning_disabled: bool = True,
     reasoning_effort: Optional[str] = None,
 ) -> List[dict]:
-    """Collect greedy replies from a local home-lab / Tesseract OpenAI-compatible server."""
+    """Collect greedy replies from a local home-lab OpenAI-compatible server."""
     import urllib.request
     base = base_url.rstrip("/")
     if not base.endswith("/v1"):
@@ -2778,7 +2788,7 @@ def run_live_suite(
     )
     raw_by_ep = consensus.load_raw_dir(model_raw_dir)
 
-    # Optional local home-lab / Tesseract baselines
+    # Optional local home-lab baselines
     rd_flag = not bool(reasoning_effort)
     if local_baselines:
         for lbl, url in local_baselines.items():

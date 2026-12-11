@@ -38,6 +38,9 @@ _ZOAN_NAV = """<header class="lv-top"><nav>
   <a href="./"><span class="long">LLM Verification</span><span class="short">Overview</span></a>
   <a href="results.html"><span class="long">Results</span><span class="short">Results</span></a>
   <a href="case-studies.html"><span class="long">Case studies</span><span class="short">Cases</span></a>
+  <a href="venice.html"><span class="long">Venice Audit</span><span class="short">Venice</span></a>
+  <a href="real-silicon.html"><span class="long">Real-Silicon</span><span class="short">Silicon</span></a>
+  <a href="neural-verifier.html"><span class="long">Neural Verifier</span><span class="short">Neural</span></a>
   <a href="scorecard.html"><span class="long">Scorecard</span><span class="short">Scorecard</span></a>
   <a href="crystallography.html"><span class="long">Crystallography</span><span class="short">Bragg</span></a>
   <a href="method.html"><span class="long">Method &amp; limits</span><span class="short">Method</span></a>
@@ -399,12 +402,13 @@ _JS = r"""
   }
 
   const PROBE_ORDER = [
-    "local_referee", "kv_cache_isolation", "logprob_integrity", "logit_crystallography",
+    "neural_12k_kv_audit", "local_referee", "kv_cache_isolation", "logprob_integrity", "logit_crystallography",
     "determinism_cache", "sampling_controls", "peer_consensus", "shared_backends",
     "tool_calling", "multiturn_tool_cache", "stop_honesty", "json_object", "special_tokens",
     "cold_context", "reasoning_honesty", "vision_acuity", "latency_reliability"
   ];
   const SHORT_COL = {
+    neural_12k_kv_audit: "Neural 12k (C)",
     local_referee: "Referee (C)",
     kv_cache_isolation: "KV-Bleed (A)",
     logprob_integrity: "Logprobs (A)",
