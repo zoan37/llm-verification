@@ -46,6 +46,13 @@ from .suite import (
     run_live_suite,
     update_timeseries,
 )
+from .neural import (
+    EnvelopeConformalCalibrator,
+    NeuralSpanVerdict,
+    ThreeWayVovkWangVerifier,
+    UniversalScaleTxNumpy,
+    extract_span_raw120,
+)
 from .xray import XrayReport, xray_attestation, xray_url
 
 __all__ = [
@@ -53,12 +60,17 @@ __all__ = [
     "ConsensusReport",
     "EnclaveManifest",
     "EndpointConsensus",
+    "EnvelopeConformalCalibrator",
     "GauntletReport",
+    "NeuralSpanVerdict",
     "SharedBackendPair",
     "SnpPage",
     "TdxSection",
+    "ThreeWayVovkWangVerifier",
+    "UniversalScaleTxNumpy",
     "VisionCanaryReport",
     "XrayReport",
+    "extract_span_raw120",
     "analyze_provider_consensus",
     "analyze_vision_receipts",
     "check_engine_privacy_config",
