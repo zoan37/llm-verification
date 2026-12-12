@@ -452,6 +452,96 @@ class MultiPowerConformalEProcess:
         return min(1.0, 1.0 / self.history_max)
 
 
+class ConditionalPITMartingale:
+    """Anytime-valid Zero-Seed `T > 0` Sampling-Fairness Martingale (Suites 89C & 90A).
+
+    Catches an adversarial provider running the REAL weights at `T = 1.0` (so top-20 logprob
+    auditing sees zero discrepancy!) that repeatedly cherry-picks runner-up/tail tokens on
+    ambiguous steps (`p_top2 >= min_p2`).
+
+    Restricted to eligible steps where `p_top2 >= min_p2`, the randomized Probability Integral
+    Transform `U_t = sum_{j < k} p_j + V_t * p_k` (`V_t ~ Uniform[0, 1]`) is STILL EXACTLY
+    `Uniform[0, 1]` under honest sampling (`E[U_t] = 0.50`). An `EProcess(tau=0.55, upper=1.0)`
+    (or `ChangepointEProcess` for delayed-onset steering) guarantees `P(ever >= 1/alpha) <= alpha`
+    by Ville's inequality while catching systematic unseeded `T = 1.0` cherry-picking in ~78 eligible
+    tokens (~197 total tokens) with `0.0%` honest false alarms!
+    """
+
+    def __init__(
+        self,
+        *,
+        tau: float = 0.55,
+        min_p2: float = 0.10,
+        threshold: float = 1000.0,
+        changepoint: bool = False,
+        seed: int = 90,
+    ) -> None:
+        self.tau = float(tau)
+        self.min_p2 = float(min_p2)
+        self.threshold = float(threshold)
+        self.ep = ChangepointEProcess(tau=self.tau, upper=1.0) if changepoint else EProcess(tau=self.tau, upper=1.0)
+        self._rng = random.Random(seed)
+        self.n_seen: int = 0
+        self.n_eligible: int = 0
+        self.wealth: float = 1.0
+        self.history_max: float = 1.0
+
+    def update_probs(self, probs_desc: Sequence[float], chosen_rank: Optional[int]) -> float:
+        self.n_seen += 1
+        if len(probs_desc) < 2 or float(probs_desc[1]) < self.min_p2:
+            return self.wealth
+        self.n_eligible += 1
+        if chosen_rank is None or chosen_rank < 0 or chosen_rank >= len(probs_desc):
+            u_pit = 1.0
+        else:
+            cdf_prev = sum(float(p) for p in probs_desc[:chosen_rank])
+            p_k = float(probs_desc[chosen_rank])
+            u_pit = min(1.0, max(0.0, cdf_prev + self._rng.random() * p_k))
+        self.wealth = self.ep.update(u_pit)
+        if self.wealth > self.history_max:
+            self.history_max = self.wealth
+        return self.wealth
+
+    def update_step(
+        self,
+        chosen_id: int,
+        ref_top: Sequence[Tuple[int, float]],
+        *,
+        temperature: float = 1.0,
+        top_p: float = 1.0,
+    ) -> float:
+        if temperature <= 0.0 or len(ref_top) < 2:
+            self.n_seen += 1
+            return self.wealth
+        ids = [int(tid) for tid, _ in ref_top]
+        lps = [float(lp) / temperature for _, lp in ref_top]
+        m = max(lps)
+        exps = [math.exp(max(v - m, -60.0)) for v in lps]
+        s = sum(exps) or 1.0
+        probs = [e / s for e in exps]
+        if top_p < 1.0:
+            csum = 0.0
+            keep = 0
+            for p in probs:
+                csum += p
+                keep += 1
+                if csum >= top_p:
+                    break
+            ids = ids[:keep]
+            probs = probs[:keep]
+            sp = sum(probs) or 1.0
+            probs = [p / sp for p in probs]
+        rank = ids.index(int(chosen_id)) if int(chosen_id) in ids else None
+        return self.update_probs(probs, rank)
+
+    @property
+    def flagged(self) -> bool:
+        return self.history_max >= self.threshold
+
+    def p_value(self) -> float:
+        return min(1.0, 1.0 / self.history_max)
+
+
 def changepoint_eprocess(values: Sequence[float], tau: float, upper: float) -> ChangepointEProcess:
     cp = ChangepointEProcess(tau=tau, upper=upper)
     for v in values:

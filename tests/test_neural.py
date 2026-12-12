@@ -106,9 +106,9 @@ def test_blind_splice_router_and_action_risk_pure_numpy():
     assert DEFAULT_BLIND_ROUTER_WEIGHTS_PATH.is_file()
     assert DEFAULT_ACTION_RISK_WEIGHTS_PATH.is_file()
 
-    # 1) BlindSpliceRouterTxNumpy: ranks 32 spans cleanly from worker-only logprobs
+    # 1) BlindSpliceRouterTxNumpy: compact 0.228 MiB drop-in (123,617 params, 0.7068 OOD AUC / 87.5% Top-3!)
     router = BlindSpliceRouterTxNumpy()
-    assert router.param_count == 279_073
+    assert router.param_count == 123_617
     assert router.version == 2
     rng = np.random.default_rng(7)
     base = np.array([-0.15 - 0.35 * k for k in range(20)], dtype=np.float32)
@@ -405,4 +405,18 @@ def test_suite89_zero_weight_hardening_canonicalizer_and_role4_pgd_guard():
     loc_h = slp.localize_span_hardened(spliced, sku)
     assert loc_h["peak_index"] == 9
     assert loc_h["token_rshift_rms"][9] > max(loc_h["token_rshift_rms"][:9] + loc_h["token_rshift_rms"][10:])
+    # 3) Suite 90 ConditionalPITMartingale catches unseeded T=1.0 cherry-picking with 0 honest FA!
+    from llmverify.stats import ConditionalPITMartingale
+    rng = np.random.default_rng(90)
+    probs = [0.65, 0.25, 0.10]
+    cdf = np.cumsum(probs)
+    pit_hon = ConditionalPITMartingale(seed=90)
+    for _ in range(500):
+        k = int(np.searchsorted(cdf, rng.random()))
+        pit_hon.update_probs(probs, min(k, 2))
+    assert not pit_hon.flagged and pit_hon.history_max < 100.0
+    pit_cht = ConditionalPITMartingale(seed=90)
+    for _ in range(250):
+        pit_cht.update_probs(probs, 1)  # Always cherry-pick runner-up!
+    assert pit_cht.flagged
     assert "torch" not in sys.modules

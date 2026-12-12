@@ -1,0 +1,166 @@
+{
+  "suite": "90a",
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "zero_pytorch": true,
+  "role1_live_t10": {
+    "honest_q8": {
+      "tag": "honest_q8",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "n_spans": 48,
+      "gumbel_lvm1_verified": "48/48",
+      "mean_lvm1_bytes": 2027.7,
+      "mean_gpu_ms": 80.6,
+      "mean_neural_cpu_ms": 2.643,
+      "mean_gumbel_regret": 0.00023,
+      "mean_raw_chosen_regret": 0.2294,
+      "frac_spans_raw_regret_gt2": 0.3958,
+      "frac_spans_gumbel_regret_gt2": 0.0,
+      "first_flag_scalar": null,
+      "first_flag_sixway_linear": null,
+      "first_flag_sixway_multipower": null,
+      "wire_kb_multipower": null,
+      "final_w_scalar": 1.0,
+      "final_w_sixway_mp": 1.0
+    },
+    "q6k": {
+      "tag": "cheat_q6k",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "n_spans": 48,
+      "gumbel_lvm1_verified": "48/48",
+      "mean_lvm1_bytes": 2026.2,
+      "mean_gpu_ms": 83.8,
+      "mean_neural_cpu_ms": 2.872,
+      "mean_gumbel_regret": 0.00814,
+      "mean_raw_chosen_regret": 0.255,
+      "frac_spans_raw_regret_gt2": 0.5,
+      "frac_spans_gumbel_regret_gt2": 0.0,
+      "first_flag_scalar": null,
+      "first_flag_sixway_linear": 33,
+      "first_flag_sixway_multipower": 12,
+      "wire_kb_multipower": 23.7,
+      "final_w_scalar": 0.4,
+      "final_w_sixway_mp": 1000000000.0
+    },
+    "q3km": {
+      "tag": "cheat_q3km",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "n_spans": 48,
+      "gumbel_lvm1_verified": "48/48",
+      "mean_lvm1_bytes": 2025.2,
+      "mean_gpu_ms": 83.4,
+      "mean_neural_cpu_ms": 2.799,
+      "mean_gumbel_regret": 0.02625,
+      "mean_raw_chosen_regret": 0.2257,
+      "frac_spans_raw_regret_gt2": 0.4167,
+      "frac_spans_gumbel_regret_gt2": 0.0208,
+      "first_flag_scalar": 16,
+      "first_flag_sixway_linear": 19,
+      "first_flag_sixway_multipower": 12,
+      "wire_kb_multipower": 23.7,
+      "final_w_scalar": 1988298788.702,
+      "final_w_sixway_mp": 1000000000.0
+    },
+    "4b": {
+      "tag": "cheat_4b",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "n_spans": 48,
+      "gumbel_lvm1_verified": "48/48",
+      "mean_lvm1_bytes": 2006.3,
+      "mean_gpu_ms": 84.2,
+      "mean_neural_cpu_ms": 2.629,
+      "mean_gumbel_regret": 0.57681,
+      "mean_raw_chosen_regret": 0.932,
+      "frac_spans_raw_regret_gt2": 0.9375,
+      "frac_spans_gumbel_regret_gt2": 0.7917,
+      "first_flag_scalar": 10,
+      "first_flag_sixway_linear": 12,
+      "first_flag_sixway_multipower": 11,
+      "wire_kb_multipower": 21.6,
+      "final_w_scalar": 1630464425201.388,
+      "final_w_sixway_mp": 1000000000.0
+    }
+  },
+  "live_t10_cond_pit_martingale": {
+    "n_live_tokens": 768,
+    "n_live_eligible_p2_ge_10pct": 309,
+    "live_eligible_frac": 0.4023,
+    "live_honest_pit_final_w": 0.167,
+    "live_honest_pit_max_w": 1.0,
+    "live_honest_pit_flagged": false,
+    "cherry_pick_streams": {
+      "honest_mc": {
+        "catch_rate": 0.0,
+        "median_elig_tokens": null
+      },
+      "cherry_50pct": {
+        "catch_rate": 1.0,
+        "median_elig_tokens": 354
+      },
+      "cherry_100pct": {
+        "catch_rate": 1.0,
+        "median_elig_tokens": 58
+      }
+    }
+  },
+  "role4_live_t10_hardened": {
+    "4b": {
+      "1tok": {
+        "tx_auc": 1.0,
+        "tx_loc1": 1.0,
+        "hardened_auc": 1.0,
+        "hardened_loc1": 1.0
+      },
+      "3tok": {
+        "tx_auc": 1.0,
+        "tx_loc1": 1.0,
+        "hardened_auc": 1.0,
+        "hardened_loc1": 1.0
+      }
+    },
+    "q3km": {
+      "1tok": {
+        "tx_auc": 0.9748,
+        "tx_loc1": 0.9792,
+        "hardened_auc": 0.9774,
+        "hardened_loc1": 0.9375
+      },
+      "3tok": {
+        "tx_auc": 0.9887,
+        "tx_loc1": 1.0,
+        "hardened_auc": 0.9922,
+        "hardened_loc1": 1.0
+      }
+    },
+    "q6k": {
+      "1tok": {
+        "tx_auc": 0.8047,
+        "tx_loc1": 0.7083,
+        "hardened_auc": 0.7463,
+        "hardened_loc1": 0.625
+      },
+      "3tok": {
+        "tx_auc": 0.9049,
+        "tx_loc1": 0.9167,
+        "hardened_auc": 0.9021,
+        "hardened_loc1": 0.9375
+      }
+    }
+  },
+  "role3_hardened_6_evasions": {
+    "caught": "6/6",
+    "probs": [
+      0.9926,
+      0.9932,
+      0.9926,
+      0.9854,
+      0.9878,
+      0.9413
+    ]
+  },
+  "elapsed_sec": 86.93
+}
