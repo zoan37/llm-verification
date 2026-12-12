@@ -430,4 +430,12 @@ def test_suite89_zero_weight_hardening_canonicalizer_and_role4_pgd_guard():
     for _ in range(250):
         pit_cht.update_probs(probs, 1)  # Always cherry-pick runner-up!
     assert pit_cht.flagged
+    # 4) Suite 94A ContextBucketedSixWayVerifier routes short & long honest buckets cleanly with 0 FA!
+    from llmverify.neural import ContextBucketedSixWayVerifier
+    cal_s = np.stack([extract_span_raw120(*_make_synthetic_span(3100 + i, noise_std=0.02)) for i in range(24)])
+    cal_l = np.stack([extract_span_raw120(*_make_synthetic_span(3200 + i, noise_std=0.08)) for i in range(24)])
+    cb = ContextBucketedSixWayVerifier([(1024, {"short_h": cal_s}), (8192, {"long_h": cal_l})])
+    r_s = cb.update_raw120(extract_span_raw120(*_make_synthetic_span(3301, noise_std=0.02)), 0.0, 0.0, context_tokens=64)
+    r_l = cb.update_raw120(extract_span_raw120(*_make_synthetic_span(3302, noise_std=0.08)), 0.0, 0.0, context_tokens=4096)
+    assert r_s["bucket_max_ctx"] == 1024 and r_l["bucket_max_ctx"] == 8192 and not r_l["flagged"]
     assert "torch" not in sys.modules

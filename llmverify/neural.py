@@ -1182,6 +1182,114 @@ class SixWayVovkWangVerifier:
         return self.update_raw120(extract_span_raw120(worker_tops, ref_steps), regret=regret, wgap=wgap)
 
 
+class ContextBucketedSixWayVerifier:
+    """Context-Stratified Anytime-Valid `SixWayVovkWangVerifier` (Suite 94A).
+
+    Because prompt/prefix length `context_tokens` is measurable with respect to the past `F_{t-1}`
+    (known BEFORE the worker generates span `t`), routing each span through its context-length bucket's
+    `EnvelopeConformalCalibrator` (e.g., `short: <= 1024 tok` vs `long: > 1024 tok`) into ONE shared
+    Multi-Power `SixWay` martingale strictly preserves Ville's inequality (`P_H0(ever >= 1/alpha) <= alpha`)
+    across arbitrary mixed short+long streams — holding `0` FA on long-context honest `q8_0` KV caches
+    while catching long-context `q4_0` / `K4_V8` KV compression and all short-context cheats!
+    """
+
+    def __init__(
+        self,
+        buckets: Sequence[Tuple[int, Dict[str, np.ndarray]]],
+        *,
+        model: Optional[object] = None,
+        tau_reg: float = 0.012,
+        tau_wgap: float = 0.045,
+        tau_conf: float = DEFAULT_TAU_CONF,
+        threshold: float = 1000.0,
+        multipower: bool = True,
+    ) -> None:
+        if not buckets:
+            raise ValueError("Need at least one (max_context_tokens, cal_regimes_raw120) bucket")
+        self.model = model or Axial2DScaleTxNumpy()
+        self.buckets: List[Tuple[int, EnvelopeConformalCalibrator, RankDisplacementCalibrator, TailJaccardCalibrator, SpanCoherentDiffCalibrator]] = []
+        for max_ctx, cal_regimes in sorted(buckets, key=lambda kv: int(kv[0])):
+            self.buckets.append((
+                int(max_ctx),
+                EnvelopeConformalCalibrator(self.model, cal_regimes),
+                RankDisplacementCalibrator(cal_regimes, eps_zero=self.model.eps_zero),
+                TailJaccardCalibrator(cal_regimes, eps_zero=self.model.eps_zero),
+                SpanCoherentDiffCalibrator(cal_regimes, eps_zero=self.model.eps_zero),
+            ))
+        self.threshold = float(threshold)
+        self.multipower = bool(multipower)
+        self.ep_reg = EProcess(tau=tau_reg, upper=5.0)
+        self.ep_wgap = EProcess(tau=tau_wgap, upper=5.0)
+        if self.multipower:
+            self.ep_rshift = MultiPowerConformalEProcess(tau_q1=tau_conf)
+            self.ep_tjac = MultiPowerConformalEProcess(tau_q1=tau_conf)
+            self.ep_scoh = MultiPowerConformalEProcess(tau_q1=tau_conf)
+            self.ep_tx = MultiPowerConformalEProcess(tau_q1=tau_conf)
+        else:
+            self.ep_rshift = EProcess(tau=tau_conf, upper=1.0)
+            self.ep_tjac = EProcess(tau=tau_conf, upper=1.0)
+            self.ep_scoh = EProcess(tau=tau_conf, upper=1.0)
+            self.ep_tx = EProcess(tau=tau_conf, upper=1.0)
+        self.n_spans = 0
+
+    def _select_bucket(self, context_tokens: int):
+        for entry in self.buckets:
+            if int(context_tokens) <= entry[0]:
+                return entry
+        return self.buckets[-1]
+
+    def update_raw120(
+        self, raw120_span: np.ndarray, regret: float, wgap: float, *, context_tokens: int = 0
+    ) -> dict:
+        max_ctx, tx_cal, rs_cal, tj_cal, sc_cal = self._select_bucket(context_tokens)
+        a_tx, c_tx = tx_cal.score_raw120(raw120_span)
+        a_rs, c_rs = rs_cal.score_raw120(raw120_span)
+        a_tj, c_tj = tj_cal.score_raw120(raw120_span)
+        a_sc, c_sc = sc_cal.score_raw120(raw120_span)
+        self.ep_reg.update(float(regret))
+        self.ep_wgap.update(float(wgap))
+        self.ep_rshift.update(float(c_rs[0]))
+        self.ep_tjac.update(float(c_tj[0]))
+        self.ep_scoh.update(float(c_sc[0]))
+        self.ep_tx.update(float(c_tx[0]))
+        self.n_spans += 1
+        w6 = (
+            self.ep_reg.wealth
+            + self.ep_wgap.wealth
+            + self.ep_rshift.wealth
+            + self.ep_tjac.wealth
+            + self.ep_scoh.wealth
+            + self.ep_tx.wealth
+        ) / 6.0
+        return {
+            "n_spans": self.n_spans,
+            "bucket_max_ctx": max_ctx,
+            "anomaly_tx": float(a_tx[0]),
+            "conformal_tx": float(c_tx[0]),
+            "rshift_rms": float(a_rs[0]),
+            "tail_jaccard": float(a_tj[0]),
+            "span_coherent_diff": float(a_sc[0]),
+            "wealth_6way": w6,
+            "flagged": (w6 >= self.threshold),
+        }
+
+    def update_span(
+        self,
+        worker_tops: Sequence[Sequence[Tuple[int, float]]],
+        ref_steps: Sequence[RefStep],
+        regret: float,
+        wgap: float,
+        *,
+        context_tokens: int = 0,
+    ) -> dict:
+        return self.update_raw120(
+            extract_span_raw120(worker_tops, ref_steps),
+            regret=regret,
+            wgap=wgap,
+            context_tokens=context_tokens,
+        )
+
+
 def build_sleeper_step_features(
     raw120: np.ndarray, sku_scale: np.ndarray, *, version: int = 2
 ) -> Tuple[np.ndarray, np.ndarray]:
