@@ -1182,8 +1182,11 @@ class SixWayVovkWangVerifier:
         return self.update_raw120(extract_span_raw120(worker_tops, ref_steps), regret=regret, wgap=wgap)
 
 
+MIN_MULTIPOWER_CAL_SPANS = 20
+
+
 class ContextBucketedSixWayVerifier:
-    """Context-Stratified Anytime-Valid `SixWayVovkWangVerifier` (Suite 94A).
+    """Context-Stratified Anytime-Valid `SixWayVovkWangVerifier` (Suites 94A & 97A).
 
     Because prompt/prefix length `context_tokens` is measurable with respect to the past `F_{t-1}`
     (known BEFORE the worker generates span `t`), routing each span through its context-length bucket's
@@ -1191,6 +1194,10 @@ class ContextBucketedSixWayVerifier:
     Multi-Power `SixWay` martingale strictly preserves Ville's inequality (`P_H0(ever >= 1/alpha) <= alpha`)
     across arbitrary mixed short+long streams — holding `0` FA on long-context honest `q8_0` KV caches
     while catching long-context `q4_0` / `K4_V8` KV compression and all short-context cheats!
+
+    Finite-Calibration Resolution Law (Suite 97A): When `multipower=True`, every calibration regime in a
+    bucket should have `m >= 20` spans (ideally `m >= 24` by pooling multi-length honest spans like
+    `3.4k + 11.4k`!) so the conformal ceiling `s_max = m / (m + 1)` does not throttle the `q = 6` power branch.
     """
 
     def __init__(
@@ -1203,12 +1210,27 @@ class ContextBucketedSixWayVerifier:
         tau_conf: float = DEFAULT_TAU_CONF,
         threshold: float = 1000.0,
         multipower: bool = True,
+        warn_small_cal: bool = True,
     ) -> None:
+        import warnings
+
         if not buckets:
             raise ValueError("Need at least one (max_context_tokens, cal_regimes_raw120) bucket")
         self.model = model or Axial2DScaleTxNumpy()
         self.buckets: List[Tuple[int, EnvelopeConformalCalibrator, RankDisplacementCalibrator, TailJaccardCalibrator, SpanCoherentDiffCalibrator]] = []
+        self.bucket_min_cal_spans: Dict[int, int] = {}
         for max_ctx, cal_regimes in sorted(buckets, key=lambda kv: int(kv[0])):
+            m_min = min(int(np.asarray(v).reshape(-1, SPAN_LEN, 120).shape[0]) for v in cal_regimes.values())
+            self.bucket_min_cal_spans[int(max_ctx)] = m_min
+            if multipower and warn_small_cal and m_min < MIN_MULTIPOWER_CAL_SPANS:
+                s_max = m_min / float(m_min + 1)
+                warnings.warn(
+                    f"ContextBucketedSixWayVerifier bucket max_ctx={int(max_ctx)} has min cal spans m={m_min} "
+                    f"(< {MIN_MULTIPOWER_CAL_SPANS}): conformal cap s_max={s_max:.3f} (s_max^6={s_max**6:.3f}) "
+                    f"can throttle Multi-Power power on subtle cheats (Suite 97A). Pool m>=24 honest spans per bucket.",
+                    UserWarning,
+                    stacklevel=2,
+                )
             self.buckets.append((
                 int(max_ctx),
                 EnvelopeConformalCalibrator(self.model, cal_regimes),

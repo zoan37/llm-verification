@@ -451,4 +451,11 @@ def test_neural_selftest_end_to_end():
     assert rep["total_weights_kib"] < 1024.0
     assert rep["total_params"] == 723926
     assert len(rep["roles"]) == 4
+    # Suite 98B: Finite-calibration resolution warning triggers when bucket has m < 20 spans under multipower=True
+    import pytest
+    from llmverify.neural import ContextBucketedSixWayVerifier
+    tiny_cal = np.stack([extract_span_raw120(*_make_synthetic_span(3400 + i, noise_std=0.03)) for i in range(8)])
+    with pytest.warns(UserWarning, match="m=8"):
+        cb_tiny = ContextBucketedSixWayVerifier([(1024, {"tiny": tiny_cal})])
+    assert cb_tiny.bucket_min_cal_spans[1024] == 8
     assert "torch" not in sys.modules
