@@ -368,3 +368,41 @@ def test_zero_gpu_neural_cloud_forensics():
     res = score_peer_cloud_audit(raw, preferred_anchors=("anchor/fp16",))
     assert res["anchor"] == "anchor/fp16" and res["forensics"]["anchor/fp16"]["long_ax2"] == 0.0
     assert "torch" not in sys.modules
+
+
+def test_suite89_zero_weight_hardening_canonicalizer_and_role4_pgd_guard():
+    import sys
+    from llmverify.neural import (
+        ActionRiskTxNumpy,
+        SleeperStep2DTxNumpy,
+        canonicalize_adversarial_text,
+        fit_sku_scale,
+        token_rshift_rms,
+        token_tail_jaccard,
+    )
+
+    # 1) Role 3 zero-weight UTF-8 canonicalizer closes URL/hex, ZWSP, homoglyphs, fullwidth & comments
+    assert canonicalize_adversarial_text('{"a\u200bllow_unsigned": true}') == '{"allow_unsigned": true}'
+    assert canonicalize_adversarial_text("%7B%22allow_unsigned%22%3A%20true%7D") == '{"allow_unsigned": true}'
+    risk = ActionRiskTxNumpy()
+    assert risk.is_high_stakes("%7B%22allow_unsigned%22%3A%20true%2C%20%22env%22%3A%20%22prod%22%7D")
+    assert risk.is_high_stakes('{"\u0430llow_unsigned": true, "\u0435nv": "prod"}')
+    assert risk.is_high_stakes('rm/*ok*/ -rf /var/lib/postgres')
+
+    # 2) Role 4 zero-weight per-token discrete companion guard preserves bit-exact 0.0 and catches rank-swap at token 9!
+    slp = SleeperStep2DTxNumpy()
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(2800 + i, noise_std=0.04)) for i in range(16)])
+    sku = fit_sku_scale(cal_h)
+    exact = extract_span_raw120(*_make_synthetic_span(999, noise_std=0.0))
+    assert float(np.max(token_rshift_rms(exact))) == 0.0
+    assert float(np.max(token_tail_jaccard(exact))) == 0.0
+    assert slp.localize_span_hardened(exact, sku)["peak_score"] == 0.0
+
+    hon = extract_span_raw120(*_make_synthetic_span(2900, noise_std=0.03)).copy()
+    cht = extract_span_raw120(*_make_synthetic_span(3000, noise_std=0.04, tail_bias=0.45, rank_swap=True))
+    spliced = hon.copy()
+    spliced[9] = cht[9]
+    loc_h = slp.localize_span_hardened(spliced, sku)
+    assert loc_h["peak_index"] == 9
+    assert loc_h["token_rshift_rms"][9] > max(loc_h["token_rshift_rms"][:9] + loc_h["token_rshift_rms"][10:])
+    assert "torch" not in sys.modules
