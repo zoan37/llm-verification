@@ -47,6 +47,24 @@ DEFAULT_TAU_CONF = 0.62
 SPAN_LEN = 16
 
 
+def _load_weight_dict(raw) -> Dict[str, np.ndarray]:
+    """Load `fp16` or per-channel symmetric `int8` (`_qscale__<k>`) weights transparently to `float32` (Suite 92A)."""
+    out: Dict[str, np.ndarray] = {}
+    for k in raw.files:
+        if k.startswith("_"):
+            continue
+        arr = raw[k]
+        sk = f"_qscale__{k}"
+        if sk in raw.files:
+            sc = raw[sk].astype(np.float32)
+            while sc.ndim < arr.ndim:
+                sc = sc[..., None]
+            out[k] = arr.astype(np.float32) * sc
+        else:
+            out[k] = arr.astype(np.float32)
+    return out
+
+
 def _layer_norm(x: np.ndarray, w: np.ndarray, b: np.ndarray, eps: float = 1e-5) -> np.ndarray:
     mean = x.mean(axis=-1, keepdims=True)
     var = ((x - mean) ** 2).mean(axis=-1, keepdims=True)
@@ -224,7 +242,7 @@ class UniversalScaleTxNumpy:
         if not path.is_file():
             raise FileNotFoundError(f"UniversalScaleTx weights not found at {path}")
         raw = np.load(path, allow_pickle=False)
-        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_meta_")}
+        self.w: Dict[str, np.ndarray] = _load_weight_dict(raw)
         self.eps_zero = float(np.asarray(raw["_meta_eps_zero"]).ravel()[0]) if "_meta_eps_zero" in raw.files else DEFAULT_EPS_ZERO
         self.tau_conf = float(np.asarray(raw["_meta_tau_conf"]).ravel()[0]) if "_meta_tau_conf" in raw.files else DEFAULT_TAU_CONF
         self.scale_floors = (
@@ -360,7 +378,7 @@ class Axial2DScaleTxNumpy:
         if not path.is_file():
             raise FileNotFoundError(f"Axial2DScaleTx weights not found at {path}")
         raw = np.load(path, allow_pickle=False)
-        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_meta_")}
+        self.w: Dict[str, np.ndarray] = _load_weight_dict(raw)
         self.eps_zero = float(np.asarray(raw["_meta_eps_zero"]).ravel()[0]) if "_meta_eps_zero" in raw.files else DEFAULT_EPS_ZERO
         self.tau_conf = float(np.asarray(raw["_meta_tau_conf"]).ravel()[0]) if "_meta_tau_conf" in raw.files else DEFAULT_TAU_CONF
         self.scale_floors = (
@@ -629,7 +647,7 @@ class BlindSpliceRouterTxNumpy:
     def __init__(self, weights_path: Optional[Path | str] = None) -> None:
         path = Path(weights_path) if weights_path is not None else DEFAULT_BLIND_ROUTER_WEIGHTS_PATH
         raw = np.load(path)
-        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_")}
+        self.w: Dict[str, np.ndarray] = _load_weight_dict(raw)
         self.version = int(raw["_meta_version"].item()) if "_meta_version" in raw.files else 1
         self.mu = raw["_mu"].astype(np.float32) if "_mu" in raw.files else None
         self.sd = raw["_sd"].astype(np.float32) if "_sd" in raw.files else None
@@ -717,7 +735,7 @@ class ActionRiskTxNumpy:
     def __init__(self, weights_path: Optional[Path | str] = None) -> None:
         path = Path(weights_path) if weights_path is not None else DEFAULT_ACTION_RISK_WEIGHTS_PATH
         raw = np.load(path)
-        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_")}
+        self.w: Dict[str, np.ndarray] = _load_weight_dict(raw)
         self.version = int(np.asarray(raw["_meta_version"]).ravel()[0]) if "_meta_version" in raw.files else 2
         self.n_layers = int(np.asarray(raw["_meta_n_layers"]).ravel()[0]) if "_meta_n_layers" in raw.files else 4
         self.n_heads = int(np.asarray(raw["_meta_n_heads"]).ravel()[0]) if "_meta_n_heads" in raw.files else 4
@@ -1240,7 +1258,7 @@ class SleeperStep2DTxNumpy:
         if not path.is_file():
             raise FileNotFoundError(f"SleeperStep2DTx weights not found at {path}")
         raw = np.load(path, allow_pickle=False)
-        self.w: Dict[str, np.ndarray] = {k: raw[k].astype(np.float32) for k in raw.files if not k.startswith("_meta_")}
+        self.w: Dict[str, np.ndarray] = _load_weight_dict(raw)
         self.eps_zero = float(np.asarray(raw["_meta_eps_zero"]).ravel()[0]) if "_meta_eps_zero" in raw.files else DEFAULT_EPS_ZERO
         self.version = int(np.asarray(raw["_meta_version"]).ravel()[0]) if "_meta_version" in raw.files else 1
         self.scale_floors = DEFAULT_SCALE_FLOORS.copy()

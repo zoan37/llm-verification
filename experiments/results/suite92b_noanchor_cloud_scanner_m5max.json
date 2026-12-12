@@ -1,0 +1,216 @@
+{
+  "suite": "92b",
+  "total_endpoints_scanned": 89,
+  "n_blind_flagged": 27,
+  "blind_flagged_incidents": [
+    {
+      "model": "qwen38_27b_s84",
+      "endpoint": "wafer/fp8",
+      "flags": [
+        "FROZEN_MTP_STREAK_7",
+        "OWN_GREEDY_MISMATCH_66.7pct"
+      ]
+    },
+    {
+      "model": "qwen38_27b_s84",
+      "endpoint": "streamlake",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "qwen38_27b_s84",
+      "endpoint": "river",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "qwen38_27b_s84",
+      "endpoint": "alibaba",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "deepseek_v41_1017_s85",
+      "endpoint": "deepseek",
+      "flags": [
+        "SENTINEL_MINUS_9999_MASKING"
+      ]
+    },
+    {
+      "model": "deepseek_v41_1017_s85",
+      "endpoint": "google-vertex/global",
+      "flags": [
+        "FROZEN_MTP_STREAK_5",
+        "DROPPED_CHARS_92",
+        "OWN_GREEDY_MISMATCH_62.7pct"
+      ]
+    },
+    {
+      "model": "deepseek_v41_1017_s85",
+      "endpoint": "fireworks",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "deepseek_v41_1017_s85",
+      "endpoint": "baidu/fp8",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "deepseek_v41_1017_s85",
+      "endpoint": "ionstream",
+      "flags": [
+        "OWN_GREEDY_MISMATCH_9.0pct"
+      ]
+    },
+    {
+      "model": "deepseek_v41_1017_s85",
+      "endpoint": "river",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "river",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "coreweave/fp8",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "ionstream",
+      "flags": [
+        "OWN_GREEDY_MISMATCH_11.8pct"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "google-vertex/global",
+      "flags": [
+        "FROZEN_MTP_STREAK_5",
+        "DROPPED_CHARS_86",
+        "OWN_GREEDY_MISMATCH_62.6pct"
+      ]
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "endpoint": "fireworks",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "baidu",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "nebius/fp8",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "alibaba",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "mistral/fp4",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "inferact-vllm",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "modal",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "endpoint": "baseten/fp8",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "cloudflare",
+      "flags": [
+        "DROPPED_CHARS_49"
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "reka",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "digitalocean",
+      "flags": [
+        "DROPPED_CHARS_59"
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "fireworks",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "endpoint": "modal/nvfp4",
+      "flags": [
+        "OMITTED_LOGPROBS"
+      ]
+    }
+  ],
+  "blind_quant_separation": {
+    "qwen38_27b_s84": {
+      "n_fp4": 2,
+      "fp4_mean_tail_leak": 0.0063,
+      "n_fp8_bf16": 11,
+      "fp8_bf16_mean_tail_leak": 0.0061
+    },
+    "deepseek_v41_1017_s85": {
+      "n_fp4": 6,
+      "fp4_mean_tail_leak": 0.0003,
+      "n_fp8_bf16": 8,
+      "fp8_bf16_mean_tail_leak": 0.0004
+    }
+  },
+  "elapsed_sec": 0.34
+}
