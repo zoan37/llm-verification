@@ -367,6 +367,17 @@ def test_zero_gpu_neural_cloud_forensics():
     }
     res = score_peer_cloud_audit(raw, preferred_anchors=("anchor/fp16",))
     assert res["anchor"] == "anchor/fp16" and res["forensics"]["anchor/fp16"]["long_ax2"] == 0.0
+    # 5) Zero-anchor blind cloud scanner (Suites 92B & 93B) catches frozen MTP & omitted logprobs with zero anchor!
+    from llmverify.neural_cloud import audit_blind_cloud_batch
+    blind = audit_blind_cloud_batch({
+        "clean/fp16": raw["anchor/fp16"],
+        "buggy/mtp": {"quantization": "fp8", "short": fake_mtp, "long": fake_mtp},
+        "silent/none": {"quantization": "fp8", "short": [{"content": "hi", "logprobs": []}], "long": [{"content": "yo", "logprobs": []}]},
+    })
+    assert blind["n_flagged"] == 2
+    assert any(f.startswith("FROZEN_MTP_STREAK_") for f in blind["endpoints"]["buggy/mtp"]["blind_flags"])
+    assert "OMITTED_LOGPROBS" in blind["endpoints"]["silent/none"]["blind_flags"]
+    assert blind["endpoints"]["clean/fp16"]["status"] == "CLEAN"
     assert "torch" not in sys.modules
 
 

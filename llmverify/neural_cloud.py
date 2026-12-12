@@ -427,3 +427,86 @@ def run_zero_gpu_neural_12k_audit(
     scored["model"] = model_slug
     scored["date"] = dt.date.today().isoformat()
     return scored, raw
+
+
+def scan_endpoint_blind(ep_data: dict) -> Dict[str, object]:
+    """Zero-GPU, Zero-Anchor blind worker-only cloud forensic scanner (Suites 92B & 93B).
+
+    Detects serving-engine bugs purely from a single endpoint's own replies + `top_logprobs`
+    (no local GPU, no FP16 anchor required):
+      - `FROZEN_MTP_STREAK_<k>`: identical `top_logprobs` repeated across >= 3 consecutive tokens
+      - `DROPPED_CHARS_<n>`: output-path tokens dropped between generation and HTTP stream
+      - `OWN_GREEDY_MISMATCH_<pct>`: emitted greedy token disagrees with endpoint's own rank-0 logprob
+      - `SENTINEL_MINUS_9999_MASKING`: tail logprobs masked with `-9999` sentinels
+      - `OMITTED_LOGPROBS`: endpoint advertised `top_logprobs` but returned none
+    """
+    replies = []
+    for b in ("short", "long"):
+        for r in ep_data.get(b, []) or []:
+            if isinstance(r, dict):
+                replies.append(r)
+    if not replies:
+        return {"n_replies": 0, "blind_flags": [], "status": "NO_REPLIES"}
+
+    integ = inspect_reply_integrity(replies)
+    mtp = detect_stale_mtp_logprobs(replies)
+    stale_frac = mtp["stale_steps"] / max(mtp["total_steps"], 1)
+
+    n_steps = n_own_miss = n_sent = n_with_lp = 0
+    for r in replies:
+        lps = r.get("logprobs") or []
+        if lps:
+            n_with_lp += 1
+        for st in lps:
+            tops, has_s = clean_top_logprobs(st)
+            if has_s:
+                n_sent += 1
+            if not tops:
+                continue
+            n_steps += 1
+            if st.get("token") != tops[0][0]:
+                n_own_miss += 1
+
+    flags: List[str] = []
+    if n_with_lp == 0 and len(replies) >= 2:
+        flags.append("OMITTED_LOGPROBS")
+    if mtp["max_streak"] >= 3 and stale_frac >= 0.25:
+        flags.append(f"FROZEN_MTP_STREAK_{mtp['max_streak']}")
+    if int(integ["dropped_chars"]) >= 20:
+        flags.append(f"DROPPED_CHARS_{integ['dropped_chars']}")
+    if n_steps >= 20 and (n_own_miss / n_steps) >= 0.05:
+        flags.append(f"OWN_GREEDY_MISMATCH_{round(100.0 * n_own_miss / n_steps, 1)}pct")
+    if n_sent >= 10:
+        flags.append("SENTINEL_MINUS_9999_MASKING")
+
+    return {
+        "quant": ep_data.get("quantization") or "unknown",
+        "n_replies": len(replies),
+        "n_steps": n_steps,
+        "stale_mtp_frac": round(stale_frac, 4),
+        "stale_mtp_max_streak": mtp["max_streak"],
+        "dropped_chars": int(integ["dropped_chars"]),
+        "own_mismatch_frac": round(n_own_miss / max(n_steps, 1), 4),
+        "sentinel_steps": n_sent,
+        "blind_flags": flags,
+        "status": "FLAGGED" if flags else "CLEAN",
+    }
+
+
+def audit_blind_cloud_batch(raw_endpoints: Dict[str, dict]) -> Dict[str, object]:
+    """Run `scan_endpoint_blind()` across a dictionary of `{endpoint_tag: ep_data}` with zero GPU/anchor."""
+    per_ep: Dict[str, Dict[str, object]] = {}
+    flagged: List[Dict[str, object]] = []
+    for tag, ep in raw_endpoints.items():
+        if not isinstance(ep, dict):
+            continue
+        res = scan_endpoint_blind(ep)
+        per_ep[tag] = res
+        if res.get("blind_flags"):
+            flagged.append({"endpoint": tag, "flags": res["blind_flags"]})
+    return {
+        "n_endpoints": len(per_ep),
+        "n_flagged": len(flagged),
+        "flagged": flagged,
+        "endpoints": per_ep,
+    }
