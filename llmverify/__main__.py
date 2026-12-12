@@ -1197,8 +1197,28 @@ def main():
     at_p.add_argument("--out", help="optional path to write JSON audit report")
     at_p.add_argument("--strict", action="store_true", help="exit non-zero on FAIL")
     at_p.set_defaults(fn=cmd_audit_trace)
+    ns_p = sub.add_parser("neural-selftest", help="run Zero-PyTorch end-to-end health & latency check on all 4 shipped INT8 Transformers")
+    ns_p.add_argument("--json", action="store_true", help="emit machine-readable JSON report")
+    ns_p.set_defaults(fn=cmd_neural_selftest)
     a = ap.parse_args()
     a.fn(a)
+
+
+def cmd_neural_selftest(args):
+    from .neural import run_neural_selftest
+
+    report = run_neural_selftest()
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2))
+        return
+    print(
+        f"llmverify neural-selftest: PASS | Zero-PyTorch={report['zero_pytorch']} | "
+        f"{report['total_params']:,} params | {report['total_weights_kib']:.1f} KiB "
+        f"({report['total_weights_mib']:.3f} MiB) | {report['elapsed_ms']:.1f} ms"
+    )
+    for name, info in report["roles"].items():
+        lat = info.get("infer_ms", info.get("infer_512tok_ms", 0.0))
+        print(f"  - {name:22s}: {info['params']:7,d} params | {info['weights_kib']:6.2f} KiB | load={info['load_ms']:5.1f} ms | infer={lat:5.2f} ms")
 
 
 if __name__ == "__main__":

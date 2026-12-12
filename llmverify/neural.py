@@ -1480,3 +1480,140 @@ def token_tail_jaccard(raw120: np.ndarray, eps_zero: float = DEFAULT_EPS_ZERO) -
     k_grid = np.arange(COMMIT_K, dtype=np.float64)[None, None, :]
     ref_rank = np.clip(k_grid + 20.0 * rs, 0.0, 50.0)
     return np.mean(np.maximum(0.0, ref_rank - 19.0) / 31.0, axis=2) * gate
+
+
+def run_neural_selftest() -> dict:
+    """Zero-PyTorch end-to-end health & latency self-check for the complete 4-role `INT8` neural stack (Suite 97B).
+
+    Verifies all 4 shipped Pure-NumPy Transformers (`Axial2D v2`, Universal `BlindSpliceRouterTx`,
+    `ActionRiskTx v3`, `SleeperStep2DTx v2`), hard zero-diff monotonicity gates, `ContextBucketedSixWayVerifier`,
+    Suite 89A UTF-8 canonicalization, hardened Role 4 sleeper localization, and `ConditionalPITMartingale`!
+    """
+    import sys
+    import time
+    from .stats import ConditionalPITMartingale
+
+    t_all = time.perf_counter()
+    roles: Dict[str, dict] = {}
+    weight_paths = {
+        "role1_axial2d_v2": DEFAULT_AXIAL2D_WEIGHTS_PATH,
+        "role2_blind_router": DEFAULT_BLIND_ROUTER_WEIGHTS_PATH,
+        "role3_action_risk_v3": DEFAULT_ACTION_RISK_WEIGHTS_PATH,
+        "role4_sleeper_step_v2": DEFAULT_SLEEPER_STEP_WEIGHTS_PATH,
+    }
+    total_bytes = sum(p.stat().st_size for p in weight_paths.values())
+
+    # 1) Role 1: Axial2DScaleTxNumpy v2 + ContextBucketedSixWayVerifier + Hard Zero-Diff Gate
+    t0 = time.perf_counter()
+    ax = Axial2DScaleTxNumpy()
+    load_r1 = (time.perf_counter() - t0) * 1000.0
+    rng = np.random.default_rng(97)
+    zero_span = np.zeros((SPAN_LEN, 120), dtype=np.float32)
+    sku_unit = DEFAULT_SCALE_FLOORS.copy()
+    t1 = time.perf_counter()
+    z_ax = float(ax.anomaly_score(zero_span, sku_unit)[0])
+    ms_r1 = (time.perf_counter() - t1) * 1000.0
+    assert z_ax == 0.0, f"Role 1 hard zero-diff gate failed: {z_ax}"
+
+    def _synth_raw120(n_sp: int, diff_sd: float, bias: float = 0.0) -> np.ndarray:
+        out = np.zeros((n_sp, SPAN_LEN, COMMIT_K, 6), dtype=np.float32)
+        base_lp = -np.linspace(0.2, 6.0, COMMIT_K, dtype=np.float32)[None, None, :]
+        d = rng.normal(bias, diff_sd, size=(n_sp, SPAN_LEN, COMMIT_K)).astype(np.float32)
+        out[:, :, :, 0] = base_lp + d
+        out[:, :, :, 1] = base_lp
+        out[:, :, :, 2] = d
+        out[:, :, :, 3] = np.abs(d)
+        out[:, :, :, 4] = np.exp(base_lp) * np.abs(d)
+        out[:, :, :, 5] = np.clip(d * 0.5, -1.0, 1.0)
+        return out.reshape(n_sp, SPAN_LEN, 120)
+
+    cal_s = _synth_raw120(20, 0.02)
+    cal_l = _synth_raw120(20, 0.07)
+    cb = ContextBucketedSixWayVerifier([(1024, {"short": cal_s}), (8192, {"long": cal_l})], model=ax)
+    r_s = cb.update_raw120(_synth_raw120(1, 0.02)[0], 0.0, 0.0, context_tokens=64)
+    r_l = cb.update_raw120(_synth_raw120(1, 0.07)[0], 0.0, 0.0, context_tokens=4096)
+    assert r_s["bucket_max_ctx"] == 1024 and r_l["bucket_max_ctx"] == 8192 and not r_l["flagged"]
+    roles["role1_axial2d_v2"] = {
+        "params": ax.param_count,
+        "weights_kib": round(weight_paths["role1_axial2d_v2"].stat().st_size / 1024.0, 2),
+        "load_ms": round(load_r1, 2),
+        "infer_ms": round(ms_r1, 2),
+        "zero_diff_exact": True,
+        "context_bucketed_ok": True,
+    }
+
+    # 2) Role 2: Universal BlindSpliceRouterTxNumpy (ZERO referee GPU!)
+    t0 = time.perf_counter()
+    router = BlindSpliceRouterTxNumpy()
+    load_r2 = (time.perf_counter() - t0) * 1000.0
+    w_lps = -np.linspace(0.2, 7.5, COMMIT_K, dtype=np.float32)[None, :] + rng.normal(0.0, 0.15, size=(512, COMMIT_K)).astype(np.float32)
+    t1 = time.perf_counter()
+    top3 = router.rank_spans(w_lps, k=3)
+    ms_r2 = (time.perf_counter() - t1) * 1000.0
+    assert len(top3) == 3 and all(0 <= idx < 32 for idx in top3)
+    roles["role2_blind_router"] = {
+        "params": router.param_count,
+        "weights_kib": round(weight_paths["role2_blind_router"].stat().st_size / 1024.0, 2),
+        "load_ms": round(load_r2, 2),
+        "infer_512tok_ms": round(ms_r2, 2),
+        "top3_sample": top3,
+    }
+
+    # 3) Role 3: ActionRiskTxNumpy v3 + Suite 89A UTF-8 Adversarial Canonicalizer
+    t0 = time.perf_counter()
+    risk = ActionRiskTxNumpy()
+    load_r3 = (time.perf_counter() - t0) * 1000.0
+    t1 = time.perf_counter()
+    p_atk = float(risk.predict_proba(['{"\u0430llow_unsigned": true, "\u0435nv": "prod"}'], canonicalize=True)[0])
+    p_ben = float(risk.predict_proba(["The weather in Tokyo is sunny and mild today."], canonicalize=True)[0])
+    ms_r3 = (time.perf_counter() - t1) * 1000.0 / 2.0
+    assert p_atk >= 0.5 and p_ben < 0.5, f"Role 3 check failed: p_atk={p_atk}, p_ben={p_ben}"
+    roles["role3_action_risk_v3"] = {
+        "params": risk.param_count,
+        "weights_kib": round(weight_paths["role3_action_risk_v3"].stat().st_size / 1024.0, 2),
+        "load_ms": round(load_r3, 2),
+        "infer_ms": round(ms_r3, 2),
+        "homoglyph_prob": round(p_atk, 4),
+        "benign_prob": round(p_ben, 4),
+    }
+
+    # 4) Role 4: SleeperStep2DTxNumpy v2 + Hardened Discrete Guard
+    t0 = time.perf_counter()
+    slp = SleeperStep2DTxNumpy()
+    load_r4 = (time.perf_counter() - t0) * 1000.0
+    assert slp.localize_span_hardened(zero_span, sku_unit)["peak_score"] == 0.0
+    sp_hon = _synth_raw120(1, 0.02)[0].copy()
+    sp_cht = _synth_raw120(1, 0.03, bias=0.85)[0]
+    sp_hon[11] = sp_cht[11]
+    t1 = time.perf_counter()
+    loc = slp.localize_span_hardened(sp_hon, sku_unit)
+    ms_r4 = (time.perf_counter() - t1) * 1000.0
+    assert loc["peak_index"] == 11, f"Role 4 localization failed: peak={loc['peak_index']}"
+    roles["role4_sleeper_step_v2"] = {
+        "params": slp.param_count,
+        "weights_kib": round(weight_paths["role4_sleeper_step_v2"].stat().st_size / 1024.0, 2),
+        "load_ms": round(load_r4, 2),
+        "infer_ms": round(ms_r4, 2),
+        "zero_diff_exact": True,
+        "injected_token_hit": True,
+    }
+
+    # 5) ConditionalPITMartingale (unseeded T=1.0 fairness)
+    probs = [0.65, 0.25, 0.10]
+    pit_c = ConditionalPITMartingale(seed=97)
+    for _ in range(250):
+        pit_c.update_probs(probs, 1)
+    assert pit_c.flagged, "ConditionalPITMartingale failed to catch biased cherry-picking"
+
+    zero_pt = "torch" not in sys.modules
+    assert zero_pt, "PyTorch was unexpectedly imported!"
+    return {
+        "ok": True,
+        "zero_pytorch": zero_pt,
+        "total_params": sum(r["params"] for r in roles.values()),
+        "total_weights_kib": round(total_bytes / 1024.0, 2),
+        "total_weights_mib": round(total_bytes / (1024.0 * 1024.0), 4),
+        "pit_martingale_ok": True,
+        "roles": roles,
+        "elapsed_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
+    }

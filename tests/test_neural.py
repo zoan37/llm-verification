@@ -439,3 +439,16 @@ def test_suite89_zero_weight_hardening_canonicalizer_and_role4_pgd_guard():
     r_l = cb.update_raw120(extract_span_raw120(*_make_synthetic_span(3302, noise_std=0.08)), 0.0, 0.0, context_tokens=4096)
     assert r_s["bucket_max_ctx"] == 1024 and r_l["bucket_max_ctx"] == 8192 and not r_l["flagged"]
     assert "torch" not in sys.modules
+
+
+def test_neural_selftest_end_to_end():
+    import sys
+    from llmverify.neural import run_neural_selftest
+
+    rep = run_neural_selftest()
+    assert rep["ok"] is True
+    assert rep["zero_pytorch"] is True
+    assert rep["total_weights_kib"] < 1024.0
+    assert rep["total_params"] == 723926
+    assert len(rep["roles"]) == 4
+    assert "torch" not in sys.modules
