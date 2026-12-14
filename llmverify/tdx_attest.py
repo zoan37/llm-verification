@@ -797,3 +797,55 @@ def verify_tdx_quote(
         checks=checks,
         errors=errors,
     )
+
+
+def replay_dstack_rtmrs(
+    event_log: Union[str, Sequence[dict]],
+    quote: IntelTdxQuote,
+) -> dict[int, bool]:
+    """Replay Intel TDX SHA-384 RTMR0..3 registers from a dstack/TDX event log."""
+    import json as _json
+
+    events = _json.loads(event_log) if isinstance(event_log, str) else list(event_log or [])
+    regs = {i: b"\x00" * 48 for i in range(4)}
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        imr = ev.get("imr")
+        if imr not in regs:
+            continue
+        digest_hex = str(ev.get("digest") or "")
+        if len(digest_hex) == 96:
+            d = bytes.fromhex(digest_hex)
+        elif imr == 3 and "event" in ev:
+            ev_type = struct.pack("<I", int(ev.get("event_type", 0)))
+            ev_name = str(ev["event"]).encode("utf-8")
+            ev_payload = bytes.fromhex(str(ev.get("event_payload") or ""))
+            d = hashlib.sha384(ev_type + b":" + ev_name + b":" + ev_payload).digest()
+        else:
+            continue
+        regs[imr] = hashlib.sha384(regs[imr] + d).digest()
+    expected = {
+        0: quote.rtmr0_hex,
+        1: quote.rtmr1_hex,
+        2: quote.rtmr2_hex,
+        3: quote.rtmr3_hex,
+    }
+    return {i: regs[i].hex() == expected[i] for i in range(4)}
+
+
+def verify_dstack_compose_hash(info: Union[str, dict]) -> Optional[bool]:
+    """Return True if sha256(tcb_info.app_compose) == info.compose_hash, False on mismatch, None if absent."""
+    import json as _json
+
+    obj = _json.loads(info) if isinstance(info, str) else info
+    if not isinstance(obj, dict):
+        return None
+    expected = obj.get("compose_hash")
+    tcb = obj.get("tcb_info")
+    if isinstance(tcb, str):
+        tcb = _json.loads(tcb)
+    if not expected or not isinstance(tcb, dict) or not isinstance(tcb.get("app_compose"), str):
+        return None
+    actual = hashlib.sha256(tcb["app_compose"].encode("utf-8")).hexdigest()
+    return actual.lower() == str(expected).lower().removeprefix("0x")

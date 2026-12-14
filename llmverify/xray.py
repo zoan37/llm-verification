@@ -27,7 +27,12 @@ from llmverify.gpu_attest import (
     verify_nvidia_payload,
 )
 from llmverify.nitro_attest import verify_nitro_attestation
-from llmverify.tdx_attest import TDX_TEE_TYPE, verify_tdx_quote
+from llmverify.tdx_attest import (
+    TDX_TEE_TYPE,
+    replay_dstack_rtmrs,
+    verify_dstack_compose_hash,
+    verify_tdx_quote,
+)
 from llmverify.tee import (
     AMD_ARK_SHA256,
     parse_amd_auxblob_certs,
@@ -84,8 +89,8 @@ class XrayReport:
             f"Detected silicon roots: {', '.join(self.detected_roots) or 'none'}",
         ]
         if self.gpu_cpu_bound is not None:
-            bind_tag = "BOUND" if self.gpu_cpu_bound else "UNBOUND (GPU-splice risk)"
-            lines.append(f"CPU<->GPU cross-root binding: {bind_tag}")
+            bind_tag = "NONCE-CONSISTENT" if self.gpu_cpu_bound else "UNBOUND (GPU-splice / mismatch risk)"
+            lines.append(f"CPU<->GPU nonce consistency: {bind_tag}")
         for chk in self.checks:
             tag = "PASS" if chk.ok else "FAIL"
             lines.append(f"  [{tag}] {chk.silicon}: {chk.summary}")
@@ -292,6 +297,191 @@ def xray_attestation(
                 rep.errors.append(f"invalid tesseract node binding fields: {exc}")
                 return rep
             obj = inner
+
+        # 1.0 Multi-enclave dstack / NEAR AI bundle (`gateway_attestation` + `model_attestations`)
+        if isinstance(obj.get("gateway_attestation"), Mapping) or isinstance(obj.get("model_attestations"), list):
+            exp_n_hex = (
+                expected_nonce.hex()
+                if isinstance(expected_nonce, (bytes, bytearray))
+                else (str(expected_nonce).strip().lower().removeprefix("0x") if expected_nonce is not None else None)
+            )
+            gw_obj = obj.get("gateway_attestation")
+            gw_rd_hex = ""
+            if isinstance(gw_obj, Mapping) and isinstance(gw_obj.get("intel_quote"), str):
+                if "intel_tdx" not in rep.detected_roots:
+                    rep.detected_roots.append("intel_tdx")
+                gw_r = verify_tdx_quote(gw_obj["intel_quote"], allow_debug=allow_debug, now=now_utc)
+                gw_errs = list(gw_r.errors)
+                gw_q = gw_r.quote
+                if gw_q is not None:
+                    gw_rd_hex = gw_q.report_data_hex
+                    if exp_n_hex and not _check_cpu_gpu_binding(gw_rd_hex, exp_n_hex):
+                        gw_errs.append(f"gateway report_data missing fresh nonce {exp_n_hex[:16]}...")
+                    if gw_obj.get("event_log"):
+                        rtmr_ok = replay_dstack_rtmrs(gw_obj["event_log"], gw_q)
+                        if not all(rtmr_ok.values()):
+                            gw_errs.append(f"gateway RTMR replay failed: {rtmr_ok}")
+                if gw_obj.get("info"):
+                    ch_ok = verify_dstack_compose_hash(gw_obj["info"])
+                    if ch_ok is False:
+                        gw_errs.append("gateway sha256(app_compose) != compose_hash")
+                gw_ok = bool(gw_r.ok) and not gw_errs
+                rep.checks.append(
+                    SiliconCheck(
+                        silicon="intel_tdx",
+                        ok=gw_ok,
+                        summary=(
+                            f"Gateway Intel TDX v{gw_q.version} verified (FMSPC={gw_r.pck_extensions.fmspc_hex if gw_r.pck_extensions else '?'}, RTMR0-3+compose)"
+                            if gw_ok and gw_q
+                            else "Gateway Intel TDX verification failed"
+                        ),
+                        measurements=(
+                            {"role": "gateway", "mrtd": gw_q.mrtd_hex, "rtmr3": gw_q.rtmr3_hex, "report_data": gw_q.report_data_hex}
+                            if gw_q
+                            else {"role": "gateway"}
+                        ),
+                        errors=gw_errs,
+                    )
+                )
+
+            # Optional Ed25519 OHTTP key config check
+            if isinstance(obj.get("ohttp_attestation"), Mapping) and isinstance(obj.get("ohttp_key_config"), str):
+                oatt = obj["ohttp_attestation"]
+                try:
+                    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+                    pub_hex = str(oatt.get("signing_key") or "").strip().lower().removeprefix("0x")
+                    sig_hex = str(oatt.get("signature") or "").strip().lower().removeprefix("0x")
+                    cfg_hex = str(obj["ohttp_key_config"]).strip().lower().removeprefix("0x")
+                    Ed25519PublicKey.from_public_bytes(bytes.fromhex(pub_hex)).verify(
+                        bytes.fromhex(sig_hex), bytes.fromhex(cfg_hex)
+                    )
+                    chained = bool(gw_rd_hex and pub_hex and gw_rd_hex.lower().startswith(pub_hex))
+                    if not chained:
+                        rep.warnings.append(
+                            "OHTTP Ed25519 signature verified, but gateway quote is not in ed25519 signing_algo mode "
+                            "(fetch signing_algo=ed25519 to chain OHTTP key directly into TDX report_data)"
+                        )
+                except Exception as exc:
+                    rep.errors.append(f"OHTTP Ed25519 key config verification failed: {exc}")
+
+            # Verify each model node (TDX + RTMR + compose_hash + NVIDIA SPDM/RIMs + compose_manager TDX)
+            nodes_list = obj.get("model_attestations") or []
+            all_bound: list[bool] = []
+            for idx, node in enumerate(nodes_list):
+                if not isinstance(node, Mapping):
+                    continue
+                node_rd_hex = ""
+                if isinstance(node.get("intel_quote"), str):
+                    if "intel_tdx" not in rep.detected_roots:
+                        rep.detected_roots.append("intel_tdx")
+                    nr = verify_tdx_quote(node["intel_quote"], allow_debug=allow_debug, now=now_utc)
+                    n_errs = list(nr.errors)
+                    nq = nr.quote
+                    if nq is not None:
+                        node_rd_hex = nq.report_data_hex
+                        if exp_n_hex and not _check_cpu_gpu_binding(node_rd_hex, exp_n_hex):
+                            n_errs.append(f"node[{idx}] report_data missing fresh nonce {exp_n_hex[:16]}...")
+                        if node.get("event_log"):
+                            rtmr_ok = replay_dstack_rtmrs(node["event_log"], nq)
+                            if not all(rtmr_ok.values()):
+                                n_errs.append(f"node[{idx}] RTMR replay failed: {rtmr_ok}")
+                    if node.get("info"):
+                        ch_ok = verify_dstack_compose_hash(node["info"])
+                        if ch_ok is False:
+                            n_errs.append(f"node[{idx}] sha256(app_compose) != compose_hash")
+                    n_ok = bool(nr.ok) and not n_errs
+                    rep.checks.append(
+                        SiliconCheck(
+                            silicon="intel_tdx",
+                            ok=n_ok,
+                            summary=(
+                                f"Model node[{idx}] Intel TDX v{nq.version} verified (FMSPC={nr.pck_extensions.fmspc_hex if nr.pck_extensions else '?'}, RTMR0-3+compose)"
+                                if n_ok and nq
+                                else f"Model node[{idx}] Intel TDX verification failed"
+                            ),
+                            measurements=(
+                                {"role": f"model_node_{idx}", "mrtd": nq.mrtd_hex, "rtmr3": nq.rtmr3_hex, "report_data": nq.report_data_hex}
+                                if nq
+                                else {"role": f"model_node_{idx}"}
+                            ),
+                            errors=n_errs,
+                        )
+                    )
+
+                nv_p = node.get("nvidia_payload")
+                if isinstance(nv_p, str) and nv_p.lstrip().startswith("{"):
+                    try:
+                        nv_p = json.loads(nv_p)
+                    except Exception:
+                        pass
+                if isinstance(nv_p, dict) and "evidence_list" in nv_p:
+                    if "nvidia_gpu" not in rep.detected_roots:
+                        rep.detected_roots.append("nvidia_gpu")
+                    ok_nv, gpus, nv_errs = verify_nvidia_payload(
+                        nv_p, expected_nonce_hex=exp_n_hex, rim_xmls=rim_xmls, now_utc=now_utc
+                    )
+                    rim_m = sum(g.rim_registers_matched for g in gpus)
+                    rim_c = sum(g.rim_registers_checked for g in gpus)
+                    rim_tag = f"RIM={rim_m}/{rim_c}" if rim_xmls else "RIMs=no"
+                    g_nonce = gpus[0].request_nonce_hex if gpus else ""
+                    if node_rd_hex and g_nonce:
+                        all_bound.append(_check_cpu_gpu_binding(node_rd_hex, g_nonce))
+                    rep.checks.append(
+                        SiliconCheck(
+                            silicon="nvidia_gpu",
+                            ok=ok_nv,
+                            summary=(
+                                f"Model node[{idx}] NVIDIA SPDM verified ({len(gpus)} GPU(s), {rim_tag})"
+                                if ok_nv
+                                else f"Model node[{idx}] NVIDIA SPDM failed ({len(nv_errs)} error(s))"
+                            ),
+                            measurements={
+                                "role": f"model_node_{idx}",
+                                "driver": gpus[0].driver_version if gpus else "",
+                                "vbios": gpus[0].vbios_version if gpus else "",
+                                "rim_matched": str(rim_m),
+                                "rim_checked": str(rim_c),
+                                "request_nonce": g_nonce,
+                            },
+                            errors=list(nv_errs),
+                        )
+                    )
+
+                cm = node.get("compose_manager_attestation")
+                if isinstance(cm, Mapping) and isinstance(cm.get("quote"), str):
+                    cm_r = verify_tdx_quote(cm["quote"], allow_debug=allow_debug, now=now_utc)
+                    cm_errs = list(cm_r.errors)
+                    cm_q = cm_r.quote
+                    if cm_q is not None:
+                        ah = str(cm.get("actions_hash") or "").lower().removeprefix("0x")
+                        if ah and cm_q.report_data_hex[:64].lower() != ah:
+                            cm_errs.append(f"node[{idx}] compose-manager actions_hash mismatch")
+                        if exp_n_hex and not _check_cpu_gpu_binding(cm_q.report_data_hex, exp_n_hex):
+                            cm_errs.append(f"node[{idx}] compose-manager quote missing fresh nonce")
+                    cm_ok = bool(cm_r.ok) and not cm_errs
+                    rep.checks.append(
+                        SiliconCheck(
+                            silicon="intel_tdx",
+                            ok=cm_ok,
+                            summary=(
+                                f"Model node[{idx}] compose-manager TDX v{cm_q.version} verified"
+                                if cm_ok and cm_q
+                                else f"Model node[{idx}] compose-manager TDX verification failed"
+                            ),
+                            measurements={"role": f"compose_manager_{idx}", "actions_hash": str(cm.get("actions_hash") or "")},
+                            errors=cm_errs,
+                        )
+                    )
+
+            if all_bound:
+                rep.gpu_cpu_bound = all(all_bound)
+                if not rep.gpu_cpu_bound:
+                    msg = "One or more model nodes failed CPU<->GPU nonce consistency check"
+                    rep.warnings.append(msg)
+                    if require_gpu_binding:
+                        rep.errors.append(msg)
+            return _finalize_manifest(rep)
 
         # 1a. llmverify AMD SEV-SNP envelope or Tesseract `sev_snp_report_b64` + `certs_pem`
         if "quote_b64" in obj and ("aux_certs_b64" in obj or "vcek_pem" in obj):
@@ -500,18 +690,24 @@ def xray_attestation(
                 now_utc=now_utc,
             )
             meas = {}
+            rim_m = sum(g.rim_registers_matched for g in gpus)
+            rim_c = sum(g.rim_registers_checked for g in gpus)
             if gpus:
                 meas["driver"] = gpus[0].driver_version or ""
                 meas["vbios"] = gpus[0].vbios_version or ""
                 meas["arch"] = gpus[0].arch or ""
                 meas["registers"] = str(gpus[0].num_measurements)
                 meas["request_nonce"] = gpus[0].request_nonce_hex or ""
+                if rim_xmls:
+                    meas["rim_matched"] = str(rim_m)
+                    meas["rim_checked"] = str(rim_c)
             rep.checks.append(
                 SiliconCheck(
                     silicon="nvidia_gpu",
                     ok=ok_nv,
                     summary=(
-                        f"NVIDIA GPU SPDM verified ({len(gpus)} GPU(s), RIMs={'yes' if rim_xmls else 'no'})"
+                        f"NVIDIA GPU SPDM verified ({len(gpus)} GPU(s), "
+                        + (f"RIM={rim_m}/{rim_c})" if rim_xmls else "RIMs=no)")
                         if ok_nv
                         else f"NVIDIA GPU SPDM failed ({len(errs)} error(s))"
                     ),

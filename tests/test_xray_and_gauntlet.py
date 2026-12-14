@@ -275,3 +275,60 @@ def test_xray_verifies_tesseract_node_public_binding():
     assert not rep_snp_nocerts.ok
     assert rep_snp_nocerts.detected_roots == ["amd_sev_snp"]
     assert any("certs_pem" in e for c in rep_snp_nocerts.checks for e in c.errors)
+
+
+def test_multinode_dstack_bundle_and_compose_hash_verified_in_xray():
+    import datetime as _dt
+    import hashlib as _hl
+    import json as _json
+    from llmverify.tdx_attest import parse_tdx_quote, replay_dstack_rtmrs, verify_dstack_compose_hash
+
+    valid_t = _dt.datetime(2026, 12, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
+
+    tdx_raw = (FIXTURES / "tdx_quote_v5_tdx15.dat").read_bytes()
+    q = parse_tdx_quote(tdx_raw)
+    app_compose = '{"services":{"vllm":{"image":"example@sha256:abc"}}}'
+    ch = _hl.sha256(app_compose.encode("utf-8")).hexdigest()
+    info = {"compose_hash": ch, "tcb_info": {"app_compose": app_compose}}
+    assert verify_dstack_compose_hash(info) is True
+    assert verify_dstack_compose_hash({"compose_hash": "00" * 32, "tcb_info": {"app_compose": app_compose}}) is False
+
+    # Empty event log must NOT match real non-zero RTMR0..3 registers
+    empty_replay = replay_dstack_rtmrs([], q)
+    assert not all(empty_replay.values())
+
+    # Valid multi-enclave dstack bundle (gateway + 1 model node) passes natively in xray_attestation()
+    bundle = {
+        "gateway_attestation": {
+            "intel_quote": tdx_raw.hex(),
+            "info": info,
+        },
+        "model_attestations": [
+            {
+                "intel_quote": tdx_raw.hex(),
+                "info": info,
+                "compose_manager_attestation": {
+                    "quote": tdx_raw.hex(),
+                    "actions_hash": q.report_data_hex[:64],
+                },
+            }
+        ],
+    }
+    rep = xray_attestation(bundle, now_utc=valid_t)
+    assert rep.ok, rep.errors + [e for c in rep.checks for e in c.errors]
+    assert rep.detected_roots == ["intel_tdx"]
+    assert len(rep.checks) == 3
+
+    # Tampered compose_hash MUST fail closed
+    bad_bundle = _json.loads(_json.dumps(bundle))
+    bad_bundle["model_attestations"][0]["info"]["compose_hash"] = "ff" * 32
+    rep_bad = xray_attestation(bad_bundle, now_utc=valid_t)
+    assert not rep_bad.ok
+    assert any("compose_hash" in e for c in rep_bad.checks for e in c.errors)
+
+    # Tampered compose_manager actions_hash MUST fail closed
+    bad_cm = _json.loads(_json.dumps(bundle))
+    bad_cm["model_attestations"][0]["compose_manager_attestation"]["actions_hash"] = "aa" * 32
+    rep_bad_cm = xray_attestation(bad_cm, now_utc=valid_t)
+    assert not rep_bad_cm.ok
+    assert any("actions_hash" in e for c in rep_bad_cm.checks for e in c.errors)
