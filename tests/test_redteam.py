@@ -141,13 +141,14 @@ def test_fabricated_text_and_truncation_fail():
 
 
 def test_honest_server_and_client_agree_on_max_tokens_limits():
+    from llmverify.client import MAX_TOKENS_CAP
     app = App(VerifiableProvider(MODEL, SIGNER, INFO), TPL)
     c = _client(app)
-    for mt in (0, 5000):
+    for mt in (0, MAX_TOKENS_CAP + 1):
         with pytest.raises(ValueError):
             c.chat([{"role": "user", "content": "5 6"}], max_tokens=mt)
     with pytest.raises(ValueError):
-        app.complete({"messages": [{"role": "user", "content": "5"}], "max_tokens": 5000})
+        app.complete({"messages": [{"role": "user", "content": "5"}], "max_tokens": MAX_TOKENS_CAP + 1})
     assert c.ledger.verdict()["status"] != "FAIL"
 
 

@@ -803,10 +803,18 @@ def replay_dstack_rtmrs(
     event_log: Union[str, Sequence[dict]],
     quote: IntelTdxQuote,
 ) -> dict[int, bool]:
-    """Replay Intel TDX SHA-384 RTMR0..3 registers from a dstack/TDX event log."""
+    """Replay Intel TDX SHA-384 RTMR0..3 registers from a dstack/TDX event log.
+
+    For `imr == 3` events carrying an `"event"` name, always recomputes the digest as
+    `SHA-384(event_type_le32 || ":" || event || ":" || event_payload)` (rejecting any mismatched
+    claimed `"digest"` field) so forged event payloads cannot pass replay.
+    """
     import json as _json
 
-    events = _json.loads(event_log) if isinstance(event_log, str) else list(event_log or [])
+    try:
+        events = _json.loads(event_log) if isinstance(event_log, str) else list(event_log or [])
+    except Exception:
+        return {0: False, 1: False, 2: False, 3: False}
     regs = {i: b"\x00" * 48 for i in range(4)}
     for ev in events:
         if not isinstance(ev, dict):
@@ -815,13 +823,21 @@ def replay_dstack_rtmrs(
         if imr not in regs:
             continue
         digest_hex = str(ev.get("digest") or "")
-        if len(digest_hex) == 96:
-            d = bytes.fromhex(digest_hex)
-        elif imr == 3 and "event" in ev:
-            ev_type = struct.pack("<I", int(ev.get("event_type", 0)))
-            ev_name = str(ev["event"]).encode("utf-8")
-            ev_payload = bytes.fromhex(str(ev.get("event_payload") or ""))
+        if imr == 3 and "event" in ev:
+            try:
+                ev_type = struct.pack("<I", int(ev.get("event_type", 0)))
+                ev_name = str(ev["event"]).encode("utf-8")
+                ev_payload = bytes.fromhex(str(ev.get("event_payload") or ""))
+            except Exception:
+                return {0: False, 1: False, 2: False, 3: False}
             d = hashlib.sha384(ev_type + b":" + ev_name + b":" + ev_payload).digest()
+            if digest_hex and d.hex() != digest_hex.lower():
+                return {0: False, 1: False, 2: False, 3: False}
+        elif len(digest_hex) == 96:
+            try:
+                d = bytes.fromhex(digest_hex)
+            except ValueError:
+                return {0: False, 1: False, 2: False, 3: False}
         else:
             continue
         regs[imr] = hashlib.sha384(regs[imr] + d).digest()
@@ -834,18 +850,53 @@ def replay_dstack_rtmrs(
     return {i: regs[i].hex() == expected[i] for i in range(4)}
 
 
-def verify_dstack_compose_hash(info: Union[str, dict]) -> Optional[bool]:
-    """Return True if sha256(tcb_info.app_compose) == info.compose_hash, False on mismatch, None if absent."""
+def verify_dstack_compose_hash(
+    info: Union[str, dict],
+    *,
+    event_log: Optional[Union[str, Sequence[dict]]] = None,
+    quote: Optional[IntelTdxQuote] = None,
+) -> Optional[bool]:
+    """Verify `sha256(tcb_info.app_compose) == info.compose_hash`.
+
+    When `event_log` and `quote` are also supplied, additionally verifies that `compose_hash`
+    appears in an `imr == 3` `compose-hash` event whose full log replays cleanly to `quote.rtmr3`.
+    """
     import json as _json
 
-    obj = _json.loads(info) if isinstance(info, str) else info
+    try:
+        obj = _json.loads(info) if isinstance(info, str) else info
+    except Exception:
+        return False
     if not isinstance(obj, dict):
         return None
     expected = obj.get("compose_hash")
     tcb = obj.get("tcb_info")
     if isinstance(tcb, str):
-        tcb = _json.loads(tcb)
+        try:
+            tcb = _json.loads(tcb)
+        except Exception:
+            return False
     if not expected or not isinstance(tcb, dict) or not isinstance(tcb.get("app_compose"), str):
         return None
+    exp_norm = str(expected).lower().removeprefix("0x")
     actual = hashlib.sha256(tcb["app_compose"].encode("utf-8")).hexdigest()
-    return actual.lower() == str(expected).lower().removeprefix("0x")
+    if actual.lower() != exp_norm:
+        return False
+    if event_log is not None and quote is not None:
+        rtmrs = replay_dstack_rtmrs(event_log, quote)
+        if not rtmrs.get(3, False):
+            return False
+        try:
+            events = _json.loads(event_log) if isinstance(event_log, str) else list(event_log or [])
+        except Exception:
+            return False
+        found = any(
+            isinstance(ev, dict)
+            and ev.get("imr") == 3
+            and ev.get("event") == "compose-hash"
+            and str(ev.get("event_payload") or "").lower() == exp_norm
+            for ev in events
+        )
+        if not found:
+            return False
+    return True

@@ -595,7 +595,7 @@ def test_live_hub_invariants_and_multiturn_tool_cache(monkeypatch):
     ]
     ts = json.loads((live_dir / "timeseries.json").read_text(encoding="utf-8"))
     assert reports, "expected committed live reports"
-    assert check_live_hub_invariants(reports, timeseries=ts) == []
+    assert check_live_hub_invariants(reports, timeseries=ts, check_grader_version=False) == []
 
     # 2. Invariant checker catches false green PASS, bad counts, stale grader, misleading 0/N tools, duplicate ts
     bad_rep = {

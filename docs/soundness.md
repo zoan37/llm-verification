@@ -397,9 +397,24 @@ Findings from adversarial reviews, each now a regression test in `tests/test_red
    prefix caching (`cache_prompt=false`) or salt KV caches per tenant.
 7. **Tool/agent traces.** Multi-turn and tool-call formats add template surface where honest providers differ.
 
-## Why not ZK proofs or TEEs
+## Neural, Conformal & PIT Verification Assumptions (Suites 61–101)
 
-Zero-knowledge proofs of LLM inference exist but cost orders of magnitude more than inference. TEEs (confidential
-computing on H100-class GPUs) give strong guarantees when available and are complementary: an attestation says
-which code and weights ran, this repo checks what came out. Neither is available for most of today's endpoints;
-statistical verification works on all of them.
+The compact 4-role Zero-PyTorch `INT8` stack (`llmverify/neural.py`, `723,926` params, `809.2 KiB` `.npz` / `808.4 KiB` browser `.bin`) pairs learned Transformer scorers with closed-form discrepancy invariants (`rank_displacement_rms`, `tail_jaccard_deficit`, `span_coherent_diff`) inside sequential e-processes. Exact mathematical scope and caveats:
+
+1. **Fixed-calibration reuse vs. exact Ville guarantees.** For a fixed calibration set `D_cal` of size `m`, split-conformal ranks `s_t = #{c < x_t} / (m + 1)` are *marginally* super-uniform over `(D_cal, X_t)`, but reusing the *same* finite `D_cal` across an infinite stream makes the conditional mean `E[s_t | D_cal]` a random variable around `0.5`. Under i.i.d. continuous scores, the exact Irwin–Hall probability that `E[s_t | D_cal] > 0.62` is `0.516%` at `m = 24` and `<0.06%` at `m >= 50` (and `fit_sku_scale` fitted on `D_cal` adds `O(1/m)` asymmetry). Accordingly:
+   - `MultiPowerConformalEProcess` with reused finite calibration is an **approximately calibrated sequential anomaly detector**, not an unconditional exact `alpha = 10^-3` theorem across arbitrary calibration draws.
+   - Pool `m >= 24` spans minimum for `q = 6` power resolution (`s_max = m / (m + 1)`), and `m >= 50` (ideally with an independent scale-fit split) when targeting strict `<0.1%` long-horizon false-alarm control.
+   - Always report **stream-level** false alarms (`flagged_streams / total_streams`) alongside unique `(N_cal, N_test)` counts and horizon `H`, rather than dividing stream crossings by total span updates.
+2. **Hardcoded scalar caps vs. `conformal_only=True` (Suites 100B–101).** Legacy `SixWayVovkWangVerifier` defaults include fixed scalar `EProcess(tau_reg=0.012)` and `EProcess(tau_wgap=0.045)`. Suite 100B demonstrated that on dense `Inkling-2-Mini-Q8_0` at `3,034` tokens (`T=1.0`), honest `q8_0` KV drift reaches `wgap = 0.0651 > 0.045`, causing the fixed scalar channel to false-flag (`100%`). Use `conformal_only=True` (zero hardcoded scalar thresholds) or model-calibrated scalar tolerances for unseen architectures.
+3. **Mixed-stream evidence dilution.** In mixed short+long streams (`ContextBucketedSixWayVerifier`), a cheat that only manifests at long context (e.g. `q4_0` / `K4_V8` KV compression) accumulates no anomalous evidence on short spans; Suite 97A recorded `0%` catch in a 3-scale mixed stream despite `100%` catch on pure-long streams, and Suite 98A dropped from `100%` to `82%` / `42%`. Report pure-long and mixed-stream rates side by side.
+4. **`ConditionalPITMartingale` truncated top-K handling.** For exact `T = 1.0, top_p = 1.0` sampling with a truncated head of probability mass `Z_K = sum_{k=1}^K exp(lp_k) <= 1.0`, `update_step()` preserves unnormalized `exp(lp_k)` and draws randomized tail PIT values `U ~ Uniform[Z_K, 1]` whenever the sampled token falls outside the head (`chosen_rank is None`), keeping `E[U_t | F_{t-1}] = 0.50` exact even when `Z_K < 0.90`.
+5. **Library API vs. CLI `audit` / `Ledger`.** `llmverify/neural.py` is currently exposed as a library API (`llmverify neural-selftest`) separate from the receipt-enforced `audit`/`Ledger` CLI path.
+
+## Why not ZK proofs or TEEs (and Hardware-TEE Attestation Scope)
+
+Zero-knowledge proofs of LLM inference exist but cost orders of magnitude more than inference. Hardware TEEs (AMD SEV-SNP, Intel TDX, NVIDIA Hopper/Blackwell CC, AWS Nitro Enclaves — supported via `llmverify.xray`) are complementary: attestation checks platform identity and measured boot/deployment artifacts, while statistical/neural verification checks what the model actually emitted.
+
+**Explicit local X-Ray verification scope:**
+- **Local offline checks** verify root-CA X.509 chains (AMD ARK, Intel SGX Root CA + Intel TD QE `MRSIGNER`/`ISVProdID=2`, NVIDIA Device Identity & CoRIM Root CAs, AWS Nitro Root-G1), quote/SPDM/COSE signatures, fresh nonce binding, and dstack `RTMR0–3` event-log replay (including hardware-bound `compose-hash` verification in `imr == 3`).
+- **Collateral & revocation caveat:** Local signature verification without fresh external collateral does **not** check live Intel PCS TCB/CRL status, AMD KDS CRLs, or NVIDIA signed Driver/VBIOS RIMs (unless explicitly supplied as in Suite 100A).
+- **Binding & attribution caveat:** A shared client nonce across CPU `report_data` and GPU SPDM `request_nonce` proves freshness consistency, not physical PCIe co-location; and verifying a provider's backend attestation does not prove an individual gateway-proxied API reply came from that enclave unless the gateway exposes verifiable per-response receipts or client-to-enclave E2EE.

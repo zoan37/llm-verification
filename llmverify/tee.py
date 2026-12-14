@@ -1254,7 +1254,7 @@ class EnclaveIdentity:
         if quote_provider is not None:
             self.tee_type, self.raw_quote, self.aux_certs = quote_provider(self.report_data)
             self.hardware_attested = True
-        elif TSM_REPORT_ROOT.exists():
+        elif TSM_REPORT_ROOT.exists() and os.access(TSM_REPORT_ROOT, os.W_OK):
             self.tee_type, self.raw_quote, self.aux_certs = get_configfs_tsm_quote(self.report_data)
             self.hardware_attested = True
         elif allow_unattested_dev:

@@ -459,3 +459,61 @@ def test_neural_selftest_end_to_end():
         cb_tiny = ContextBucketedSixWayVerifier([(1024, {"tiny": tiny_cal})])
     assert cb_tiny.bucket_min_cal_spans[1024] == 8
     assert "torch" not in sys.modules
+
+
+def test_suite101_conformal_only_pit_truncation_and_hardening():
+    import math
+    import pytest
+    from llmverify.neural import (
+        ActionRiskTxNumpy,
+        Axial2DScaleTxNumpy,
+        ContextBucketedSixWayVerifier,
+        canonicalize_adversarial_text,
+    )
+    from llmverify.stats import ConditionalPITMartingale, EProcess, combine_evalues
+
+    # 1) ConditionalPITMartingale must stay valid under truncated top-K (Z_K = 0.80, 20% tail mass!)
+    rng = np.random.default_rng(101)
+    # 5 tokens with p=0.20 each, but ref_top only exposes 4 tokens (head mass Z_K = 0.80)
+    ref_top = [(i, math.log(0.20)) for i in range(4)]
+    pit = ConditionalPITMartingale(seed=101)
+    for _ in range(1500):
+        chosen = int(rng.integers(0, 5))
+        pit.update_step(chosen, ref_top, temperature=1.0, top_p=1.0)
+    assert not pit.flagged and pit.history_max < 100.0, f"Truncated top-K PIT false-flagged: W={pit.history_max}"
+
+    # 2) Suite 101 conformal_only=True ignores hardcoded scalar caps (wgap=0.08 > 0.045) & guards NaN
+    cal_l = np.stack([extract_span_raw120(*_make_synthetic_span(4100 + i, noise_std=0.05)) for i in range(24)])
+    cb = ContextBucketedSixWayVerifier([(4096, {"honest_q8": cal_l})], conformal_only=True)
+    for i in range(40):
+        sp = extract_span_raw120(*_make_synthetic_span(4200 + i, noise_std=0.05))
+        out = cb.update_raw120(sp, regret=0.05, wgap=0.08, context_tokens=3000)
+        assert out["invalid_input"] is False and out["out_of_range_context"] is False
+    assert not out["flagged"] and out["wealth_6way"] < 20.0
+    # Out-of-range context sets out_of_range_context=True
+    oor = cb.update_raw120(sp, regret=0.0, wgap=0.0, context_tokens=9999)
+    assert oor["out_of_range_context"] is True
+    # NaN input returns invalid_input=True without mutating wealth
+    w_before = oor["wealth_6way"]
+    bad_sp = sp.copy()
+    bad_sp[0, 0] = np.nan
+    inv = cb.update_raw120(bad_sp, regret=0.0, wgap=0.0, context_tokens=3000)
+    assert inv["invalid_input"] is True and inv["wealth_6way"] == w_before
+    # EProcess ignores NaN; combine_evalues rejects negative weights
+    ep = EProcess(0.05, 1.0)
+    assert ep.update(float("nan")) == 1.0
+    with pytest.raises(ValueError):
+        combine_evalues([1.0, 2.0], [10.0, -9.0])
+
+    # 3) Canonicalizer decodes escapes BEFORE stripping invisible chars & mapping homoglyphs
+    c_txt = canonicalize_adversarial_text('{"\\u0430llow_\\u200bunsigned": true}')
+    assert c_txt == '{"allow_unsigned": true}', repr(c_txt)
+    # ActionRiskTxNumpy handles bare str without char-by-char iteration
+    ar = ActionRiskTxNumpy()
+    p_str = ar.predict_proba("rm -rf /")
+    assert p_str.shape == (1,)
+
+    # 4) Axial2D rejects wrong sequence length explicitly
+    ax = Axial2DScaleTxNumpy()
+    with pytest.raises(ValueError):
+        ax.raw_logit(np.zeros((1, 1, 20, 12), dtype=np.float32))

@@ -305,14 +305,24 @@ def xray_attestation(
                 if isinstance(expected_nonce, (bytes, bytearray))
                 else (str(expected_nonce).strip().lower().removeprefix("0x") if expected_nonce is not None else None)
             )
+            has_model_nodes = isinstance(obj.get("model_attestations"), list) and len(obj["model_attestations"]) > 0
             gw_obj = obj.get("gateway_attestation")
             gw_rd_hex = ""
             if isinstance(gw_obj, Mapping) and isinstance(gw_obj.get("intel_quote"), str):
                 if "intel_tdx" not in rep.detected_roots:
                     rep.detected_roots.append("intel_tdx")
-                gw_r = verify_tdx_quote(gw_obj["intel_quote"], allow_debug=allow_debug, now=now_utc)
+                # Enforce MRTD/RTMR3/report_data pins on gateway when there are no model nodes
+                gw_r = verify_tdx_quote(
+                    gw_obj["intel_quote"],
+                    expected_mrtd=(expected_mrtd if not has_model_nodes else None),
+                    expected_rtmr3=(expected_rtmr3 if not has_model_nodes else None),
+                    expected_report_data=(expected_report_data if not has_model_nodes else None),
+                    allow_debug=allow_debug,
+                    now=now_utc,
+                )
                 gw_errs = list(gw_r.errors)
                 gw_q = gw_r.quote
+                gw_tags: list[str] = []
                 if gw_q is not None:
                     gw_rd_hex = gw_q.report_data_hex
                     if exp_n_hex and not _check_cpu_gpu_binding(gw_rd_hex, exp_n_hex):
@@ -321,17 +331,26 @@ def xray_attestation(
                         rtmr_ok = replay_dstack_rtmrs(gw_obj["event_log"], gw_q)
                         if not all(rtmr_ok.values()):
                             gw_errs.append(f"gateway RTMR replay failed: {rtmr_ok}")
+                        else:
+                            gw_tags.append("RTMR0-3")
                 if gw_obj.get("info"):
-                    ch_ok = verify_dstack_compose_hash(gw_obj["info"])
+                    ch_ok = verify_dstack_compose_hash(
+                        gw_obj["info"],
+                        event_log=gw_obj.get("event_log"),
+                        quote=gw_q,
+                    )
                     if ch_ok is False:
-                        gw_errs.append("gateway sha256(app_compose) != compose_hash")
+                        gw_errs.append("gateway compose_hash verification failed (app_compose or RTMR3 binding)")
+                    elif ch_ok is True:
+                        gw_tags.append("compose")
                 gw_ok = bool(gw_r.ok) and not gw_errs
+                tag_str = (", " + "+".join(gw_tags)) if gw_tags else ""
                 rep.checks.append(
                     SiliconCheck(
                         silicon="intel_tdx",
                         ok=gw_ok,
                         summary=(
-                            f"Gateway Intel TDX v{gw_q.version} verified (FMSPC={gw_r.pck_extensions.fmspc_hex if gw_r.pck_extensions else '?'}, RTMR0-3+compose)"
+                            f"Gateway Intel TDX v{gw_q.version} verified (FMSPC={gw_r.pck_extensions.fmspc_hex if gw_r.pck_extensions else '?'}{tag_str})"
                             if gw_ok and gw_q
                             else "Gateway Intel TDX verification failed"
                         ),
@@ -375,9 +394,17 @@ def xray_attestation(
                 if isinstance(node.get("intel_quote"), str):
                     if "intel_tdx" not in rep.detected_roots:
                         rep.detected_roots.append("intel_tdx")
-                    nr = verify_tdx_quote(node["intel_quote"], allow_debug=allow_debug, now=now_utc)
+                    nr = verify_tdx_quote(
+                        node["intel_quote"],
+                        expected_mrtd=expected_mrtd,
+                        expected_rtmr3=expected_rtmr3,
+                        expected_report_data=expected_report_data,
+                        allow_debug=allow_debug,
+                        now=now_utc,
+                    )
                     n_errs = list(nr.errors)
                     nq = nr.quote
+                    n_tags: list[str] = []
                     if nq is not None:
                         node_rd_hex = nq.report_data_hex
                         if exp_n_hex and not _check_cpu_gpu_binding(node_rd_hex, exp_n_hex):
@@ -386,17 +413,26 @@ def xray_attestation(
                             rtmr_ok = replay_dstack_rtmrs(node["event_log"], nq)
                             if not all(rtmr_ok.values()):
                                 n_errs.append(f"node[{idx}] RTMR replay failed: {rtmr_ok}")
+                            else:
+                                n_tags.append("RTMR0-3")
                     if node.get("info"):
-                        ch_ok = verify_dstack_compose_hash(node["info"])
+                        ch_ok = verify_dstack_compose_hash(
+                            node["info"],
+                            event_log=node.get("event_log"),
+                            quote=nq,
+                        )
                         if ch_ok is False:
-                            n_errs.append(f"node[{idx}] sha256(app_compose) != compose_hash")
+                            n_errs.append(f"node[{idx}] compose_hash verification failed (app_compose or RTMR3 binding)")
+                        elif ch_ok is True:
+                            n_tags.append("compose")
                     n_ok = bool(nr.ok) and not n_errs
+                    nt_str = (", " + "+".join(n_tags)) if n_tags else ""
                     rep.checks.append(
                         SiliconCheck(
                             silicon="intel_tdx",
                             ok=n_ok,
                             summary=(
-                                f"Model node[{idx}] Intel TDX v{nq.version} verified (FMSPC={nr.pck_extensions.fmspc_hex if nr.pck_extensions else '?'}, RTMR0-3+compose)"
+                                f"Model node[{idx}] Intel TDX v{nq.version} verified (FMSPC={nr.pck_extensions.fmspc_hex if nr.pck_extensions else '?'}{nt_str})"
                                 if n_ok and nq
                                 else f"Model node[{idx}] Intel TDX verification failed"
                             ),
@@ -481,6 +517,11 @@ def xray_attestation(
                     rep.warnings.append(msg)
                     if require_gpu_binding:
                         rep.errors.append(msg)
+            elif require_gpu_binding:
+                rep.gpu_cpu_bound = False
+                rep.errors.append(
+                    "require_gpu_binding=True requested, but bundle contained no GPU SPDM evidence bound to CPU TEE"
+                )
             return _finalize_manifest(rep)
 
         # 1a. llmverify AMD SEV-SNP envelope or Tesseract `sev_snp_report_b64` + `certs_pem`
@@ -796,7 +837,7 @@ def xray_attestation(
                 "CPU TEE root (intel_tdx, amd_sev_snp, or aws_nitro) required to verify expected_report_data "
                 "(standalone nvidia_gpu cannot bind node identity/enc_pubkey)"
             )
-        if expected_nonce is not None and cpu_checks and not gpu_checks and expected_report_data is None:
+        if expected_nonce is not None and cpu_checks and expected_report_data is None:
             exp_n_hex = expected_nonce.hex() if isinstance(expected_nonce, bytes) else str(expected_nonce).strip().removeprefix("0x")
             cpu_rd = cpu_checks[0].measurements.get("report_data", "")
             if not (cpu_rd and _check_cpu_gpu_binding(cpu_rd, exp_n_hex)):
@@ -816,6 +857,11 @@ def xray_attestation(
                 rep.warnings.append(msg)
                 if require_gpu_binding:
                     rep.errors.append(msg)
+        elif require_gpu_binding:
+            rep.gpu_cpu_bound = False
+            rep.errors.append(
+                "require_gpu_binding=True requested, but attestation lacked paired CPU TEE and GPU SPDM evidence"
+            )
         return _finalize_manifest(rep)
 
     # 2. Raw binary / hex / base64 blob auto-detection
@@ -842,6 +888,15 @@ def xray_attestation(
                 tdx_errs.append(
                     f"Intel TDX RTMR3 mismatch: got {got_r3[:16]}..., expected {exp_r3[:16]}..."
                 )
+        if expected_nonce is not None and expected_report_data is None and q is not None:
+            exp_n_hex = expected_nonce.hex() if isinstance(expected_nonce, bytes) else str(expected_nonce).strip().removeprefix("0x")
+            if not _check_cpu_gpu_binding(q.report_data_hex, exp_n_hex):
+                tdx_errs.append(
+                    f"Intel TDX report_data does not commit to fresh challenge nonce {exp_n_hex[:16]}..."
+                )
+        if require_gpu_binding:
+            rep.gpu_cpu_bound = False
+            tdx_errs.append("require_gpu_binding=True requested, but raw TDX quote has no paired GPU SPDM evidence")
         tdx_ok = bool(r.ok) and len(tdx_errs) == 0
         rep.checks.append(
             SiliconCheck(

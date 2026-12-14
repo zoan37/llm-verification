@@ -52,10 +52,11 @@ and referee run batch-invariant kernels on GPUs of one group, the numbers agree 
 | Path | What |
 |---|---|
 | `llmverify/sampling.py` | public decoding rule: greedy or seeded Gumbel-max |
-| `llmverify/metrics.py`, `stats.py`, `power.py` | per-token metrics; bootstrap CIs, PIT/likelihood tests, anytime-valid e-process triad (`EProcess`, `ChangepointEProcess`, `TailSpikeEProcess`, `CombinedEProcess`), power & audit-cost calculator |
+| `llmverify/metrics.py`, `stats.py`, `power.py` | per-token metrics; bootstrap CIs, PIT/likelihood tests, anytime-valid e-process triad (`EProcess`, `ChangepointEProcess`, `TailSpikeEProcess`, `CombinedEProcess`, `MultiPowerConformalEProcess`, `ConditionalPITMartingale`), power & audit-cost calculator |
+| `llmverify/neural.py`, `neural_cloud.py`, `weights/` | **Sub-1-MiB Zero-PyTorch Compact Transformer + Closed-Form Invariant Library** (`723,926` params, `809.2 KiB` predominantly-`INT8` `.npz` archives: `Axial2D v2`, `BlindSpliceRouterTx`, `ActionRiskTx v3`, `SleeperStep2DTx v2`, `ContextBucketedSixWayVerifier` with zero-hardcoded-cap `conformal_only=True`, and `llmverify neural-selftest`) |
 | `llmverify/receipt.py`, `provider.py`, `server.py`, `client.py` | cooperative mode: signed receipts, generation, OpenAI-compatible server, verifying client |
 | `llmverify/merkle.py`, `guard.py` | compact binary Merkle span proofs (`LVM1+zlib`) and `VerifyBeforeActGuard` (`RiskPolicy`) for pre-execution tool-call verification |
-| `llmverify/tee.py`, `gpu_attest.py`, `tdx_attest.py`, `nitro_attest.py` | zero-KMS ephemeral E2EE SEV-SNP demo server + **4-of-4 offline zero-oracle silicon verifiers**: AMD SEV-SNP, Intel TDX DCAP v4/v5 (TDX 1.5), NVIDIA Hopper/Blackwell SPDM + XML-DSig CoRIM/SWID RIMs, and AWS Nitro Enclaves CBOR/COSE_Sign1 P-384 |
+| `llmverify/tee.py`, `gpu_attest.py`, `tdx_attest.py`, `nitro_attest.py` | zero-KMS ephemeral E2EE SEV-SNP demo server + **4-of-4 local offline signature/root-CA silicon verifiers**: AMD SEV-SNP, Intel TDX DCAP v4/v5 (TDX 1.5, TD QE `MRSIGNER`/`ISVProdID=2` + dstack `RTMR0–3` replay), NVIDIA Hopper/Blackwell SPDM + XML-DSig CoRIM/SWID RIMs, and AWS Nitro Enclaves CBOR/COSE_Sign1 P-384 *(note: offline checks verify root CAs, signatures, nonces, and measurements; online TCB/CRL revocation requires fresh vendor collateral)* |
 | `llmverify/xray.py`, `gauntlet.py`, `measure.py` | **Universal 4-Root Confidential AI X-Ray** (`llmverify xray`, auto-detecting all 4 silicon roots + CPU↔GPU splice binding + fresh-nonce replay defense + reproducible `--manifest` pinning + HTML passport), **Reproducible Enclave Measurement Engine** (`llmverify measure` + `enclave/` for SEV-SNP `LAUNCH_DIGEST`, TDX `MRTD`/`RTMR`, Nitro `PCR0..2`), **42-Vector TEE Verifier Gauntlet** (`llmverify gauntlet`), and **`llmverify privacy`** CLI |
 | `llmverify/consensus.py`, `vision_canary.py` | **Zero-GPU Referee-Free Multi-Provider Consensus & Shared-Backend Forensics** (`llmverify eval-model`, `llmverify diff`, standalone HTML scorecard with explicit epistemic caveat) + **Pure-Stdlib Vision Token-Ceiling & `max_images` Canary** (`llmverify vision-canary`) |
 | `llmverify/vllm_rule.py`, `sglang_rule.py`, `mlx_rule.py`, `upstream.py` | the sampling rule for vLLM, SGLang (`CustomLogitProcessor`), and Apple Silicon MLX (`MlxRuleSampler` + `MlxEngine`); signing front end for vLLM, SGLang, llama-server, or MLX |
@@ -92,7 +93,8 @@ python experiments/score_model.py --model openai/gpt-oss-20b --chat harmony --re
 python experiments/build_results.py --model openai/gpt-oss-20b --referee "..." --anchor "..."
 
 # or vet all OpenRouter providers of any model with ZERO GPU (consensus + shared backends + invariants + HTML scorecard)
-llmverify catalog                                                                              # inspect the 14-probe catalog (Tiers A / B / C)
+llmverify catalog                                                                              # inspect the 18-probe catalog (Tiers A / B / C)
+llmverify neural-selftest                                                                      # 145 ms zero-PyTorch health check of all 4 INT8 neural roles
 llmverify suite --model qwen/qwen4-35b-a3b --budget-usd 2.0 --out q4.json --html q4.html       # unified live audit battery (+ optional --referee)
 llmverify live-site --reports-dir results/live --html site/live.html                           # multi-model Live Endpoint Audit Hub + index.json
 llmverify eval-model --model deepseek/deepseek-v4.1-flash --n 16 --budget-usd 1.5 --out ds.json --html ds.html

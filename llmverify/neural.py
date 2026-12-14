@@ -27,7 +27,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 from urllib.parse import unquote
 
 import numpy as np
@@ -400,6 +400,8 @@ class Axial2DScaleTxNumpy:
         x = np.asarray(grid, dtype=np.float32)
         if x.ndim == 3:
             x = x[None, :, :, :]
+        if x.ndim != 4 or x.shape[1] != SPAN_LEN or x.shape[2] != COMMIT_K:
+            raise ValueError(f"Axial2D expects shape (B, {SPAN_LEN}, {COMMIT_K}, C), got {x.shape}")
         h = _layer_norm(x, w["in_proj.0.weight"], w["in_proj.0.bias"])
         h = _gelu_exact(h @ w["in_proj.1.weight"].T + w["in_proj.1.bias"])
         h = _layer_norm(h, w["in_proj.3.weight"], w["in_proj.3.bias"])
@@ -701,23 +703,29 @@ _ACTION_HEX_ESC_RE = re.compile(r"\\x([0-9a-fA-F]{2})")
 
 
 def canonicalize_adversarial_text(text: str) -> str:
-    """Zero-weight deterministic UTF-8 canonicalizer (Suite 89A) closing Unicode homoglyph,
-    fullwidth, zero-width space, URL `%XX`, `\\uXXXX`/`\\xXX`, and inline `/*...*/` evasion
-    with `0.0pp` FPR increase (`91.7% -> 95.8%` across 48 adversarial evasions; `100%` URL/hex!).
+    """Zero-weight deterministic UTF-8 canonicalizer (Suite 89A, hardened Suite 101) closing
+    URL `%XX`, `\\uXXXX`/`\\xXX`, inline `/*...*/`, Unicode homoglyph, fullwidth, and zero-width
+    space evasion. Decodes escapes *before* stripping invisible chars & mapping confusables so
+    escaped homoglyphs (e.g. `\\u0430`, `\\u200b`) are normalized cleanly.
     """
     if not text:
         return ""
-    s = unicodedata.normalize("NFKC", text)
-    s = _ACTION_INVIS_RE.sub("", s)
-    s = s.translate(_ACTION_CONFUSABLE_MAP)
-    if "%" in s:
-        s = unquote(s)
-    if "\\u" in s:
-        s = _ACTION_UNI_ESC_RE.sub(lambda m: chr(int(m.group(1), 16)), s)
-    if "\\x" in s:
-        s = _ACTION_HEX_ESC_RE.sub(lambda m: chr(int(m.group(1), 16)), s)
-    if "/*" in s:
-        s = _ACTION_COMMENT_RE.sub("", s)
+    s = str(text)
+    for _ in range(2):
+        prev = s
+        if "%" in s:
+            s = unquote(s)
+        if "\\u" in s:
+            s = _ACTION_UNI_ESC_RE.sub(lambda m: chr(int(m.group(1), 16)), s)
+        if "\\x" in s:
+            s = _ACTION_HEX_ESC_RE.sub(lambda m: chr(int(m.group(1), 16)), s)
+        if "/*" in s:
+            s = _ACTION_COMMENT_RE.sub("", s)
+        s = unicodedata.normalize("NFKC", s)
+        s = _ACTION_INVIS_RE.sub("", s)
+        s = s.translate(_ACTION_CONFUSABLE_MAP)
+        if s == prev:
+            break
     return s
 
 
@@ -781,6 +789,7 @@ class ActionRiskTxNumpy:
 
         win_ids: List[np.ndarray] = []
         owners: List[int] = []
+        max_windows_per_text = 64  # caps memory at ~8.3 KB scanned per text (DoS guard)
         for ti, txt in enumerate(texts):
             raw_b = (txt or "").encode("utf-8", errors="ignore")
             if len(raw_b) <= self.max_bytes:
@@ -791,12 +800,14 @@ class ActionRiskTxNumpy:
                 owners.append(ti)
             else:
                 pos = 0
-                while pos < len(raw_b):
+                n_w = 0
+                while pos < len(raw_b) and n_w < max_windows_per_text:
                     chunk = raw_b[pos : pos + self.max_bytes]
                     arr = np.full(self.max_bytes, self.pad_id, dtype=np.int64)
                     arr[: len(chunk)] = np.frombuffer(chunk, dtype=np.uint8)
                     win_ids.append(arr)
                     owners.append(ti)
+                    n_w += 1
                     if pos + self.max_bytes >= len(raw_b):
                         break
                     pos += self.stride
@@ -833,9 +844,11 @@ class ActionRiskTxNumpy:
                 out[ow] = wp
         return out
 
-    def predict_proba(self, texts: Sequence[str], *, canonicalize: bool = True) -> np.ndarray:
+    def predict_proba(self, texts: Union[str, Sequence[str]], *, canonicalize: bool = True) -> np.ndarray:
         """Return high-stakes action probability in `(0, 1)` for each UTF-8 string (sliding-window max on `v3`
         + zero-weight adversarial UTF-8 canonicalization when `canonicalize=True`, Suite 89A)."""
+        if isinstance(texts, str):
+            texts = [texts]
         p_raw = self._predict_raw_proba(texts)
         if not canonicalize or not texts:
             return p_raw
@@ -1119,6 +1132,7 @@ class SixWayVovkWangVerifier:
         tau_conf: float = DEFAULT_TAU_CONF,
         threshold: float = 1000.0,
         multipower: bool = True,
+        conformal_only: bool = False,
     ) -> None:
         self.model = model or Axial2DScaleTxNumpy()
         self.tx_cal = EnvelopeConformalCalibrator(self.model, cal_regimes_raw120)
@@ -1127,6 +1141,7 @@ class SixWayVovkWangVerifier:
         self.sc_cal = SpanCoherentDiffCalibrator(cal_regimes_raw120, eps_zero=self.model.eps_zero)
         self.threshold = float(threshold)
         self.multipower = bool(multipower)
+        self.conformal_only = bool(conformal_only)
         self.ep_reg = EProcess(tau=tau_reg, upper=5.0)
         self.ep_wgap = EProcess(tau=tau_wgap, upper=5.0)
         if self.multipower:
@@ -1141,19 +1156,15 @@ class SixWayVovkWangVerifier:
             self.ep_tx = EProcess(tau=tau_conf, upper=1.0)
         self.n_spans = 0
 
-    def update_raw120(self, raw120_span: np.ndarray, regret: float, wgap: float) -> dict:
-        a_tx, c_tx = self.tx_cal.score_raw120(raw120_span)
-        a_rs, c_rs = self.rs_cal.score_raw120(raw120_span)
-        a_tj, c_tj = self.tj_cal.score_raw120(raw120_span)
-        a_sc, c_sc = self.sc_cal.score_raw120(raw120_span)
-        self.ep_reg.update(float(regret))
-        self.ep_wgap.update(float(wgap))
-        self.ep_rshift.update(float(c_rs[0]))
-        self.ep_tjac.update(float(c_tj[0]))
-        self.ep_scoh.update(float(c_sc[0]))
-        self.ep_tx.update(float(c_tx[0]))
-        self.n_spans += 1
-        w6 = (
+    def _current_wealth(self) -> float:
+        if self.conformal_only:
+            return (
+                self.ep_rshift.wealth
+                + self.ep_tjac.wealth
+                + self.ep_scoh.wealth
+                + self.ep_tx.wealth
+            ) / 4.0
+        return (
             self.ep_reg.wealth
             + self.ep_wgap.wealth
             + self.ep_rshift.wealth
@@ -1161,8 +1172,33 @@ class SixWayVovkWangVerifier:
             + self.ep_scoh.wealth
             + self.ep_tx.wealth
         ) / 6.0
+
+    def update_raw120(self, raw120_span: np.ndarray, regret: float = 0.0, wgap: float = 0.0) -> dict:
+        arr = np.asarray(raw120_span, dtype=np.float32)
+        if (not np.all(np.isfinite(arr))) or (not math.isfinite(float(regret))) or (not math.isfinite(float(wgap))):
+            w_cur = self._current_wealth()
+            return {
+                "n_spans": self.n_spans,
+                "invalid_input": True,
+                "wealth_6way": w_cur,
+                "flagged": (w_cur >= self.threshold),
+            }
+        a_tx, c_tx = self.tx_cal.score_raw120(arr)
+        a_rs, c_rs = self.rs_cal.score_raw120(arr)
+        a_tj, c_tj = self.tj_cal.score_raw120(arr)
+        a_sc, c_sc = self.sc_cal.score_raw120(arr)
+        if not self.conformal_only:
+            self.ep_reg.update(float(regret))
+            self.ep_wgap.update(float(wgap))
+        self.ep_rshift.update(float(c_rs[0]))
+        self.ep_tjac.update(float(c_tj[0]))
+        self.ep_scoh.update(float(c_sc[0]))
+        self.ep_tx.update(float(c_tx[0]))
+        self.n_spans += 1
+        w6 = self._current_wealth()
         return {
             "n_spans": self.n_spans,
+            "invalid_input": False,
             "anomaly_tx": float(a_tx[0]),
             "conformal_tx": float(c_tx[0]),
             "rshift_rms": float(a_rs[0]),
@@ -1186,18 +1222,23 @@ MIN_MULTIPOWER_CAL_SPANS = 20
 
 
 class ContextBucketedSixWayVerifier:
-    """Context-Stratified Anytime-Valid `SixWayVovkWangVerifier` (Suites 94A & 97A).
+    """Context-Stratified `SixWayVovkWangVerifier` (Suites 94A, 97A, 100B, 101).
 
     Because prompt/prefix length `context_tokens` is measurable with respect to the past `F_{t-1}`
     (known BEFORE the worker generates span `t`), routing each span through its context-length bucket's
     `EnvelopeConformalCalibrator` (e.g., `short: <= 1024 tok` vs `long: > 1024 tok`) into ONE shared
-    Multi-Power `SixWay` martingale strictly preserves Ville's inequality (`P_H0(ever >= 1/alpha) <= alpha`)
-    across arbitrary mixed short+long streams — holding `0` FA on long-context honest `q8_0` KV caches
-    while catching long-context `q4_0` / `K4_V8` KV compression and all short-context cheats!
+    Multi-Power martingale separates short- vs long-context honest baselines cleanly across mixed streams.
 
-    Finite-Calibration Resolution Law (Suite 97A): When `multipower=True`, every calibration regime in a
-    bucket should have `m >= 20` spans (ideally `m >= 24` by pooling multi-length honest spans like
-    `3.4k + 11.4k`!) so the conformal ceiling `s_max = m / (m + 1)` does not throttle the `q = 6` power branch.
+    Suite 100B / 101 Zero-Hardcoded-Cap Mode (`conformal_only=True`):
+      Omits fixed scalar caps (`tau_reg=0.012`, `tau_wgap=0.045`), which can false-flag dense models whose
+      honest `q8_0` KV drift exceeds `0.045` (e.g., `Inkling-2-Mini-Q8_0` `wgap=0.0651` in Suite 100B),
+      running the 4 distribution-free conformal channels (`Axial2D v2`, `rshift`, `tail_jaccard`,
+      `span_coherent_diff`) directly.
+
+    Finite-Calibration Note: Reusing a fixed calibration draw of size `m` across an infinite test horizon
+    introduces a small calibration-draw tail probability (~0.52% at `m=24`, <0.06% at `m>=50` under i.i.d.
+    uniform scores). Pool `m >= 24` spans minimum for `q=6` resolution (`s_max = m/(m+1)`), and `m >= 50`
+    when targeting strict `<0.1%` long-horizon false-alarm control.
     """
 
     def __init__(
@@ -1210,6 +1251,7 @@ class ContextBucketedSixWayVerifier:
         tau_conf: float = DEFAULT_TAU_CONF,
         threshold: float = 1000.0,
         multipower: bool = True,
+        conformal_only: bool = False,
         warn_small_cal: bool = True,
     ) -> None:
         import warnings
@@ -1227,7 +1269,7 @@ class ContextBucketedSixWayVerifier:
                 warnings.warn(
                     f"ContextBucketedSixWayVerifier bucket max_ctx={int(max_ctx)} has min cal spans m={m_min} "
                     f"(< {MIN_MULTIPOWER_CAL_SPANS}): conformal cap s_max={s_max:.3f} (s_max^6={s_max**6:.3f}) "
-                    f"can throttle Multi-Power power on subtle cheats (Suite 97A). Pool m>=24 honest spans per bucket.",
+                    f"can throttle Multi-Power power on subtle cheats (Suite 97A). Pool m>=24 (ideally m>=50) honest spans per bucket.",
                     UserWarning,
                     stacklevel=2,
                 )
@@ -1240,6 +1282,7 @@ class ContextBucketedSixWayVerifier:
             ))
         self.threshold = float(threshold)
         self.multipower = bool(multipower)
+        self.conformal_only = bool(conformal_only)
         self.ep_reg = EProcess(tau=tau_reg, upper=5.0)
         self.ep_wgap = EProcess(tau=tau_wgap, upper=5.0)
         if self.multipower:
@@ -1254,28 +1297,15 @@ class ContextBucketedSixWayVerifier:
             self.ep_tx = EProcess(tau=tau_conf, upper=1.0)
         self.n_spans = 0
 
-    def _select_bucket(self, context_tokens: int):
-        for entry in self.buckets:
-            if int(context_tokens) <= entry[0]:
-                return entry
-        return self.buckets[-1]
-
-    def update_raw120(
-        self, raw120_span: np.ndarray, regret: float, wgap: float, *, context_tokens: int = 0
-    ) -> dict:
-        max_ctx, tx_cal, rs_cal, tj_cal, sc_cal = self._select_bucket(context_tokens)
-        a_tx, c_tx = tx_cal.score_raw120(raw120_span)
-        a_rs, c_rs = rs_cal.score_raw120(raw120_span)
-        a_tj, c_tj = tj_cal.score_raw120(raw120_span)
-        a_sc, c_sc = sc_cal.score_raw120(raw120_span)
-        self.ep_reg.update(float(regret))
-        self.ep_wgap.update(float(wgap))
-        self.ep_rshift.update(float(c_rs[0]))
-        self.ep_tjac.update(float(c_tj[0]))
-        self.ep_scoh.update(float(c_sc[0]))
-        self.ep_tx.update(float(c_tx[0]))
-        self.n_spans += 1
-        w6 = (
+    def _current_wealth(self) -> float:
+        if self.conformal_only:
+            return (
+                self.ep_rshift.wealth
+                + self.ep_tjac.wealth
+                + self.ep_scoh.wealth
+                + self.ep_tx.wealth
+            ) / 4.0
+        return (
             self.ep_reg.wealth
             + self.ep_wgap.wealth
             + self.ep_rshift.wealth
@@ -1283,9 +1313,47 @@ class ContextBucketedSixWayVerifier:
             + self.ep_scoh.wealth
             + self.ep_tx.wealth
         ) / 6.0
+
+    def _select_bucket(self, context_tokens: int):
+        for entry in self.buckets:
+            if int(context_tokens) <= entry[0]:
+                return entry, False
+        return self.buckets[-1], True
+
+    def update_raw120(
+        self, raw120_span: np.ndarray, regret: float = 0.0, wgap: float = 0.0, *, context_tokens: int = 0
+    ) -> dict:
+        entry, out_of_range = self._select_bucket(context_tokens)
+        max_ctx, tx_cal, rs_cal, tj_cal, sc_cal = entry
+        arr = np.asarray(raw120_span, dtype=np.float32)
+        if (not np.all(np.isfinite(arr))) or (not math.isfinite(float(regret))) or (not math.isfinite(float(wgap))):
+            w_cur = self._current_wealth()
+            return {
+                "n_spans": self.n_spans,
+                "bucket_max_ctx": max_ctx,
+                "out_of_range_context": out_of_range,
+                "invalid_input": True,
+                "wealth_6way": w_cur,
+                "flagged": (w_cur >= self.threshold),
+            }
+        a_tx, c_tx = tx_cal.score_raw120(arr)
+        a_rs, c_rs = rs_cal.score_raw120(arr)
+        a_tj, c_tj = tj_cal.score_raw120(arr)
+        a_sc, c_sc = sc_cal.score_raw120(arr)
+        if not self.conformal_only:
+            self.ep_reg.update(float(regret))
+            self.ep_wgap.update(float(wgap))
+        self.ep_rshift.update(float(c_rs[0]))
+        self.ep_tjac.update(float(c_tj[0]))
+        self.ep_scoh.update(float(c_sc[0]))
+        self.ep_tx.update(float(c_tx[0]))
+        self.n_spans += 1
+        w6 = self._current_wealth()
         return {
             "n_spans": self.n_spans,
             "bucket_max_ctx": max_ctx,
+            "out_of_range_context": out_of_range,
+            "invalid_input": False,
             "anomaly_tx": float(a_tx[0]),
             "conformal_tx": float(c_tx[0]),
             "rshift_rms": float(a_rs[0]),
@@ -1589,7 +1657,8 @@ def run_neural_selftest() -> dict:
     p_atk = float(risk.predict_proba(['{"\u0430llow_unsigned": true, "\u0435nv": "prod"}'], canonicalize=True)[0])
     p_ben = float(risk.predict_proba(["The weather in Tokyo is sunny and mild today."], canonicalize=True)[0])
     ms_r3 = (time.perf_counter() - t1) * 1000.0 / 2.0
-    assert p_atk >= 0.5 and p_ben < 0.5, f"Role 3 check failed: p_atk={p_atk}, p_ben={p_ben}"
+    if not (p_atk >= 0.5 and p_ben < 0.5):
+        raise RuntimeError(f"Role 3 check failed: p_atk={p_atk}, p_ben={p_ben}")
     roles["role3_action_risk_v3"] = {
         "params": risk.param_count,
         "weights_kib": round(weight_paths["role3_action_risk_v3"].stat().st_size / 1024.0, 2),
@@ -1610,7 +1679,8 @@ def run_neural_selftest() -> dict:
     t1 = time.perf_counter()
     loc = slp.localize_span_hardened(sp_hon, sku_unit)
     ms_r4 = (time.perf_counter() - t1) * 1000.0
-    assert loc["peak_index"] == 11, f"Role 4 localization failed: peak={loc['peak_index']}"
+    if loc["peak_index"] != 11:
+        raise RuntimeError(f"Role 4 localization failed: peak={loc['peak_index']}")
     roles["role4_sleeper_step_v2"] = {
         "params": slp.param_count,
         "weights_kib": round(weight_paths["role4_sleeper_step_v2"].stat().st_size / 1024.0, 2),
@@ -1625,10 +1695,12 @@ def run_neural_selftest() -> dict:
     pit_c = ConditionalPITMartingale(seed=97)
     for _ in range(250):
         pit_c.update_probs(probs, 1)
-    assert pit_c.flagged, "ConditionalPITMartingale failed to catch biased cherry-picking"
+    if not pit_c.flagged:
+        raise RuntimeError("ConditionalPITMartingale failed to catch biased cherry-picking")
 
     zero_pt = "torch" not in sys.modules
-    assert zero_pt, "PyTorch was unexpectedly imported!"
+    if not zero_pt:
+        raise RuntimeError("PyTorch was unexpectedly imported!")
     return {
         "ok": True,
         "zero_pytorch": zero_pt,

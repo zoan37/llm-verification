@@ -187,7 +187,7 @@ def _synth_nitro(
     return _cbor_enc([prot, {}, pb, raw_sig]), hashlib.sha256(r_der).hexdigest()
 
 
-def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
+def _synth_snp_report(*, policy: int, vmpl: int = 0, report_data: bytes = b"\xBB" * 64) -> bytes:
     """Build a syntactically valid 1184-byte AMD SEV-SNP report for policy-gate testing."""
     buf = bytearray(1184)
     struct.pack_into("<I", buf, 0x00, 2)       # version = 2
@@ -195,12 +195,12 @@ def _synth_snp_report(*, policy: int, vmpl: int = 0) -> bytes:
     struct.pack_into("<I", buf, 0x30, vmpl)    # vmpl
     struct.pack_into("<I", buf, 0x34, 1)       # sig_algo = ECDSA P-384 with SHA-384
     buf[0x90:0xC0] = b"\xAA" * 48              # measurement
-    buf[0x50:0x90] = b"\xBB" * 64              # report_data
+    buf[0x50:0x90] = report_data[:64].ljust(64, b"\x00")
     return bytes(buf)
 
 
 def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
-    """Execute all 40 adversarial & baseline vectors across all 4 silicon roots."""
+    """Execute all 42 adversarial & baseline vectors across all 4 silicon roots."""
     fx = fixtures_dir or (Path(__file__).resolve().parent.parent / "tests" / "fixtures")
     rep = GauntletReport()
 
@@ -336,20 +336,39 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
                )
            ))
 
-    # ── 4. AMD SEV-SNP Policy Gates (4 vectors) ──────────────────────────────
+    # ── 4. AMD SEV-SNP Policy Gates (6 vectors) ──────────────────────────────
     def _check_snp_policy(policy: int, vmpl: int = 0) -> tuple[bool, str]:
-        raw = _synth_snp_report(policy=policy, vmpl=vmpl)
+        from llmverify.tee import TEE_PROTOCOL_VERSION, compute_policy_sha256, compute_report_data
+
+        hpke_pub = b"\x11" * 32
+        ed_pub = b"\x22" * 32
+        model_sha = b"\x00" * 32
+        enclave_policy = {
+            "prefix_caching": False,
+            "kv_isolation": "per-request-ephemeral",
+            "disk_persistence": False,
+            "dynamic_signing_keys": False,
+            "receipt_version": "llmverify-receipt-v2",
+            "boot_time": 1_765_000_000,
+        }
+        pol_sha = compute_policy_sha256(enclave_policy)
+        rd = compute_report_data(hpke_pub, ed_pub, model_sha, pol_sha)
+        raw = _synth_snp_report(policy=policy, vmpl=vmpl, report_data=rd)
         p = parse_sev_snp_report(raw)
         doc = {
-            "platform": "amd-sev-snp",
-            "mode": "attested",
+            "v": TEE_PROTOCOL_VERSION,
+            "tee_type": "sev-snp",
+            "hardware_attested": True,
+            "boot_time": 1_765_000_000,
             "quote_b64": base64.b64encode(raw).decode("ascii"),
+            "aux_certs_b64": "",
             "report_data_hex": p.report_data.hex(),
             "measurement_hex": p.measurement.hex(),
-            "model_sha256": "00" * 32,
-            "policy_sha256": "00" * 32,
-            "hpke_pub_hex": "11" * 32,
-            "ed25519_pub_hex": "22" * 32,
+            "model_sha256": model_sha.hex(),
+            "policy": enclave_policy,
+            "policy_sha256": pol_sha.hex(),
+            "hpke_pub_hex": hpke_pub.hex(),
+            "ed25519_pub_hex": ed_pub.hex(),
         }
         v = verify_attestation_document(doc, allow_unverified_quote_signature=True)
         return v.ok, "; ".join(v.problems)
@@ -470,7 +489,7 @@ def run_gauntlet(fixtures_dir: Optional[Path] = None) -> GauntletReport:
     record("PRIV-01", "privacy_policy", "Stock 4-engine silent log-leak / RadixAttention KV bleed configs rejected",
            "4-Engine Log-Leak Study", False,
            lambda: (
-               all(
+               any(
                    check_engine_privacy_config(eng, argv, env=env, cache_prompt=cp).ok
                    for eng, argv, env, cp in [
                        ("llama-server", [], {}, True),

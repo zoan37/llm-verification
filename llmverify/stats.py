@@ -25,8 +25,9 @@ from __future__ import annotations
 
 import math
 import random
+import secrets
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .metrics import TokenScore
 
@@ -305,7 +306,10 @@ class EProcess:
     history_max: float = 1.0
 
     def update(self, x: float) -> float:
-        x = min(max(x, 0.0), self.upper)
+        xf = float(x)
+        if not math.isfinite(xf):
+            return self.wealth
+        x = min(max(xf, 0.0), self.upper)
         mu = (self._sum + self.tau) / (self.n + 1)          # shrunk running mean
         # one-pass variance can cancel slightly below 0; clamp (any bet chosen before x keeps the e-process valid)
         var = max(0.0, (self._sum_sq - self._sum ** 2 / self.n) / self.n) if self.n > 1 else self.tau ** 2 + 1e-12
@@ -474,13 +478,13 @@ class ConditionalPITMartingale:
         min_p2: float = 0.10,
         threshold: float = 1000.0,
         changepoint: bool = False,
-        seed: int = 90,
+        seed: Optional[int] = None,
     ) -> None:
         self.tau = float(tau)
         self.min_p2 = float(min_p2)
         self.threshold = float(threshold)
         self.ep = ChangepointEProcess(tau=self.tau, upper=1.0) if changepoint else EProcess(tau=self.tau, upper=1.0)
-        self._rng = random.Random(seed)
+        self._rng = secrets.SystemRandom() if seed is None else random.Random(seed)
         self.n_seen: int = 0
         self.n_eligible: int = 0
         self.wealth: float = 1.0
@@ -491,11 +495,15 @@ class ConditionalPITMartingale:
         if len(probs_desc) < 2 or float(probs_desc[1]) < self.min_p2:
             return self.wealth
         self.n_eligible += 1
+        head_mass = min(1.0, max(0.0, sum(max(0.0, float(p)) for p in probs_desc)))
         if chosen_rank is None or chosen_rank < 0 or chosen_rank >= len(probs_desc):
-            u_pit = 1.0
+            # Randomized residual-tail PIT: under exact sampling from a truncated head of mass Z_K,
+            # P(rank is None) = 1 - Z_K, so drawing U ~ Uniform[Z_K, 1] preserves exact Uniform[0, 1] null!
+            tail_mass = max(0.0, 1.0 - head_mass)
+            u_pit = min(1.0, max(0.0, head_mass + self._rng.random() * tail_mass))
         else:
-            cdf_prev = sum(float(p) for p in probs_desc[:chosen_rank])
-            p_k = float(probs_desc[chosen_rank])
+            cdf_prev = sum(max(0.0, float(p)) for p in probs_desc[:chosen_rank])
+            p_k = max(0.0, float(probs_desc[chosen_rank]))
             u_pit = min(1.0, max(0.0, cdf_prev + self._rng.random() * p_k))
         self.wealth = self.ep.update(u_pit)
         if self.wealth > self.history_max:
@@ -513,12 +521,22 @@ class ConditionalPITMartingale:
         if temperature <= 0.0 or len(ref_top) < 2:
             self.n_seen += 1
             return self.wealth
-        ids = [int(tid) for tid, _ in ref_top]
-        lps = [float(lp) / temperature for _, lp in ref_top]
-        m = max(lps)
-        exps = [math.exp(max(v - m, -60.0)) for v in lps]
-        s = sum(exps) or 1.0
-        probs = [e / s for e in exps]
+        # Sort descending by logprob to guarantee valid descending-rank PIT ordering
+        sorted_top = sorted(((int(tid), float(lp)) for tid, lp in ref_top), key=lambda kv: kv[1], reverse=True)
+        ids = [tid for tid, _ in sorted_top]
+        raw_lps = [lp for _, lp in sorted_top]
+        if abs(float(temperature) - 1.0) <= 1e-9:
+            # Preserve true unnormalized top-K probability mass Z_K <= 1.0 so residual-tail PIT stays exact!
+            probs = [math.exp(max(lp, -60.0)) for lp in raw_lps]
+            s = sum(probs)
+            if s > 1.0:
+                probs = [p / s for p in probs]
+        else:
+            lps = [lp / float(temperature) for lp in raw_lps]
+            m = max(lps)
+            exps = [math.exp(max(v - m, -60.0)) for v in lps]
+            s = sum(exps) or 1.0
+            probs = [e / s for e in exps]
         if top_p < 1.0:
             csum = 0.0
             keep = 0
@@ -624,11 +642,14 @@ def combine_evalues(wealths: Sequence[float], weights: Optional[Sequence[float]]
     else:
         if len(weights) != len(wealths):
             raise ValueError("weights length must match wealths length")
-        total = sum(float(x) for x in weights)
+        w_vals = [float(x) for x in weights]
+        if any((not math.isfinite(x)) or x < 0.0 for x in w_vals):
+            raise ValueError("weights must be finite and nonnegative")
+        total = sum(w_vals)
         if total <= 0.0:
             raise ValueError("weights must sum to a positive value")
-        w = [float(x) / total for x in weights]
-    return sum(wi * max(0.0, float(mi)) for wi, mi in zip(w, wealths))
+        w = [x / total for x in w_vals]
+    return sum(wi * max(0.0, float(mi)) for wi, mi in zip(w, wealths) if math.isfinite(float(mi)))
 
 
 @dataclass

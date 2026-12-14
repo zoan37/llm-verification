@@ -332,3 +332,22 @@ def test_multinode_dstack_bundle_and_compose_hash_verified_in_xray():
     rep_bad_cm = xray_attestation(bad_cm, now_utc=valid_t)
     assert not rep_bad_cm.ok
     assert any("actions_hash" in e for c in rep_bad_cm.checks for e in c.errors)
+
+    # Suite 101 security regressions: multi-enclave pins, raw TDX nonce, and require_gpu_binding MUST fail closed!
+    rep_wrong_mrtd = xray_attestation(bundle, expected_mrtd="00" * 48, now_utc=valid_t)
+    assert not rep_wrong_mrtd.ok
+
+    rep_wrong_rtmr3 = xray_attestation(bundle, expected_rtmr3="ff" * 48, now_utc=valid_t)
+    assert not rep_wrong_rtmr3.ok
+
+    rep_need_gpu = xray_attestation(bundle, require_gpu_binding=True, now_utc=valid_t)
+    assert not rep_need_gpu.ok and rep_need_gpu.gpu_cpu_bound is False
+
+    rep_single_need_gpu = xray_attestation({"intel_quote": tdx_raw.hex()}, require_gpu_binding=True, now_utc=valid_t)
+    assert not rep_single_need_gpu.ok and rep_single_need_gpu.gpu_cpu_bound is False
+
+    rep_raw_bad_nonce = xray_attestation(tdx_raw, expected_nonce="ff" * 32, now_utc=valid_t)
+    assert not rep_raw_bad_nonce.ok
+
+    # compose_hash binding to RTMR3 must fail when event_log does not replay to quote.rtmr3
+    assert verify_dstack_compose_hash(info, event_log=[], quote=q) is False
