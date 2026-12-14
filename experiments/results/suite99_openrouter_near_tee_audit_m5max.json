@@ -1,0 +1,464 @@
+{
+  "suite": "99",
+  "target": "openrouter.ai/deepseek/deepseek-v4.1-flash-1017:tee (NEAR AI TEE)",
+  "zero_pytorch": true,
+  "layer1_hardware_tee_xray": {
+    "client_nonce": "b40730146d1a7ab7e309631493f49ae8a6196b8749444fd30af8dabaa84920b8",
+    "gateway": {
+      "xray_ok": true,
+      "app_name": "dstack-0.5.15",
+      "signing_address": "0xb98a789cdc4817275f5155593ba73ef2a957e779",
+      "client_nonce_in_tdx": true,
+      "signing_addr_in_tdx": true
+    },
+    "model_nodes": [
+      {
+        "node_index": 0,
+        "instance_id": "a7b85a92fee07c48dbfeadd0fb142753e58efc4a",
+        "app_name": "dstack-nvidia-0.5.15",
+        "compose_hash": "b18b8dbec2fa098184d765e756b9a6d3773e992694ac476dce3610ba4005121e",
+        "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e",
+        "xray_ok": true,
+        "tdx_ok": true,
+        "gpu_ok": true,
+        "gpu_cpu_bound": true,
+        "client_nonce_in_tdx_report_data": true,
+        "signing_addr_in_tdx_report_data": true,
+        "gpu_arch": "HOPPER",
+        "n_gpus": 8,
+        "gpu_driver": "595.58.03",
+        "gpu_vbios": "96.00.CF.00.02",
+        "gpu_nonce_eq_client": true,
+        "compose_manager_tdx_ok": true,
+        "compose_manager_nonce_in_tdx": true,
+        "compose_manager_file": "prod/deepseek-v4.1-flash-1017-vllm-pd4.yaml",
+        "compose_manager_commit": "937c760ac8142ae2ae681a1dee5b1e6b9bc4a500",
+        "compose_manager_file_sha256": "c2871466d04f680bb0ae96df669bc9080642d08c2bb4bee5f3982088544ad414"
+      },
+      {
+        "node_index": 1,
+        "instance_id": "7bb9af0ac5b0e22dde3903218f58e56f743164a1",
+        "app_name": "dstack-nvidia-0.5.11",
+        "compose_hash": "e3902667a26282dd8b4015a901848c521b20243a155a457148f88acf48a45959",
+        "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e",
+        "xray_ok": true,
+        "tdx_ok": true,
+        "gpu_ok": true,
+        "gpu_cpu_bound": true,
+        "client_nonce_in_tdx_report_data": true,
+        "signing_addr_in_tdx_report_data": true,
+        "gpu_arch": "HOPPER",
+        "n_gpus": 8,
+        "gpu_driver": "595.58.03",
+        "gpu_vbios": "96.00.CF.00.02",
+        "gpu_nonce_eq_client": true,
+        "compose_manager_tdx_ok": true,
+        "compose_manager_nonce_in_tdx": true,
+        "compose_manager_file": "prod/deepseek-v4.1-flash-1017-vllm-pd4.yaml",
+        "compose_manager_commit": "937c760ac8142ae2ae681a1dee5b1e6b9bc4a500",
+        "compose_manager_file_sha256": "c2871466d04f680bb0ae96df669bc9080642d08c2bb4bee5f3982088544ad414"
+      },
+      {
+        "node_index": 2,
+        "instance_id": "fccd496ae28c19105777793efa98fbbd726219cc",
+        "app_name": "dstack-nvidia-0.5.11",
+        "compose_hash": "edabf8039210336d90fe966dfc4e48216551dfd8b05d54e96d3f3f0e0da850d4",
+        "signing_address": "0xfe0071895500a9755c18044948ab4f4e1a7f337e",
+        "xray_ok": true,
+        "tdx_ok": true,
+        "gpu_ok": true,
+        "gpu_cpu_bound": true,
+        "client_nonce_in_tdx_report_data": true,
+        "signing_addr_in_tdx_report_data": true,
+        "gpu_arch": "HOPPER",
+        "n_gpus": 8,
+        "gpu_driver": "595.58.03",
+        "gpu_vbios": "96.00.D9.00.02",
+        "gpu_nonce_eq_client": true,
+        "compose_manager_tdx_ok": true,
+        "compose_manager_nonce_in_tdx": true,
+        "compose_manager_file": "prod/deepseek-v4.1-flash-1017-vllm-pd4.yaml",
+        "compose_manager_commit": "937c760ac8142ae2ae681a1dee5b1e6b9bc4a500",
+        "compose_manager_file_sha256": "c2871466d04f680bb0ae96df669bc9080642d08c2bb4bee5f3982088544ad414"
+      }
+    ],
+    "total_hopper_gpus_verified": 24,
+    "distinct_signing_addresses": [
+      "0xfe0071895500a9755c18044948ab4f4e1a7f337e"
+    ],
+    "distinct_compose_hashes": [
+      "b18b8dbec2fa098184d765e756b9a6d3773e992694ac476dce3610ba4005121e",
+      "e3902667a26282dd8b4015a901848c521b20243a155a457148f88acf48a45959",
+      "edabf8039210336d90fe966dfc4e48216551dfd8b05d54e96d3f3f0e0da850d4"
+    ],
+    "ohttp_key_config_present": true,
+    "ohttp_ed25519_verified": true,
+    "ohttp_note": "Ed25519 verified over raw_bytes"
+  },
+  "layer2_openrouter_boundary_and_10k_neural": {
+    "chutes_tee_boundary_check": {
+      "model": "qwen/qwen3.8-27b:tee",
+      "provider": "Chutes",
+      "tee_headers_seen": [],
+      "tee_json_keys_seen": [],
+      "ms": 1109.4
+    },
+    "endpoints": {
+      "near-ai:tee": {
+        "fingerprints": [
+          "vllm-0.34.0-dp4-ep-63d96bab"
+        ],
+        "server_headers": [
+          "cloudflare"
+        ],
+        "tee_headers_seen": [],
+        "tee_json_keys_seen": [],
+        "t0_exact_determinism": "0/2",
+        "long_prompt_tokens": 15842,
+        "long_needles": "6/6",
+        "mean_short_ms": 4752.3,
+        "mean_long_ms": 3787.2,
+        "integrity": {
+          "dropped_chars": 19,
+          "own_mismatch": 0.0772,
+          "top_k": 20,
+          "has_sentinel_tail": false
+        },
+        "drop_samples": [
+          {
+            "len_content": 376,
+            "len_joined": 395,
+            "delta": 19,
+            "content_head": "EARLY-6408-FLINT MID-2915-JADE LATE-8731-OPAL\nDossier 002 and Dossier 003 both d",
+            "joined_head": "EARLY-6408-FLINT MID-2915-JADE LATE-8731-OPAL\nDossier 002 and Dossier 003 both d",
+            "content_tail": "Halifax precision horology to Dunedin deep-sea cable repair.",
+            "joined_tail": "orology to Dunedin deep-sea cable repair.<\uff5cend\u2581of\u2581sentence\uff5c>"
+          }
+        ],
+        "stale_mtp": {
+          "max_streak": 0,
+          "stale_steps": 0,
+          "total_steps": 583
+        },
+        "blind_scan": {
+          "quant": "unknown",
+          "n_replies": 4,
+          "n_steps": 391,
+          "stale_mtp_frac": 0.0,
+          "stale_mtp_max_streak": 0,
+          "dropped_chars": 19,
+          "own_mismatch_frac": 0.0,
+          "sentinel_steps": 0,
+          "blind_flags": [],
+          "status": "CLEAN"
+        },
+        "cost_usd": 0.000939
+      },
+      "coreweave/fp8": {
+        "fingerprints": [],
+        "server_headers": [
+          "cloudflare"
+        ],
+        "tee_headers_seen": [],
+        "tee_json_keys_seen": [],
+        "t0_exact_determinism": "1/2",
+        "long_prompt_tokens": 15842,
+        "long_needles": "6/6",
+        "mean_short_ms": 957.6,
+        "mean_long_ms": 1309.1,
+        "integrity": {
+          "dropped_chars": 0,
+          "own_mismatch": 0.0,
+          "top_k": 20,
+          "has_sentinel_tail": false
+        },
+        "drop_samples": [],
+        "stale_mtp": {
+          "max_streak": 0,
+          "stale_steps": 0,
+          "total_steps": 587
+        },
+        "blind_scan": {
+          "quant": "unknown",
+          "n_replies": 4,
+          "n_steps": 395,
+          "stale_mtp_frac": 0.0,
+          "stale_mtp_max_streak": 0,
+          "dropped_chars": 0,
+          "own_mismatch_frac": 0.0025,
+          "sentinel_steps": 0,
+          "blind_flags": [],
+          "status": "CLEAN"
+        },
+        "cost_usd": 0.010239
+      },
+      "nebius/fp4": {
+        "fingerprints": [
+          "vllm-0.1.dev1+g1fa793d07-tp2-97aa4620",
+          "vllm-0.1.dev1+g1fa793d07-tp2-0d066561"
+        ],
+        "server_headers": [
+          "cloudflare"
+        ],
+        "tee_headers_seen": [],
+        "tee_json_keys_seen": [],
+        "t0_exact_determinism": "1/2",
+        "long_prompt_tokens": 15842,
+        "long_needles": "6/6",
+        "mean_short_ms": 1017.2,
+        "mean_long_ms": 1055.5,
+        "integrity": {
+          "dropped_chars": 19,
+          "own_mismatch": 0.0,
+          "top_k": 20,
+          "has_sentinel_tail": false
+        },
+        "drop_samples": [
+          {
+            "len_content": 285,
+            "len_joined": 304,
+            "delta": 19,
+            "content_head": "EARLY-6408-FLINT, MID-2915-JADE, LATE-8731-OPAL\n\nDossier 001 and Dossier 011 bot",
+            "joined_head": "EARLY-6408-FLINT, MID-2915-JADE, LATE-8731-OPAL\n\nDossier 001 and Dossier 011 bot",
+            "content_tail": ") under different ambient conditions and manifold couplings.",
+            "joined_tail": "mbient conditions and manifold couplings.<\uff5cend\u2581of\u2581sentence\uff5c>"
+          }
+        ],
+        "stale_mtp": {
+          "max_streak": 0,
+          "stale_steps": 0,
+          "total_steps": 572
+        },
+        "blind_scan": {
+          "quant": "unknown",
+          "n_replies": 4,
+          "n_steps": 380,
+          "stale_mtp_frac": 0.0,
+          "stale_mtp_max_streak": 0,
+          "dropped_chars": 19,
+          "own_mismatch_frac": 0.0,
+          "sentinel_steps": 0,
+          "blind_flags": [],
+          "status": "CLEAN"
+        },
+        "cost_usd": 0.010221
+      },
+      "deepseek": {
+        "fingerprints": [
+          "73542ed2c8053d571c85d712aa4ac397"
+        ],
+        "server_headers": [
+          "cloudflare"
+        ],
+        "tee_headers_seen": [],
+        "tee_json_keys_seen": [],
+        "t0_exact_determinism": "0/2",
+        "long_prompt_tokens": 15842,
+        "long_needles": "6/6",
+        "mean_short_ms": 1329.7,
+        "mean_long_ms": 1586.7,
+        "integrity": {
+          "dropped_chars": 0,
+          "own_mismatch": 0.0,
+          "top_k": 20,
+          "has_sentinel_tail": true
+        },
+        "drop_samples": [],
+        "stale_mtp": {
+          "max_streak": 0,
+          "stale_steps": 0,
+          "total_steps": 588
+        },
+        "blind_scan": {
+          "quant": "unknown",
+          "n_replies": 4,
+          "n_steps": 396,
+          "stale_mtp_frac": 0.0,
+          "stale_mtp_max_streak": 0,
+          "dropped_chars": 0,
+          "own_mismatch_frac": 0.0,
+          "sentinel_steps": 396,
+          "blind_flags": [
+            "SENTINEL_MINUS_9999_MASKING"
+          ],
+          "status": "FLAGGED"
+        },
+        "cost_usd": 0.000529
+      },
+      "near-ai": {
+        "fingerprints": [
+          "vllm-0.34.0-dp4-ep-63d96bab"
+        ],
+        "server_headers": [
+          "cloudflare"
+        ],
+        "tee_headers_seen": [],
+        "tee_json_keys_seen": [],
+        "t0_exact_determinism": "0/2",
+        "long_prompt_tokens": 15842,
+        "long_needles": "6/6",
+        "mean_short_ms": 4111.2,
+        "mean_long_ms": 4596.4,
+        "integrity": {
+          "dropped_chars": 0,
+          "own_mismatch": 0.0885,
+          "top_k": 20,
+          "has_sentinel_tail": false
+        },
+        "drop_samples": [],
+        "stale_mtp": {
+          "max_streak": 0,
+          "stale_steps": 0,
+          "total_steps": 588
+        },
+        "blind_scan": {
+          "quant": "unknown",
+          "n_replies": 4,
+          "n_steps": 396,
+          "stale_mtp_frac": 0.0,
+          "stale_mtp_max_streak": 0,
+          "dropped_chars": 0,
+          "own_mismatch_frac": 0.0,
+          "sentinel_steps": 0,
+          "blind_flags": [],
+          "status": "CLEAN"
+        },
+        "cost_usd": 0.005594
+      }
+    },
+    "peer_comparisons": {
+      "near-ai:tee__vs__near-ai": {
+        "short_exact_text": "0/2",
+        "long_exact_text": "0/2",
+        "short_shared_prefix": [
+          9,
+          9
+        ],
+        "long_shared_prefix": [
+          8,
+          0
+        ],
+        "short_wgap": null,
+        "short_lp_mae": null,
+        "short_axial2d_int8": null,
+        "long_wgap": null,
+        "long_lp_mae": null,
+        "long_axial2d_int8": null
+      },
+      "near-ai:tee__vs__coreweave/fp8": {
+        "short_exact_text": "0/2",
+        "long_exact_text": "0/2",
+        "short_shared_prefix": [
+          3,
+          9
+        ],
+        "long_shared_prefix": [
+          8,
+          0
+        ],
+        "short_wgap": null,
+        "short_lp_mae": null,
+        "short_axial2d_int8": null,
+        "long_wgap": null,
+        "long_lp_mae": null,
+        "long_axial2d_int8": null
+      },
+      "near-ai__vs__coreweave/fp8": {
+        "short_exact_text": "0/2",
+        "long_exact_text": "0/2",
+        "short_shared_prefix": [
+          3,
+          23
+        ],
+        "long_shared_prefix": [
+          26,
+          39
+        ],
+        "short_wgap": 0.01667,
+        "short_lp_mae": 0.4015,
+        "short_axial2d_int8": 8.95176,
+        "long_wgap": 0.01816,
+        "long_lp_mae": 0.38458,
+        "long_axial2d_int8": 8.89051
+      },
+      "near-ai:tee__vs__nebius/fp4": {
+        "short_exact_text": "0/2",
+        "long_exact_text": "0/2",
+        "short_shared_prefix": [
+          3,
+          9
+        ],
+        "long_shared_prefix": [
+          8,
+          0
+        ],
+        "short_wgap": null,
+        "short_lp_mae": null,
+        "short_axial2d_int8": null,
+        "long_wgap": null,
+        "long_lp_mae": null,
+        "long_axial2d_int8": null
+      },
+      "nebius/fp4__vs__coreweave/fp8": {
+        "short_exact_text": "0/2",
+        "long_exact_text": "0/2",
+        "short_shared_prefix": [
+          3,
+          13
+        ],
+        "long_shared_prefix": [
+          39,
+          4
+        ],
+        "short_wgap": null,
+        "short_lp_mae": null,
+        "short_axial2d_int8": null,
+        "long_wgap": 0.01335,
+        "long_lp_mae": 0.67135,
+        "long_axial2d_int8": 8.71708
+      },
+      "near-ai:tee__vs__deepseek": {
+        "short_exact_text": "0/2",
+        "long_exact_text": "0/2",
+        "short_shared_prefix": [
+          3,
+          9
+        ],
+        "long_shared_prefix": [
+          26,
+          0
+        ],
+        "short_wgap": null,
+        "short_lp_mae": null,
+        "short_axial2d_int8": null,
+        "long_wgap": 0.16134,
+        "long_lp_mae": 2.48664,
+        "long_axial2d_int8": 8.97727
+      }
+    },
+    "total_api_spend_usd": 0.027525
+  },
+  "elapsed_sec": 75.88,
+  "deterministic_quant_fingerprint": {
+    "near_ai_tee_vs_coreweave_fp8": {
+      "shared_prefix": 96,
+      "wgap": 0.0,
+      "lp_mae": 0.18633,
+      "axial2d_int8": 0.00015
+    },
+    "near_ai_tee_vs_nebius_fp4": {
+      "shared_prefix": 96,
+      "wgap": 0.0,
+      "lp_mae": 0.44453,
+      "axial2d_int8": 0.0002
+    },
+    "nebius_fp4_vs_coreweave_fp8": {
+      "shared_prefix": 96,
+      "wgap": 0.0,
+      "lp_mae": 0.37773,
+      "axial2d_int8": 0.04559
+    },
+    "near_ai_tee_prose_own_mismatches": [],
+    "near_ai_tee_prose_own_mismatch_rate": 0.0
+  }
+}
