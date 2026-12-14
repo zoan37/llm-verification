@@ -10,6 +10,8 @@ import pytest
 
 from llmverify.tdx_attest import (
     INTEL_SGX_ROOT_CA_SHA256,
+    INTEL_TD_QE_ISVPRODID,
+    INTEL_TD_QE_MRSIGNER,
     parse_tdx_quote,
     verify_tdx_quote,
 )
@@ -171,3 +173,25 @@ def test_truncated_and_garbage_inputs_rejected():
         res = verify_tdx_quote(bad, now=VALID_TIME)
         assert not res.ok
         assert res.checks["quote_parsed"] is False
+
+
+def test_td_qe_mrsigner_isvprodid_and_isvsvn_enforced():
+    raw = V5_TDX15.read_bytes()
+    res = verify_tdx_quote(raw, now=VALID_TIME)
+    assert res.ok, res.errors
+    assert res.quote is not None
+    assert res.quote.qe_mrsigner_hex == INTEL_TD_QE_MRSIGNER
+    assert res.quote.qe_isvprodid == INTEL_TD_QE_ISVPRODID
+    assert res.checks["qe_mrsigner_matches"] is True
+    assert res.checks["qe_isvprodid_matches"] is True
+    assert res.checks["qe_isvsvn_valid"] is True
+
+    # Wrong MRSIGNER, ISVProdID, or too-high min_qe_isvsvn must fail closed
+    bad_ms = verify_tdx_quote(raw, expected_qe_mrsigner="00" * 32, now=VALID_TIME)
+    assert not bad_ms.ok and bad_ms.checks["qe_mrsigner_matches"] is False
+
+    bad_prod = verify_tdx_quote(raw, expected_qe_isvprodid=99, now=VALID_TIME)
+    assert not bad_prod.ok and bad_prod.checks["qe_isvprodid_matches"] is False
+
+    bad_svn = verify_tdx_quote(raw, min_qe_isvsvn=99, now=VALID_TIME)
+    assert not bad_svn.ok and bad_svn.checks["qe_isvsvn_valid"] is False

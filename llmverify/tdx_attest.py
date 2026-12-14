@@ -51,6 +51,14 @@ INTEL_SGX_ROOT_CA_SHA256 = (
 # Intel DCAP QE Vendor ID UUID: 939a7233-f79c-4ca9-940a-0db3957f0607
 INTEL_QE_VENDOR_ID = bytes.fromhex("939a7233f79c4ca9940a0db3957f0607")
 
+# Official Intel TDX Quoting Enclave (TD QE) identity from Intel PCS / DCAP QvE Identity:
+# Checking MRSIGNER + ISVProdID prevents arbitrary SGX enclaves on the host from forging
+# a PCE-signed QE Report.
+INTEL_TD_QE_MRSIGNER = (
+    "dc9e2a7c6f948f17474e34a7fc43ed030f7c1563f1babddf6340c82e0e54a8c5"
+)
+INTEL_TD_QE_ISVPRODID = 2
+
 TDX_TEE_TYPE = 0x00000081
 ATT_KEY_TYPE_ECDSA_P256 = 2
 CERT_DATA_TYPE_PCK_CERT_CHAIN = 5
@@ -583,6 +591,9 @@ def verify_tdx_quote(
     expected_rtmr2: Optional[str] = None,
     expected_rtmr3: Optional[str] = None,
     expected_fmspc: Optional[str] = None,
+    expected_qe_mrsigner: Optional[str] = INTEL_TD_QE_MRSIGNER,
+    expected_qe_isvprodid: Optional[int] = INTEL_TD_QE_ISVPRODID,
+    min_qe_isvsvn: int = 1,
     allow_debug: bool = False,
     require_sept_ve_disable: bool = False,
     require_zero_mrservicetd: bool = False,
@@ -590,7 +601,13 @@ def verify_tdx_quote(
     expected_root_sha256: str = INTEL_SGX_ROOT_CA_SHA256,
     now: Optional[datetime.datetime] = None,
 ) -> IntelTdxVerificationResult:
-    """Verify an Intel TDX DCAP Quote v4 or v5 100% offline against Intel SGX Root CA."""
+    """Verify an Intel TDX DCAP Quote v4 or v5 locally against Intel SGX Root CA and TD QE identity.
+
+    Scope note: offline verification checks quote/QE signatures, Intel TD QE MRSIGNER/ISVProdID,
+    PCK X.509 chain to the pinned Intel SGX Root CA, debug/attribute flags, and optional
+    measurement/report_data pins. It does NOT perform online Intel PCS TCB status / advisory
+    or CRL revocation checks unless supplemented externally.
+    """
     checks: dict[str, bool] = {}
     errors: list[str] = []
 
@@ -654,6 +671,27 @@ def verify_tdx_quote(
     checks["qe_debug_disabled"] = qe_debug_ok
     if not qe_debug_ok:
         errors.append("QE Report SGX_FLAGS_DEBUG bit is set")
+
+    if expected_qe_mrsigner is not None:
+        qe_ms_ok = q.qe_mrsigner_hex.lower() == expected_qe_mrsigner.lower().removeprefix("0x")
+        checks["qe_mrsigner_matches"] = qe_ms_ok
+        if not qe_ms_ok:
+            errors.append(
+                f"QE Report MRSIGNER mismatch: {q.qe_mrsigner_hex} != {expected_qe_mrsigner}"
+            )
+
+    if expected_qe_isvprodid is not None:
+        qe_prod_ok = q.qe_isvprodid == expected_qe_isvprodid
+        checks["qe_isvprodid_matches"] = qe_prod_ok
+        if not qe_prod_ok:
+            errors.append(
+                f"QE Report ISVProdID mismatch: {q.qe_isvprodid} != {expected_qe_isvprodid}"
+            )
+
+    qe_svn_ok = q.qe_isvsvn >= min_qe_isvsvn
+    checks["qe_isvsvn_valid"] = qe_svn_ok
+    if not qe_svn_ok:
+        errors.append(f"QE Report ISVSVN too low: {q.qe_isvsvn} < {min_qe_isvsvn}")
 
     # 2. Verify hardware ECDSA-P256-SHA256 quote signature using attest_pub_key
     try:
