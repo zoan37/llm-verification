@@ -597,11 +597,23 @@ def render_html(master: dict) -> str:
             f'with <code>deepinfra/fp8</code> (<code>{_w5_di:.4f}</code>, partial <code>{esc(_w5_di_ok)}</code> coverage) and <code>river</code> '
             f'(<code>{_w5_rv:.4f}</code>, <code>10/10</code>; not Holm-significant in Wave 3, <code>p = 0.627 / 1.000</code>) mildly elevated as descriptive follow-ups'
         )
+        w5_f_note = f"; Wave 5 <code>{_w5_f:.4f}</code>" if _w5_f is not None else ""
+        w5_rp_note = f"; Wave 5 <code>{_w5_rp:.4f}</code>" if _w5_rp is not None else ""
+        w5_rf_note = f"; Wave 5 <code>{_w5_rf:.4f}</code>" if _w5_rf is not None else ""
+        w5_rv_note = f"<code>{_w5_rv:.4f}</code> in Wave 5 (<code>10/10</code>) &amp; " if _w5_rv is not None else ""
+        w5_di_note = f"<code>{_w5_di:.4f}</code> in Wave 5 on partial <code>{esc(_w5_di_ok)}</code> coverage" if _w5_di is not None else "clean in Wave 1 (<code>0.0115</code>)"
+        w5_bs_note = f"<code>{_w5r['baseten']['nothink_mean_regret']:.4f}</code> in Wave 5" if "baseten" in _w5r and _w5r["baseten"].get("nothink_mean_regret") is not None else "clean non-thinking weights"
     else:
         w5_title_html = '32-Endpoint Wave 4 Live Re-Audit (<a href="#exp-cw-wave4-32ep">§64</a>)'
         w5_exec_html = (
             ' (descriptive 32-route sweep where <code>featherless/fp8</code> and <code>relace/prime</code> led while <code>river</code> and <code>relace/fp4</code> overlapped)'
         )
+        w5_f_note = ""
+        w5_rp_note = ""
+        w5_rf_note = ""
+        w5_rv_note = ""
+        w5_di_note = "clean in Wave 1 (<code>0.0115</code>)"
+        w5_bs_note = "clean non-thinking weights"
 
     return f"""<!doctype html>
 <html lang="en">
@@ -723,6 +735,41 @@ def render_html(master: dict) -> str:
   <!-- SECTION 1 -->
   <section id="exec" class="prose">
     <h2>1. Executive summary</h2>
+    <div class="callout warn">
+      <b>At-a-Glance — Flagged Providers, Watchlist &amp; Serving Quirks (Why Each Appears):</b>
+      <ul style="margin:8px 0 4px 18px; line-height:1.55;">
+        <li><b>Confirmed persistent regret outliers (3 / 26 Day-0 routes — replicated on 42 unseen Wave 2 prompts on both B200 &amp; H200):</b>
+          <ul style="margin:4px 0 4px 18px;">
+            <li><b><code>featherless/fp8</code></b> <em>(advertised <code>fp8</code>, zero logprobs)</em> — <b>primary outlier vs advertised precision:</b> Wave 2 regret <code>{f_w2["b200_1214"]["short_t0_regret"]:.4f}</code> B200 / <code>{f_w2["h200_1214"]["short_t0_regret"]:.4f}</code> H200, exceeding controls on <code>{f_w2["b200_1214"]["paired_wins_24"]}</code> unseen prompts on both GPUs (paired Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])} / {fmt_p(f_w2["h200_1214"]["short_t0_p_holm_wilc"])}</code>{w5_f_note}; also highest on 6 VLM vision probes in <a href="#multimodal-vision">§15</a>). Divergence magnitude resembles the two Relace <code>fp4</code> routes; internal mechanism is unresolved from external logits alone.</li>
+            <li><b><code>relace/prime</code></b> <em>(disclosed <code>fp4</code>)</em> — confirmed in Wave 1 &amp; Wave 2 (<code>{rp_w2["b200_1214"]["short_t0_regret"]:.4f}</code> B200 / <code>{rp_w2["h200_1214"]["short_t0_regret"]:.4f}</code> H200, <code>{rp_w2["b200_1214"]["paired_wins_24"]}</code> B200 &amp; <code>{rp_w2["h200_1214"]["paired_wins_24"]}</code> H200 wins, <code>p_holm ≤ 2.4e-4</code>{w5_rp_note}); also exhibits a <code>step 0 BOS=0</code> logprob plumbing bug (excluded via <code>skip0</code>).</li>
+            <li><b><code>relace/fp4</code></b> <em>(disclosed <code>fp4</code>)</em> — mixed Wave 1 (B200 MWU <code>0.0174</code> / H200 <code>0.0720</code>; Wilcoxon <code>0.0816 / 0.1294</code>), strongly confirmed in Wave 2 (<code>{rf_w2["b200_1214"]["short_t0_regret"]:.4f}</code> / <code>{rf_w2["h200_1214"]["short_t0_regret"]:.4f}</code>, <code>{rf_w2["b200_1214"]["paired_wins_24"]}</code> B200 &amp; <code>{rf_w2["h200_1214"]["paired_wins_24"]}</code> H200 wins, <code>p_holm ≤ 9.9e-5</code>{w5_rf_note}); shares the <code>step 0 BOS=0</code> bug and near-identical outputs with <code>relace/prime</code>.</li>
+          </ul>
+        </li>
+        <li><b>Descriptive watchlist &amp; serving quirks (NOT confirmed weight outliers — fairness guardrails):</b>
+          <ul style="margin:4px 0 4px 18px;">
+            <li><b><code>river</code></b> — mildly elevated ({w5_rv_note}<code>0.0196</code> in Wave 4 <a href="#exp-cw-wave4-32ep">§64</a>), but clean on VLM (<code>0.0044</code>) and not Holm-significant in Wave 3 (<code>p = 0.627 / 1.000</code>); descriptive follow-up only.</li>
+            <li><b><code>deepinfra/fp8</code></b> — {w5_di_note}; clean in Wave 1 (<code>0.0115</code>) and part of the stochastic-thinking group below.</li>
+            <li><b>Stochastic-thinking routes (<code>deepseek</code>, <code>alibaba</code>, <code>deepinfra/fp8</code>, <code>inference-net/fp8</code>, <code>inference-net/fp8/us</code>)</b> — clean on non-thinking <code>T=0</code>, elevated <em>only</em> in <code>&lt;think&gt;</code> mode (<code>T_eq ≈ 0.93–1.07</code> in <a href="#exp-cw-wave4-32ep">§64</a>), consistent with stochastic thinking samplers rather than degraded weights.</li>
+            <li><b><code>baseten</code></b> — clean weights ({w5_bs_note}); auto-closes <code>&lt;think&gt;</code> under tight <code>max_tokens=160–200</code> (Exp CI) to deliver a visible answer.</li>
+            <li><b>Plumbing quirks on clean routes:</b> <code>fireworks</code> caps <code>top_logprobs ≤ 5</code> (hits <code>99.6–100%</code> of top-5 ceiling); <code>inferact-vllm</code> had a transient <code>0.603×</code> prompt-token billing anomaly on digit-heavy <code>22k</code> prompts at <code>02:04Z</code> that resolved to <code>1.000×</code> by <code>05:17Z</code> (<a href="#deepdives">§8</a>).</li>
+          </ul>
+        </li>
+        <li><b>Clean cohort (23 / 26 Day-0 routes + newcomers):</b> <code>26/26</code> serve <code>1214</code> (zero <code>1017</code> aliasing), and clean routes include ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), other <code>fp4</code>/<code>mxfp4</code> endpoints (<code>pearl-research/fp4</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>), and non-NVIDIA custom ASIC <b><code>tenstorrent/fp8</code></b>.</li>
+      </ul>
+    </div>
+    <div class="callout info">
+      <b>TL;DR — 8 Most Interesting Findings Across All 80 Sections:</b>
+      <ol style="margin:8px 0 4px 20px; line-height:1.55;">
+        <li><b>All 26 live routes genuinely serve <code>1214</code>, not <code>1017</code> (<a href="#llr">§4</a>):</b> Same-silicon LLR on <code>2× B200</code> cleanly separates all 26 live routes (<code>+{hl["min_1214_llr_per_tok"]:.3f}</code> to <code>+0.201</code> nats/tok) from <code>1017</code> controls (<code>{hl["max_1017_ctrl_llr_per_tok"]:.3f}</code> to <code>−0.164</code>), and custom non-NVIDIA ASIC <code>tenstorrent/fp8</code> passes cleanly on both Blackwell &amp; Hopper.</li>
+        <li><b>Live reproduction of <code>vllm#64584</code> prefix-cache logprob drift (<a href="#referee-hardening">§2</a>):</b> Default vLLM (<code>enable_prefix_caching=True, swa_bounded_replay=True</code>) shifts warm <code>22k</code> logprobs by up to <code>0.515</code> nats — large enough to drown real provider signal — whereas disabling both achieves <code>0.000000</code> bit-exact repeats on Blackwell.</li>
+        <li><b>High batching &amp; MLA KV-cache dtype do NOT explain <code>0.038–0.040</code> live outliers (<a href="#exp-df-cheat-stacking">Exp DF</a>, <a href="#exp-dk-kv-dtype">Exp DK</a>):</b> Submitted concurrency <code>B=1 → 48</code> stays flat (<code>0.0056–0.0087</code>), and 4-bit <code>nvfp4_ds_mla</code> vs 8-bit <code>fp8_ds_mla</code> shifts regret by only <code>+0.0036–0.0057</code> nats (<code>48/48</code> 14k needles both).</li>
+        <li><b>Post-logit sampler blind spot discovered &amp; fixed with zero GPU cost (<a href="#exp-dh-prompt-sampler">Exp DH</a>, <a href="#exp-dj-tool-calling">Exp DJ</a>):</b> Hidden <code>repetition_penalty=1.15</code> causes <code>52.9×</code> regret (and shatters parallel tool-call heuristic pass rate <code>16/16 → 4/16</code>) while evading pure top-K logprob detectors (<code>0.0%</code>) because vLLM logs pre-sampler logits — caught client-side by checking emitted tokens against the provider's own top-K argmax.</li>
+        <li><b>212 KiB zero-shot neural verifier transfers across a <code>2.46M×</code> parameter jump (<a href="#neural-and-economics">§11</a>, <a href="#exp-df-cheat-stacking">Exp DF</a>, <a href="#exp-di-rtn-multiturn">Exp DI</a>):</b> With zero fine-tuning, a tiny pure-NumPy Transformer reaches <code>100.0%</code> 80-stream bootstrap crossing on prose prompt tampering, 19-message history truncation, nearest-grid <code>FP3</code> MoE surgery (<code>10/40+</code> layers), sleepers, and 4–5 stacked individually invisible micro-cheats.</li>
+        <li><b>DeepSeek V4.1's two Engram tables play completely different roles (<a href="#exp-dm-engram-mhc">Exp DM</a>):</b> Residual-preserving Layer-1 bypass is <code>12.2×</code> stronger than Layer-14 and hits code/math <code>86×</code>, whereas Layer-14 specializes cleanly in factual entities (<code>18.9×</code>) and CJK idioms (<code>11.9×</code>) with <code>0.89×</code> code/math shift.</li>
+        <li><b>4-stream <code>mHC</code> routing cliff &amp; SM100 buffer-cache discovery (<a href="#exp-dk-kv-dtype">Exp DK</a>, <a href="#exp-dm-engram-mhc">Exp DM</a>):</b> <code>mHC</code> dynamic routing is safe in <code>BF16/FP8</code>, collapses <code>20.8×–268×</code> at <code>INT6/INT4</code>, and is load-bearing across all 5 depth quintiles (peaking at <code>L24–31</code>) — plus we caught and A/B-proved vLLM's SM100 <code>hc_*_boundary_weight</code> non-parameter buffer cache (<code>48/48 → 4/48</code> needles once synced).</li>
+        <li><b>Practical economics &amp; <code>76 ms</code> Verify-Before-Act (<a href="#vba">§10</a>, <a href="#neural-and-economics">§11</a>):</b> 5% statistical spot-checking a 510 GB model costs just <code>$0.0079–$0.0148 / 1M tokens</code> on rented <code>2× B200</code>, and single-pass Verify-Before-Act catches <code>72/72</code> 1-token agentic tool hijacks in <code>76 ms</code> (<code>0/72</code> FA on deterministic actions; boundary cases documented in §10).</li>
+      </ol>
+    </div>
     <div class="callout bad">
       <b>Primary Regret Outlier vs Advertised Precision — <code>featherless/fp8</code>:</b> Listed on OpenRouter with <code>quantization: fp8</code> (<code>$0.100/$0.600</code> per M tokens, <code>262,144</code> context cap, zero logprobs returned; catalog snapshot <code>{esc(master["openrouter_catalog_snapshot_utc"])}</code>), <code>featherless/fp8</code> diverged from our official-weights referees more than all 23 non-outlier endpoints in Wave 1 — unbiased all-25 LOO <code>p_holm = {fmt_p(f_w1["b200_1214"]["p_holm_all25"])}</code> (B200) and <code>{fmt_p(f_w1["h200_1214"]["p_holm_all25"])}</code> (H200) — and again on <b>42 brand-new unseen prompts in Wave 2</b>: short <code>T=0</code> regret <b><code>{f_w2["b200_1214"]["short_t0_regret"]:.4f}</code></b> (B200) and <b><code>{f_w2["h200_1214"]["short_t0_regret"]:.4f}</code></b> (H200), exceeding the 6-provider control prompt mean on <b><code>{f_w2["b200_1214"]["paired_wins_24"]}</code> unseen prompts</b> on both GPUs (prompt-paired Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code> B200 / <code>{fmt_p(f_w2["h200_1214"]["short_t0_p_holm_wilc"])}</code> H200; <code>18.8k</code> regret <code>{f_w2["b200_1214"]["long_19k_regret"]:.4f}</code> on both GPUs). The magnitude of divergence is similar to the two Relace endpoints openly labeled <code>fp4</code> (<code>relace/fp4</code>: <code>{rf_w2["b200_1214"]["short_t0_regret"]:.4f}</code> B200 / <code>{rf_w2["h200_1214"]["short_t0_regret"]:.4f}</code> H200; <code>relace/prime</code>: <code>{rp_w2["b200_1214"]["short_t0_regret"]:.4f}</code> / <code>{rp_w2["h200_1214"]["short_t0_regret"]:.4f}</code>; and <code>1017:nebius/fp4</code> on <code>1017</code> — note that other <code>fp4</code>/<code>mxfp4</code> endpoints such as <code>pearl-research/fp4</code>, <code>wafer/mxfp4</code>, and <code>primalabs/mxfp4</code> showed no divergence). Follow-up tests narrow out context truncation (passes <code>16/16</code> <code>71k</code> needles and <code>4/4</code> <code>167k</code> needles), local stock-vLLM FP8 KV-cache quantization (<code>ctrl_fp8_kv = 0.0112</code> on B200 in §13), and multi-turn chat-template token drift (exact <code>454/454</code> prompt tokens across a 12-message alternating conversation and <code>4/4</code> multi-turn tool calls in Exp L); on 6 multimodal vision probes (§15), it also recorded the highest regret among 16 live endpoints (<code>0.0341</code>, directional, one-sided sign-flip <code>p = 0.0625</code>). <b>Internal mechanism remains unresolved from external measurements alone:</b> reduced weight precision (bracketed between <code>cheat_moe_k5</code> and full Attention <code>MXFP4</code> in §13), other KV-cache implementations, or serving-stack kernel differences are possible, and we make no claim of provider intent.
     </div>
@@ -1218,11 +1265,23 @@ def render_markdown(master: dict) -> str:
             f"`relace/prime` (`{_w5_rp:.4f}`) & `relace/fp4` (`{_w5_rf:.4f}`) — above clean routes ({_w5_clean_md}), "
             f"with `deepinfra/fp8` (`{_w5_di:.4f}`, partial `{_w5_di_ok}` coverage) and `river` (`{_w5_rv:.4f}`, `10/10`; not Holm-significant in Wave 3, `p = 0.627 / 1.000`) mildly elevated as descriptive follow-ups"
         )
+        w5_f_md = f"; Wave 5 `{_w5_f:.4f}`" if _w5_f is not None else ""
+        w5_rp_md = f"; Wave 5 `{_w5_rp:.4f}`" if _w5_rp is not None else ""
+        w5_rf_md = f"; Wave 5 `{_w5_rf:.4f}`" if _w5_rf is not None else ""
+        w5_rv_md = f"`{_w5_rv:.4f}` in Wave 5 (`10/10`) & " if _w5_rv is not None else ""
+        w5_di_md = f"`{_w5_di:.4f}` in Wave 5 on partial `{_w5_di_ok}` coverage" if _w5_di is not None else "clean in Wave 1 (`0.0115`)"
+        w5_bs_md = f"`{_w5r['baseten']['nothink_mean_regret']:.4f}` in Wave 5" if "baseten" in _w5r and _w5r["baseten"].get("nothink_mean_regret") is not None else "clean non-thinking weights"
     else:
         w5_title_md = "32-Endpoint Wave 4 Live Re-Audit (§64)"
         w5_exec_md = (
             " (descriptive 32-route sweep where `featherless/fp8` and `relace/prime` led while `river` and `relace/fp4` overlapped)"
         )
+        w5_f_md = ""
+        w5_rp_md = ""
+        w5_rf_md = ""
+        w5_rv_md = ""
+        w5_di_md = "clean in Wave 1 (`0.0115`)"
+        w5_bs_md = "clean non-thinking weights"
 
     lines = [
         "# Suite 102: Day-0 Datacenter-GPU Ground-Truth Audit of `DeepSeek-V4.1-Flash-1214`",
@@ -1231,6 +1290,22 @@ def render_markdown(master: dict) -> str:
         "> Live interactive monograph with SVG visualizations: `https://zoan.space/llm-verification/deepseek-v41-audit.html`.",
         "",
         "## Executive Summary",
+        "",
+        "### At-a-Glance: Flagged Providers, Watchlist & Serving Quirks",
+        "",
+        "- **Confirmed persistent regret outliers (3 / 26 Day-0 routes — replicated on 42 unseen Wave 2 prompts on both B200 & H200):**",
+        f"  - **`featherless/fp8`** *(advertised `fp8`, zero logprobs)* — primary outlier vs advertised precision: Wave 2 `{f_w2['b200_1214']['short_t0_regret']:.4f}` B200 / `{f_w2['h200_1214']['short_t0_regret']:.4f}` H200, `{f_w2['b200_1214']['paired_wins_24']}` wins on both GPUs (`p_holm ≤ 1.3e-4`{w5_f_md}); magnitude resembles Relace's `fp4` routes, internal mechanism unresolved.",
+        f"  - **`relace/prime`** *(disclosed `fp4`)* — confirmed Wave 1 & Wave 2 (`p_holm ≤ 2.4e-4`{w5_rp_md}); also has a `step 0 BOS=0` logprob plumbing bug.",
+        f"  - **`relace/fp4`** *(disclosed `fp4`)* — mixed Wave 1, strongly confirmed Wave 2 (`23/24` B200 & `24/24` H200 wins, `p_holm ≤ 9.9e-5`{w5_rf_md}); shares `step 0 BOS=0` bug & near-identical outputs with `relace/prime`.",
+        "- **Descriptive watchlist & serving quirks (NOT confirmed weight outliers):**",
+        f"  - **`river`** — mildly elevated ({w5_rv_md}`0.0196` Wave 4), clean on VLM (`0.0044`), not Holm-significant in Wave 3 (`p = 0.627 / 1.000`).",
+        f"  - **`deepinfra/fp8`** — {w5_di_md}; clean in Wave 1 (`0.0115`) and stochastic in thinking mode.",
+        "  - **Stochastic-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`)** — clean on non-thinking `T=0`, elevated *only* in `<think>` (`T_eq ≈ 0.93–1.07` in §64).",
+        f"  - **`baseten`** — clean weights ({w5_bs_md}); auto-closes `<think>` under tight `max_tokens=160–200` (Exp CI).",
+        "  - **Clean-route plumbing quirks:** `fireworks` caps `top_logprobs ≤ 5`; `inferact-vllm` had a transient `0.603×` prompt-token billing quirk on digit-heavy `22k` at `02:04Z` resolved to `1.000×` by `05:17Z`.",
+        "- **Clean cohort (23 / 26 Day-0 + newcomers):** `26/26` serve `1214` (zero `1017` aliasing), including `fireworks/ultrafast`, `modal/fast`, `pearl-research/fp4`, `wafer/mxfp4`, `primalabs/mxfp4`, and non-NVIDIA ASIC **`tenstorrent/fp8`**.",
+        "",
+        "### Detailed Executive Summary",
         "",
         f"- **Scope:** All `{master['n_live_endpoints_wave1']}/26` live OpenRouter endpoints at Day-0 launch for `deepseek/deepseek-v4.1-flash-1214` (released `2026-12-14T15:00:11Z`) plus `{master['n_controls_1017']}` `1017` controls, an out-of-sample Wave 2 (**42 brand-new unseen prompts across 9 endpoints = 378 scored replies**), and a bonus check on the newly launched 27th endpoint (`primalabs/mxfp4`), scored on **two independent datacenter GPU generations**:",
         "  1. **`2× NVIDIA B200` (`SM100` Blackwell, TP2, 360 GB HBM3e)** running *both* pinned `1214` (`1589ebaad349c28fa53ee02584ff0b48c1728522`) and `1017` (`08c8657f02291e11b6f6b63e0e16014f8e748518`).",

@@ -5,6 +5,22 @@
 
 ## Executive Summary
 
+### At-a-Glance: Flagged Providers, Watchlist & Serving Quirks
+
+- **Confirmed persistent regret outliers (3 / 26 Day-0 routes — replicated on 42 unseen Wave 2 prompts on both B200 & H200):**
+  - **`featherless/fp8`** *(advertised `fp8`, zero logprobs)* — primary outlier vs advertised precision: Wave 2 `0.0384` B200 / `0.0375` H200, `22/24` wins on both GPUs (`p_holm ≤ 1.3e-4`; Wave 5 `0.0379`); magnitude resembles Relace's `fp4` routes, internal mechanism unresolved.
+  - **`relace/prime`** *(disclosed `fp4`)* — confirmed Wave 1 & Wave 2 (`p_holm ≤ 2.4e-4`; Wave 5 `0.0326`); also has a `step 0 BOS=0` logprob plumbing bug.
+  - **`relace/fp4`** *(disclosed `fp4`)* — mixed Wave 1, strongly confirmed Wave 2 (`23/24` B200 & `24/24` H200 wins, `p_holm ≤ 9.9e-5`; Wave 5 `0.0306`); shares `step 0 BOS=0` bug & near-identical outputs with `relace/prime`.
+- **Descriptive watchlist & serving quirks (NOT confirmed weight outliers):**
+  - **`river`** — mildly elevated (`0.0153` in Wave 5 (`10/10`) & `0.0196` Wave 4), clean on VLM (`0.0044`), not Holm-significant in Wave 3 (`p = 0.627 / 1.000`).
+  - **`deepinfra/fp8`** — `0.0154` in Wave 5 on partial `4/10` coverage; clean in Wave 1 (`0.0115`) and stochastic in thinking mode.
+  - **Stochastic-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`)** — clean on non-thinking `T=0`, elevated *only* in `<think>` (`T_eq ≈ 0.93–1.07` in §64).
+  - **`baseten`** — clean weights (`0.0103` in Wave 5); auto-closes `<think>` under tight `max_tokens=160–200` (Exp CI).
+  - **Clean-route plumbing quirks:** `fireworks` caps `top_logprobs ≤ 5`; `inferact-vllm` had a transient `0.603×` prompt-token billing quirk on digit-heavy `22k` at `02:04Z` resolved to `1.000×` by `05:17Z`.
+- **Clean cohort (23 / 26 Day-0 + newcomers):** `26/26` serve `1214` (zero `1017` aliasing), including `fireworks/ultrafast`, `modal/fast`, `pearl-research/fp4`, `wafer/mxfp4`, `primalabs/mxfp4`, and non-NVIDIA ASIC **`tenstorrent/fp8`**.
+
+### Detailed Executive Summary
+
 - **Scope:** All `26/26` live OpenRouter endpoints at Day-0 launch for `deepseek/deepseek-v4.1-flash-1214` (released `2026-12-14T15:00:11Z`) plus `3` `1017` controls, an out-of-sample Wave 2 (**42 brand-new unseen prompts across 9 endpoints = 378 scored replies**), and a bonus check on the newly launched 27th endpoint (`primalabs/mxfp4`), scored on **two independent datacenter GPU generations**:
   1. **`2× NVIDIA B200` (`SM100` Blackwell, TP2, 360 GB HBM3e)** running *both* pinned `1214` (`1589ebaad349c28fa53ee02584ff0b48c1728522`) and `1017` (`08c8657f02291e11b6f6b63e0e16014f8e748518`).
   2. **`4× NVIDIA H200 NVL` (`SM90` Hopper, TP4, 575 GB HBM3e, NV6)** running pinned `1214` (`9,713 tok/s`; correlated cross-architecture robustness check on the same provider replies).
