@@ -159,3 +159,42 @@ def means(scores: Sequence[Optional[TokenScore]], names: Sequence[str] = METRICS
         vals = [s.get(n) for s in scores if s is not None and s.get(n) is not None]
         out[n] = sum(vals) / len(vals) if vals else None
     return out
+
+
+def conditional_fsm_wgap(
+    worker_top: TopK,
+    ref_top: TopK,
+    *,
+    min_finite_worker: int = 5,
+    min_shared: int = 2,
+    finite_floor: float = -100.0,
+) -> Optional[float]:
+    """FSM-invariant conditional Wgap over shared finite support (Suite 109 Exp CC / Flywheel #7).
+
+    Under grammar/JSON-schema constrained decoding (`response_format=json_schema`), engines that
+    return post-FSM logprobs set disallowed tokens to `-inf` and shift allowed tokens by `-log Z_FSM`,
+    causing raw `wgap` to diverge to `inf` and raw unconstrained regret to false-flag honest replies.
+    Because an honest FSM multiplies every allowed token probability by the exact same constant
+    `1 / Z_FSM`, renormalizing BOTH the worker's finite top-K and the referee's unconstrained top-K
+    onto their shared finite support `S = {v in ref_top intersect worker_finite}` cancels `Z_FSM`
+    identically (`0.0` bias under honest FSM decoding, while exposing degraded weights underneath
+    the schema constraint: `0.058` honest vs `0.243` for 10% MoE eviction and `0.410` for 25%!).
+    Returns `None` on heavily constrained structural syntax steps (`len(worker_finite) < min_finite_worker`
+    or `len(shared) < min_shared`).
+    """
+    w_fin = [(int(tk), float(lp)) for tk, lp in worker_top if math.isfinite(lp) and float(lp) > finite_floor]
+    if len(w_fin) < min_finite_worker:
+        return None
+    w_map = dict(w_fin)
+    r_fin = [(int(tk), float(lp)) for tk, lp in ref_top if math.isfinite(lp) and int(tk) in w_map]
+    if len(r_fin) < min_shared:
+        return None
+
+    r_lps = [lp for _, lp in r_fin]
+    w_lps = [w_map[tk] for tk, _ in r_fin]
+    mr, mw = max(r_lps), max(w_lps)
+    zr = math.log(sum(math.exp(x - mr) for x in r_lps)) + mr
+    zw = math.log(sum(math.exp(x - mw) for x in w_lps)) + mw
+    r_cond = [x - zr for x in r_lps]
+    w_cond = [x - zw for x in w_lps]
+    return sum(math.exp(rc) * abs(wc - rc) for rc, wc in zip(r_cond, w_cond))

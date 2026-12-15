@@ -406,3 +406,24 @@ def test_audit_reasoning_trace_catches_split_cot_and_forced_think_cap():
     r_sp = audit_reasoning_trace(split, think_end_idx=139)
     assert r_sp["status"] == "FAIL" and "split_model_cot_degradation" in r_sp["flags"]
     assert r_sp["cot_to_vis_ratio"] >= 40.0
+
+
+def test_conditional_fsm_wgap_cancels_honest_fsm_renormalization():
+    import math
+    from llmverify.metrics import conditional_fsm_wgap
+
+    # Unconstrained referee distribution over 8 tokens
+    ref = [(i, -0.4 * i - 0.5) for i in range(8)]
+    # Honest post-FSM worker masks out tokens 0,1 (`-inf`) and shifts remaining allowed tokens by +1.7 nats!
+    allowed = [(tk, lp + 1.7) for tk, lp in ref if tk >= 2]
+    masked = [(0, float("-inf")), (1, float("-inf"))] + allowed
+    gap_honest = conditional_fsm_wgap(masked, ref)
+    assert gap_honest is not None and gap_honest < 1e-12
+
+    # Heavily forced syntax step (only 2 finite allowed tokens) returns None cleanly
+    assert conditional_fsm_wgap([(2, -0.1), (3, -2.3), (0, float("-inf"))], ref) is None
+
+    # Degraded worker under the SAME FSM mask distorts relative logprobs -> large conditional Wgap!
+    degraded = [(0, float("-inf")), (1, float("-inf"))] + [(tk, lp + 1.7 + (0.9 if tk % 2 == 0 else -0.6)) for tk, lp in ref if tk >= 2]
+    gap_deg = conditional_fsm_wgap(degraded, ref)
+    assert gap_deg is not None and gap_deg > 0.35
