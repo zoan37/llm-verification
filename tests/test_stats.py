@@ -257,3 +257,74 @@ def test_combined_eprocess_strictly_dominates_bonferroni_and_holds_under_100pct_
     v = led.verdict()
     assert v["status"] == "FAIL"
     assert v["joint"]["p"] <= 1e-3 and v["joint"]["n"] >= 1
+
+
+def test_tripower_and_polynomial_conformal_changepoint():
+    import random
+    from llmverify.stats import PolynomialConformalChangepointEProcess, TriPowerConformalEProcess
+
+    rng = random.Random(105)
+    # 1. Both satisfy null safety under exact Uniform[0, 1] across 200 streams x 500 spans
+    fa_tri, fa_poly = 0, 0
+    for _ in range(200):
+        ep_tri = TriPowerConformalEProcess(changepoint=True)
+        ep_poly = PolynomialConformalChangepointEProcess()
+        hit_t, hit_p = False, False
+        for _ in range(500):
+            u = rng.random()
+            if ep_tri.update(u) >= 1000.0:
+                hit_t = True
+            if ep_poly.update(u) >= 1000.0:
+                hit_p = True
+        fa_tri += int(hit_t)
+        fa_poly += int(hit_p)
+    assert fa_tri == 0
+    assert fa_poly <= 2  # exact Ville bound alpha=0.001 over 200 streams
+
+    # 2. Both survive 5,000 honest spans (80,000 tokens) and catch a woken sleeper rapidly
+    ep_tri = TriPowerConformalEProcess(changepoint=True)
+    ep_poly = PolynomialConformalChangepointEProcess()
+    for _ in range(5000):
+        u = rng.random()
+        ep_tri.update(u)
+        ep_poly.update(u)
+    assert ep_tri.history_max < 100.0
+    assert ep_poly.history_max < 100.0
+
+    hit_tri, hit_poly = None, None
+    for step in range(1, 60):
+        s = 0.97 + 0.03 * rng.random()
+        if hit_tri is None and ep_tri.update(s) >= 1000.0:
+            hit_tri = step
+        if hit_poly is None and ep_poly.update(s) >= 1000.0:
+            hit_poly = step
+    assert hit_tri is not None and hit_tri <= 25
+    assert hit_poly is not None and hit_poly <= 15
+    assert ep_tri.p_value() <= 1e-3 and ep_poly.p_value() <= 1e-3
+
+    # 3. Non-finite inputs (NaN / +/-inf) must be skipped without poisoning wealth
+    ep_nan_p = PolynomialConformalChangepointEProcess()
+    ep_nan_t = TriPowerConformalEProcess(changepoint=False)
+    ep_nan_p.update(float("nan"))
+    ep_nan_p.update(float("inf"))
+    ep_nan_t.update(float("nan"))
+    ep_nan_t.update(float("-inf"))
+    for _ in range(30):
+        ep_nan_p.update(0.99)
+        ep_nan_t.update(0.99)
+    assert math.isfinite(ep_nan_p.wealth) and ep_nan_p.wealth > 1000.0
+    assert math.isfinite(ep_nan_t.wealth) and ep_nan_t.wealth > 1000.0
+
+    # 4. Small lam_frac < 0.04 preserves exact supermartingale property E[W_1] <= 1.0
+    ep0 = TriPowerConformalEProcess(tau_q1=0.5, tau_q6=0.5, tau_q16=0.5, lam_frac_q1=0.001, lam_frac_q6=0.001, lam_frac_q16=0.001)
+    w_zero = ep0.update(0.0)
+    ep1 = TriPowerConformalEProcess(tau_q1=0.5, tau_q6=0.5, tau_q16=0.5, lam_frac_q1=0.001, lam_frac_q6=0.001, lam_frac_q16=0.001)
+    w_one = ep1.update(1.0)
+    assert 0.5 * (w_zero + w_one) <= 1.0 + 1e-12
+
+    # 5. Invalid powers rejected
+    import pytest
+    with pytest.raises(ValueError):
+        PolynomialConformalChangepointEProcess(powers=())
+    with pytest.raises(ValueError):
+        PolynomialConformalChangepointEProcess(powers=(2.0, -1.0))
