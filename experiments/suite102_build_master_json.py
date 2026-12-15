@@ -758,6 +758,7 @@ def main() -> None:
         "suite105_frontier_deep_dives": __import__("suite105_build_extensions").build_suite105_extensions(scored_dir),
         "suite106_frontier_deep_dives": __import__("suite106_build_extensions").build_suite106_extensions(scored_dir),
         "suite107_frontier_deep_dives": __import__("suite107_build_extensions").build_suite107_extensions(scored_dir),
+        "suite108_frontier_deep_dives": __import__("suite108_build_extensions").build_suite108_extensions(scored_dir),
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
