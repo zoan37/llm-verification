@@ -149,6 +149,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--meta-out", required=True)
     ap.add_argument("--workers", type=int, default=9)
+    ap.add_argument("--targets", default="", help="Optional comma-separated override of endpoint tags")
     args = ap.parse_args()
 
     api_key = Path(os.path.expanduser("~/.config/openrouter/api-key")).read_text().strip()
@@ -159,7 +160,8 @@ def main() -> None:
     for spec in W2_LONG_SPECS:
         prompt_catalog[spec["id"]] = _make_w2_long(spec["seed"], spec["depth"], spec["needle"], spec["sector"], spec["topic"])
 
-    targets = [t for t in WAVE2_TARGETS if t in ep_map]
+    req_targets = [t.strip() for t in args.targets.split(",") if t.strip()] if args.targets else WAVE2_TARGETS
+    targets = [t for t in req_targets if t in ep_map]
     Path(args.meta_out).write_text(json.dumps({
         "captured_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "targets": targets,

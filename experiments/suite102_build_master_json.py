@@ -751,6 +751,7 @@ def main() -> None:
                 "h200_nvl_tp4": exp_n_h200,
             } if (exp_n_b200 or exp_n_h200) else None,
         },
+        "suite103_frontier_extensions": __import__("suite103_build_extensions").build_suite103_extensions(scored_dir),
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

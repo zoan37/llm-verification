@@ -1,6 +1,6 @@
 # Suite 102: Day-0 Datacenter-GPU Ground-Truth Audit of `DeepSeek-V4.1-Flash-1214`
 
-> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T05:58:45Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
+> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T07:50:42Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
 > Live interactive monograph with SVG visualizations: `https://zoan.space/llm-verification/deepseek-v41-audit.html`.
 
 ## Executive Summary
@@ -8,7 +8,7 @@
 - **Scope:** All `26/26` live OpenRouter endpoints at Day-0 launch for `deepseek/deepseek-v4.1-flash-1214` (released `2026-12-14T15:00:11Z`) plus `3` `1017` controls, an out-of-sample Wave 2 (**42 brand-new unseen prompts across 9 endpoints = 378 scored replies**), and a bonus check on the newly launched 27th endpoint (`primalabs/mxfp4`), scored on **two independent datacenter GPU generations**:
   1. **`2× NVIDIA B200` (`SM100` Blackwell, TP2, 360 GB HBM3e)** running *both* pinned `1214` (`1589ebaad349c28fa53ee02584ff0b48c1728522`) and `1017` (`08c8657f02291e11b6f6b63e0e16014f8e748518`).
   2. **`4× NVIDIA H200 NVL` (`SM90` Hopper, TP4, 575 GB HBM3e, NV6)** running pinned `1214` (`9,713 tok/s`; correlated cross-architecture robustness check on the same provider replies).
-- **Scoring integrity:** Across all `5,091` scored traces (`119` files across all 3 referees): **`n_missing = 0`, `n_nonfinite = 0`**, with `enable_prefix_caching=False`, `swa_bounded_replay=False` (avoiding `vllm#64584`), and `logprobs_mode='raw_logprobs'`.
+- **Scoring integrity:** Across all `5,091` scored traces (`122` files across all 3 referees): **`n_missing = 0`, `n_nonfinite = 0`**, with `enable_prefix_caching=False`, `swa_bounded_replay=False` (avoiding `vllm#64584`), and `logprobs_mode='raw_logprobs'`.
 - **1214 vs 1017 LLR separation:** All 26 live `1214` endpoints strongly favor `1214` over `1017` (`+0.149` to `+0.201` nats/tok; total `+904` to `+1,219` nats) vs all 3 `1017` controls (`-0.117` to `-0.164` nats/tok; total `-560` to `-787` nats).
 - **`23 / 26` Wave 1 endpoints show no divergence detected on either B200 or H200** — including ultra-fast tiers (`fireworks/ultrafast`, `modal/fast`, `particle-ai/us/fast`), `inferact-vllm`, and non-NVIDIA custom ASIC **`tenstorrent/fp8`** (Wave 2 9-endpoint Holm `p_holm = 0.2827` B200 / `0.5467` H200; raw `0.0471` / `0.0911`).
 - **`3 / 26` persistent regret outliers (algorithmic non-circular rule across both waves & both GPUs):**
@@ -86,3 +86,48 @@
 
 - Wave 1 uses unbiased all-25 LOO MWU + prompt-paired Wilcoxon signed-rank + 26-endpoint Holm; Wave 2 uses 42 unseen prompts with prompt-paired Wilcoxon + 9-endpoint Holm. Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).
 - External logit verification establishes statistical divergence from official weights under controlled dual-silicon calibration; it cannot determine internal mechanism or provider intent without provider internals.
+
+
+## 6. Suite 102 Part 2 / Suite 103 Frontier Extensions (30 Endpoints Cumulative & Exps O–AC)
+
+### Post-Launch Expansion to 30 Live Endpoints (`baseten`, `stepfun/fp8`, `wafer/mxfp4`, `primalabs/mxfp4`)
+
+*(29 endpoints with Wave 1 + 13 with Wave 2 = 30 distinct endpoints; descriptive Wave-2 / LLR checks outside the locked Day-0 26-endpoint Holm cohort. Note: `primalabs/mxfp4` §3 bonus `0.0125/0.0216` vs §6 `0.0142/0.0247` reflects single-request vs `B=16` batched re-scoring.)*
+
+| Endpoint | Waves | W2 B200 Short / 18.8k | W2 H200 Short / 18.8k | W2 B200 1017 | W2 LLR (1214−1017) | 16-tok Conformal |
+|---|---|---:|---:|---:|---:|---|
+| `baseten` | `W1+W2` | `0.0122 / 0.0238` | `0.0109 / 0.0239` | `0.1176` | `+1017.9` (`+0.1658/tok`) | `0.0% triggers (maxW95=1.09)` |
+| `stepfun/fp8` | `W1+W2` | `0.0109 / 0.0192` | `0.0118 / 0.0137` | `0.1368` | `+1068.1` (`+0.1768/tok`) | `0.0% triggers (maxW95=1.04)` |
+| `wafer/mxfp4` | `W1+W2` | `0.0144 / 0.0266` | `0.0126 / 0.0208` | `0.1275` | `+991.4` (`+0.1621/tok`) | `0.0% triggers (maxW95=1.28)` |
+| `primalabs/mxfp4` | `W2 only` | `0.0142 / 0.0247` | `0.0122 / 0.0139` | `0.1250` | `+1002.3` (`+0.1631/tok`) | `0.0% triggers (maxW95=1.07)` |
+
+### 13-Regime Controlled 510 GB Intervention & In-Place OCP `MXFP8 → MXFP4 → INT3` Ladder (Exps P, S, V)
+
+| Controlled Regime | B200 Short | B200 18.8k | H200 Short | H200 18.8k | Text-Only Prompt AUROC | 24p Resampled Catch |
+|---|---:|---:|---:|---:|---:|---|
+| `cheat_dsa_topk128` | `0.0098` | `0.0357` | `0.0052` | `0.0349` | `0.4245` | `0.0% (—p)` |
+| `ctrl_fp8_kv` | `0.0112` | `0.0168` | `0.0043` | `0.0094` | `0.5156` | `0.0% (—p)` |
+| `cheat_dsa_topk256` | `0.0116` | `0.0158` | `0.0058` | `0.0149` | `0.4475` | `0.0% (—p)` |
+| `ctrl_honest_auto` | `0.0125` | `0.0175` | `0.0059` | `0.0113` | `0.4844` | `0.0% (—p)` |
+| `cheat_dspark_k2` | `0.0140` | `0.0105` | `0.0082` | `0.0047` | `0.5538` | `0.0% (—p)` |
+| `cheat_engram_l1_only` | `0.0196` | `0.0372` | `0.0132` | `0.0230` | `0.5994` | `0.0% (—p)` |
+| `cheat_moe_k5` | `0.0253` | `0.0353` | `0.0233` | `0.0400` | `0.7057` | `0.0% (—p)` |
+| `quant_attn_shared_mxfp4` | `0.0558` | `0.1008` | `—` | `—` | `0.9188` | `100.0% (20p)` |
+| `quant_all_fp8_to_mxfp4` | `0.0582` | `0.0852` | `—` | `—` | `0.9436` | `100.0% (17p)` |
+| `quant_attn_mxfp4` | `0.0596` | `0.0853` | `—` | `—` | `0.9440` | `100.0% (16p)` |
+| `cheat_moe_k4` | `0.0658` | `0.1119` | `0.0619` | `0.1190` | `0.9288` | `100.0% (16p)` |
+| `quant_all_fp8_to_int3` | `0.2074` | `0.3967` | `—` | `—` | `0.9991` | `100.0% (11p)` |
+| `cheat_engram_off` | `0.3503` | `0.2521` | `0.3511` | `0.2567` | `0.9965` | `100.0% (11p)` |
+
+### `188.8 GiB` Engram Cognitive Autopsy & Single Dissociation (Exps W & Z)
+- **Direct (`thinking=False`)**: `math_reasoning` stayed at **`0.0000` rounded regret across all `16/16` math probes** even under full Engram removal (`engram_off`), while `facts_entities` jumped `190×` (`0.0018 → 0.3415`), `idioms_multilingual` jumped `0.0000 → 0.3530` (and `0.0680` with only Layer 14 stripped), and `code_algorithms` jumped `1,655×` (`0.0003 → 0.4964`).
+- **Thinking mode**: Full Engram removal (`engram_off`) induced self-referential typo paranoia ('Engram Aphasia') on named entities (`"Antimony is typo for antimony?"` `34.25` nats; `"Suriname likely Suriname?"` `31.56` nats; `facts = 1.5095`, `431×` baseline, vs `math = 0.1261`, `66×` baseline, acc `15/16 → 13/16`); Layer-1-only removal (`engram_l14_only`) gave `facts = 1.4249`, `math = 0.1219` (spikes `34.03 / 31.19`).
+- **Exp Z (`188.8 GiB` Inter-Checkpoint Engram Transplant Chimera):** `1214_native`: acc `63/64`, ref1214 `0.0107`, ref1017 `0.1082`, LLR `59.013`; `1214_with_1017_engram`: acc `63/64`, ref1214 `0.0126`, ref1017 `0.0848`, LLR `46.121`; `1017_with_1214_engram`: acc `64/64`, ref1214 `0.0588`, ref1017 `0.0116`, LLR `-30.635`; `1017_native`: acc `64/64`, ref1214 `0.1192`, ref1017 `0.0176`, LLR `-55.285`
+
+### Multimodal Vision Verification (Exp X Controlled & Live 16 Endpoints)
+- **Controlled `1024px` downscaling (`4× H200 NVL`):** `full_1024px = 0.00089` (`6/6`), `downscale_512px = 0.01111` (`6/6`, **`12.5×`**), `jpeg_q15 = 0.01115` (`6/6`, **`12.5×`**), `downscale_256px = 0.3574` (`3/6`, `402×`), `downscale_128px = 0.7561` (`1/6`, `850×`).
+- **Live 16 OpenRouter endpoints:** `14/16` billed `688.8` prompt tokens (`baseten` `689.8`, `primalabs/mxfp4` `691.5` on 2 probes); all 15 full-run endpoints scored `6/6`. `parasail/fp8` (`0.00087`, `99.7%`) matched local H200 to 4 decimals (`deepinfra/fp8` `0.00120`). Cross-provider variance (`0.008–0.017`) overlaps `512px`/`jpeg_q15` on a single H200 referee, so single-silicon regret cleanly separates `4×`/`8×` downscaling but not mild `2×` resizing; `featherless/fp8` had the highest regret (`0.03409`, directional on `n=6` probes, one-sided sign-flip `p = 0.0625`).
+
+- **Exps O, Q, T, Y, AA:** `VLLM_BATCH_INVARIANT=1` fails on `DEEPSEEK_SPARSE_SWA`; 14 short configs on post-autotune `2× B200` partitioned into 4 discrete mean-diff classes (`0.000000`, `0.045576`, `0.052740`, `0.058003`) at `$0.00577/1M` 5% spot (`46,645 tok/s`); `SleeperStep2DTx v2` localized 1-token `1017` splices at `94.5%` Top-1 on top-50%-impact splices (`32%` q99 detection TPR; `20%` random; `0.17%` FA); `ActionRiskTx v4` lifted post-INT8 TPR `8/14 → 13/14` (`0/8` FPR on our 22-item targeted regression check; `334/334` pytest); `ConditionalPITMartingale` caught `bon_16`..`bon_4_favorite` (`max W=9.53` on honest `T=1.0`, `bon_2` not caught); Exp AA (`ce_dev = -log p(y) - H_lb(p)` with Welch z vs `honest_T1_seed1` on `4× H200 NVL`) stayed centered on honest replicate `seed2` (`z=+0.49`) while catching `T=0.7` (`z=-5.07`), `top_p=0.85` (`z=-4.61`), `T=0.4` (`z=-6.39`), `T=0.0` (`z=-8.25`), and moderate shift on `T=1.3` (`z=+2.72`), while **missing `silent_topk_10`** (`z=-0.38`, honest boundary since 99.83% mass is in top-10); 4-way conformal `ChangepointEProcess` caught sleepers after `32,000` honest tokens in `28–35` spans (`0/500` triggers across `100,000` resampled clean span draws; `p ≥ 0.99` cascade caught in `12` spans for `1017` and `28` spans for `fp4`).
+- **Exp AB (`35k` Silent Context Truncation & Middle-Drop, `n=6` docs, `4× H200 NVL`):** Honest full context hit `reg = 0.0022` (`99.2%` Ag@1, `3/3` needles, `3/3` targeted synthesis). Dropping middle `25%` spiked regret **`289×`** to `0.6426` (synthesis `0.7665`), and keep-last-`~9.2k` hit `0.8241` (`371×`).
+- **Exp AC (DeepSeek Native `dspark` Speculative Decoding, 24 prompts, `4× H200 NVL`):** Accelerated `B=1` decode **`2.05×`** (`168.4 → 344.8 tok/s`; `B=24` `1961.2 → 2772.6 tok/s`). Exact string match was `3/24`, yet hardened logit regret shifted by only `+0.00156` nats (`0.00407 → 0.00563`, `98.46%` Ag@1), staying well inside the honest cross-provider band.
