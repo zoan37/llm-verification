@@ -1,0 +1,35 @@
+{
+  "suite": "suite128_mi325x_vllm64584",
+  "gpu": "2x AMD Instinct MI325X (gfx942, ROCm 10.0 + vLLM 0.34.0 + AITER)",
+  "prefix_cache_true": {
+    "mode": "vllm64584_mi325x",
+    "gpu": "2x AMD Instinct MI325X",
+    "enable_prefix_caching": true,
+    "prompt_tokens": 21271,
+    "gen_tokens": 100,
+    "cold_vs_warm_gen_identical": false,
+    "first_gen_diff_tok": 1,
+    "chosen_mean_abs_diff": 0.039797,
+    "chosen_max_abs_diff": 0.540497,
+    "chosen_gt_05_count": "1/100",
+    "top20_mean_abs_diff": 0.253151,
+    "top20_max_abs_diff": 2.247866,
+    "elapsed_s": 270.9
+  },
+  "prefix_cache_false": {
+    "mode": "vllm64584_mi325x",
+    "gpu": "2x AMD Instinct MI325X",
+    "enable_prefix_caching": false,
+    "prompt_tokens": 21271,
+    "gen_tokens": 72,
+    "cold_vs_warm_gen_identical": false,
+    "first_gen_diff_tok": 1,
+    "chosen_mean_abs_diff": 0.049233,
+    "chosen_max_abs_diff": 0.354469,
+    "chosen_gt_05_count": "0/72",
+    "top20_mean_abs_diff": 0.237217,
+    "top20_max_abs_diff": 1.869684,
+    "elapsed_s": 263.0
+  },
+  "interpretation": "On 2x MI325X TP2, baseline ROCm/AITER repeat non-determinism is already ~0.049 nats chosen mean (0.237 top-20 mean) even with enable_prefix_caching=False, unlike bit-exact Blackwell SM100 (0.000000); enabling prefix caching modestly increased peak spikes (chosen_max 0.3545 -> 0.5405, 0/72 -> 1/100 > 0.5; top20_max 1.870 -> 2.248)."
+}

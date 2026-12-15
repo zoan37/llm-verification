@@ -1,0 +1,238 @@
+{
+  "suite": "suite127_mi325x_determinism_int654_and_neural",
+  "gpu": "2x AMD Instinct MI325X",
+  "load_s": 248.5,
+  "elapsed_s": 424.4,
+  "determinism": {
+    "exact_greedy_gen_matches": "9/20",
+    "n_shared_top20_pairs": 53593,
+    "repeat_mean_diff": 0.261298,
+    "repeat_p99_diff": 1.24878,
+    "repeat_max_diff": 3.75,
+    "pct_exact_zero": 9.77
+  },
+  "arm_meta": {
+    "clean_mi325x": {
+      "arm": "clean_mi325x",
+      "n_modified": 252,
+      "mean_rel_l2_err": 0.0
+    },
+    "dense_fp8_e4m3fnuz_pertensor": {
+      "arm": "dense_fp8_e4m3fnuz_pertensor",
+      "n_modified": 252,
+      "mean_rel_l2_err": 0.02393
+    },
+    "dense_int6_g32": {
+      "arm": "dense_int6_g32",
+      "n_modified": 252,
+      "mean_rel_l2_err": 0.02379
+    },
+    "dense_int5_g32": {
+      "arm": "dense_int5_g32",
+      "n_modified": 252,
+      "mean_rel_l2_err": 0.04746
+    },
+    "dense_int4_g32": {
+      "arm": "dense_int4_g32",
+      "n_modified": 252,
+      "mean_rel_l2_err": 0.10047
+    },
+    "dense_nvfp4_g16_rtn": {
+      "arm": "dense_nvfp4_g16_rtn",
+      "n_modified": 252,
+      "mean_rel_l2_err": 0.0944
+    }
+  },
+  "arm_summary": {
+    "clean_mi325x": {
+      "n_tokens": 2784,
+      "mean_regret": 0.00332,
+      "mean_wgap": 0.02313,
+      "mean_ag1": 0.9921,
+      "median_max_spike": 0.062,
+      "max_spike": 1.375
+    },
+    "dense_fp8_e4m3fnuz_pertensor": {
+      "n_tokens": 2688,
+      "mean_regret": 0.00907,
+      "mean_wgap": 0.03612,
+      "mean_ag1": 0.9851,
+      "median_max_spike": 0.312,
+      "max_spike": 1.875
+    },
+    "dense_int6_g32": {
+      "n_tokens": 2733,
+      "mean_regret": 0.00704,
+      "mean_wgap": 0.03114,
+      "mean_ag1": 0.9883,
+      "median_max_spike": 0.25,
+      "max_spike": 1.75
+    },
+    "dense_int5_g32": {
+      "n_tokens": 2812,
+      "mean_regret": 0.01609,
+      "mean_wgap": 0.04976,
+      "mean_ag1": 0.9751,
+      "median_max_spike": 0.938,
+      "max_spike": 2.5
+    },
+    "dense_int4_g32": {
+      "n_tokens": 2711,
+      "mean_regret": 0.03467,
+      "mean_wgap": 0.08565,
+      "mean_ag1": 0.9657,
+      "median_max_spike": 1.062,
+      "max_spike": 5.5
+    },
+    "dense_nvfp4_g16_rtn": {
+      "n_tokens": 2655,
+      "mean_regret": 0.02928,
+      "mean_wgap": 0.07207,
+      "mean_ag1": 0.9702,
+      "median_max_spike": 1.188,
+      "max_spike": 4.5
+    },
+    "clean_mi325x_rep2": {
+      "n_tokens": 2781,
+      "mean_regret": 0.00198,
+      "mean_wgap": 0.02083,
+      "mean_ag1": 0.996,
+      "median_max_spike": 0.0,
+      "max_spike": 1.25
+    }
+  },
+  "live_scored_int6_int5": {
+    "dense_int6_g32": {
+      "featherless/fp8": {
+        "n_tokens": 2775,
+        "n_missing": 0,
+        "mean_regret": 0.03604,
+        "mean_ag1": 0.964,
+        "median_max_spike": 1.0,
+        "total_lp": -295.799
+      },
+      "relace/fp4": {
+        "n_tokens": 2701,
+        "n_missing": 0,
+        "mean_regret": 0.04165,
+        "mean_ag1": 0.9622,
+        "median_max_spike": 1.125,
+        "total_lp": -303.893
+      },
+      "relace/prime": {
+        "n_tokens": 2767,
+        "n_missing": 0,
+        "mean_regret": 0.03366,
+        "mean_ag1": 0.9621,
+        "median_max_spike": 1.125,
+        "total_lp": -307.735
+      },
+      "river": {
+        "n_tokens": 2800,
+        "n_missing": 0,
+        "mean_regret": 0.02504,
+        "mean_ag1": 0.9721,
+        "median_max_spike": 0.938,
+        "total_lp": -284.166
+      },
+      "wafer/mxfp4": {
+        "n_tokens": 2664,
+        "n_missing": 0,
+        "mean_regret": 0.01009,
+        "mean_ag1": 0.9835,
+        "median_max_spike": 0.375,
+        "total_lp": -202.36
+      },
+      "primalabs/mxfp4": {
+        "n_tokens": 2767,
+        "n_missing": 0,
+        "mean_regret": 0.01287,
+        "mean_ag1": 0.983,
+        "median_max_spike": 0.25,
+        "total_lp": -226.705
+      },
+      "deepseek": {
+        "n_tokens": 2722,
+        "n_missing": 0,
+        "mean_regret": 0.01763,
+        "mean_ag1": 0.978,
+        "median_max_spike": 0.875,
+        "total_lp": -223.006
+      },
+      "deepinfra/fp8": {
+        "n_tokens": 2704,
+        "n_missing": 0,
+        "mean_regret": 0.01109,
+        "mean_ag1": 0.9837,
+        "median_max_spike": 0.437,
+        "total_lp": -204.162
+      }
+    },
+    "dense_int5_g32": {
+      "featherless/fp8": {
+        "n_tokens": 2775,
+        "n_missing": 0,
+        "mean_regret": 0.04536,
+        "mean_ag1": 0.9661,
+        "median_max_spike": 1.562,
+        "total_lp": -309.006
+      },
+      "relace/fp4": {
+        "n_tokens": 2701,
+        "n_missing": 0,
+        "mean_regret": 0.05586,
+        "mean_ag1": 0.9563,
+        "median_max_spike": 1.75,
+        "total_lp": -336.148
+      },
+      "relace/prime": {
+        "n_tokens": 2767,
+        "n_missing": 0,
+        "mean_regret": 0.04734,
+        "mean_ag1": 0.9602,
+        "median_max_spike": 1.812,
+        "total_lp": -340.463
+      },
+      "river": {
+        "n_tokens": 2800,
+        "n_missing": 0,
+        "mean_regret": 0.03058,
+        "mean_ag1": 0.9679,
+        "median_max_spike": 1.25,
+        "total_lp": -290.173
+      },
+      "wafer/mxfp4": {
+        "n_tokens": 2664,
+        "n_missing": 0,
+        "mean_regret": 0.01849,
+        "mean_ag1": 0.9786,
+        "median_max_spike": 0.625,
+        "total_lp": -213.282
+      },
+      "primalabs/mxfp4": {
+        "n_tokens": 2767,
+        "n_missing": 0,
+        "mean_regret": 0.02381,
+        "mean_ag1": 0.9722,
+        "median_max_spike": 0.938,
+        "total_lp": -243.76
+      },
+      "deepseek": {
+        "n_tokens": 2722,
+        "n_missing": 0,
+        "mean_regret": 0.0259,
+        "mean_ag1": 0.9743,
+        "median_max_spike": 1.25,
+        "total_lp": -241.461
+      },
+      "deepinfra/fp8": {
+        "n_tokens": 2704,
+        "n_missing": 0,
+        "mean_regret": 0.02168,
+        "mean_ag1": 0.9737,
+        "median_max_spike": 0.562,
+        "total_lp": -227.163
+      }
+    }
+  }
+}
