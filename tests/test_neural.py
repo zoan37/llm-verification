@@ -517,3 +517,77 @@ def test_suite101_conformal_only_pit_truncation_and_hardening():
     ax = Axial2DScaleTxNumpy()
     with pytest.raises(ValueError):
         ax.raw_logit(np.zeros((1, 1, 20, 12), dtype=np.float32))
+
+
+def test_axial2d_k5_absent_slot_zero_mask():
+    """Suite 106 Flywheel Fix: absent rank slots (k >= len(w_top)) padded with `-2.0` sentinel
+    in `extract_span_raw120` must be feature-zero-padded inside `build_axial2d_features` without
+    mutating input arrays, without colliding with real `-20.0`/`-9999.0`-clamped `K=20` tail
+    tokens, and keeping temporal coherence channels `9..10` zero on absent cells under variable K."""
+    from llmverify.metrics import RefStep
+    from llmverify.neural import (
+        Axial2DScaleTxNumpy,
+        build_axial2d_features,
+        extract_span_raw120_and_mask,
+        fit_sku_scale,
+    )
+
+    wt, rs = _make_synthetic_span(2501, noise_std=0.04)
+    raw_k20 = extract_span_raw120(wt, rs)
+    wt_k5 = [step[:5] for step in wt]
+    raw_k5, mask_k5 = extract_span_raw120_and_mask(wt_k5, rs)
+    raw_k5_orig = raw_k5.copy()
+
+    # Confirm extract_span_raw120 still emits -2.0 sentinel for k >= 5 (preserving UniversalScaleTx)
+    r5_view = raw_k5.reshape(16, 20, 6)
+    assert np.allclose(r5_view[:, 5:, 0], -2.0) and np.allclose(r5_view[:, 5:, 1], -2.0)
+    assert bool(np.all(mask_k5[:, :5])) and not bool(np.any(mask_k5[:, 5:]))
+
+    # Inside build_axial2d_features, absent slots 5..19 must be zero-padded, active 0..4 intact, input unmutated
+    sku = fit_sku_scale(raw_k5)
+    grid_k5, rms_k5 = build_axial2d_features(raw_k5, sku, c_in=11)
+    grid_k5_explicit, _ = build_axial2d_features(raw_k5, sku, c_in=11, valid_mask=mask_k5)
+    assert np.array_equal(raw_k5, raw_k5_orig)
+    assert np.allclose(grid_k5, grid_k5_explicit)
+    assert np.allclose(grid_k5[:, :, 5:, :], 0.0)
+    assert np.allclose(grid_k5[:, :, :5, 0], r5_view[:, :5, 0])
+    assert float(rms_k5[0]) > 0.0
+
+    # Bit-exact K=5 span still satisfies the hard zero-diff monotonicity gate
+    wt_ex, rs_ex = _make_synthetic_span(2502, noise_std=0.0)
+    raw_k5_ex = extract_span_raw120([step[:5] for step in wt_ex], rs_ex)
+    ax = Axial2DScaleTxNumpy()
+    assert float(ax.anomaly_score(raw_k5_ex, sku)[0]) == 0.0
+
+    # K=20 spans with real -20.0 / -9999.0 clamped tail tokens must NOT collide with absent sentinel
+    def _peaked_top20(scale_step: float):
+        lps = -np.arange(20, dtype=np.float64) * scale_step
+        lps = lps - np.logaddexp.reduce(lps)
+        return [(i, float(lp)) for i, lp in enumerate(lps)]
+
+    ref_peaked = _peaked_top20(1.5)  # ranks 14..19 fall below -20.0!
+    wk_peaked = _peaked_top20(1.45)
+    wk_peaked[-1] = (19, -9999.0)
+    raw_peaked, mask_peaked = extract_span_raw120_and_mask(
+        [wk_peaked] * 16, [RefStep(top=ref_peaked, lp=ref_peaked[0][1])] * 16
+    )
+    assert bool(np.all(mask_peaked))
+    sku_p = fit_sku_scale(raw_peaked)
+    g_auto, _ = build_axial2d_features(raw_peaked, sku_p, c_in=11)
+    g_mask, _ = build_axial2d_features(raw_peaked, sku_p, c_in=11, valid_mask=mask_peaked)
+    assert np.array_equal(g_auto, g_mask)
+    assert np.allclose(g_auto[0, :, :, 0], raw_peaked.reshape(16, 20, 6)[:, :, 0])
+    assert np.allclose(g_auto[0, :, :, 1], raw_peaked.reshape(16, 20, 6)[:, :, 1])
+    assert float(g_auto[0, 0, 19, 0]) < -1.999
+
+    # Variable-K span (tokens alternating K=5 and K=12): absent cells must remain strictly 0 across all 11 channels
+    wt_var = [step[:5] if t % 2 == 0 else step[:12] for t, step in enumerate(wt)]
+    raw_var, mask_var = extract_span_raw120_and_mask(wt_var, rs)
+    g_var, _ = build_axial2d_features(raw_var, fit_sku_scale(raw_var), c_in=11)
+    assert np.all(g_var[0][~mask_var] == 0.0)
+    assert float(np.max(np.abs(g_var[0, 0, 5:12, 9:11]))) == 0.0
+
+    # Standard K=20 spans are untouched by the absent mask
+    sku20 = fit_sku_scale(raw_k20)
+    grid_k20, _ = build_axial2d_features(raw_k20, sku20, c_in=11)
+    assert np.allclose(grid_k20[0, :, :, 0], raw_k20.reshape(16, 20, 6)[:, :, 0])

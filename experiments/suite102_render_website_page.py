@@ -604,6 +604,7 @@ def render_html(master: dict) -> str:
     table.data-tbl tr:last-child td {{ border-bottom: none; }}
     table.data-tbl tr.row-bad {{ background: color-mix(in srgb, var(--bad) 7%, transparent); }}
     table.data-tbl tr.row-warn {{ background: color-mix(in srgb, var(--warn) 7%, transparent); }}
+    table.data-tbl tr.row-good {{ background: color-mix(in srgb, var(--good) 8%, transparent); }}
     .filter-bar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 10px; }}
     .filter-btn {{ font: 500 12px/1 var(--mono); padding: 6px 11px; border-radius: 4px; border: 1px solid var(--rule);
       background: var(--panel); color: var(--ink); cursor: pointer; }}
@@ -649,7 +650,7 @@ def render_html(master: dict) -> str:
 
   <div class="stats">
     <div class="stat"><div class="v">26 / 26</div><div class="l"><b>Consistent with <code>1214</code> over <code>1017</code>:</b> same-silicon LLR separates all 26 live endpoints (<code>+{hl["min_1214_llr_per_tok"]:.3f}</code> to <code>+0.201</code> nats/tok) from <code>1017</code> controls (<code>{hl["max_1017_ctrl_llr_per_tok"]:.3f}</code> to <code>-0.164</code> nats/tok).</div></div>
-    <div class="stat"><div class="v">23 / 26</div><div class="l"><b>Day-0 no divergence detected on B200 or H200</b> (expanded to <b>30 cumulative endpoints</b> in <a href="#newcomers-30">§12</a> with <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>): includes ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), <code>inferact-vllm</code>, and non-NVIDIA ASIC <b><code>tenstorrent/fp8</code></b>.</div></div>
+    <div class="stat"><div class="v">23 / 26</div><div class="l"><b>Day-0 no divergence detected on B200 or H200</b> (expanded to <b>31 cumulative endpoints</b> across <a href="#newcomers-30">§12</a> &amp; <a href="#exp-ay-31-endpoints">§26</a> with <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and <code>deepinfra/fp4</code>): includes ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), <code>inferact-vllm</code>, and non-NVIDIA ASIC <b><code>tenstorrent/fp8</code></b>.</div></div>
     <div class="stat"><div class="v">3 / 26</div><div class="l"><b>Persistent regret outliers across both waves &amp; GPUs:</b> disclosed <code>fp4</code> <code>relace/fp4</code> &amp; <code>relace/prime</code>, plus <b><code>featherless/fp8</code></b> (advertised <code>fp8</code>; Wave 2 paired wins <code>{f_w2["b200_1214"]["paired_wins_24"]}</code> on both GPUs, Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code>).</div></div>
     <div class="stat"><div class="v">76 ms</div><div class="l"><b>510 GB Verify-Before-Act (scoped):</b> <code>0/72</code> false alarms &amp; <code>72/72</code> 1-token surgical hijacks caught across 12 agent scenarios × 6 live providers; explicit boundary failures documented in §10.</div></div>
   </div>
@@ -675,7 +676,8 @@ def render_html(master: dict) -> str:
     <a href="#s104-hardware-sdc">18 · Hardware SDC Cliff, DSA Indexer &amp; Silicon Archaeology (Exps AM/AQ/AD)</a>
     <a href="#s104-reasoning-agentic">19 · Reasoning Sabotage, Hidden-Thinking, Agentic MITM &amp; Watermarks (Exps AG–AR)</a>
 {__import__("suite105_render_sections").render_suite105_toc_links()}
-    <a href="#method">27 · Method, Limits &amp; Reproducibility</a>
+{__import__("suite106_render_sections").render_suite106_toc_links()}
+    <a href="#method">34 · Method, Limits &amp; Reproducibility</a>
   </div>
 
   <!-- SECTION 1 -->
@@ -695,7 +697,7 @@ def render_html(master: dict) -> str:
     <p>A pre-launch multi-reviewer methodology audit flagged an active bug in stock vLLM (<a href="https://github.com/vllm-project/vllm/issues/64584"><code>vllm#64584</code> ↗</a>): on hybrid Sliding-Window Attention models, default vLLM enables both <code>enable_prefix_caching=True</code> and <code>swa_bounded_replay=True</code>. When scoring multiple providers on the same long prompt, cold vs warm prefix-cache hits diverge. We reproduced this live on <code>2× B200</code>:</p>
     <ul>
       <li><b>Default vLLM (<code>enable_prefix_caching=True, swa_bounded_replay=True</code>):</b> <code>22k</code> warm prefix-cache hit shifted raw logprobs by <b><code>mean |Δlp| = {a64["mean_diff"]:.4f}</code> nats, <code>max |Δlp| = {a64["max_diff"]:.4f}</code> nats</b> (<code>{a64["n_gt_05"]}/{a64["n_tok"]}</code> tokens &gt; 0.5 nats; note that absolute logprob drift and mean regret are distinct metrics, yet 0.5-nat prefix-cache perturbations can flip top-1 tokens and corrupt multi-provider comparisons).</li>
-      <li><b>Hardened referees (<code>enable_prefix_caching=False, swa_bounded_replay=False, logprobs_mode="raw_logprobs"</code>):</b> <code>2× B200</code> achieved <b><code>repeat_max_diff = 0.000000</code></b> on <code>22k</code> prefills. In a 4-endpoint BF16 (<code>auto</code>) vs FP8 KV-cache ablation on B200, the <code>22k</code> gap between honest endpoints and outliers was preserved (<code>deepseek</code>: <code>{akv["1214:deepseek"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:deepseek"]["long22k_reg_fp8"]:.4f}</code>; <code>featherless/fp8</code>: <code>{akv["1214:featherless/fp8"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:featherless/fp8"]["long22k_reg_fp8"]:.4f}</code>; on short prompts, <code>relace/prime</code> shifted <code>{akv["1214:relace/prime"]["short_reg_auto"]:.4f} → {akv["1214:relace/prime"]["short_reg_fp8"]:.4f}</code>).</li>
+      <li><b>Hardened referees (<code>enable_prefix_caching=False, swa_bounded_replay=False, logprobs_mode="raw_logprobs"</code>):</b> <code>2× B200</code> achieved <b><code>repeat_max_diff = 0.000000</code></b> on <code>22k</code> prefills. In a 4-endpoint <code>kv_cache_dtype="auto"</code> vs explicit <code>"fp8"</code> ablation on B200 (note: in DeepSeek-V4.1's vLLM MLA backend <code>attention.py</code>, both <code>"auto"</code> and <code>"fp8"</code> resolve to the native UE8M0 block-scaled <code>fp8_ds_mla</code> packed layout on both SM100 and SM90 — see <a href="#exp-bf-bm-eviction">§31</a>), the <code>22k</code> gap between honest endpoints and outliers was preserved (<code>deepseek</code>: <code>{akv["1214:deepseek"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:deepseek"]["long22k_reg_fp8"]:.4f}</code>; <code>featherless/fp8</code>: <code>{akv["1214:featherless/fp8"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:featherless/fp8"]["long22k_reg_fp8"]:.4f}</code>; on short prompts, <code>relace/prime</code> shifted <code>{akv["1214:relace/prime"]["short_reg_auto"]:.4f} → {akv["1214:relace/prime"]["short_reg_fp8"]:.4f}</code>).</li>
       <li><b>SM100 vs SM90 determinism difference:</b> On <code>2× B200</code> (SM100 native FP4 tensor cores), repeated <code>22k</code> prefills were bit-exact (<code>repeat_max_diff = 0.0</code>). On <code>4× H200 NVL</code> (SM90 Hopper TP4, split-K dequant + TP4 allreduce), the engine was healthy (<code>22k mean_regret = {refs["h200_1214"]["qualification"]["long_10k_96tok"]["mean_regret"]:.4f}</code>, <code>Agree@1 = {100*refs["h200_1214"]["qualification"]["long_10k_96tok"]["agree1"]:.1f}%</code>, <code>9,713 tok/s</code>) but non-deterministic (<code>repeat_mean_diff = {refs["h200_1214"]["qualification"]["long_10k_96tok"]["repeat_mean_diff"]:.4f}</code>, <code>repeat_max_diff = {refs["h200_1214"]["qualification"]["long_10k_96tok"]["repeat_max_diff"]:.4f}</code>), so we ran Hopper with explicit <code>--max-repeat-mean-diff 0.05 --max-repeat-max-diff 1.0</code>. Note that both referees score the same provider replies — Hopper is a correlated cross-architecture robustness check, while Wave 2 provides independent out-of-sample replication.</li>
     </ul>
   </section>
@@ -954,15 +956,16 @@ def render_html(master: dict) -> str:
   {__import__("suite103_render_sections").render_suite103_html(master)}
   {__import__("suite104_render_sections").render_suite104_html(master)}
   {__import__("suite105_render_sections").render_suite105_html(master)}
+  {__import__("suite106_render_sections").render_suite106_html(master)}
 
-  <!-- SECTION 27: METHOD & REPRODUCIBILITY -->
+  <!-- SECTION 34: METHOD & REPRODUCIBILITY -->
   <section id="method" class="prose">
-    <h2>27. Method, limits &amp; full reproducibility</h2>
+    <h2>34. Method, limits &amp; full reproducibility</h2>
     <ul>
       <li><b>Pinned checkpoints &amp; engines:</b> <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> @ <code>1589ebaad349c28fa53ee02584ff0b48c1728522</code>; <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> @ <code>08c8657f02291e11b6f6b63e0e16014f8e748518</code>. Exact vLLM launch flags and self-qualification records are preserved inside the canonical JSON. Strict zero-fallback mode (plus empty-context and <code>temperature==1.0</code> validation) was also backported to <code>HttpVllmReferee</code> in <a href="https://github.com/zoan37/llm-verification/blob/main/llmverify/engine.py"><code>llmverify/engine.py</code> ↗</a>.</li>
       <li><b>Statistical scope &amp; limits:</b> Wave 1 uses unbiased all-25 leave-one-out MWU and prompt-paired Wilcoxon signed-rank tests with 26-endpoint Holm-Bonferroni correction. Wave 2 uses 42 unseen prompts × 9 endpoints (378 scored replies) with prompt-paired Wilcoxon signed-rank and 9-endpoint Holm-Bonferroni, extended to 31/31 live endpoints via Wave 1+2 scoring of <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and Exp AY's dual-silicon audit of <code>wafer/us</code>. Reused-pool conformal betting scores are reported strictly as descriptive log-scale separation, not formal finite-sample Ville bounds (see <a href="https://github.com/zoan37/llm-verification/blob/main/docs/soundness.md"><code>docs/soundness.md</code> ↗</a>).</li>
       <li><b>Epistemic boundary:</b> Even with our 13-regime controlled cheat &amp; exact in-place OCP <code>MXFP8 → MXFP4</code> positive-control ladder bracketing live outliers (<code>0.038–0.040</code>) between <code>cheat_moe_k5</code> (<code>0.025</code>) and full Attention <code>MXFP4</code> (<code>0.060</code>) while ruling out FP8 KV-cache (<code>0.011</code>), external logit auditing detects statistical divergence from official weights and cannot uniquely identify internal serving mechanisms or provider intent without provider internals.</li>
-      <li><b>Artifacts &amp; code:</b> <a href="https://github.com/zoan37/llm-verification/blob/main/experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json"><code>suite102_deepseek_v41_1214_datacenter_audit.json</code> ↗</a> · <a href="https://github.com/zoan37/llm-verification/blob/main/docs/suite102-deepseek-v41-datacenter-audit.md">Markdown Report ↗</a> · <a href="https://github.com/zoan37/llm-verification/tree/main/experiments">All Suite 102–105 Scripts ↗</a>.</li>
+      <li><b>Artifacts &amp; code:</b> <a href="https://github.com/zoan37/llm-verification/blob/main/experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json"><code>suite102_deepseek_v41_1214_datacenter_audit.json</code> ↗</a> · <a href="https://github.com/zoan37/llm-verification/blob/main/docs/suite102-deepseek-v41-datacenter-audit.md">Markdown Report ↗</a> · <a href="https://github.com/zoan37/llm-verification/tree/main/experiments">All Suite 102–106 Scripts ↗</a>.</li>
     </ul>
   </section>
 </main>
@@ -1232,6 +1235,7 @@ def render_markdown(master: dict) -> str:
     lines.append(__import__("suite103_render_sections").render_suite103_markdown(master))
     lines.append(__import__("suite104_render_sections").render_suite104_markdown(master))
     lines.append(__import__("suite105_render_sections").render_suite105_markdown(master))
+    lines.append(__import__("suite106_render_sections").render_suite106_markdown(master))
     return "\n".join(lines)
 
 

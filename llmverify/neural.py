@@ -93,33 +93,37 @@ def _softplus(x: np.ndarray) -> np.ndarray:
     return np.where(x > 20.0, x, np.log1p(np.exp(np.clip(x, -40.0, 20.0))))
 
 
-def extract_span_raw120(
+def extract_span_raw120_and_mask(
     worker_tops: Sequence[Sequence[Tuple[int, float]]],
     ref_steps: Sequence[RefStep],
     *,
     span_len: int = SPAN_LEN,
-) -> np.ndarray:
-    """Build a vocab-agnostic `(span_len, 120)` float32 tensor from paired worker & referee top-K steps.
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Build a vocab-agnostic `(span_len, 120)` float32 tensor and explicit `(span_len, 20)` boolean
+    `valid_mask` (True iff `k < len(worker_tops[t])`) from paired worker & referee top-K steps.
 
-    If `len(worker_tops) < span_len`, pads trailing steps with zero discrepancy; if longer, uses the
-    first `span_len` steps (callers auditing longer replies should slice into 16-token spans).
+    Real logprobs are clamped to `>= -19.999` (`>= -1.9999` after `/10`), strictly separating real
+    clamped tail tokens (including `-20.0` or `-9999.0` provider sentinels) from absent rank slots
+    (`k >= len(w_top)`), which emit `-2.0` (`-20.0 / 10.0`).
     """
     n_use = min(len(worker_tops), len(ref_steps), span_len)
     feats = np.zeros((span_len, COMMIT_K * 6), dtype=np.float32)
+    valid_mask = np.zeros((span_len, COMMIT_K), dtype=bool)
     for t in range(n_use):
         w_top = worker_tops[t]
         r_top = ref_steps[t].top
         r_map = {int(tid): (rank, float(lp)) for rank, (tid, lp) in enumerate(r_top)}
-        r_floor = float(r_top[-1][1]) - 0.5 if r_top else -20.0
+        r_floor = float(r_top[-1][1]) - 0.5 if r_top else -19.999
         row = feats[t]
         for k in range(COMMIT_K):
             if k < len(w_top):
-                tid, w_lp = int(w_top[k][0]), max(-20.0, float(w_top[k][1]))
+                valid_mask[t, k] = True
+                tid, w_lp = int(w_top[k][0]), max(-19.999, float(w_top[k][1]))
                 if tid in r_map:
                     r_rank, r_lp = r_map[tid]
-                    r_lp = max(-20.0, r_lp)
+                    r_lp = max(-19.999, r_lp)
                 else:
-                    r_rank, r_lp = 50, max(-20.0, r_floor)
+                    r_rank, r_lp = 50, max(-19.999, r_floor)
                 diff = w_lp - r_lp
                 adiff = abs(diff)
                 pw_diff = math.exp(r_lp) * diff
@@ -133,6 +137,21 @@ def extract_span_raw120(
             row[off + 3] = adiff
             row[off + 4] = pw_diff
             row[off + 5] = r_shift
+    return feats, valid_mask
+
+
+def extract_span_raw120(
+    worker_tops: Sequence[Sequence[Tuple[int, float]]],
+    ref_steps: Sequence[RefStep],
+    *,
+    span_len: int = SPAN_LEN,
+) -> np.ndarray:
+    """Build a vocab-agnostic `(span_len, 120)` float32 tensor from paired worker & referee top-K steps.
+
+    If `len(worker_tops) < span_len`, pads trailing steps with zero discrepancy; if longer, uses the
+    first `span_len` steps (callers auditing longer replies should slice into 16-token spans).
+    """
+    feats, _ = extract_span_raw120_and_mask(worker_tops, ref_steps, span_len=span_len)
     return feats
 
 
@@ -319,6 +338,7 @@ def build_axial2d_features(
     sku_scale: np.ndarray,
     *,
     c_in: int = 11,
+    valid_mask: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Build raw 2D grid `(N, 16, 20, c_in)` for True 2D Axial-Attention Transformer — ZERO hand-crafted
     span scalars! Per-cell channels at `(token t, rank k)`:
@@ -327,19 +347,53 @@ def build_axial2d_features(
       `8`:    `out_of_top20_excess = max(0, ref_rank - 19) / 31`
       `9..10` (`v2`, `c_in=11`): Cycle-2 time-coherent per-rank channels `asinh(mean_t(diff)/s_d)` &
               `asinh(mean_t(r_shift)/s_rs)`.
+
+    Absent-slot feature zero-padding:
+      When a provider returns `K < 20` logprobs (e.g., Fireworks `K=5`), absent slots (`k >= K`)
+      are feature-zero-padded (including temporal coherence channels `9..10` when `K` varies across
+      tokens in a span). When `valid_mask` (`(N, T, 20)` or `(T, 20)` bool) is provided, `~valid_mask`
+      is used directly; otherwise absent slots are identified by the `-2.0` sentinel (`<= -1.99995`),
+      which cannot collide with real `extract_span_raw120` tokens (clamped at `-19.999` -> `-1.9999`).
+      Note: positional embeddings, attention, and pooling still span all 20 rank positions; callers
+      must enforce a minimum commitment `K` at the parser boundary and calibrate `sku_scale` at the
+      same `K` as the audited provider.
     """
-    base160, rms_diff = build_universal_features(raw120, sku_scale)
     arr = np.asarray(raw120, dtype=np.float32)
     if arr.ndim == 2:
         arr = arr[None, :, :]
     n, seq_len, _ = arr.shape
+    x_check = arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)
+    if valid_mask is not None:
+        vm = np.asarray(valid_mask, dtype=bool)
+        if vm.ndim == 2:
+            vm = vm[None, :, :]
+        if vm.shape != (n, seq_len, COMMIT_K):
+            raise ValueError(f"valid_mask shape {vm.shape} does not match {(n, seq_len, COMMIT_K)}")
+        absent = ~vm
+    else:
+        absent = (
+            (x_check[:, :, :, 0] <= -1.99995)
+            & (x_check[:, :, :, 1] <= -1.99995)
+            & (x_check[:, :, :, 2] == 0.0)
+            & (x_check[:, :, :, 3] == 0.0)
+            & (x_check[:, :, :, 4] == 0.0)
+            & (x_check[:, :, :, 5] == 0.0)
+        )
+    has_absent = bool(np.any(absent))
+    if has_absent:
+        arr = arr.copy()
+        arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)[absent] = 0.0
+    base160, rms_diff = build_universal_features(arr, sku_scale)
     grid8 = base160.reshape(n, seq_len, COMMIT_K, 8)
     x = arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)
     k_grid = np.arange(COMMIT_K, dtype=np.float32)[None, None, :]
     ref_rank = np.clip(k_grid + 20.0 * x[:, :, :, 5], 0.0, 50.0)
     oob = (np.maximum(0.0, ref_rank - 19.0) / 31.0)[..., None].astype(np.float32)
     if c_in <= 9:
-        return np.concatenate([grid8, oob], axis=-1), rms_diff
+        out = np.concatenate([grid8, oob], axis=-1)
+        if has_absent:
+            out[absent] = 0.0
+        return out, rms_diff
     s_d = max(float(sku_scale[0]), 0.05)
     s_rs = max(float(sku_scale[3]), 0.05)
     coh_d = np.broadcast_to(
@@ -350,7 +404,10 @@ def build_axial2d_features(
         np.arcsinh(np.mean(x[:, :, :, 5], axis=1, keepdims=True) / s_rs)[..., None],
         (n, seq_len, COMMIT_K, 1),
     ).astype(np.float32)
-    return np.concatenate([grid8, oob, coh_d, coh_rs], axis=-1), rms_diff
+    out = np.concatenate([grid8, oob, coh_d, coh_rs], axis=-1)
+    if has_absent:
+        out[absent] = 0.0
+    return out, rms_diff
 
 
 def _np_mha(x: np.ndarray, w: Dict[str, np.ndarray], prefix: str, n_heads: int = 4) -> np.ndarray:
@@ -427,9 +484,15 @@ class Axial2DScaleTxNumpy:
         logits = (z @ w["head.2.weight"].T + w["head.2.bias"]).squeeze(-1)
         return logits.astype(np.float64)
 
-    def anomaly_score(self, raw120: np.ndarray, sku_scale: np.ndarray) -> np.ndarray:
+    def anomaly_score(
+        self,
+        raw120: np.ndarray,
+        sku_scale: np.ndarray,
+        *,
+        valid_mask: Optional[np.ndarray] = None,
+    ) -> np.ndarray:
         """Compute zero-diff-monotonic anomaly score `a >= 0` directly from raw `(N, 16, 120)` spans."""
-        grid, rms_diff = build_axial2d_features(raw120, sku_scale, c_in=self.c_in)
+        grid, rms_diff = build_axial2d_features(raw120, sku_scale, c_in=self.c_in, valid_mask=valid_mask)
         logits = self.raw_logit(grid)
         gate = np.clip(rms_diff.astype(np.float64) / self.eps_zero, 0.0, 1.0) ** 2
         return _softplus(logits) * gate
