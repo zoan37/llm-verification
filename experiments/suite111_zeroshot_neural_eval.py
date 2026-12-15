@@ -64,6 +64,10 @@ def main() -> None:
         ("exp_dk_spans_b200.json", "exp_dk_zeroshot_neural_eval.json", "suite119_exp_dk_zeroshot_neural", "nvfp4kv_14k_clean", "auroc_vs_matched_clean", 11920),
         ("exp_dl_spans_h200.json", "exp_dl_zeroshot_neural_eval.json", "suite120_exp_dl_zeroshot_neural", "engram_clean", "auroc_vs_matched_clean", 12010),
         ("exp_dm_spans_h200.json", "exp_dm_zeroshot_neural_eval.json", "suite120_exp_dm_zeroshot_neural", "engram_clean", "auroc_vs_matched_clean", 12020),
+        ("exp_dn_spans_h200.json", "exp_dn_zeroshot_neural_eval.json", "suite122_exp_dn_zeroshot_neural", "clean_k6", "auroc_vs_clean", 12210),
+        ("exp_do_spans_h200.json", "exp_do_zeroshot_neural_eval.json", "suite122_exp_do_zeroshot_neural", "tool_struct_clean", "auroc_vs_clean", 12220),
+        ("exp_dp_spans_h200.json", "exp_dp_zeroshot_neural_eval.json", "suite123_exp_dp_zeroshot_neural", "clean_14k", "auroc_vs_matched_clean", 12310),
+        ("exp_dr_spans_h200.json", "exp_dr_zeroshot_neural_eval.json", "suite123_exp_dr_zeroshot_neural", "indomain_en_stem__clean", "auroc_vs_matched_clean", 12320),
     ]
 
     for in_name, out_name, exp_id, ref_key, au_key, base_seed in jobs:
@@ -72,7 +76,8 @@ def main() -> None:
         p = sd / in_name
         if not p.exists():
             continue
-        sp_map = json.loads(p.read_text())["spans_by_regime"]
+        raw_j = json.loads(p.read_text())
+        sp_map = raw_j.get("spans_by_regime") or raw_j.get("regimes") or {}
         if ref_key not in sp_map:
             ref_key = next(iter(sp_map.keys()))
         ref_sc = tx.anomaly_score(_extract_spans(sp_map[ref_key]), sku)
@@ -85,6 +90,8 @@ def main() -> None:
         h200_dl_short_ref = tx.anomaly_score(_extract_spans(sp_map["h200_short_clean"]), sku) if "h200_short_clean" in sp_map else None
         h200_dl_14k_ref = tx.anomaly_score(_extract_spans(sp_map["h200_14k_clean"]), sku) if "h200_14k_clean" in sp_map else None
         mhc_fp32_ref = tx.anomaly_score(_extract_spans(sp_map["mhc_clean_fp32"]), sku) if "mhc_clean_fp32" in sp_map else None
+        ctx32_ref = tx.anomaly_score(_extract_spans(sp_map["ctx_32k_clean"]), sku) if "ctx_32k_clean" in sp_map else None
+        ctx64_ref = tx.anomaly_score(_extract_spans(sp_map["ctx_64k_clean"]), sku) if "ctx_64k_clean" in sp_map else None
         ctx_refs = {
             k.split("__")[0]: tx.anomaly_score(_extract_spans(sps), sku)
             for k, sps in sp_map.items()
@@ -117,6 +124,10 @@ def main() -> None:
                 cmp_sc = h200_dl_14k_ref
             elif mhc_fp32_ref is not None and k.startswith("mhc_"):
                 cmp_sc = mhc_fp32_ref
+            elif ctx32_ref is not None and k.startswith("ctx_32k_"):
+                cmp_sc = ctx32_ref
+            elif ctx64_ref is not None and k.startswith("ctx_64k_"):
+                cmp_sc = ctx64_ref
             elif "__" in k and k.split("__")[0] in ctx_refs:
                 cmp_sc = ctx_refs[k.split("__")[0]]
             else:

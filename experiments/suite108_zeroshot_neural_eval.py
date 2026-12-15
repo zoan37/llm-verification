@@ -52,7 +52,7 @@ def _extract_spans(spans: List[dict]) -> np.ndarray:
             arrs.append(extract_span_raw120(wt, rs, span_len=16))
         elif len(sp.get("token_ids") or []) >= 16:
             tids = sp["token_ids"][:16]
-            pt_list = sp["prov_top20"][:16]
+            pt_list = (sp.get("prov_top20") or sp.get("worker_top20"))[:16]
             rt_list = sp["ref_top20"][:16]
             wt, rs = [], []
             ok_span = True

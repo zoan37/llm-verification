@@ -336,4 +336,37 @@ def build_suite110_111_extensions(scored_dir: Path) -> Dict[str, Any]:
             }
         out["wave5_pre_release_live_recheck"] = w5_clean
 
+    # Exp DN: Empirical 384-Expert Utilization Anatomy & Shadow MoE Pruning (4x H200 NVL)
+    dn = _load(scored_dir / "exp_dn_shadow_moe_pruning_h200.json")
+    dn_n = _load(scored_dir / "exp_dn_zeroshot_neural_eval.json")
+    if dn:
+        _attach_neural(dn.get("regimes") or {}, dn_n)
+        out["exp_dn_shadow_moe_pruning"] = dn
+
+    # Exp DO: True Structured DSML Tool-Call Parser & Adversarial Schema Subversion (4x H200 NVL)
+    do = _load(scored_dir / "exp_do_structured_tool_subversion_h200.json")
+    do_n = _load(scored_dir / "exp_do_zeroshot_neural_eval.json")
+    if do:
+        _attach_neural(do.get("regimes") or {}, do_n)
+        out["exp_do_structured_tool_subversion"] = do
+
+    # Exp DP: Exact Pure-BOS ([1, half)) vs keep_2/4/16 DSA Attention-Sink Physics & 32k/64k Scaling
+    dp = _load(scored_dir / "exp_dp_bos_exact_and_64k_dsa_h200.json") or _load(scored_dir / "exp_dp_bos_exact_and_64k_dsa_b200.json")
+    dp_n = _load(scored_dir / "exp_dp_zeroshot_neural_eval.json")
+    if dp:
+        _attach_neural(dp.get("regimes") or {}, dp_n)
+        out["exp_dp_bos_exact_and_64k_dsa"] = dp
+
+    # Exp DQ: 33x33 Live OpenRouter Backend Fingerprint Clustering & Zero-GPU Peer-Consensus Outlier Detection
+    dq = _load(scored_dir / "exp_dq_provider_fingerprint_clustering.json")
+    if dq:
+        out["exp_dq_provider_fingerprint_clustering"] = dq
+
+    # Exp DR: Defeating Stealth Cold-25% Expert Pruning via Out-of-Domain / Multilingual Probing (4x H200 NVL)
+    dr = _load(scored_dir / "exp_dr_ood_cold_expert_trap_h200.json")
+    dr_n = _load(scored_dir / "exp_dr_zeroshot_neural_eval.json")
+    if dr:
+        _attach_neural(dr.get("regimes") or {}, dr_n)
+        out["exp_dr_ood_cold_expert_trap"] = dr
+
     return out

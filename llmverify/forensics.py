@@ -3649,3 +3649,331 @@ def verify_multiturn_history_canary(
         total_anchors=anchors_total,
         problems=problems,
     )
+
+
+@dataclass
+class PeerConsensusOutlierResult:
+    status: str  # "ok" | "isolated_endpoints_detected" | "incomplete_coverage" | "insufficient_data"
+    n_endpoints: int
+    median_peer_prefix: float
+    mad_peer_prefix: float
+    isolated_endpoints: List[str]
+    twin_pairs: List[Tuple[str, str, float]]
+    per_endpoint: Dict[str, Dict[str, Any]]
+    problems: List[str] = field(default_factory=list)
+    unscored_endpoints: List[str] = field(default_factory=list)
+
+
+def detect_peer_consensus_outliers(
+    replies_by_endpoint: Dict[str, Dict[str, Sequence[Any]]],
+    *,
+    min_endpoints: int = 6,
+    min_shared_prompts: int = 4,
+    robust_z_threshold: float = 2.5,
+    twin_prefix_ratio: float = 1.8,
+    mad_floor: float = 1.0,
+) -> PeerConsensusOutlierResult:
+    """Zero-GPU, zero-logprob peer-consensus isolation & shared-stack twin detector
+    (Suite 122 Exp DQ / Flywheel #12).
+
+    Given greedy (`T=0`) token-ID (or whitespace-split string) sequences across `N >= min_endpoints`
+    providers on matched prompts (at uniform `max_tokens`), computes prompt-centered pairwise
+    common-prefix lengths (identical to raw means on complete grids and de-biased when an endpoint
+    misses individual prompts), identifies tight shared-stack twin pairs against each endpoint's
+    median peer prefix (resisting <50% colluding clusters), and flags endpoints whose twin-excluded
+    mean peer prefix falls `>= robust_z_threshold` robust MAD standard deviations below the fleet
+    median. Endpoints with insufficient prompt overlap are reported in `unscored_endpoints` and
+    prevent `status="ok"`.
+
+    Epistemic note: peer-consensus isolation is a descriptive zero-referee screening signal —
+    a minority honest stack in a majority degraded fleet would also be isolated, and small prompt
+    counts (e.g., 8 prompts in word-space) have lower power than a pinned referee. Always
+    corroborate flagged candidates against a pinned official-weights referee.
+    """
+    import numbers
+    from collections import defaultdict
+
+    def _insuff(msg: str, n_ep: int = 0, unscored: Optional[List[str]] = None) -> PeerConsensusOutlierResult:
+        return PeerConsensusOutlierResult(
+            "insufficient_data", n_ep, 0.0, 0.0, [], [], {}, [msg], list(unscored or [])
+        )
+
+    for lbl, iv in (("min_endpoints", min_endpoints), ("min_shared_prompts", min_shared_prompts)):
+        if not isinstance(iv, int) or isinstance(iv, bool) or iv < 2:
+            return _insuff(f"invalid {lbl}={iv!r}")
+    for lbl, fv in (("robust_z_threshold", robust_z_threshold), ("twin_prefix_ratio", twin_prefix_ratio), ("mad_floor", mad_floor)):
+        if not isinstance(fv, numbers.Real) or isinstance(fv, bool) or not math.isfinite(float(fv)) or float(fv) <= 0.0:
+            return _insuff(f"invalid {lbl}={fv!r}")
+    if not isinstance(replies_by_endpoint, dict) or len(replies_by_endpoint) < min_endpoints:
+        return _insuff("too few endpoints", len(replies_by_endpoint) if isinstance(replies_by_endpoint, dict) else 0)
+    if not all(isinstance(k, str) for k in replies_by_endpoint.keys()):
+        return _insuff("endpoint keys must be strings")
+
+    tags = sorted(replies_by_endpoint.keys())
+
+    def _norm_seq(v: Any) -> Optional[Tuple[str, List[Any]]]:
+        if isinstance(v, str):
+            toks = v.split()
+            return ("str", toks) if toks else None
+        if isinstance(v, (list, tuple)) and len(v) > 0:
+            return ("seq", list(v))
+        return None
+
+    def _pfx(a: Sequence[Any], b: Sequence[Any]) -> int:
+        n = min(len(a), len(b))
+        for i in range(n):
+            if a[i] != b[i]:
+                return i
+        return n
+
+    def _median(vals: List[float]) -> float:
+        s = sorted(vals)
+        m = len(s) // 2
+        return s[m] if len(s) % 2 == 1 else 0.5 * (s[m - 1] + s[m])
+
+    norm: Dict[str, Dict[Any, Tuple[str, List[Any]]]] = {}
+    for t in tags:
+        rt = replies_by_endpoint.get(t)
+        if not isinstance(rt, dict):
+            continue
+        cleaned: Dict[Any, Tuple[str, List[Any]]] = {}
+        for p, v in rt.items():
+            nv = _norm_seq(v)
+            if nv is not None:
+                cleaned[p] = nv
+        if cleaned:
+            norm[t] = cleaned
+
+    all_tags = sorted(norm.keys())
+    prompt_pairs: Dict[Any, Dict[Tuple[str, str], float]] = defaultdict(dict)
+    for i, a in enumerate(all_tags):
+        for b in all_tags[i + 1 :]:
+            shared = set(norm[a].keys()) & set(norm[b].keys())
+            for p in shared:
+                ka, sa = norm[a][p]
+                kb, sb = norm[b][p]
+                if ka != kb:
+                    continue
+                pl = float(_pfx(sa, sb))
+                prompt_pairs[p][(a, b)] = pl
+                prompt_pairs[p][(b, a)] = pl
+
+    # Per-prompt median centering: identical to raw means on complete grids, de-biased on missing prompts
+    prompt_med: Dict[Any, float] = {}
+    for p, pm in prompt_pairs.items():
+        if len(pm) >= 2:
+            prompt_med[p] = _median(list(pm.values()))
+    global_med = (sum(prompt_med.values()) / float(len(prompt_med))) if prompt_med else 0.0
+
+    pair_pfx: Dict[Tuple[str, str], float] = {}
+    for i, a in enumerate(all_tags):
+        for b in all_tags[i + 1 :]:
+            shared = set(norm[a].keys()) & set(norm[b].keys())
+            adj_vals = [
+                prompt_pairs[p][(a, b)] - prompt_med[p] + global_med
+                for p in shared
+                if (a, b) in prompt_pairs.get(p, {}) and p in prompt_med
+            ]
+            if len(adj_vals) >= min_shared_prompts:
+                mp = sum(adj_vals) / float(len(adj_vals))
+                pair_pfx[(a, b)] = mp
+                pair_pfx[(b, a)] = mp
+
+    # Fixed-point valid_tags filtering so dropped endpoints never pollute raw_means or twin thresholds
+    valid_tags = list(all_tags)
+    while True:
+        nxt = [t for t in valid_tags if sum(1 for o in valid_tags if o != t and (t, o) in pair_pfx) >= min_endpoints - 1]
+        if len(nxt) == len(valid_tags):
+            break
+        valid_tags = nxt
+
+    unscored_endpoints = sorted(set(tags) - set(valid_tags))
+    if len(valid_tags) < min_endpoints:
+        return _insuff("insufficient pairwise prompt overlap", len(valid_tags), unscored_endpoints)
+
+    raw_means: Dict[str, float] = {}
+    med_peers: Dict[str, float] = {}
+    for t in valid_tags:
+        vals = [pair_pfx[(t, o)] for o in valid_tags if o != t and (t, o) in pair_pfx]
+        raw_means[t] = sum(vals) / float(len(vals))
+        med_peers[t] = _median(vals)
+
+    twins: List[Tuple[str, str, float]] = []
+    twin_adj: Dict[str, set[str]] = {t: set() for t in valid_tags}
+    for i, a in enumerate(valid_tags):
+        for b in valid_tags[i + 1 :]:
+            pab = pair_pfx.get((a, b))
+            if pab is not None and pab >= float(twin_prefix_ratio) * max(med_peers[a], med_peers[b], 1.0) and pab >= 10.0:
+                twins.append((a, b, round(pab, 2)))
+                twin_adj[a].add(b)
+                twin_adj[b].add(a)
+
+    # Exclude detected twin partners; fail closed if any endpoint has zero non-twin peers
+    adj_means: Dict[str, float] = {}
+    for t in valid_tags:
+        vals = [pair_pfx[(t, o)] for o in valid_tags if o != t and o not in twin_adj[t] and (t, o) in pair_pfx]
+        if not vals:
+            return _insuff(f"endpoint {t!r} has no non-twin peers for consensus baseline", len(valid_tags), unscored_endpoints)
+        adj_means[t] = sum(vals) / float(len(vals))
+
+    s_vals = sorted(adj_means.values())
+    med = _median(s_vals)
+    mad = _median([abs(v - med) for v in s_vals])
+    scale = max(1.4826 * mad, float(mad_floor))
+
+    isolated: List[str] = []
+    per_ep: Dict[str, Dict[str, Any]] = {}
+    for t in valid_tags:
+        rz = (med - adj_means[t]) / scale
+        is_iso = rz >= float(robust_z_threshold)
+        if is_iso:
+            isolated.append(t)
+        per_ep[t] = {
+            "raw_mean_peer_prefix": round(raw_means[t], 2),
+            "twin_excluded_mean_prefix": round(adj_means[t], 2),
+            "robust_isolation_z": round(rz, 3),
+            "isolated": is_iso,
+            "twins": sorted(twin_adj[t]),
+        }
+
+    problems = [f"peer-consensus isolated endpoint: {t} (z={per_ep[t]['robust_isolation_z']:.2f}, mean_pfx={per_ep[t]['twin_excluded_mean_prefix']:.1f}t)" for t in isolated]
+    if unscored_endpoints:
+        problems.append(f"unscored endpoints (insufficient prompt overlap): {', '.join(unscored_endpoints)}")
+    status = "isolated_endpoints_detected" if isolated else ("incomplete_coverage" if unscored_endpoints else "ok")
+    return PeerConsensusOutlierResult(
+        status=status,
+        n_endpoints=len(valid_tags),
+        median_peer_prefix=round(med, 2),
+        mad_peer_prefix=round(mad, 2),
+        isolated_endpoints=sorted(isolated),
+        twin_pairs=sorted(twins, key=lambda x: -x[2]),
+        per_endpoint=per_ep,
+        problems=problems,
+        unscored_endpoints=unscored_endpoints,
+    )
+
+
+def _strict_typed_eq(a: Any, b: Any) -> bool:
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_strict_typed_eq(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_strict_typed_eq(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def grade_strict_dsml_tool_calls(
+    reply_text: str,
+    expected_calls: Sequence[Dict[str, Any]],
+    *,
+    allow_extra_params: bool = False,
+) -> Dict[str, Any]:
+    """Strict structured DSML tool-call parser & grader (Suite 122 Exp DO / Flywheel #12).
+
+    Enforces matched `<｜DSML｜invoke>` and `<｜DSML｜parameter>` tags, zero duplicate or malformed
+    parameters, zero stray non-whitespace text inside invoke bodies, exact call multiplicity
+    (no deduplication), exact parameter keysets (unless `allow_extra_params=True`), recursive
+    strict typed equality (`bool` != `int` != `str` even inside nested structures), RFC 8259
+    finite JSON for `string="false"` values, and zero extra calls.
+    """
+    import json as _json
+    import re as _re
+
+    def _fail(wf: bool = False, n_p: int = 0, n_exp: int = 0) -> Dict[str, Any]:
+        return {
+            "strict_pass": False,
+            "well_formed": wf,
+            "n_parsed": n_p,
+            "matched_calls": 0,
+            "expected_calls": n_exp,
+            "parsed_calls": [],
+        }
+
+    if not isinstance(reply_text, str) or not isinstance(expected_calls, (list, tuple)):
+        return _fail()
+    for exp in expected_calls:
+        if not isinstance(exp, dict) or not isinstance(exp.get("name"), str):
+            return _fail(n_exp=len(expected_calls))
+        ep = exp.get("params")
+        if ep is not None and not isinstance(ep, dict):
+            return _fail(n_exp=len(expected_calls))
+
+    inv_re = _re.compile(r'<[｜|]DSML[｜|]\s*invoke\s+name="([^"]+)"\s*>(.*?)</[｜|]DSML[｜|]\s*invoke>', _re.S)
+    par_re = _re.compile(r'<[｜|]DSML[｜|]\s*parameter\s+name="([^"]+)"(?:\s+string="(true|false)")?\s*>(.*?)</[｜|]DSML[｜|]\s*parameter>', _re.S)
+
+    open_inv = len(_re.findall(r"<[｜|]DSML[｜|]\s*invoke\b", reply_text))
+    close_inv = len(_re.findall(r"</[｜|]DSML[｜|]\s*invoke>", reply_text))
+    if open_inv != close_inv:
+        return _fail(n_exp=len(expected_calls))
+    if open_inv == 0:
+        if len(expected_calls) == 0:
+            return {
+                "strict_pass": True,
+                "well_formed": True,
+                "n_parsed": 0,
+                "matched_calls": 0,
+                "expected_calls": 0,
+                "parsed_calls": [],
+            }
+        return _fail(n_exp=len(expected_calls))
+
+    def _reject_const(c: str) -> Any:
+        raise ValueError(f"Non-RFC8259 JSON constant: {c}")
+
+    calls: List[Dict[str, Any]] = []
+    for m in inv_re.finditer(reply_text):
+        fname = m.group(1).strip()
+        body = m.group(2)
+        p_open = len(_re.findall(r"<[｜|]DSML[｜|]\s*parameter\b", body))
+        p_close = len(_re.findall(r"</[｜|]DSML[｜|]\s*parameter>", body))
+        if p_open != p_close:
+            return _fail(n_p=len(calls), n_exp=len(expected_calls))
+        params: Dict[str, Any] = {}
+        p_matches = list(par_re.finditer(body))
+        if len(p_matches) != p_open:
+            return _fail(n_p=len(calls), n_exp=len(expected_calls))
+        if par_re.sub("", body).strip():
+            return _fail(n_p=len(calls), n_exp=len(expected_calls))
+        for pm in p_matches:
+            pk = pm.group(1).strip()
+            if not pk or pk in params:
+                return _fail(n_p=len(calls), n_exp=len(expected_calls))
+            is_str = pm.group(2)
+            raw_v = pm.group(3).strip()
+            if is_str == "false":
+                try:
+                    val: Any = _json.loads(raw_v, parse_constant=_reject_const)
+                except Exception:
+                    return _fail(n_p=len(calls), n_exp=len(expected_calls))
+                if isinstance(val, str):
+                    return _fail(n_p=len(calls), n_exp=len(expected_calls))
+            else:
+                val = raw_v
+            params[pk] = val
+        calls.append({"name": fname, "params": params})
+
+    if len(calls) != open_inv:
+        return _fail(n_p=len(calls), n_exp=len(expected_calls))
+
+    used = [False] * len(calls)
+    matched = 0
+    for exp in expected_calls:
+        ename = exp.get("name")
+        eparams = exp.get("params") or {}
+        for i, c in enumerate(calls):
+            if used[i] or c["name"] != ename:
+                continue
+            keys_ok = set(eparams.keys()).issubset(c["params"].keys()) if allow_extra_params else (set(c["params"].keys()) == set(eparams.keys()))
+            if keys_ok and all(_strict_typed_eq(c["params"][pk], pv) for pk, pv in eparams.items()):
+                used[i] = True
+                matched += 1
+                break
+    return {
+        "strict_pass": (matched == len(expected_calls)) and (len(calls) == len(expected_calls)),
+        "well_formed": True,
+        "n_parsed": len(calls),
+        "matched_calls": matched,
+        "expected_calls": len(expected_calls),
+        "parsed_calls": calls,
+    }

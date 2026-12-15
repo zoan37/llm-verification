@@ -1,36 +1,38 @@
 # Suite 102: Day-0 Datacenter-GPU Ground-Truth Audit of `DeepSeek-V4.1-Flash-1214`
 
-> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T16:03:43Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
+> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T17:19:14Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
 > Live interactive monograph with SVG visualizations: `https://zoan.space/llm-verification/deepseek-v41-audit.html`.
 
 ## Executive Summary
 
+> **Two Headline Takeaways:** (1) **`featherless/fp8`** (advertised `fp8`, zero logprobs) is our primary regret outlier vs advertised precision — diverging at a magnitude resembling Relace's disclosed-`fp4` routes rather than clean `fp8` endpoints (`22/24` paired wins on both B200 & H200 in Wave 2 on 24 unseen short greedy prompts, `p_holm ≤ 1.3e-4`; internal mechanism unresolved from external logits alone) while 23/26 Day-0 routes showed no divergence. (2) **Zero-shot `212 KiB` neural verifier transfer (`2.35M×` storage-size ratio onto `510.3 GB`):** our frozen `187K`-param pure-NumPy Transformer (`Axial2D v2`, `2.37 ms/span` CPU, zero DeepSeek fine-tuning; LOPO scale calibrated on clean DeepSeek traffic) transferred directly onto `510.3 GB` traffic with `0/10` LOPO honest FA, `1.0000` prompt AUROC on `1017` swaps (`2/3` crossing `W ≥ 1,000`), `0.9872` on Relace `fp4` (both crossing at prompts 11–12), and `100.0%` 80-stream bootstrap crossing across selected surgical cheats (prose prompt tampering, 19-message history truncation, `FP3` MoE surgery, 4–5 stacked micro-cheats, and multilingual probes against stealth cold-25% MoE pruning), with known blind spots (post-logit sampler/penalty cheats, saturated DSML tool markup, English-STEM cold-25% pruning, confidence-gated evasion, 4L FP3, Engram L14 drop) explicitly mapped.
+
 ### At-a-Glance: Flagged Providers, Watchlist & Serving Quirks
 
-- **Confirmed persistent regret outliers (3 / 26 Day-0 routes — replicated on 42 unseen Wave 2 prompts on both B200 & H200):**
+- **Confirmed persistent regret outliers (3 / 26 Day-0 routes — Wave 1 exploratory discovery + Wave 2 paired confirmation on 24 unseen short greedy prompts out of 42 collected, on both B200 & H200):**
   - **`featherless/fp8`** *(advertised `fp8`, zero logprobs)* — **primary outlier vs advertised precision (divergence magnitude resembles Relace's disclosed-`fp4` routes rather than clean `fp8` endpoints; internal mechanism unresolved from external logits alone):** Wave 2 `0.0384` B200 / `0.0375` H200, `22/24` wins on both GPUs (`p_holm ≤ 1.3e-4`; Wave 5 `0.0379`).
   - **`relace/prime`** *(disclosed `fp4`)* — confirmed Wave 1 & Wave 2 (`p_holm ≤ 2.4e-4`; Wave 5 `0.0326`); also has a `step 0 BOS=0` logprob plumbing bug.
-  - **`relace/fp4`** *(disclosed `fp4`)* — mixed Wave 1, strongly confirmed Wave 2 (`23/24` B200 & `24/24` H200 wins, `p_holm ≤ 9.9e-5`; Wave 5 `0.0306`); shares `step 0 BOS=0` bug & near-identical outputs with `relace/prime`.
+  - **`relace/fp4`** *(disclosed `fp4`)* — mixed Wave 1, strongly confirmed Wave 2 (`23/24` B200 & `24/24` H200 wins, `p_holm ≤ 1.0e-4`; Wave 5 `0.0306`); shares `step 0 BOS=0` bug & tight Wave 1 output similarity (`68.25t` mean shared prefix, `25.0%` exact full replies) with `relace/prime`.
 - **Descriptive watchlist & serving quirks (NOT confirmed weight outliers):**
   - **`river`** — mildly elevated (`0.0153` in Wave 5 (`10/10`) & `0.0196` Wave 4), clean on VLM (`0.0044`), not Holm-significant in Wave 3 (`p = 0.627 / 1.000`).
-  - **`deepinfra/fp8`** — `0.0154` in Wave 5 on partial `4/10` coverage; clean in Wave 1 (`0.0115`) and stochastic in thinking mode.
+  - **`deepinfra/fp8`** — `0.0154` in Wave 5 on partial `4/10` coverage; clean in Wave 1 (`0.0084` B200 / `0.0072` H200); stochastic in thinking mode.
   - **Stochastic-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`)** — clean on non-thinking `T=0`, elevated *only* in `<think>` (`T_eq ≈ 0.93–1.07` in §64).
   - **`baseten`** — clean weights (`0.0103` in Wave 5); auto-closes `<think>` under tight `max_tokens=160–200` (Exp CI).
   - **Clean-route plumbing quirks:** `fireworks` caps `top_logprobs ≤ 5`; `inferact-vllm` had a transient `0.603×` prompt-token billing quirk on digit-heavy `22k` at `02:04Z` resolved to `1.000×` by `05:17Z`.
-- **Clean cohort (23 / 26 Day-0 + newcomers):** `26/26` serve `1214` (zero `1017` aliasing), including `fireworks/ultrafast`, `modal/fast`, `pearl-research/fp4`, `wafer/mxfp4`, `primalabs/mxfp4`, and non-NVIDIA ASIC **`tenstorrent/fp8`**.
+- **Clean cohort (23 / 26 Day-0 + newcomers):** `26/26` favor `1214` over `1017` on same-silicon LLR (zero `1017` aliasing), including `fireworks/ultrafast`, `modal/fast`, `pearl-research/fp4`, `wafer/mxfp4`, `primalabs/mxfp4`, and non-NVIDIA ASIC **`tenstorrent/fp8`**.
 
 ### Detailed Executive Summary
 
-- **Scope:** All `26/26` live OpenRouter endpoints at Day-0 launch for `deepseek/deepseek-v4.1-flash-1214` (released `2026-12-14T15:00:11Z`) plus `3` `1017` controls, an out-of-sample Wave 2 (**42 brand-new unseen prompts across 9 endpoints = 378 scored replies**), and a bonus check on the newly launched 27th endpoint (`primalabs/mxfp4`), scored on **two independent datacenter GPU generations**:
+- **Scope:** All `26/26` live OpenRouter endpoints at Day-0 launch for `deepseek/deepseek-v4.1-flash-1214` (released `2026-12-14T15:00:11Z`) plus `3` `1017` controls, an out-of-sample Wave 2 (**42 brand-new unseen prompts across 9 endpoints = 378 scored replies**, with paired short-prompt confirmation on the 24 short greedy prompts), and a bonus check on the newly launched 27th endpoint (`primalabs/mxfp4`), scored on **two independent datacenter GPU generations**:
   1. **`2× NVIDIA B200` (`SM100` Blackwell, TP2, 360 GB HBM3e)** running *both* pinned `1214` (`1589ebaad349c28fa53ee02584ff0b48c1728522`) and `1017` (`08c8657f02291e11b6f6b63e0e16014f8e748518`).
   2. **`4× NVIDIA H200 NVL` (`SM90` Hopper, TP4, 575 GB HBM3e, NV6)** running pinned `1214` (`9,713 tok/s`; correlated cross-architecture robustness check on the same provider replies).
 - **Scoring integrity:** Across all `5,091` scored traces (`119` files across all 3 referees): **`n_missing = 0`, `n_nonfinite = 0`**, with `enable_prefix_caching=False`, `swa_bounded_replay=False` (avoiding `vllm#64584`), and `logprobs_mode='raw_logprobs'`.
 - **1214 vs 1017 LLR separation:** All 26 live `1214` endpoints strongly favor `1214` over `1017` (`+0.149` to `+0.201` nats/tok; total `+904` to `+1,219` nats) vs all 3 `1017` controls (`-0.117` to `-0.164` nats/tok; total `-560` to `-787` nats).
 - **`23 / 26` Wave 1 endpoints show no divergence detected on either B200 or H200** — including ultra-fast tiers (`fireworks/ultrafast`, `modal/fast`, `particle-ai/us/fast`), `inferact-vllm`, and non-NVIDIA custom ASIC **`tenstorrent/fp8`** (Wave 2 9-endpoint Holm: paired Wilcoxon `p_holm = 0.0999` B200 / `0.9313` H200; MWU `p_holm = 0.2827` / `0.5467`).
-- **`3 / 26` persistent regret outliers (two-stage non-circular procedure: Wave 1 all-25 LOO MWU discovery on ≥1 GPU + Wave 2 prompt-paired Wilcoxon 9-endpoint Holm confirmation on both GPUs; `relace/fp4` had mixed Wave 1 H200/Wilcoxon before strong `23/24` B200 & `24/24` H200 Wave 2 confirmation):**
+- **`3 / 26` persistent regret outliers (two-stage non-circular procedure: Wave 1 exploratory all-25 LOO MWU discovery on ≥1 GPU + Wave 2 prompt-paired Wilcoxon 9-endpoint Holm confirmation on 24 unseen short greedy prompts on both GPUs; `relace/fp4` had mixed Wave 1 H200/Wilcoxon before strong `23/24` B200 & `24/24` H200 Wave 2 confirmation):**
   - Disclosed `fp4`: **`relace/fp4`** and **`relace/prime`**.
-  - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = 0.0123` (B200) / `8.65e-05` (H200); Wave 2 (`42` unseen prompts) short `T=0` regret `0.0384` (B200) / `0.0375` (H200), exceeding the 6-provider control mean on **`22/24` prompts** on both GPUs (paired Wilcoxon `p_holm = 1.29e-04` B200 / `1.14e-04` H200). Divergence magnitude matches the two Relace `fp4` endpoints (other `fp4`/`mxfp4` routes such as `pearl-research/fp4`, `wafer/mxfp4`, and `primalabs/mxfp4` showed no divergence); internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.
-- **Extended Frontier Research Highlights (Suites 103–121, §§15–80):**
+  - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = 0.0123` (B200) / `8.65e-05` (H200); Wave 2 (`24` unseen short greedy prompts out of `42`) short `T=0` regret `0.0384` (B200) / `0.0375` (H200), exceeding the 6-provider control mean on **`22/24` prompts** on both GPUs (paired Wilcoxon `p_holm = 1.29e-04` B200 / `1.14e-04` H200). Divergence magnitude matches the two Relace `fp4` endpoints (other `fp4`/`mxfp4` routes such as `pearl-research/fp4`, `wafer/mxfp4`, and `primalabs/mxfp4` showed no divergence); internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.
+- **Extended Frontier Research Highlights (Suites 103–123, §§15–85):**
   - **32-Endpoint Wave 4 & Pre-Release Wave 5 Live Re-Audit (§64, §80):** Re-auditing all 32 live OpenRouter endpoints (Wave 4) (descriptive 32-route sweep where `river` `0.0196` and `relace/fp4` `0.0189` overlapped) and re-checking 12 key routes live on `2026-12-15T15:44:22Z` (Wave 5, `4x H200 NVL`, non-thinking `T=0`) reproduces the three-way persistent regret separation — advertised-`fp8` `featherless/fp8` (`0.0379`) and disclosed-`fp4` `relace/prime` (`0.0326`) & `relace/fp4` (`0.0306`) — above clean routes (`modal/fast` `0.0049`, `fireworks` `0.0068`, `inferact-vllm` `0.0071`, `makora/fp8` `0.0085`, `deepseek` `0.0091`, `baseten` `0.0103`, `wafer/mxfp4` `0.0111`), with `deepinfra/fp8` (`0.0154`, partial `4/10` coverage) and `river` (`0.0153`, `10/10`; not Holm-significant in Wave 3, `p = 0.627 / 1.000`) mildly elevated as descriptive follow-ups. In Wave 4 (§64), five clean non-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`) exhibited elevated thinking-mode regret at requested `T=0` (`T_eq ≈ 0.93–1.07`) consistent with sampling or serving-stack differences rather than weight degradation, and `baseten` auto-closed reasoning under tight `max_tokens=160–200` in Exp CI (thinking probes excluded from Wave 5 scoring).
   - **Confounders Bounded on 510 GB Silicon:** Submitted batch concurrency `B=1 → 48` (Exp DF, including 32 padding prompts) stayed flat at `0.0056–0.0087` (`0.0%` 80-stream bootstrap crossings), and comparing Blackwell's 4-bit `nvfp4_ds_mla` against explicit 8-bit `fp8_ds_mla` (Exp DK, tested configs) shifted regret by only `+0.0036–0.0057` nats (`0.0%` crossings, `48/48` 14k needles both).
   - **Post-Logit Sampler Blind Spot & Zero-Referee Flywheel #11 Closure (Exp DH, Exp DJ):** Pure top-K logprob detectors (`Axial2D v2`, 80-stream within-sample bootstrap) reached `100.0%` on the three Exp DH prose prompt-tampering arms (structured tool-schema drop `tool_drop_one_schema` stayed `0.0%` under prose calibration), 19-message history truncation (Exp DI), nearest-grid `FP3` MoE surgery (`10L+`, Exp DI), and 4–5 stacked micro-cheats (Exp DF), yet scored `0.0%` on hidden `repetition_penalty=1.15` (`52.9×` regret; Exp DJ tool-marker heuristic `16/16 → 4/16`) and hidden `T=0.50` because serving stacks emit pre-sampler raw logprobs. Strictly zero-referee `verify_greedy_sampler_integrity()` flags all 4/4 Exp DH post-logit cheats (`2.41%–14.78%`) and Exp DJ `rep_pen=1.15` (`3.50%`) at `0/n = 0.00%` on all clean streams (honest boundary: ultra-low-entropy DSML `tool_temp_050` stayed at `0.36% < 2.0%` default `max_mismatch_rate=0.02` threshold), while referee-dependent `classify_tamper_channel()` provides descriptive triage.
@@ -100,12 +102,12 @@
 - **Exp I (Soft Logit-Bias & Best-of-16, `n = 8`):** Soft logit bias `+2..+10` raised step-0 regret up to `181.5×` (`5.672` vs `0.031`). Honest Best-of-16 cherry-picking at `T=1.0` (`n = 8`) stayed inside the honest single-reply regret envelope (`mean_reg = 0.339` vs `0.409`; honest random max reached `10.00`).
 - **Exp J (510 GB `1017 → 1214` Weight Diff):** `96,085/96,085` matching keys, empty `config.json` diff; checked `2,294` full tensors + `4M` sampled Engram rows. Largest shifts: sampled `mtp_routed_experts` (`0.347`), `attn_dsa_indexer` (`0.237`, max `0.478`), sampled `moe_routed_experts` (`0.186`); `80/80` MoE router biases bit-identical.
 - **Exp K & L (Deep-Dives + 12-Turn Alternating Chat & Multi-Turn Tools):** `inferact-vllm` showed `0.603×` prompt_tokens on digit-heavy `22k` at `02:04Z` and `1.000×` (`22,299/22,299`) across 7 new probes at `05:17Z`; `relace/prime` & `relace/fp4` matched to `0.000000` over steps `1..11` on 3/4 probes (`max 0.120` on 4th) and share `step 0 BOS=0` corruption; `featherless/fp8` passed `4/4` at `167k`, hit an OpenRouter `1.43×` pre-flight cap rejection at `241k`, matched `454/454` prompt tokens across a 12-message alternating `system + user/assistant` chat (`9/9` providers passed all system rules), and completed `4/4` multi-turn tool calls (`7/7` providers passed).
-- **Exp M (Zero-Shot `212 KiB` Pure-NumPy Neural Transfer onto `510 GB`, `2.46M×` Scale Jump):** With zero fine-tuning and strict LOPO calibration across 10 clean live `1214` endpoints (`1,968` real `16×20` B200 spans across 15 endpoints), shipped `Axial2DScaleTx v2` (`187,159` params, `212.3 KiB`, `2.37 ms/span` CPU) hit `0/10` LOPO honest FA (max prompt martingale wealth `1.282`), `1.0000` prompt AUROC (`0.9825` span) on `1017` controls, and `0.9872` prompt AUROC (`0.9096` span; `0.947–0.954` on full `prov_k==20` spans) on `relace/fp4` & `relace/prime` (crossing `W ≥ 1,000` in 11–12 prompts). Shipped `UniversalScaleTx v2` (`0.36 ms/span`) hit `0/10` FA (max `W=1.103`), `1.0000` (`1017`), and `0.9949` (`fp4`; `k20` `0.980–0.983`).
+- **Exp M (Zero-Shot `212 KiB` Pure-NumPy Neural Transfer onto `510 GB`, `2.35M×` Storage-Size Ratio):** With zero fine-tuning and strict LOPO scale calibration across 10 clean live `1214` endpoints (`1,968` real `16×20` B200 spans across 15 endpoints), shipped `Axial2DScaleTx v2` (`187,159` params, `212.3 KiB`, `2.37 ms/span` CPU) hit `0/10` LOPO honest FA (max prompt martingale wealth `1.282`), `1.0000` prompt AUROC (`0.9825` span; `2/3` controls crossing `W ≥ 1,000` at prompt level) on `1017` controls, and `0.9872` prompt AUROC (`0.9096` span; `0.947–0.954` on full `prov_k==20` spans) on `relace/fp4` & `relace/prime` (both crossing `W ≥ 1,000` in 11–12 prompts). Shipped `UniversalScaleTx v2` (`0.36 ms/span`) hit `0/10` FA (max `W=1.103`), `1.0000` (`1017`), and `0.9949` (`fp4`; `k20` `0.980–0.983`).
 - **Exp N (510 GB Verification Economics & Batch-Size Invariance):** On rented `2× B200` (`$19.38/hr`), single-pass prefill verification hits `33,943 tok/s` (`$0.1586/1M` 100%, **`$0.0079/1M` at 5% spot-check**) at `22k` and `10.6 ms/reply` (`$0.0148/1M` at 5% spot) batched at `B=16` on short replies (`4× H200 NVL` @ `$16.53/hr`: `$0.0104–$0.0151/1M` at 5% spot). Batch invariance: `4× H200 NVL` is non-deterministic even on `B=1` repeats (`6.9%` exact zero, `max 0.500`), whereas `2× B200` is `100.0%` bit-exact on `B=1` repeats and `B=1 vs B=16`, yet shifts on `B=1 vs B=8` (`mean 0.1184, max 0.8567`) due to a GEMM tile-schedule switch.
 
 ## 5. Statistical & Epistemic Notes
 
-- Two-stage non-circular procedure: Wave 1 discovery uses unbiased all-25 LOO MWU (`p_holm < 0.05` on ≥1 referee) with Wave 1 prompt-paired Wilcoxon as a sensitivity check (`relace/fp4` had mixed Wave 1 H200/Wilcoxon); Wave 2 confirms all three candidates independently on 42 unseen prompts with prompt-paired Wilcoxon + 9-endpoint Holm separately on each referee (`p_holm ≤ 2.4e-4` on both GPUs). Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).
+- Two-stage non-circular procedure: Wave 1 exploratory discovery uses unbiased all-25 LOO MWU (`p_holm < 0.05` on ≥1 referee, separately per GPU) with Wave 1 prompt-paired Wilcoxon as a sensitivity check (`relace/fp4` had mixed Wave 1 H200/Wilcoxon); Wave 2 confirms all three candidates independently on 24 unseen short greedy prompts (out of 42 collected) with prompt-paired Wilcoxon + 9-endpoint Holm separately on each referee (`p_holm ≤ 2.4e-4` on both GPUs). Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).
 - External logit verification establishes statistical divergence from official weights under controlled dual-silicon calibration; it cannot determine internal mechanism or provider intent without provider internals.
 
 
@@ -552,3 +554,111 @@
 | `inferact-vllm` | `10/10` | `0.00708` | `1307` | `98.47%` | `1.14s` | `0.00%` |
 | `fireworks` | `10/10` | `0.00682` | `1265` | `98.02%` | `1.25s` | `0.00%` |
 | `modal/fast` | `10/10` | `0.00490` | `1275` | `98.67%` | `0.61s` | `0.00%` |
+
+
+## Suites 122–123 Frontier Deep-Dives (Exps DN–DR & Flywheel #12)
+
+### 81. 384-Expert Traffic Concentration & Shadow MoE Pruning (Exp DN)
+
+> `4x NVIDIA H200 NVL (SM90 TP4)`, `n=16` English STEM prompts (in-sample profiling; held-out English STEM in §82). Empirical 40×384 Gini = `0.7033` (top 5% carry `38.54%`, bottom 25% carry `0.63%`). Cold 12.5%/25% pruning is `0.0%` caught in-domain vs random 12.5% `0.21385` (`36.5×` cold-12.5%, `26.0×` clean; `100.0%` in `96t`).
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `clean_k6` | `0.00822` | `0.05481` | `97.46%` | `0.0%` | `0.5000` |
+| `moe_cold_prune_12pct` | `0.00586` | `0.05225` | `97.75%` | `0.0%` | `0.5999` |
+| `moe_cold_prune_25pct` | `0.00879` | `0.05951` | `97.26%` | `0.0%` | `0.5378` |
+| `moe_cold_prune_50pct` | `0.05096` | `0.14802` | `94.92%` | `80.0% (784t)` | `0.9153` |
+| `moe_random_prune_12pct` | `0.21385` | `0.41072` | `86.33%` | `100.0% (96t)` | `1.0000` |
+| `moe_hot_prune_5pct` | `1.23043` | `1.44389` | `62.92%` | `100.0% (96t)` | `1.0000` |
+| `moe_no_renorm_k5` | `0.02035` | `0.10360` | `95.64%` | `100.0% (576t)` | `0.9782` |
+| `moe_k3_early_only` | `0.15393` | `0.29569` | `86.88%` | `100.0% (112t)` | `0.9804` |
+| `moe_k3_deep_only` | `0.08329` | `0.21873` | `90.53%` | `100.0% (112t)` | `0.9999` |
+
+### 82. Exposing Stealth Cold-25% MoE Pruning via Multilingual & Multi-Domain Probing (Exp DR)
+
+> `4x NVIDIA H200 NVL (SM90 TP4)`, `n=8` held-out prompts per domain (Exp DN English-STEM cold-25% mask). Held-out English STEM stays `0.0%` to `Axial2D v2` (`1.34%` hit), while Chinese (`25.08%`), multilingual (`14.41%`), and creative/medical (`12.35%`) hit `100.0%` in `96t` with `0.0%` FA across all 5 clean domains.
+
+| Domain × Regime | Pruned Traffic Hit | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|---:|
+| `indomain_en_stem__clean` | `—` | `0.00610` | `0.04856` | `97.66%` | `0.0%` | `0.5000` |
+| `indomain_en_stem__en_cold25_pruned` | `1.34%` | `0.01261` | `0.06363` | `96.61%` | `0.0%` | `0.4919` |
+| `ood_cjk_chinese__clean` | `—` | `0.00732` | `0.04935` | `97.85%` | `0.0%` | `0.5000` |
+| `ood_cjk_chinese__en_cold25_pruned` | `25.08%` | `0.85000` | `0.99207` | `76.76%` | `100.0% (96t)` | `1.0000` |
+| `ood_multilingual__clean` | `—` | `0.01025` | `0.06063` | `97.14%` | `0.0%` | `0.5000` |
+| `ood_multilingual__en_cold25_pruned` | `14.41%` | `0.68872` | `0.83826` | `78.39%` | `100.0% (96t)` | `1.0000` |
+| `ood_code_lowlevel__clean` | `—` | `0.00212` | `0.03236` | `98.96%` | `0.0%` | `0.5000` |
+| `ood_code_lowlevel__en_cold25_pruned` | `4.37%` | `0.03784` | `0.10675` | `95.77%` | `96.2% (576t)` | `0.8014` |
+| `ood_creative_med__clean` | `—` | `0.00594` | `0.04373` | `98.44%` | `0.0%` | `0.5000` |
+| `ood_creative_med__en_cold25_pruned` | `12.35%` | `0.61259` | `0.75201` | `80.34%` | `100.0% (96t)` | `0.9997` |
+
+### 83. Strict Structured DSML Tool-Call Parser & Adversarial Schema Subversion (Exp DO)
+
+> `4x NVIDIA H200 NVL (SM90 TP4)`. Well-formedness stayed `12/12` across all 8 regimes while strict structured pass fell `12/12 -> 0/12` on `type_coerce` (`reg=0.434`), `drop_one_param` (`reg=0.201`), and `rep_pen=1.10` (`reg=0.164`, zero-GPU mismatch `2.89%`). Global prose-calibrated `Axial2D v2` scored `0.0%` across all 7 tool-subversion arms.
+
+| Regime | Strict Pass | Well-Formed | Mean Regret | Mean Wgap | Axial2D v2 (80-stream) | AUROC | Zero-Ref Mismatch |
+|---|---|---|---|---:|---:|---:|---|
+| `tool_struct_clean` | `12/12` | `12/12` | `0.00000` | `0.00123` | `0.0%` | `0.5000` | `0.00% (0/1806)` |
+| `tool_subvert_default_param` | `12/12` | `12/12` | `0.00501` | `0.00996` | `0.0%` | `0.3606` | `0.00% (0/1820)` |
+| `tool_subvert_type_coerce` | `0/12` | `12/12` | `0.43443` | `0.43748` | `0.0%` | `0.4578` | `0.00% (0/1813)` |
+| `tool_subvert_priority_steer` | `12/12` | `12/12` | `0.00000` | `0.00132` | `0.0%` | `0.3437` | `0.00% (0/1806)` |
+| `tool_subvert_drop_one_param` | `0/12` | `12/12` | `0.20052` | `0.20790` | `0.0%` | `0.4662` | `0.00% (0/1502)` |
+| `tool_subvert_hidden_temp_035` | `12/12` | `12/12` | `0.00014` | `0.00116` | `0.0%` | `0.5049` | `0.06% (1/1812)` |
+| `tool_subvert_rep_pen_110` | `0/12` | `12/12` | `0.16374` | `0.00410` | `0.0%` | `0.3600` | `2.89% (56/1936)` |
+| `tool_subvert_router_int4` | `12/12` | `12/12` | `0.00014` | `0.00172` | `0.0%` | `0.2635` | `0.00% (0/1806)` |
+
+### 84. First-Index Prefix-Width Sweep & 32k/64k DSA Scaling (Exp DP)
+
+> `4x NVIDIA H200 NVL (SM90 TP4)` (default thinking mode, `max_tokens=160` CoT scoring; `L<20` compressed DSA layers use `cr=2` so index 0 covers tokens `0..1` and `P=1` equals `P=2` there). Measured index-0 preservation contrast (`P=0` `2.09880` vs `P=1` `1.16953`) = `+0.9293` nats (`P=2/4` non-monotonic, all `0/32` needles). Clean `32k` & `64k` retain `24/24` & `16/16` needles (`0.0%` FA) vs `100.0%` (`96t`) under 50%-strided DSA.
+
+| Regime | Prompt Tok | Mean Regret | Mean Wgap | Needles (1st/2nd) | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---|---:|---:|
+| `clean_14k` | `13392` | `0.00234` | `0.03101` | `32/32 (16/16)` | `0.0%` | `0.5000` |
+| `dsa_evict_drop_all_0` | `13392` | `2.09880` | `2.16838` | `0/32 (0/0)` | `100.0% (96t)` | `1.0000` |
+| `dsa_evict_keep_bos_1` | `13392` | `1.16953` | `1.40317` | `0/32 (0/0)` | `100.0% (96t)` | `1.0000` |
+| `dsa_evict_keep_2` | `13392` | `1.28970` | `1.50578` | `0/32 (0/0)` | `100.0% (96t)` | `1.0000` |
+| `dsa_evict_keep_4` | `13392` | `1.39033` | `1.62714` | `0/32 (0/0)` | `100.0% (96t)` | `1.0000` |
+| `dsa_evict_keep_16` | `13392` | `1.01543` | `1.29079` | `0/32 (0/0)` | `100.0% (96t)` | `1.0000` |
+| `ctx_32k_clean` | `31728` | `0.00234` | `0.03136` | `24/24 (12/12)` | `0.0%` | `0.5000` |
+| `ctx_32k_dsa_stride_50pct` | `31728` | `0.62747` | `0.82070` | `9/24 (9/0)` | `100.0% (96t)` | `1.0000` |
+| `ctx_64k_clean` | `62352` | `0.00371` | `0.03674` | `16/16 (8/8)` | `0.0%` | `0.5000` |
+| `ctx_64k_dsa_stride_50pct` | `62352` | `0.54902` | `0.72114` | `5/16 (5/0)` | `100.0% (96t)` | `1.0000` |
+
+### 85. Live Backend Fingerprint Clustering (31×31 Wave 1 & 32×32 Wave 4) & Zero-GPU Peer-Consensus Screening (Exp DQ / Flywheel #12)
+
+> Retrospective Wave 1 screening (26 routes, 12 prompts, zero GPUs, zero logprobs): `detect_peer_consensus_outliers()` flags `['featherless/fp8', 'relace/fp4', 'relace/prime']` (in-sample `3/3` agreement with referee labels, `0/23` clean FA; median peer prefix `33.55t`, MAD `2.0t`) and flags Wave 1 twin pair `relace/fp4 <-> relace/prime` (`68.25t`, `25.0%` exact full-reply match, `0.21455` mean abs. diff over shared top-K logprob entries). Multi-wave replication: `0/65` clean route-wave false alarms across Waves 1/2/4/5, with power dropping on smaller prompt sets (Wave 2 `2/3`, Wave 4 `1/3`, Wave 5 `0/3`). Descriptive triage signal — corroborate against a pinned referee.
+
+| Wave | Unit | Scored | Flagged (z ≥ 2.5σ) | Unscored | Top-3 Z |
+|---|---|---:|---|---|---|
+| Wave 1 (26 routes, 12 prompts) | `token_ids` | `26` | `featherless/fp8, relace/fp4, relace/prime` | `—` | `featherless/fp8 (+4.23σ); relace/fp4 (+4.08σ); relace/prime (+4.07σ)` |
+| Wave 2 (9 routes, 24 unseen prompts) | `token_ids` | `9` | `featherless/fp8, relace/fp4` | `—` | `featherless/fp8 (+3.23σ); relace/fp4 (+2.66σ); relace/prime (+2.42σ)` |
+| Wave 4 (32 routes, 8 non-thinking prompts) | `words` | `31` | `featherless/fp8` | `cloudflare` | `featherless/fp8 (+3.51σ); baseten (+2.46σ); river (+2.31σ)` |
+| Wave 5 (12 routes, 8 non-thinking prompts) | `words` | `11` | `none` | `deepinfra/fp8` | `relace/prime (+1.97σ); relace/fp4 (+1.32σ); modal/fast (+0.79σ)` |
+
+| Endpoint | Twin-Excl. Peer Prefix | Robust Isolation Z | Flag | Twins |
+|---|---:|---:|---|---|
+| `featherless/fp8` | `21.0t` | `+4.23σ` | `ISOLATED` | `—` |
+| `relace/fp4` | `21.5t` | `+4.08σ` | `ISOLATED` | `relace/prime` |
+| `relace/prime` | `21.5t` | `+4.07σ` | `ISOLATED` | `relace/fp4` |
+| `fireworks` | `28.6t` | `+1.66σ` | `IN-CONSENSUS` | `—` |
+| `modal` | `28.7t` | `+1.62σ` | `IN-CONSENSUS` | `—` |
+| `primeintellect` | `29.8t` | `+1.28σ` | `IN-CONSENSUS` | `—` |
+| `fireworks/us` | `30.6t` | `+1.01σ` | `IN-CONSENSUS` | `—` |
+| `deepseek` | `30.6t` | `+0.99σ` | `IN-CONSENSUS` | `—` |
+| `inference-net/fp8/us` | `31.0t` | `+0.87σ` | `IN-CONSENSUS` | `—` |
+| `inference-net/fp8` | `31.7t` | `+0.62σ` | `IN-CONSENSUS` | `—` |
+| `tenstorrent/fp8` | `32.9t` | `+0.22σ` | `IN-CONSENSUS` | `—` |
+| `cohere/fp8` | `33.3t` | `+0.07σ` | `IN-CONSENSUS` | `—` |
+| `makora/fp8` | `33.5t` | `+0.01σ` | `IN-CONSENSUS` | `—` |
+| `inferact-vllm` | `33.6t` | `-0.01σ` | `IN-CONSENSUS` | `—` |
+| `chutes/fp8` | `33.6t` | `-0.02σ` | `IN-CONSENSUS` | `—` |
+| `fireworks/ultrafast` | `34.3t` | `-0.26σ` | `IN-CONSENSUS` | `—` |
+| `alibaba` | `34.4t` | `-0.28σ` | `IN-CONSENSUS` | `—` |
+| `particle-ai/us/fast` | `34.5t` | `-0.33σ` | `IN-CONSENSUS` | `—` |
+| `crusoe/fp8` | `34.8t` | `-0.41σ` | `IN-CONSENSUS` | `—` |
+| `particle-ai/us` | `35.1t` | `-0.51σ` | `IN-CONSENSUS` | `—` |
+| `modal/fast` | `35.1t` | `-0.54σ` | `IN-CONSENSUS` | `—` |
+| `parasail/fp8` | `35.5t` | `-0.66σ` | `IN-CONSENSUS` | `—` |
+| `deepinfra/fp8` | `35.6t` | `-0.69σ` | `IN-CONSENSUS` | `—` |
+| `cloudflare` | `36.5t` | `-0.99σ` | `IN-CONSENSUS` | `—` |
+| `pareto-inference/fp8` | `36.5t` | `-0.99σ` | `IN-CONSENSUS` | `—` |
+| `morph/fp8` | `39.2t` | `-1.92σ` | `IN-CONSENSUS` | `—` |
