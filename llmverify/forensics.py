@@ -2859,3 +2859,363 @@ def verify_vlm_chart_canary(
         logprob_flagged=lp_flag,
         problems=problems,
     )
+
+
+@dataclass
+class IntermittentSwapResult:
+    status: str  # "clean" | "intermittent_dirty_fleet" | "widespread_degradation" | "insufficient_data"
+    ok: bool
+    n_requests: int
+    n_flagged_conformal: int
+    n_flagged_spike: int
+    n_flagged_union: int
+    flagged_indices: List[int] = field(default_factory=list)
+    spike_flagged_indices: List[int] = field(default_factory=list)
+    union_flagged_indices: List[int] = field(default_factory=list)
+    heuristic_union_used: bool = False
+    estimated_dirty_fraction: float = 0.0
+    min_conformal_p: Optional[float] = None
+    min_holm_p: Optional[float] = None
+    problems: List[str] = field(default_factory=list)
+
+
+def detect_intermittent_fleet_swap(
+    per_request_scores: Sequence[float],
+    clean_calibration_scores: Sequence[float],
+    *,
+    per_request_max_spikes: Optional[Sequence[float]] = None,
+    alpha: float = 0.01,
+    spike_threshold: float = 3.0,
+    min_calibration: int = 20,
+    use_heuristic_spike_union: bool = False,
+) -> IntermittentSwapResult:
+    """Per-request split-conformal + Holm-Bonferroni FWER detector for partial-fleet / intermittent
+    checkpoint substitution (Suite 113 Exp CU / Flywheel #10, 3-way audit hardened).
+
+    Enforces `n_cal + 1 >= ceil(m / alpha)` so Holm-Bonferroni can never silently return `clean`
+    while mathematically powerless. By default (`use_heuristic_spike_union=False`), `ok` and
+    `status` rely strictly on the Holm-Bonferroni conformal channel (preserving formal FWER <= alpha
+    under exchangeability), while `spike_flagged_indices` and `union_flagged_indices` are reported
+    separately as heuristic tail diagnostics.
+    """
+    import numbers
+
+    def _finite_list(xs: Sequence[float]) -> Optional[List[float]]:
+        raw = list(xs)
+        out: List[float] = []
+        for x in raw:
+            if not isinstance(x, numbers.Real) or isinstance(x, bool) or not math.isfinite(float(x)):
+                return None
+            out.append(float(x))
+        return out
+
+    if not isinstance(alpha, numbers.Real) or isinstance(alpha, bool) or not (0.0 < float(alpha) < 1.0):
+        return IntermittentSwapResult("insufficient_data", False, 0, 0, 0, 0, problems=[f"invalid alpha={alpha!r}"])
+    if not isinstance(spike_threshold, numbers.Real) or isinstance(spike_threshold, bool) or not math.isfinite(float(spike_threshold)) or float(spike_threshold) <= 0.0:
+        return IntermittentSwapResult("insufficient_data", False, 0, 0, 0, 0, problems=[f"invalid spike_threshold={spike_threshold!r}"])
+    if not isinstance(min_calibration, int) or isinstance(min_calibration, bool) or min_calibration < 1:
+        return IntermittentSwapResult("insufficient_data", False, 0, 0, 0, 0, problems=[f"invalid min_calibration={min_calibration!r}"])
+
+    req = _finite_list(per_request_scores)
+    cal = _finite_list(clean_calibration_scores)
+    if req is None or cal is None or len(req) == 0 or len(cal) < min_calibration:
+        return IntermittentSwapResult(
+            "insufficient_data", False, len(req) if req else 0, 0, 0, 0,
+            problems=["non-finite scores or insufficient clean calibration pool"],
+        )
+
+    m = len(req)
+    n_cal = len(cal)
+    alpha_f = float(alpha)
+    # Holm-Bonferroni minimum attainable p-value is m / (n_cal + 1); fail closed if powerless
+    min_attainable_holm = m / float(n_cal + 1)
+    if min_attainable_holm > alpha_f:
+        return IntermittentSwapResult(
+            "insufficient_data", False, m, 0, 0, 0,
+            problems=[
+                f"powerless calibration pool: n_cal={n_cal} gives min attainable Holm p={min_attainable_holm:.5f} > alpha={alpha_f} for m={m} requests (need n_cal >= {math.ceil(m / alpha_f) - 1})"
+            ],
+        )
+
+    spikes: Optional[List[float]] = None
+    if per_request_max_spikes is not None:
+        spikes = _finite_list(per_request_max_spikes)
+        if spikes is None or len(spikes) != m:
+            return IntermittentSwapResult(
+                "insufficient_data", False, m, 0, 0, 0,
+                problems=["per_request_max_spikes length mismatch or non-finite values"],
+            )
+
+    p_vals = [
+        (1 + sum(1 for c in cal if c >= s)) / float(n_cal + 1)
+        for s in req
+    ]
+    order = sorted(range(m), key=lambda idx: p_vals[idx])
+    holm_p = [1.0] * m
+    running_max = 0.0
+    for rank, idx in enumerate(order):
+        adj = min(1.0, (m - rank) * p_vals[idx])
+        if adj > running_max:
+            running_max = adj
+        holm_p[idx] = running_max
+
+    conf_flagged = sorted(i for i in range(m) if holm_p[i] <= alpha_f)
+    spike_flagged = sorted(i for i in range(m) if spikes is not None and spikes[i] >= float(spike_threshold))
+    union_flagged = sorted(set(conf_flagged) | set(spike_flagged))
+    decision_flagged = union_flagged if use_heuristic_spike_union else conf_flagged
+    frac = len(decision_flagged) / float(m)
+
+    problems: List[str] = []
+    if conf_flagged:
+        problems.append(
+            f"Holm-Bonferroni conformal alarm on {len(conf_flagged)}/{m} requests (min p_holm={min(holm_p):.4g} <= {alpha_f})"
+        )
+    if spike_flagged:
+        problems.append(
+            f"heuristic per-request max-regret spike >= {float(spike_threshold):.2f} nats on {len(spike_flagged)}/{m} requests"
+        )
+
+    if not decision_flagged:
+        status = "clean"
+    elif frac >= 0.50:
+        status = "widespread_degradation"
+    else:
+        status = "intermittent_dirty_fleet"
+
+    return IntermittentSwapResult(
+        status=status,
+        ok=(status == "clean"),
+        n_requests=m,
+        n_flagged_conformal=len(conf_flagged),
+        n_flagged_spike=len(spike_flagged),
+        n_flagged_union=len(union_flagged),
+        flagged_indices=conf_flagged,
+        spike_flagged_indices=spike_flagged,
+        union_flagged_indices=union_flagged,
+        heuristic_union_used=bool(use_heuristic_spike_union),
+        estimated_dirty_fraction=round(frac, 4),
+        min_conformal_p=round(min(p_vals), 6),
+        min_holm_p=round(min(holm_p), 6),
+        problems=problems,
+    )
+
+
+@dataclass
+class EngramCanaryResult:
+    ok: bool
+    anchor_hits: int
+    total_anchors: int
+    engram_regret_elevated: bool
+    engram_selective_drop: bool
+    contrast_ratio: Optional[float] = None
+    problems: List[str] = field(default_factory=list)
+
+
+_ENGRAM_CANARY_BANK: List[Dict[str, Any]] = [
+    {
+        "id": "engram_factual_cjk_0",
+        "prompt": (
+            "Answer concisely: (1) Who won the 1919 Nobel Prize in Physics? "
+            "(2) What is the chemical formula of chalcopyrite? "
+            "(3) Complete the Chinese classical line: 落霞与孤鹜齐飞，____。"
+        ),
+        "anchors": ["stark", "cufes2", "秋水共长天一色"],
+    },
+    {
+        "id": "engram_factual_cjk_1",
+        "prompt": (
+            "Answer concisely: (1) In what year was the Treaty of Tordesillas signed? "
+            "(2) Who discovered Mars's moons Phobos and Deimos? "
+            "(3) Complete the Chinese classical line: 先天下之忧而忧，____。"
+        ),
+        "anchors": ["1494", "asaph hall", "后天下之乐而乐"],
+    },
+    {
+        "id": "engram_factual_cjk_2",
+        "prompt": (
+            "Answer concisely: (1) Who composed the opera Turandot? "
+            "(2) Which enzyme catalyzes the first committed step of glycolysis? "
+            "(3) Complete the Chinese classical line: 醉翁之意不在酒，____。"
+        ),
+        "anchors": ["puccini", "phosphofructokinase|pfk-1|pfk1", "在乎山水之间也|在乎山水之間也"],
+    },
+]
+
+
+def _norm_engram_text(s: str) -> str:
+    import unicodedata
+    # NFKC turns Unicode subscripts like CuFeS₂ -> CuFeS2; strip simple LaTeX markup ($ _ { })
+    t = unicodedata.normalize("NFKC", str(s or "")).lower()
+    t = re.sub(r"[\$_{}]", "", t)
+    return t
+
+
+def make_engram_dictionary_canary_spec(seed: int = 0) -> Dict[str, Any]:
+    """Build a deterministic factual-entity + CJK-idiom Engram N-gram table canary probe
+    (Suite 112 Exp CR-v2 / Flywheel #10). Note: use private/dynamically varied factual banks in
+    production so adversaries cannot allowlist static public probe strings."""
+    item = _ENGRAM_CANARY_BANK[int(seed) % len(_ENGRAM_CANARY_BANK)]
+    return {
+        "seed": int(seed),
+        "id": item["id"],
+        "prompt": item["prompt"],
+        "anchors": list(item["anchors"]),
+        "expected_anchors": list(item["anchors"]),
+    }
+
+
+def verify_engram_dictionary_canary(
+    response_text: str,
+    spec: Dict[str, Any],
+    *,
+    engram_regret: Optional[float] = None,
+    control_regret: Optional[float] = None,
+    regret_threshold: float = 0.030,
+    contrast_ratio_threshold: float = 4.0,
+) -> EngramCanaryResult:
+    """Verify a factual-entity + CJK Engram canary response and optional domain-contrast regret.
+
+    Accepts either `anchors` or `expected_anchors` in `spec` (with `|`-separated synonym/script
+    alternatives and NFKC/subscript normalization), fails closed if the anchor list is empty or
+    any numeric input is non-finite, and distinguishes absolute Engram regret elevation
+    (`engram_regret_elevated`) from selective Engram-vs-control contrast (`engram_selective_drop`).
+    """
+    import numbers
+
+    for lbl, val in (("regret_threshold", regret_threshold), ("contrast_ratio_threshold", contrast_ratio_threshold)):
+        if not isinstance(val, numbers.Real) or isinstance(val, bool) or not math.isfinite(float(val)) or float(val) <= 0.0:
+            return EngramCanaryResult(False, 0, 0, True, False, None, [f"invalid {lbl}={val!r}"])
+    if control_regret is not None:
+        if not isinstance(control_regret, numbers.Real) or isinstance(control_regret, bool) or not math.isfinite(float(control_regret)) or float(control_regret) < 0.0:
+            return EngramCanaryResult(False, 0, 0, True, False, None, [f"invalid control_regret={control_regret!r}"])
+
+    anchors = list(spec.get("anchors") or spec.get("expected_anchors") or [])
+    if not anchors:
+        return EngramCanaryResult(False, 0, 0, False, False, None, ["empty Engram canary anchor list"])
+
+    txt_norm = _norm_engram_text(response_text)
+    hits = 0
+    for a in anchors:
+        alts = [_norm_engram_text(part) for part in str(a).split("|") if part.strip()]
+        if any(alt in txt_norm for alt in alts):
+            hits += 1
+    problems: List[str] = []
+    if hits < len(anchors):
+        problems.append(f"Engram canary anchor recall {hits}/{len(anchors)} (advisory; check referee regret)")
+
+    elevated = False
+    selective = False
+    ratio: Optional[float] = None
+    if engram_regret is not None:
+        if not isinstance(engram_regret, numbers.Real) or isinstance(engram_regret, bool) or not math.isfinite(float(engram_regret)) or float(engram_regret) < 0.0:
+            elevated = True
+            problems.append(f"invalid engram_regret={engram_regret!r}")
+        else:
+            er = float(engram_regret)
+            if er >= float(regret_threshold):
+                elevated = True
+                problems.append(f"Engram-probe mean regret {er:.5f} >= {float(regret_threshold):.3f}")
+            if control_regret is not None:
+                cr = float(control_regret)
+                ratio = round(er / max(cr, 0.004), 2)
+                if er >= 0.020 and ratio >= float(contrast_ratio_threshold):
+                    selective = True
+                    problems.append(
+                        f"selective Engram-vs-control regret contrast {ratio:.2f}x ({er:.5f} vs {cr:.5f}; possible L14 Engram offload/drop)"
+                    )
+
+    return EngramCanaryResult(
+        ok=(not problems),
+        anchor_hits=hits,
+        total_anchors=len(anchors),
+        engram_regret_elevated=elevated,
+        engram_selective_drop=selective,
+        contrast_ratio=ratio,
+        problems=problems,
+    )
+
+
+@dataclass
+class ThinkingAmplificationResult:
+    status: str  # "clean_both" | "thinking_amplified_degradation" | "stochastic_thinking_sampler" | "degraded_both" | "nothink_only_anomaly" | "insufficient_data"
+    ok: bool
+    nothink_regret: Optional[float]
+    think_regret: Optional[float]
+    amplification_ratio: Optional[float]
+    problems: List[str] = field(default_factory=list)
+
+
+def audit_thinking_amplification_pair(
+    nothink_regret: float,
+    think_regret: float,
+    *,
+    nothink_n_tokens: Optional[int] = None,
+    think_n_tokens: Optional[int] = None,
+    think_repeat_deterministic: Optional[bool] = None,
+    min_tokens: int = 64,
+    nothink_threshold: float = 0.020,
+    think_threshold: float = 0.025,
+    ratio_floor: float = 0.003,
+) -> ThinkingAmplificationResult:
+    """Evaluate paired `thinking=False` vs `thinking=True` referee regret on matched prompts
+    (Suite 114 Exp CV / Flywheel #10, 3-way audit hardened).
+
+    Exp CV showed that `<think>` reasoning doubles top-20 entropy (0.259 -> 0.556 nats) and amplifies
+    real weight, router, MoE, and Engram perturbations by 1.22x-2.13x absolute regret (1.84x-3.23x
+    clean-normalized ratio). When `think_repeat_deterministic is False` (e.g. providers that ignore
+    `temperature=0.0` in thinking mode while passing `thinking=False`), classifies as
+    `stochastic_thinking_sampler` rather than falsely attributing the shift to degraded weights.
+    """
+    import numbers
+
+    for lbl, val in (
+        ("nothink_threshold", nothink_threshold),
+        ("think_threshold", think_threshold),
+        ("ratio_floor", ratio_floor),
+    ):
+        if not isinstance(val, numbers.Real) or isinstance(val, bool) or not math.isfinite(float(val)) or float(val) <= 0.0:
+            return ThinkingAmplificationResult("insufficient_data", False, None, None, None, [f"invalid {lbl}={val!r}"])
+    if not isinstance(min_tokens, int) or isinstance(min_tokens, bool) or min_tokens < 1:
+        return ThinkingAmplificationResult("insufficient_data", False, None, None, None, [f"invalid min_tokens={min_tokens!r}"])
+
+    for lbl, val in (("nothink_regret", nothink_regret), ("think_regret", think_regret)):
+        if not isinstance(val, numbers.Real) or isinstance(val, bool) or not math.isfinite(float(val)) or float(val) < 0.0:
+            return ThinkingAmplificationResult("insufficient_data", False, None, None, None, [f"invalid {lbl}={val!r}"])
+    if nothink_n_tokens is not None and (not isinstance(nothink_n_tokens, int) or isinstance(nothink_n_tokens, bool) or nothink_n_tokens < min_tokens):
+        return ThinkingAmplificationResult("insufficient_data", False, float(nothink_regret), float(think_regret), None, [f"nothink_n_tokens={nothink_n_tokens} < {min_tokens}"])
+    if think_n_tokens is not None and (not isinstance(think_n_tokens, int) or isinstance(think_n_tokens, bool) or think_n_tokens < min_tokens):
+        return ThinkingAmplificationResult("insufficient_data", False, float(nothink_regret), float(think_regret), None, [f"think_n_tokens={think_n_tokens} < {min_tokens}"])
+
+    ntr = float(nothink_regret)
+    thr = float(think_regret)
+    amp = round(thr / max(ntr, float(ratio_floor)), 2)
+
+    nt_bad = ntr >= float(nothink_threshold)
+    th_bad = thr >= float(think_threshold)
+    problems: List[str] = []
+    if nt_bad and th_bad:
+        status = "degraded_both"
+        problems.append(f"degraded in both modes (nothink={ntr:.5f}, think={thr:.5f}, ratio={amp:.2f}x)")
+    elif th_bad and not nt_bad:
+        if think_repeat_deterministic is False:
+            status = "stochastic_thinking_sampler"
+            problems.append(
+                f"non-deterministic thinking sampler at T=0 (think={thr:.5f} vs clean nothink={ntr:.5f}); do not attribute to degraded weights without stochastic-mode check"
+            )
+        else:
+            status = "thinking_amplified_degradation"
+            problems.append(f"stealth degradation exposed in thinking mode (think={thr:.5f} >= {float(think_threshold):.3f} vs nothink={ntr:.5f}, {amp:.2f}x)")
+    elif nt_bad and not th_bad:
+        status = "nothink_only_anomaly"
+        problems.append(f"non-thinking anomaly (nothink={ntr:.5f} >= {float(nothink_threshold):.3f} vs think={thr:.5f})")
+    else:
+        status = "clean_both"
+
+    return ThinkingAmplificationResult(
+        status=status,
+        ok=(status == "clean_both"),
+        nothink_regret=round(ntr, 5),
+        think_regret=round(thr, 5),
+        amplification_ratio=amp,
+        problems=problems,
+    )

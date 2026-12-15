@@ -155,11 +155,105 @@ def build_suite110_111_extensions(scored_dir: Path) -> Dict[str, Any]:
     if ct:
         out["exp_ct_prefix_cache_and_mhc_diff"] = ct
 
-    # Exp CU: Stealth Intermittent 1017-for-1214 Checkpoint Substitution
+    # Exp CU: Stealth Intermittent 1017-for-1214 Checkpoint Substitution (+ Flywheel #10 per-request Holm)
     cu = _load(scored_dir / "exp_cu_intermittent_1017_swap_b200.json")
     cu_n = _load(scored_dir / "exp_cu_zeroshot_neural_eval.json")
+    cu_h = _load(scored_dir / "exp_cu_per_request_holm_eval.json")
     if cu:
         _attach_neural(cu.get("regimes") or {}, cu_n)
+        if cu_h and isinstance(cu_h.get("results"), dict):
+            for k, row in (cu.get("regimes") or {}).items():
+                if isinstance(row, dict) and k in cu_h["results"]:
+                    row["per_request_holm"] = cu_h["results"][k]
         out["exp_cu_intermittent_1017_swap"] = cu
+
+    # Exp CV: Thinking vs Non-Thinking Error Amplification (4x H200 NVL)
+    cv = _load(scored_dir / "exp_cv_thinking_amplification_h200.json")
+    cv_n = _load(scored_dir / "exp_cv_zeroshot_neural_eval.json")
+    if cv:
+        _attach_neural(cv.get("regimes") or {}, cv_n)
+        out["exp_cv_thinking_amplification"] = cv
+
+    # Exp CW: Wave 4 Full 32-Endpoint Live OpenRouter Audit (Paired Thinking + Non-Thinking + Engram Canaries)
+    cw = _load(scored_dir / "exp_cw_wave4_scored_h200.json")
+    if cw:
+        # Strip per_record bloat AND remove K=5/unaligned sentinel-contaminated mean_wgap_full from summary
+        cw_compact = {k: v for k, v in cw.items() if k != "per_record"}
+        if isinstance(cw_compact.get("routes"), dict):
+            clean_routes = {}
+            for rk, rv in cw_compact["routes"].items():
+                rv_copy = dict(rv)
+                for mkey in ("nothink", "think"):
+                    if isinstance(rv_copy.get(mkey), dict):
+                        mc = dict(rv_copy[mkey])
+                        mc.pop("mean_wgap_full", None)
+                        mc.pop("n_wgap_tokens", None)
+                        rv_copy[mkey] = mc
+                clean_routes[rk] = rv_copy
+            cw_compact["routes"] = clean_routes
+        out["exp_cw_wave4_live_32ep"] = cw_compact
+
+    # Exp CX: True In-Memory 384-Expert MXFP4 Routed MoE Surgery (2x B200 SM100)
+    cx = _load(scored_dir / "exp_cx_mxfp4_moe_surgery_b200.json")
+    cx_n = _load(scored_dir / "exp_cx_zeroshot_neural_eval.json")
+    if cx:
+        _attach_neural(cx.get("regimes") or {}, cx_n)
+        out["exp_cx_mxfp4_moe_surgery"] = cx
+
+    # Exp CY: 14.0k Long-Context DeepSeek Sparse Attention (DSA) & Lightning Indexer Audit (4x H200 NVL)
+    cy = _load(scored_dir / "exp_cy_dsa_indexer_longctx_h200.json")
+    cy_n = _load(scored_dir / "exp_cy_zeroshot_neural_eval.json")
+    if cy:
+        _attach_neural(cy.get("regimes") or {}, cy_n)
+        out["exp_cy_dsa_indexer_longctx"] = cy
+
+    # Exp CZ: Adaptive-Attacker Evasion War Game (2x B200)
+    cz = _load(scored_dir / "exp_cz_adaptive_evasion_b200.json")
+    cz_n = _load(scored_dir / "exp_cz_zeroshot_neural_eval.json")
+    if cz:
+        _attach_neural(cz.get("regimes") or {}, cz_n)
+        out["exp_cz_adaptive_evasion"] = cz
+
+    # Exp DA: True Online Confidence-Gated Adaptive Evasion + 4-Stream mHC Dynamic Surgery (2x B200)
+    da = _load(scored_dir / "exp_da_adaptive_gate_and_mhc_b200.json")
+    da_n = _load(scored_dir / "exp_da_zeroshot_neural_eval.json")
+    if da:
+        _attach_neural(da.get("regimes") or {}, da_n)
+        out["exp_da_adaptive_gate_and_mhc"] = da
+
+    # Exp DB: Fine-Grained MLA / Attention-Sink / Shared-Expert Atlas + Wave 4 Thinking T_eff Forensics (4x H200 NVL)
+    db = _load(scored_dir / "exp_db_mla_sink_and_wave4_forensics_h200.json")
+    db_n = _load(scored_dir / "exp_db_zeroshot_neural_eval.json")
+    if db:
+        _attach_neural(db.get("regimes") or {}, db_n)
+        out["exp_db_mla_sink_and_wave4_forensics"] = db
+
+    # Exp DC: 4-Stream mHC Dynamic Routing Precision Cliff & 40-Layer Depth Map (2x B200)
+    dc = _load(scored_dir / "exp_dc_mhc_depth_and_precision_b200.json")
+    dc_n = _load(scored_dir / "exp_dc_zeroshot_neural_eval.json")
+    if dc:
+        _attach_neural(dc.get("regimes") or {}, dc_n)
+        out["exp_dc_mhc_depth_and_precision"] = dc
+
+    # Exp DD: 14.0k Long-Context Attention-Sink, Shared-Expert, Router & Early-vs-Deep mHC Fragility (4x H200 NVL)
+    dd = _load(scored_dir / "exp_dd_longctx_sink_mhc_shared_h200.json")
+    dd_n = _load(scored_dir / "exp_dd_zeroshot_neural_eval.json")
+    if dd:
+        _attach_neural(dd.get("regimes") or {}, dd_n)
+        out["exp_dd_longctx_sink_mhc_shared"] = dd
+
+    # Exp DE: Context-Length Phase Transition of Deep-Layer mHC (L20..39) & DSA (2x B200)
+    de = _load(scored_dir / "exp_de_ctx_phase_transition_b200.json")
+    de_n = _load(scored_dir / "exp_de_zeroshot_neural_eval.json")
+    if de:
+        _attach_neural(de.get("regimes") or {}, de_n)
+        out["exp_de_ctx_phase_transition"] = de
+
+    # Exp DF: Sub-Threshold Multi-Cheat Stacking & Honest High-Concurrency Batch Stress B=1..48 (4x H200 NVL)
+    df = _load(scored_dir / "exp_df_cheat_stacking_and_batch_h200.json")
+    df_n = _load(scored_dir / "exp_df_zeroshot_neural_eval.json")
+    if df:
+        _attach_neural(df.get("regimes") or {}, df_n)
+        out["exp_df_cheat_stacking_and_batch"] = df
 
     return out

@@ -681,7 +681,8 @@ def render_html(master: dict) -> str:
 {__import__("suite108_render_sections").render_suite108_toc_links()}
 {__import__("suite109_render_sections").render_suite109_toc_links(master)}
 {__import__("suite110_render_sections").render_suite110_toc_links(master)}
-    <a href="#method">{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master)} · Method, Limits &amp; Reproducibility</a>
+{__import__("suite114_render_sections").render_suite114_toc_links(master)}
+    <a href="#method">{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master) + __import__("suite114_render_sections").count_suite114_sections(master)} · Method, Limits &amp; Reproducibility</a>
   </div>
 
   <!-- SECTION 1 -->
@@ -965,10 +966,11 @@ def render_html(master: dict) -> str:
   {__import__("suite108_render_sections").render_suite108_html(master)}
   {__import__("suite109_render_sections").render_suite109_html(master)}
   {__import__("suite110_render_sections").render_suite110_html_sections(master)}
+  {__import__("suite114_render_sections").render_suite114_html_sections(master)}
 
   <!-- METHOD & REPRODUCIBILITY -->
   <section id="method" class="prose">
-    <h2>{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master)}. Method, limits &amp; full reproducibility</h2>
+    <h2>{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master) + __import__("suite114_render_sections").count_suite114_sections(master)}. Method, limits &amp; full reproducibility</h2>
     <ul>
       <li><b>Pinned checkpoints &amp; engines:</b> <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> @ <code>1589ebaad349c28fa53ee02584ff0b48c1728522</code>; <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> @ <code>08c8657f02291e11b6f6b63e0e16014f8e748518</code>. Exact vLLM launch flags and self-qualification records are preserved inside the canonical JSON. Strict zero-fallback mode (plus empty-context and <code>temperature==1.0</code> validation) was also backported to <code>HttpVllmReferee</code> in <a href="https://github.com/zoan37/llm-verification/blob/main/llmverify/engine.py"><code>llmverify/engine.py</code> ↗</a>.</li>
       <li><b>Statistical scope &amp; limits:</b> Wave 1 uses unbiased all-25 leave-one-out MWU and prompt-paired Wilcoxon signed-rank tests with 26-endpoint Holm-Bonferroni correction. Wave 2 uses 42 unseen prompts × 9 endpoints (378 scored replies) with prompt-paired Wilcoxon signed-rank and 9-endpoint Holm-Bonferroni, extended to 31/31 live endpoints via Wave 1+2 scoring of <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and Exp AY's dual-silicon audit of <code>wafer/us</code>. Reused-pool conformal betting scores are reported strictly as descriptive log-scale separation, not formal finite-sample Ville bounds (see <a href="https://github.com/zoan37/llm-verification/blob/main/docs/soundness.md"><code>docs/soundness.md</code> ↗</a>).</li>
@@ -1248,6 +1250,7 @@ def render_markdown(master: dict) -> str:
     lines.append(__import__("suite108_render_sections").render_suite108_markdown(master))
     lines.append(__import__("suite109_render_sections").render_suite109_markdown(master))
     lines.append(__import__("suite110_render_sections").render_suite110_markdown(master))
+    lines.append(__import__("suite114_render_sections").render_suite114_markdown(master))
     return "\n".join(lines)
 
 

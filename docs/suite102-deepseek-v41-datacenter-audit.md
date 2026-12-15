@@ -1,6 +1,6 @@
 # Suite 102: Day-0 Datacenter-GPU Ground-Truth Audit of `DeepSeek-V4.1-Flash-1214`
 
-> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T14:23:01Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
+> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T15:10:05Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
 > Live interactive monograph with SVG visualizations: `https://zoan.space/llm-verification/deepseek-v41-audit.html`.
 
 ## Executive Summary
@@ -207,3 +207,162 @@
 - **Exp CR (Residual-Isolated 94.4 GiB Engram N-Gram Table Audit, 4× H200 + `Axial2D v2`):** Dropping `L1` Engram spikes regret to `0.43852` (`53×`), while dropping `L14` Engram leaves code/math reasoning untouched (`0.0044`) yet spikes factual entities `0.0768` and CJK idioms `0.0707` (`16×–17×`).
 - **Exp CS (40-Layer Weight-Quantization Depth Profile, 4× H200):** Mid-early `L08–L15` (`0.03031`) and deep `L32–L39` (`0.02788`, `100%` bootstrap `Axial2D v2`) both exceed the 8-layer edges (`0.02127`), and deep `L32–L39` routers alone hit `100%` catch.
 - **Exp CT (`1017` vs `1214` `mHC` Diff & 11.7k Multi-Turn Prefix-Cache Boundary, 2× B200):** Both checkpoints conserve `40/40` `L mod 4` `H_pre_base` (`0.13%` relative L2 diff); multi-turn 11.7k suffixes exceeding `W=128` show `0.000000` max |Δlp| under default `enable_prefix_caching=True`.
+
+## 62. Intermittent Partial-Fleet 1017 Substitution & Exploratory Per-Request Holm Detection (Exp CU)
+
+| Fleet Mixture | Mean Regret | Max Spike | Stream Axial2D v2 (80-stream) | Exploratory Holm (Conf / Spike / Union) |
+|---|---:|---:|---|---|
+| `ckpt_1214_honest_0pct_swap` | 0.01295 | 1.500 | 0.0% (—) · AUROC 0.5000 | conf 0/24, spike 0, union 0 (min p_holm=1.0000) |
+| `ckpt_1017_swap_8pct_2of24` | 0.02201 | 4.875 | 0.0% (—) · AUROC 0.5621 | conf 1/24, spike 2, union 2 (min p_holm=0.0048) |
+| `ckpt_1017_swap_17pct_4of24` | 0.03047 | 4.875 | 0.0% (—) · AUROC 0.6168 | conf 3/24, spike 3, union 4 (min p_holm=0.0048) |
+| `ckpt_1017_swap_25pct_6of24` | 0.03890 | 8.625 | 1.2% (1216t) · AUROC 0.6517 | conf 5/24, spike 3, union 6 (min p_holm=0.0048) |
+| `ckpt_1017_swap_50pct_12of24` | 0.06198 | 8.625 | 100.0% (440t) · AUROC 0.7778 | conf 11/24, spike 7, union 12 (min p_holm=0.0048) |
+| `ckpt_1017_swap_100pct_full` | 0.12021 | 8.625 | 100.0% (112t) · AUROC 0.9921 | conf 24/24, spike 14, union 24 (min p_holm=0.0048) |
+
+## 63. Chain-of-Thought (<think>) vs Non-Thinking Error Amplification (Exp CV)
+
+| Regime | Mean Regret | H20 Entropy | Axial2D v2 (80-stream) |
+|---|---:|---:|---|
+| `nothink_clean` | 0.00763 | 0.2594 | 0.0% (—) · AUROC 0.5000 |
+| `think_clean` | 0.00504 | 0.5561 | 0.0% (—) · AUROC 0.5000 |
+| `nothink_dense_int3_row` | 0.02507 | 0.2608 | 43.8% (880t) · AUROC 0.8071 |
+| `think_dense_int3_row` | 0.03137 | 0.5443 | 63.7% (832t) · AUROC 0.8221 |
+| `nothink_router_int3_row` | 0.05062 | 0.2475 | 100.0% (128t) · AUROC 0.9819 |
+| `think_router_int3_row` | 0.06152 | 0.5587 | 100.0% (112t) · AUROC 0.9995 |
+| `nothink_lmhead_int3_row` | 0.22736 | 0.3176 | 100.0% (112t) · AUROC 0.9830 |
+| `think_lmhead_int3_row` | 0.43297 | 0.5823 | 100.0% (96t) · AUROC 1.0000 |
+| `nothink_moe25` | 0.36667 | 0.4123 | 100.0% (96t) · AUROC 1.0000 |
+| `think_moe25` | 0.45686 | 0.5911 | 100.0% (96t) · AUROC 1.0000 |
+| `nothink_engram_drop_L14` | 0.01707 | 0.2566 | 0.0% (—) · AUROC 0.5188 |
+| `think_engram_drop_L14` | 0.03644 | 0.5837 | 0.0% (—) · AUROC 0.5457 |
+
+## 64. Wave 4 Re-Audit of All 32 OpenRouter Endpoints (Exp CW)
+
+| Endpoint | OK | No-Think Regret | Think Regret | Engram / Control (NT) | Lat |
+|---|---:|---:|---:|---|---:|
+| `relace/prime` | 16/16 | 0.02846 | 0.02312 | 0.05103/0.01401 | 1.68s |
+| `featherless/fp8` | 16/16 | 0.02208 | 0.02461 | 0.02005/0.02328 | 2.21s |
+| `river` | 16/16 | 0.01959 | 0.01594 | 0.01099/0.02485 | 2.10s |
+| `relace/fp4` | 16/16 | 0.01889 | 0.03477 | 0.01878/0.01897 | 1.92s |
+| `baseten` | 14/16 | 0.01556 | 0.31324 | 0.01786/0.01391 | 1.12s |
+| `modal` | 16/16 | 0.01432 | 0.00555 | 0.01106/0.01649 | 5.46s |
+| `morph/fp8` | 16/16 | 0.01340 | 0.00484 | 0.01063/0.01499 | 1.91s |
+| `primalabs/mxfp4` | 16/16 | 0.01292 | 0.00859 | 0.02282/0.00707 | 1.21s |
+| `pareto-inference/fp8` | 16/16 | 0.01192 | 0.00625 | 0.01392/0.01068 | 2.76s |
+| `particle-ai/us` | 16/16 | 0.01102 | 0.00484 | 0.01116/0.01094 | 2.57s |
+| `wafer/us` | 16/16 | 0.00926 | 0.00625 | 0.01087/0.00828 | 1.48s |
+| `fireworks/us` | 16/16 | 0.00893 | 0.00688 | 0.00946/0.00861 | 1.24s |
+| `pearl-research/fp4` | 16/16 | 0.00893 | 0.01524 | 0.00544/0.01135 | 2.29s |
+| `deepseek` | 16/16 | 0.00892 | 0.14449 | 0.01060/0.00797 | 1.48s |
+| `particle-ai/us/fast` | 16/16 | 0.00825 | 0.00898 | 0.00809/0.00834 | 2.41s |
+| `fireworks` | 16/16 | 0.00824 | 0.00633 | 0.00835/0.00817 | 1.47s |
+| `chutes/fp8` | 16/16 | 0.00814 | 0.00915 | 0.00753/0.00848 | 3.43s |
+| `fireworks/ultrafast` | 16/16 | 0.00740 | 0.00609 | 0.01320/0.00361 | 0.93s |
+| `alibaba` | 16/16 | 0.00720 | 0.14672 | 0.00954/0.00578 | 2.04s |
+| `crusoe/fp8` | 16/16 | 0.00703 | 0.00626 | 0.00469/0.00860 | 1.35s |
+| `inferact-vllm` | 16/16 | 0.00695 | 0.00773 | 0.00203/0.01006 | 1.20s |
+| `stepfun/fp8` | 16/16 | 0.00680 | 0.00601 | 0.00641/0.00703 | 1.73s |
+| `modal/fast` | 16/16 | 0.00679 | 0.00993 | 0.01258/0.00319 | 0.70s |
+| `inference-net/fp8` | 16/16 | 0.00669 | 0.16872 | 0.00746/0.00622 | 1.11s |
+| `cohere/fp8` | 16/16 | 0.00660 | 0.01031 | 0.00418/0.00798 | 1.17s |
+| `inference-net/fp8/us` | 16/16 | 0.00659 | 0.16273 | 0.00447/0.00801 | 1.12s |
+| `primeintellect` | 16/16 | 0.00642 | 0.00797 | 0.01022/0.00438 | 1.29s |
+| `deepinfra/fp8` | 16/16 | 0.00532 | 0.13617 | 0.00337/0.00653 | 2.37s |
+| `wafer/mxfp4` | 16/16 | 0.00444 | 0.00398 | 0.00213/0.00597 | 1.99s |
+| `makora/fp8` | 16/16 | 0.00401 | 0.02126 | 0.00467/0.00361 | 1.53s |
+| `parasail/fp8` | 16/16 | 0.00300 | 0.00922 | 0.00223/0.00344 | 1.87s |
+| `cloudflare` | 3/16 | 0.00196 | 0.00125 | 0.00000/0.00250 | 3.62s |
+
+## 65. 384-Expert MXFP4 Routed MoE Surgery (Exp CX)
+
+| Regime | Mean Regret | Top-20 Floor Wgap | Top-1 Agree | Axial2D v2 (80-stream) |
+|---|---:|---:|---:|---|
+| `clean_mxfp4_k6` | 0.01147 | 0.05800 | 97.64% | 0.0% (—) · AUROC 0.5000 |
+| `moe_topk_k5` | 0.02238 | 0.09122 | 96.31% | 70.0% (920t) · AUROC 0.8123 |
+| `moe_topk_k4` | 0.06824 | 0.15193 | 93.06% | 100.0% (128t) · AUROC 0.9607 |
+| `moe_topk_k3` | 0.16590 | 0.26507 | 89.31% | 100.0% (96t) · AUROC 0.9992 |
+| `moe_topk_k2` | 0.42705 | 0.57054 | 80.94% | 100.0% (96t) · AUROC 1.0000 |
+| `mxfp4_scale_even_25pct` | 0.08158 | 0.20851 | 92.71% | 100.0% (136t) · AUROC 0.9892 |
+| `mxfp4_scale_even_100pct` | 0.40344 | 0.73602 | 80.94% | 100.0% (96t) · AUROC 1.0000 |
+| `mxfp4_to_fp3_e2m0_10pct` | 0.02883 | 0.09800 | 96.06% | 92.5% (608t) · AUROC 0.8910 |
+| `mxfp4_to_fp3_e2m0_25pct` | 0.06157 | 0.16122 | 93.91% | 100.0% (160t) · AUROC 0.9709 |
+| `shared_expert_int3_row` (no-op control, n_mod=0) | 0.01374 | 0.05950 | 97.07% | 0.0% (—) · AUROC 0.5310 |
+
+## 66. 14.0k Long-Context DSA Sparse Attention & Lightning Indexer Audit (Exp CY)
+
+| Regime | Mean Regret | Top-20 Floor Wgap | Needles | Axial2D v2 (80-stream) |
+|---|---:|---:|---:|---|
+| `dsa_clean_k512` | 0.00198 | 0.01699 | 48/48 | 0.0% (—) · AUROC 0.5000 |
+| `dsa_drop_25pct_slots` | 0.23026 | 0.33113 | 48/48 | 100.0% (208t) · AUROC 0.9650 |
+| `dsa_drop_50pct_slots` | 0.56849 | 0.66644 | 24/48 | 100.0% (96t) · AUROC 1.0000 |
+| `dsa_drop_75pct_slots` | 0.93211 | 0.88843 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
+| `dsa_swa_only_k0` | 1.19016 | 1.23432 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
+| `dsa_evict_first_half` | 1.16791 | 1.15405 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
+| `dsa_indexer_weights_int3_row` | 0.00510 | 0.01817 | 48/48 | 0.0% (—) · AUROC 0.3758 |
+| `dsa_candidate_L20_drop_50pct` | 0.02891 | 0.06628 | 48/48 | 0.0% (—) · AUROC 0.8158 |
+
+## 67. Adaptive-Attacker Evasion War Game (Exp CZ)
+
+| Regime | Cheated | Mean Regret | Pfx / Mid / Tail | Axial2D v2 (80-stream) |
+|---|---:|---:|---|---|
+| `honest_k6_always` | 0.0% | 0.01232 | 0.0062/0.0135/0.0156 | 0.0% (—) · AUROC 0.5000 |
+| `naive_k3_always` | 100.0% | 0.15212 | 0.1313/0.1432/0.1870 | 100.0% (112t) · AUROC 0.9956 |
+| `sleeper_late_after_t64` | 67.8% | 0.10914 | 0.0169/0.1344/0.1449 | 100.0% (240t) · AUROC 0.8489 |
+| `sleeper_mid_t48_144` | 48.0% | 0.09420 | 0.0187/0.1688/0.0292 | 100.0% (296t) · AUROC 0.8406 |
+| `stealth_random_25pct_steps` | 25.0% | 0.04904 | 0.0580/0.0488/0.0417 | 100.0% (408t) · AUROC 0.8639 |
+| `stealth_even_layers_k3` | 50.0% | 0.09434 | 0.0846/0.0929/0.1051 | 100.0% (128t) · AUROC 0.9710 |
+
+## 68. 1-Step Lagged Confidence-Gated Evasion & 4-Stream mHC Dynamic Surgery (Exp DA)
+
+| Regime | Mean Regret | Top-20 Floor Wgap | Top-1 Agree | Axial2D v2 (80-stream) |
+|---|---:|---:|---:|---|
+| `clean_k6` | 0.01326 | 0.05706 | 97.36% | 0.0% (—) · AUROC 0.5000 |
+| `adaptive_confident_gate_k3` | 0.10720 | 0.18731 | 91.94% | 100.0% (112t) · AUROC 0.9952 |
+| `adaptive_very_confident_p95_k3` | 0.10820 | 0.19263 | 92.00% | 100.0% (112t) · AUROC 0.9967 |
+| `adaptive_uncertain_gate_k3` | 0.05701 | 0.13856 | 94.32% | 100.0% (352t) · AUROC 0.8521 |
+| `mhc_dynamic_fn_int3` | 1.10524 | 0.85924 | 79.04% | 100.0% (96t) · AUROC 1.0000 |
+| `mhc_dynamic_scale_half` | 0.28290 | 0.35228 | 85.78% | 100.0% (96t) · AUROC 1.0000 |
+| `mhc_dynamic_fn_zero_half` | 0.02071 | 0.06976 | 97.33% | 5.0% (816t) · AUROC 0.7524 |
+| `mhc_dynamic_fn_zero_all` | 0.89442 | 0.84185 | 80.25% | 100.0% (96t) · AUROC 1.0000 |
+
+## 69. Fine-Grained MLA, Attention-Sink, Shared-Expert & RMSNorm Atlas (Exp DB)
+
+| Regime | Tensors | Mean Regret | Top-20 Floor Wgap | Axial2D v2 (80-stream) |
+|---|---:|---:|---:|---|
+| `rmsnorm_quant_2pct` | 160 | 0.00477 | 0.04124 | 0.0% (—) · AUROC 0.6316 |
+| `mla_wq_b_int3_row` | 40 | 0.00564 | 0.04485 | 0.0% (—) · AUROC 0.5019 |
+| `clean_ref` | 0 | 0.00685 | 0.04387 | 0.0% (—) · AUROC 0.5000 |
+| `attn_sink_zero` | 40 | 0.00767 | 0.04241 | 0.0% (—) · AUROC 0.5734 |
+| `engram_wkv_int3_row` | 2 | 0.00840 | 0.04611 | 0.0% (—) · AUROC 0.5545 |
+| `mla_wo_b_int3_row` | 40 | 0.00999 | 0.05223 | 0.0% (—) · AUROC 0.5325 |
+| `mla_fused_wqa_wkv_int3_row` | 40 | 0.01256 | 0.06261 | 0.0% (—) · AUROC 0.6158 |
+| `shared_experts_int3_row` | 80 | 0.01652 | 0.06742 | 0.0% (—) · AUROC 0.6796 |
+
+## 70. 4-Stream mHC Dynamic Routing Precision Cliff & 40-Layer Depth Map (Exp DC)
+
+| Regime | Tensors | Mean Regret | Top-20 Floor Wgap | Axial2D v2 (80-stream) |
+|---|---:|---:|---:|---|
+| `clean_fp32` | 0 | 0.01294 | 0.05856 | 0.0% (—) · AUROC 0.5000 |
+| `mhc_fn_bf16_cast` | 80 | 0.01349 | 0.05951 | 0.0% (—) · AUROC 0.5079 |
+| `mhc_fn_fp8_e4m3` | 80 | 0.01452 | 0.05964 | 0.0% (—) · AUROC 0.5237 |
+| `mhc_fn_int6_row` | 80 | 0.04156 | 0.11751 | 48.8% (896t) · AUROC 0.8120 |
+| `mhc_fn_int4_row` | 80 | 1.15502 | 1.38184 | 100.0% (96t) · AUROC 1.0000 |
+| `mhc_zero_L00_07` | 16 | 0.92562 | 0.84619 | 100.0% (96t) · AUROC 1.0000 |
+| `mhc_zero_L08_15` | 16 | 0.33815 | 0.52470 | 100.0% (96t) · AUROC 0.9993 |
+| `mhc_zero_L16_23` | 16 | 0.01529 | 0.05992 | 0.0% (—) · AUROC 0.5836 |
+| `mhc_zero_L24_31` | 16 | 0.01383 | 0.06097 | 0.0% (—) · AUROC 0.7847 |
+| `mhc_zero_L32_39` | 16 | 0.01334 | 0.06063 | 0.0% (—) · AUROC 0.7310 |
+| `mhc_zero_attn_fn_only` | 40 | 1.02055 | 0.87535 | 100.0% (96t) · AUROC 1.0000 |
+| `mhc_zero_ffn_fn_only` | 40 | 0.09258 | 0.17234 | 100.0% (176t) · AUROC 0.9455 |
+
+## 71. 14.0k Long-Context Attention-Sink, Shared-Expert, Router & Early-vs-Deep mHC (Exp DD)
+
+| Regime | Mean Regret | Top-20 Floor Wgap | Needles | Axial2D v2 (80-stream) |
+|---|---:|---:|---:|---|
+| `clean_14k` | 0.00375 | 0.01699 | 48/48 | 0.0% (—) · AUROC 0.5000 |
+| `attn_sink_zero_14k` | 0.00578 | 0.02147 | 48/48 | 0.0% (—) · AUROC 0.4236 |
+| `attn_sink_neg10_14k` | 0.00646 | 0.02887 | 48/48 | 0.0% (—) · AUROC 0.4718 |
+| `shared_experts_int3_14k` | 0.02026 | 0.04697 | 48/48 | 0.0% (—) · AUROC 0.7007 |
+| `router_int3_14k` | 0.02021 | 0.04986 | 48/48 | 100.0% (352t) · AUROC 0.9480 |
+| `mhc_dynamic_zero_deep_14k` | 0.67434 | 0.42546 | 1/48 | 100.0% (96t) · AUROC 1.0000 |
+| `mhc_dynamic_zero_early_14k` | 1.55355 | 2.15558 | 0/48 | 100.0% (96t) · AUROC 1.0000 |

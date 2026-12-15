@@ -40,17 +40,34 @@ def _extract_spans(spans: List[dict]) -> np.ndarray:
     arrs = []
     for sp in spans:
         steps = sp.get("steps") or []
-        if len(steps) < 16:
-            continue
-        wt, rs = [], []
-        for st in steps[:16]:
-            pt = [(int(tk), float(lp)) for tk, lp in st.get("prov_top20", st.get("prov_top"))[:20]]
-            rt = [(int(tk), float(lp)) for tk, lp in st.get("ref_top20", st.get("ref_top"))]
-            cid = int(st.get("chosen_id", rt[0][0]))
-            rlp = float(st.get("ref_lp", next((lp for tk, lp in rt if tk == cid), rt[-1][1])))
-            wt.append(pt)
-            rs.append(RefStep(top=rt, lp=rlp))
-        arrs.append(extract_span_raw120(wt, rs, span_len=16))
+        if len(steps) >= 16:
+            wt, rs = [], []
+            for st in steps[:16]:
+                pt = [(int(tk), float(lp)) for tk, lp in st.get("prov_top20", st.get("prov_top"))[:20]]
+                rt = [(int(tk), float(lp)) for tk, lp in st.get("ref_top20", st.get("ref_top"))]
+                cid = int(st.get("chosen_id", rt[0][0]))
+                rlp = float(st.get("ref_lp", next((lp for tk, lp in rt if tk == cid), rt[-1][1])))
+                wt.append(pt)
+                rs.append(RefStep(top=rt, lp=rlp))
+            arrs.append(extract_span_raw120(wt, rs, span_len=16))
+        elif len(sp.get("token_ids") or []) >= 16:
+            tids = sp["token_ids"][:16]
+            pt_list = sp["prov_top20"][:16]
+            rt_list = sp["ref_top20"][:16]
+            wt, rs = [], []
+            ok_span = True
+            for cid, pmap, rmap in zip(tids, pt_list, rt_list):
+                pt = sorted(((int(k), float(v)) for k, v in pmap.items()), key=lambda kv: -kv[1])[:20]
+                rt = sorted(((int(k), float(v)) for k, v in rmap.items()), key=lambda kv: -kv[1])[:20]
+                if not pt or not rt:
+                    ok_span = False
+                    break
+                cid_i = int(cid)
+                rlp = float(next((lp for tk, lp in rt if tk == cid_i), rt[-1][1] - 1.0))
+                wt.append(pt)
+                rs.append(RefStep(top=rt, lp=rlp))
+            if ok_span:
+                arrs.append(extract_span_raw120(wt, rs, span_len=16))
     return np.stack(arrs, axis=0).astype(np.float32) if arrs else np.zeros((0, 16, 120), dtype=np.float32)
 
 

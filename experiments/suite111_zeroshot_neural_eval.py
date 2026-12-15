@@ -45,6 +45,16 @@ def main() -> None:
         ("exp_cr_spans_h200.json", "exp_cr_zeroshot_neural_eval.json", "suite112_exp_cr_zeroshot_neural", "engram_honest_full", "auroc_vs_clean", 11220),
         ("exp_cs_spans_h200.json", "exp_cs_zeroshot_neural_eval.json", "suite113_exp_cs_zeroshot_neural", "honest_clean_ref", "auroc_vs_clean", 11310),
         ("exp_cu_spans_b200.json", "exp_cu_zeroshot_neural_eval.json", "suite113_exp_cu_zeroshot_neural", "ckpt_1214_honest_0pct_swap", "auroc_vs_1214", 11320),
+        ("exp_cv_spans_h200.json", "exp_cv_zeroshot_neural_eval.json", "suite114_exp_cv_zeroshot_neural", "nothink_clean", "auroc_vs_matched_clean", 11410),
+        ("exp_cx_spans_b200.json", "exp_cx_zeroshot_neural_eval.json", "suite114_exp_cx_zeroshot_neural", "clean_mxfp4_k6", "auroc_vs_clean", 11420),
+        ("exp_cy_spans_h200.json", "exp_cy_zeroshot_neural_eval.json", "suite114_exp_cy_zeroshot_neural", "dsa_clean_k512", "auroc_vs_clean", 11430),
+        ("exp_cz_spans_b200.json", "exp_cz_zeroshot_neural_eval.json", "suite114_exp_cz_zeroshot_neural", "honest_k6_always", "auroc_vs_clean", 11440),
+        ("exp_da_spans_b200.json", "exp_da_zeroshot_neural_eval.json", "suite115_exp_da_zeroshot_neural", "clean_k6", "auroc_vs_clean", 11510),
+        ("exp_db_spans_h200.json", "exp_db_zeroshot_neural_eval.json", "suite115_exp_db_zeroshot_neural", "clean_ref", "auroc_vs_clean", 11520),
+        ("exp_dc_spans_b200.json", "exp_dc_zeroshot_neural_eval.json", "suite116_exp_dc_zeroshot_neural", "clean_fp32", "auroc_vs_clean", 11610),
+        ("exp_dd_spans_h200.json", "exp_dd_zeroshot_neural_eval.json", "suite116_exp_dd_zeroshot_neural", "clean_14k", "auroc_vs_clean", 11620),
+        ("exp_de_spans_b200.json", "exp_de_zeroshot_neural_eval.json", "suite117_exp_de_zeroshot_neural", "ctx_0.6k__clean", "auroc_vs_clean", 11710),
+        ("exp_df_spans_h200.json", "exp_df_zeroshot_neural_eval.json", "suite117_exp_df_zeroshot_neural", "honest_batch_B16", "auroc_vs_clean", 11720),
     ]
 
     for in_name, out_name, exp_id, ref_key, au_key, base_seed in jobs:
@@ -56,6 +66,7 @@ def main() -> None:
             ref_key = next(iter(sp_map.keys()))
         ref_sc = tx.anomaly_score(_extract_spans(sp_map[ref_key]), sku)
         t1_ref_sc = tx.anomaly_score(_extract_spans(sp_map["T1_honest_clean"]), sku) if "T1_honest_clean" in sp_map else None
+        think_ref_sc = tx.anomaly_score(_extract_spans(sp_map["think_clean"]), sku) if "think_clean" in sp_map else None
         res = {}
         for idx, (k, sps) in enumerate(sp_map.items()):
             if not sps:
@@ -65,7 +76,12 @@ def main() -> None:
                 continue
             sc = tx.anomaly_score(arr, sku)
             row = _eval_stream(cal_sorted, sc, seed=base_seed + idx)
-            cmp_sc = t1_ref_sc if (t1_ref_sc is not None and k.startswith("T1_")) else ref_sc
+            if t1_ref_sc is not None and k.startswith("T1_"):
+                cmp_sc = t1_ref_sc
+            elif think_ref_sc is not None and k.startswith("think_"):
+                cmp_sc = think_ref_sc
+            else:
+                cmp_sc = ref_sc
             row[au_key] = round(_auroc(cmp_sc, sc), 4)
             row["n_spans"] = int(len(sc))
             res[k] = row
