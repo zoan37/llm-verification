@@ -126,6 +126,17 @@ def test_http_llama_and_vllm_referees_and_demo_doctor(capsys):
         assert vref.detokenize([7]) == "vllm-ok"
         vsteps = vref.score([5], [7, 8], k=2)
         assert len(vsteps) == 2 and vsteps[0].lp == -0.2 and vsteps[1].lp == -0.3
+        # Strict zero-fallback mode refuses fabricated logprobs when chosen token is missing
+        import pytest
+        with pytest.raises(RuntimeError, match="missing exact token_id=99"):
+            vref.score([5], [99, 8], k=2)
+        with pytest.raises(ValueError, match="non-empty context"):
+            vref.score([], [7], k=2)
+        with pytest.raises(ValueError, match="temperature must be 1.0"):
+            vref.score([5], [7], k=2, temperature=0.5)
+        vref_non_strict = HttpVllmReferee(f"http://127.0.0.1:{vsrv.server_address[1]}", "qwen-test", strict=False)
+        vsteps_ns = vref_non_strict.score([5], [99, 8], k=2)
+        assert vsteps_ns[0].lp == -3.5
     finally:
         vsrv.shutdown()
 

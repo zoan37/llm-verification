@@ -26,6 +26,7 @@ Two modes, the second with a stricter exact tier:
 [What this can and cannot prove](docs/soundness.md) is the most important document here. Results so far:
 [experiments/README.md](experiments/README.md), and as a website at
 [zoan.space/llm-verification](https://zoan.space/llm-verification/) — including our
+[**Suite 102: Day-0 `2× B200` + `4× H200 NVL` Datacenter Audit of All 26 Live `DeepSeek-V4.1-Flash-1214` Endpoints**](https://zoan.space/llm-verification/deepseek-v41-audit.html) ([Markdown report](docs/suite102-deepseek-v41-datacenter-audit.md), [canonical JSON](experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json)),
 [21-Provider + Big Tech (Apple PCC & Google Oak) Confidential AI Scorecard](https://zoan.space/llm-verification/confidential-ai.html),
 [4-Engine Silent Log-Leak Study](https://zoan.space/llm-verification/engine-leaks.html) (SGLang, vLLM, `llama.cpp`, Ollama),
 [Chart-Vision Token Ceilings & `max_images` Study](https://zoan.space/llm-verification/vision-charts.html), and

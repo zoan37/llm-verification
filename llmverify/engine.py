@@ -9,6 +9,7 @@ interface in pure Python for tests.
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import threading
@@ -309,12 +310,18 @@ class HttpLlamaReferee:
 
 
 class HttpVllmReferee:
-    """Zero-compile HTTP referee talking to any OpenAI-compatible vLLM server (`prompt_logprobs=k`)."""
+    """Zero-compile HTTP referee talking to any OpenAI-compatible vLLM server (`prompt_logprobs=k`).
 
-    def __init__(self, base_url: str, model: str, *, timeout: float = 120.0):
+    Note: For exact zero-drift scoring on Sliding-Window Attention / hybrid models (e.g., DeepSeek-V4.1,
+    Gemma-4), launch the vLLM server with `--no-enable-prefix-caching --no-swa-bounded-replay`
+    (avoiding vllm#64584 prefix-cache logprob drift) and `--logprobs-mode raw_logprobs`.
+    """
+
+    def __init__(self, base_url: str, model: str, *, timeout: float = 120.0, strict: bool = True):
         self.base = base_url.rstrip("/")
         self.model = model
         self.timeout = float(timeout)
+        self.strict = bool(strict)
         self._meta: Optional[dict] = None
 
     def _post(self, path: str, payload: dict) -> dict:
@@ -355,6 +362,10 @@ class HttpVllmReferee:
         toks = [int(t) for t in tokens]
         if not toks:
             return []
+        if not ctx:
+            raise ValueError("HttpVllmReferee.score requires non-empty context")
+        if abs(float(temperature) - 1.0) > 1e-9:
+            raise ValueError("HttpVllmReferee.score returns raw unscaled prompt_logprobs (temperature must be 1.0)")
         r = self._post("/v1/completions", {
             "model": self.model,
             "prompt": ctx + toks,
@@ -386,8 +397,18 @@ class HttpVllmReferee:
                 pairs.append((tid, lp))
             full_map = dict(pairs)
             top = sorted(pairs, key=lambda x: (-x[1], x[0]))[:k]
-            fallback_lp = float(top[-1][1] - 1.0) if top else -20.0
-            steps.append(RefStep(top=top, lp=float(full_map.get(tok, fallback_lp))))
+            if tok in full_map:
+                lp = float(full_map[tok])
+            elif self.strict:
+                raise RuntimeError(
+                    f"vLLM prompt_logprobs missing exact token_id={tok} at step {j} "
+                    f"(strict=True refuses fabricated fallback logprobs)"
+                )
+            else:
+                lp = float(top[-1][1] - 1.0) if top else -20.0
+            if not math.isfinite(lp):
+                raise RuntimeError(f"vLLM returned non-finite logprob={lp} for token_id={tok} at step {j}")
+            steps.append(RefStep(top=top, lp=lp))
         return steps
 
 
