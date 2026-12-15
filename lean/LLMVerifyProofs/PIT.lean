@@ -72,14 +72,20 @@ theorem pitHeadExp_telescoping (cdf : R) (ps : List R) :
           add_assoc_f, ← add_assoc_f (-B) B (-A), add_left_neg_f, zero_add_f]
     exact congrArg (fun x => x / ofNatR (R := R) 2) htel
 
+/-- Exact truncated top-K + residual-tail expected PIT `E[U_t]` for exposed head probabilities `ps`. -/
+def truncatedPitExpected (ps : List R) : R :=
+  let Z := listSum ps
+  pitHeadExp 0 ps + (1 - Z) * (Z + (1 - Z) / ofNatR 2)
+
 /-- Theorem 11 (Exact Truncated Top-K `ConditionalPITMartingale` Expectation = `1/2`):
     For ANY exposed top-K probability list `ps` with head mass `Z_K = listSum ps`,
     including the randomized residual tail `Uniform[Z_K, 1]` with probability `1 - Z_K`
     yields exact conditional expectation `E[U_t] = 1/2` identically — regardless of `K` or `Z_K`! -/
 theorem truncated_pit_exact_mean (ps : List R) :
-    let Z := listSum ps
-    pitHeadExp 0 ps + (1 - Z) * (Z + (1 - Z) / ofNatR 2) = 1 / ofNatR 2 := by
-  intro Z
+    truncatedPitExpected ps = 1 / ofNatR 2 := by
+  unfold truncatedPitExpected
+  let Z := listSum ps
+  change pitHeadExp 0 ps + (1 - Z) * (Z + (1 - Z) / ofNatR 2) = 1 / ofNatR 2
   rw [pitHeadExp_telescoping 0 ps, zero_add_f, mul_zero_f, sub_zero_f]
   have h2 : ofNatR (R := R) 2 = 1 + 1 := by simp [ofNatR]
   have h2nz : ofNatR (R := R) 2 ≠ 0 := two_ne_zero_f

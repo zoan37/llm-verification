@@ -79,9 +79,38 @@ theorem betting_evalue_fair {Ω : Type} (outcomes : List Ω) (p X : Ω → R) (l
   rw [add_zero_f] at hfin
   exact hfin
 
+/-- Theorem 2B (Combined Valid Betting E-Value):
+    Combines `betting_factor_nonneg` and `betting_evalue_fair`: for `0 < τ`, `0 ≤ λ ≤ 1/τ`,
+    nonnegative `X ≥ 0` with `E[X] ≤ τ`, the betting factor is BOTH pointwise nonnegative AND fair (`E[e] ≤ 1`). -/
+theorem betting_evalue_valid {Ω : Type} (outcomes : List Ω) (p X : Ω → R) (lam tau : R)
+    (hsum1 : listSum (outcomes.map p) = 1)
+    (htau : (0 : R) < tau) (hlam0 : 0 ≤ lam) (hlam_hi : lam ≤ 1 / tau)
+    (hX_nn : ∀ ω ∈ outcomes, 0 ≤ X ω)
+    (hnull : discExp outcomes p X ≤ tau) :
+    (∀ ω ∈ outcomes, 0 ≤ bettingFactor lam tau (X ω)) ∧
+    discExp outcomes p (fun ω => bettingFactor lam tau (X ω)) ≤ 1 :=
+  ⟨fun ω hω => betting_factor_nonneg htau hlam0 hlam_hi (hX_nn ω hω),
+   betting_evalue_fair outcomes p X lam tau hsum1 hlam0 hnull⟩
+
 /-- `ChangepointEProcess` heavy-tailed start-time prior weight `w(k) = 1 / ((k+1)*(k+2))` for 0-indexed `k` (1-indexed step `k+1`). -/
 def changepointWeight (k : Nat) : R :=
   1 / (ofNatR (k + 1) * ofNatR (k + 2))
+
+/-- Computable single-branch `ChangepointEProcess` recursion over any `[OrderedField R]`,
+    directly executed at `Q` by `llmverify_oracle` (`OracleMain.lean`). -/
+def changepointBranchAcc (lam tau : R) : Nat → R → List R → R
+  | k, S, [] => 1 / ofNatR (k + 1) + S
+  | k, S, x :: rest =>
+    let w := changepointWeight (R := R) k
+    let f := bettingFactor lam tau x
+    changepointBranchAcc lam tau (k + 1) (f * (S + w)) rest
+
+def changepointBranchWealth (lam tau : R) (xs : List R) : R :=
+  changepointBranchAcc lam tau 0 0 xs
+
+/-- Exact mixture over a finite grid of betting fractions `lams` (matches `ChangepointEProcess` for any `n_grid`). -/
+def changepointGridWealth (lams : List R) (tau : R) (xs : List R) : R :=
+  listSum (lams.map (fun lam => changepointBranchWealth lam tau xs)) / ofNatR lams.length
 
 /-- Exact partial-fraction identity: `1 / (a * (a + 1)) = 1/a - 1/(a+1)`. -/
 theorem inv_mul_succ_eq_sub {a : R} (ha : a ≠ 0) (ha1 : a + 1 ≠ 0) :
@@ -213,7 +242,7 @@ theorem vovk_wang_mixture_fair {Ω ι : Type} (outcomes : List Ω) (channels : L
   exact hle
 
 /-- Running maximum `history_max` of a wealth process `W : Nat → Ω → R` over steps `0..T`. -/
-noncomputable def runningMax {Ω : Type} (W : Nat → Ω → R) : Nat → Ω → R
+def runningMax {Ω : Type} (W : Nat → Ω → R) : Nat → Ω → R
   | 0, ω => W 0 ω
   | t + 1, ω => maxR (runningMax W t ω) (W (t + 1) ω)
 
@@ -271,18 +300,18 @@ theorem stoppedWealth_ge_of_crossed {Ω : Type} (W : Nat → Ω → R) (c : R) (
         -- Check which branch attained maxR
         unfold maxR at heq
         by_cases hm : runningMax W t ω ≤ W (t + 1) ω
-        · simp only [hm, decide_true, ↓reduceIte] at heq; rw [heq]; exact le_refl_f c
-        · simp only [hm, decide_false, Bool.false_eq_true, ↓reduceIte] at heq; exact False.elim (h (by rw [heq]; exact le_refl_f c))
+        · simp only [hm, ↓reduceIte] at heq; rw [heq]; exact le_refl_f c
+        · simp only [hm, ↓reduceIte] at heq; exact False.elim (h (by rw [heq]; exact le_refl_f c))
 
 /-- Indicator of crossing `runningMax W T ω ≥ c` in `R` (`1` if crossed, `0` otherwise). -/
-noncomputable def crossIndicator {Ω : Type} (W : Nat → Ω → R) (c : R) (T : Nat) (ω : Ω) : R :=
-  if Classical.propDecidable (c ≤ runningMax W T ω) |>.decide then 1 else 0
+def crossIndicator {Ω : Type} (W : Nat → Ω → R) (c : R) (T : Nat) (ω : Ω) : R :=
+  if c ≤ runningMax W T ω then 1 else 0
 
-/-- Theorem 6 (Discrete Anytime-Valid **Ville's Inequality**):
-    Let `W : Nat → Ω → R` be a nonnegative discrete-time process starting at `W_0 ≡ 1`, whose stopped
-    process satisfies the supermartingale property `E[stoppedWealth W (1/α) (t+1)] ≤ E[stoppedWealth W (1/α) t]`
-    at every step `t < T` (exact Optional Stopping Theorem condition).
-    Then for ANY significance level `α > 0` and ANY horizon `T`:
+/-- Theorem 6 (Finite-Horizon **Ville's Inequality** given stopped-process supermartingale premise):
+    Let `W : Nat → Ω → R` be a nonnegative discrete-time process starting at `W_0 ≡ 1`.
+    Taking the stopped-process expectation monotonicity `E[stoppedWealth W (1/α) (t+1)] ≤ E[stoppedWealth W (1/α) t]`
+    for every `t < T` as explicit premise `hsuper` (the Optional Stopping step), this theorem proves
+    that for ANY significance level `α > 0` and ANY finite horizon `T`:
       `P(∃ t ≤ T, W_t ≥ 1/α) = E[1_{runningMax W T ≥ 1/α}] ≤ α`! -/
 theorem discrete_ville_inequality {Ω : Type} (outcomes : List Ω) (p : Ω → R)
     (W : Nat → Ω → R) (alpha : R) (T : Nat)
@@ -324,9 +353,9 @@ theorem discrete_ville_inequality {Ω : Type} (outcomes : List Ω) (p : Ω → R
     apply mul_le_mul_of_nonneg_left_f _ (hp_nonneg ω hω)
     unfold crossIndicator
     by_cases hcross : c ≤ runningMax W T ω
-    · simp only [hcross, decide_true, ↓reduceIte, mul_one_f]
+    · simp only [hcross, ↓reduceIte, mul_one_f]
       exact stoppedWealth_ge_of_crossed W c T ω hcross
-    · simp only [hcross, decide_false, Bool.false_eq_true, ↓reduceIte, mul_zero_f]
+    · simp only [hcross, ↓reduceIte, mul_zero_f]
       exact stoppedWealth_nonneg W c T ω (fun t => hW_nn t ω hω)
   -- Step 3: Multiply `c * P(cross) ≤ 1` by `alpha > 0` (`alpha * (1/alpha) = 1`)
   have h1 : c * discExp outcomes p (crossIndicator W c T) ≤ 1 := le_trans_f hmarkov hE_stop_le_1

@@ -1,0 +1,207 @@
+/-
+  OracleMain.lean
+  ---------------
+  Compiled executable Lean 4 differential-fuzz oracle directly executing our formally proven
+  `LLMVerifyProofs` definitions instantiated at the constructive exact-rational field `Q`
+  (`OrderedField Q`, ZERO `sorry`, ZERO custom axioms) — bridging the machine-checked proofs
+  directly to the production Python runtime in `tests/test_lean_differential_fuzz.py`!
+
+  Every rational command (`BET`, `CP`, `ENV`, `PIT`, `GATE`, `HOLM`, `PEER`) calls the EXACT
+  Lean definition proved in `LLMVerifyProofs.*` over `Q` and emits its canonical reduced fraction
+  `num/den` (parsed in Python via `fractions.Fraction`). Only `FSM` uses IEEE-754 `Float` (exact
+  `UInt64` bit patterns) because `exp`/`log` are transcendental.
+
+  Strict input validation: every malformed token, zero denominator, or arity mismatch returns
+  an explicit `ERR:<reason>` (never silently defaults to 0).
+-/
+
+import LLMVerifyProofs
+
+open LLMVerifyProofs
+
+private def parseNatStrict (s : String) : Except String Nat :=
+  match s.trimAscii.toString.toNat? with
+  | some n => .ok n
+  | none => .error s!"bad_nat:{s}"
+
+private def parseIntStrict (s : String) : Except String Int :=
+  match s.trimAscii.toString.toInt? with
+  | some n => .ok n
+  | none => .error s!"bad_int:{s}"
+
+private def parseQPair (nS dS : String) : Except String Q := do
+  let n ← parseIntStrict nS
+  let d ← parseNatStrict dS
+  if h : 0 < d then
+    .ok (qOfIntDen n d h)
+  else
+    .error s!"zero_den:{nS}/{dS}"
+
+private def parseQList : List String → Except String (List Q)
+  | [] => .ok []
+  | [lone] => .error s!"odd_q_tokens:{lone}"
+  | nS :: dS :: rest => do
+    let q ← parseQPair nS dS
+    let qs ← parseQList rest
+    .ok (q :: qs)
+
+private def parseFloatBitsStrict (s : String) : Except String Float := do
+  let n ← parseNatStrict s
+  .ok (Float.ofBits (UInt64.ofNat n))
+
+private def fmtQ (q : Q) : String :=
+  let (n, d) := qToPair q
+  s!"{n}/{d}"
+
+private def fmtFloat (v : Float) : String :=
+  toString (Float.toBits v)
+
+/-- `BET <lam_n> <lam_d> <tau_n> <tau_d> <x_n> <x_d>` -> exact `LLMVerifyProofs.bettingFactor` over `Q`. -/
+private def evalBet (args : List String) : Except String String :=
+  match args with
+  | [ln, ld, tn, td, xn, xd] => do
+    let lam ← parseQPair ln ld
+    let tau ← parseQPair tn td
+    let x ← parseQPair xn xd
+    .ok (fmtQ (bettingFactor (R := Q) lam tau x))
+  | _ => .error s!"bet_arity:{args.length}"
+
+/-- `CP <n_lams> <lam1_n> <lam1_d> ... <tau_n> <tau_d> <x1_n> <x1_d> ...`
+    -> exact `LLMVerifyProofs.changepointGridWealth` over `Q` (handles `n_grid = 1` and `n_grid = 6`!). -/
+private def evalCP (args : List String) : Except String String :=
+  match args with
+  | nLamsS :: rest => do
+    let nLams ← parseNatStrict nLamsS
+    if nLams == 0 then .error "cp_zero_lams"
+    else if rest.length < 2 * nLams + 2 then .error s!"cp_short:{rest.length}"
+    else
+      let lams ← parseQList (rest.take (2 * nLams))
+      let rem := rest.drop (2 * nLams)
+      match rem with
+      | tn :: td :: xsStr => do
+        let tau ← parseQPair tn td
+        let xs ← parseQList xsStr
+        .ok (fmtQ (changepointGridWealth (R := Q) lams tau xs))
+      | _ => .error "cp_missing_tau"
+  | _ => .error "cp_empty"
+
+/-- `ENV <x_n> <x_d> <len1> c1_n c1_d ...` -> exact `LLMVerifyProofs.envelopeScore` over `Q`. -/
+private def parseRegimes (toks : List String) : Except String (List (List Q)) :=
+  match toks with
+  | [] => .ok []
+  | mS :: rem => do
+    let m ← parseNatStrict mS
+    if rem.length < 2 * m then
+      .error s!"env_short_regime:need={2 * m},got={rem.length}"
+    else
+      let cal ← parseQList (rem.take (2 * m))
+      let rest ← parseRegimes (rem.drop (2 * m))
+      .ok (cal :: rest)
+  termination_by toks.length
+  decreasing_by
+    simp_wf
+    omega
+
+private def evalEnv (args : List String) : Except String String :=
+  match args with
+  | xn :: xd :: rest => do
+    let x ← parseQPair xn xd
+    let regimes ← parseRegimes rest
+    if regimes.isEmpty then .error "env_empty_regimes"
+    else .ok (fmtQ (envelopeScore (R := Q) regimes x))
+  | _ => .error s!"env_arity:{args.length}"
+
+/-- `PIT <p1_n> <p1_d> ...` -> exact `LLMVerifyProofs.truncatedPitExpected` over `Q`. -/
+private def evalPIT (args : List String) : Except String String := do
+  if args.isEmpty then .error "pit_empty"
+  else
+    let ps ← parseQList args
+    .ok (fmtQ (truncatedPitExpected (R := Q) ps))
+
+/-- `GATE <eps_n> <eps_d> <r_n> <r_d>` -> exact `LLMVerifyProofs.zeroDiffGate` over `Q`. -/
+private def evalGate (args : List String) : Except String String :=
+  match args with
+  | [en, ed, rn, rd] => do
+    let eps ← parseQPair en ed
+    let r ← parseQPair rn rd
+    .ok (fmtQ (zeroDiffGate (R := Q) eps r))
+  | _ => .error s!"gate_arity:{args.length}"
+
+/-- `HOLM <m> <rank> <ge_plus_1> <n_cal>` -> exact `LLMVerifyProofs.holmStepAdj` over `Q`. -/
+private def evalHolm (args : List String) : Except String String :=
+  match args with
+  | [mS, rS, gS, nS] => do
+    let m ← parseNatStrict mS
+    let rank ← parseNatStrict rS
+    let ge1 ← parseNatStrict gS
+    let nCal ← parseNatStrict nS
+    .ok (fmtQ (holmStepAdj (R := Q) m rank ge1 nCal))
+  | _ => .error s!"holm_arity:{args.length}"
+
+/-- `PEER <x1_n> <x1_d> ...` (sorted list) -> exact `LLMVerifyProofs.avgMedian` over `Q`. -/
+private def evalPeer (args : List String) : Except String String := do
+  if args.isEmpty then .error "peer_empty"
+  else
+    let xs ← parseQList args
+    .ok (fmtQ (avgMedian (R := Q) xs))
+
+/-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
+private def parseFloatList : List String → Except String (List Float)
+  | [] => .ok []
+  | s :: rest => do
+    let v ← parseFloatBitsStrict s
+    let vs ← parseFloatList rest
+    .ok (v :: vs)
+
+private def evalFSM (args : List String) : Except String String :=
+  match args with
+  | kS :: shiftS :: rest => do
+    let k ← parseNatStrict kS
+    if k == 0 then .error "fsm_zero_k"
+    else if rest.length != 2 * k then .error s!"fsm_arity:need={2 * k},got={rest.length}"
+    else
+      let shift ← parseFloatBitsStrict shiftS
+      let rLps ← parseFloatList (rest.take k)
+      let wBase ← parseFloatList (rest.drop k)
+      let wLps := wBase.map (fun v => v - shift)
+      let logSumExp (l : List Float) : Float :=
+        match l with
+        | [] => 0.0
+        | h :: t =>
+          let m := t.foldl (fun a b => if b > a then b else a) h
+          let s := l.foldl (fun acc v => acc + Float.exp (v - m)) 0.0
+          m + Float.log s
+      let zr := logSumExp rLps
+      let zw := logSumExp wLps
+      let rCond := rLps.map (fun v => v - zr)
+      let wCond := wLps.map (fun v => v - zw)
+      let wgap := (List.zipWith (fun rc wc => Float.exp rc * Float.abs (wc - rc)) rCond wCond).foldl (· + ·) 0.0
+      .ok (fmtFloat wgap)
+  | _ => .error s!"fsm_short:{args.length}"
+
+private def handleLine (line : String) : String :=
+  let parts := line.trimAscii.toString.splitOn " " |>.filter (fun s => !s.isEmpty)
+  let res : Except String String :=
+    match parts with
+    | "BET"  :: rest => evalBet rest
+    | "CP"   :: rest => evalCP rest
+    | "ENV"  :: rest => evalEnv rest
+    | "PIT"  :: rest => evalPIT rest
+    | "GATE" :: rest => evalGate rest
+    | "HOLM" :: rest => evalHolm rest
+    | "PEER" :: rest => evalPeer rest
+    | "FSM"  :: rest => evalFSM rest
+    | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
+    | []             => .error "empty_line"
+  match res with
+  | .ok s => s
+  | .error msg => s!"ERR:{msg}"
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  let stdout ← IO.getStdout
+  let content ← stdin.readToEnd
+  for line in content.splitOn "\n" do
+    if !line.trimAscii.toString.isEmpty then
+      stdout.putStrLn (handleLine line)
+  stdout.flush

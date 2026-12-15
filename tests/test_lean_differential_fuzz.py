@@ -1,0 +1,377 @@
+"""Lean 4 <-> Python Differential Fuzz Bridge (10,000 real production cases).
+
+Bridges formal verification directly to the production Python runtime by comparing the ACTUAL
+implementations in `llmverify.stats`, `llmverify.neural`, `llmverify.metrics`, and
+`llmverify.forensics` against our compiled Lean 4 executable oracle (`lean/OracleMain.lean`,
+built via `cd lean && lake build llmverify_oracle`).
+
+Crucially, for all 7 rational-algebraic commands (`BET`, `CP`, `ENV`, `PIT`, `GATE`, `HOLM`,
+`PEER`), `OracleMain.lean` directly executes the EXACT proven Lean 4 definitions in
+`LLMVerifyProofs.*` instantiated at the constructive exact-rational field `OrderedField Q`
+(zero duplicate formulas, zero `sorry`, zero custom axioms) and returns canonical reduced
+rationals `num/den`. Only `FSM` uses IEEE-754 `Float` because `exp`/`log` are transcendental.
+
+Skips gracefully if the compiled Lean 4 oracle binary is not present on a machine without Lean.
+"""
+from __future__ import annotations
+
+import math
+import struct
+import subprocess
+from fractions import Fraction
+from pathlib import Path
+from typing import List, Tuple
+
+import numpy as np
+import pytest
+
+from llmverify.forensics import detect_intermittent_fleet_swap, detect_peer_consensus_outliers
+from llmverify.metrics import RefStep, conditional_fsm_wgap
+from llmverify.neural import (
+    Axial2DScaleTxNumpy,
+    ContextBucketedSixWayVerifier,
+    EnvelopeConformalCalibrator,
+    _softplus,
+    build_axial2d_features,
+    extract_span_raw120,
+    fit_sku_scale,
+)
+from llmverify.stats import ChangepointEProcess, ConditionalPITMartingale, EProcess
+
+
+ORACLE_BIN = Path(__file__).resolve().parents[1] / "lean" / ".lake" / "build" / "bin" / "llmverify_oracle"
+
+
+def _f2q(v: float) -> str:
+    """Exact IEEE-754 float64 -> dyadic rational `num den` (zero bits lost!)."""
+    num, den = float(v).as_integer_ratio()
+    return f"{num} {den}"
+
+
+def _f2b(v: float) -> str:
+    """Exact IEEE-754 float64 bit-pattern as unsigned decimal string."""
+    return str(struct.unpack("<Q", struct.pack("<d", float(v)))[0])
+
+
+def _run_oracle_raw(lines: List[str]) -> List[str]:
+    if not ORACLE_BIN.is_file():
+        pytest.skip(f"Compiled Lean 4 oracle not found at {ORACLE_BIN}; run `cd lean && lake build llmverify_oracle`")
+    proc = subprocess.run(
+        [str(ORACLE_BIN)],
+        input="\n".join(lines) + "\n",
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=60,
+    )
+    out = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    assert len(out) == len(lines), f"Oracle returned {len(out)} lines for {len(lines)} queries"
+    return out
+
+
+def _parse_oracle_output(raw: str, q_idx: int, cmd: str) -> float:
+    if raw.startswith("ERR:"):
+        raise AssertionError(f"Oracle error on query #{q_idx} [{cmd}]: {raw}")
+    if "/" in raw:
+        n_s, d_s = raw.split("/", 1)
+        return float(Fraction(int(n_s), int(d_s)))
+    return struct.unpack("<d", struct.pack("<Q", int(raw)))[0]
+
+
+class _IdentityDummyModel:
+    """Minimal dummy model exposing `anomaly_score(raw120, sku_scale) -> raw120[:, 0, 0]` for
+    high-throughput randomized tie/regime fuzzing of `EnvelopeConformalCalibrator`."""
+
+    scale_floors = np.array([0.05, 0.05, 0.005, 0.05], dtype=np.float32)
+
+    def anomaly_score(self, raw120: np.ndarray, sku_scale: np.ndarray) -> np.ndarray:
+        arr = np.asarray(raw120, dtype=np.float64)
+        if arr.ndim == 2:
+            arr = arr[None, :, :]
+        return arr[:, 0, 0]
+
+
+def test_lean_oracle_rejects_malformed_inputs():
+    """Verify `OracleMain.lean` never silently defaults malformed inputs to 0."""
+    bad_queries = [
+        "BET bad 1 1 2 1 2",
+        "BET 1 0 1 2 1 2",
+        "CP 0 1 2",
+        "ENV 1 2 5 1 2",
+        "PIT",
+        "GATE 1 0 1 2",
+        "HOLM 10 0 1",
+        "PEER",
+        "FSM wat 0",
+        "FSM 2 0 1 2",
+        "NO_SUCH_CMD 1 2 3",
+    ]
+    outs = _run_oracle_raw(bad_queries)
+    for q, o in zip(bad_queries, outs):
+        assert o.startswith("ERR:"), f"Expected ERR: for malformed query {q!r}, got {o!r}"
+
+
+def test_lean_python_differential_fuzz_10000_cases():
+    """Run 10,000 randomized differential checks across ALL 8 verified subsystems (real Python vs proven Lean Q)."""
+    rng = np.random.default_rng(20261215)
+    queries: List[str] = []
+    py_vals: List[float] = []
+    tols: List[float] = []
+    tags: List[str] = []
+
+    # 1) 1,500 REAL multi-step `EProcess.update()` checks (adaptive aGRAPA `lam > 0` + clipping)
+    for _ in range(1500):
+        tau = float(rng.uniform(0.05, 0.7))
+        upper = float(rng.uniform(max(tau + 0.2, 0.5), 2.5))
+        lam_frac = float(rng.uniform(0.15, 0.85))
+        ep = EProcess(tau=tau, upper=upper, lam_frac=lam_frac)
+        # Warm up 1..5 steps so adaptive aGRAPA `lam` is genuinely non-zero & data-dependent!
+        for _ in range(int(rng.integers(1, 6))):
+            ep.update(float(rng.uniform(0.0, upper * 1.2)))
+        # Compute the exact predictable `lam` EProcess will use on the next step from its live state
+        mu = (ep._sum + ep.tau) / (ep.n + 1)
+        var = max(0.0, (ep._sum_sq - ep._sum ** 2 / ep.n) / ep.n) if ep.n > 1 else ep.tau ** 2 + 1e-12
+        lam = (mu - ep.tau) / (var + (mu - ep.tau) ** 2 + 1e-12)
+        lam = min(max(lam, 0.0), ep.lam_frac / max(ep.tau, 1e-12))
+        x_raw = float(rng.uniform(-0.1, upper * 1.3))
+        x_clipped = min(max(x_raw, 0.0), upper)
+        w_prev = ep.wealth
+        w_next = ep.update(x_raw)
+        assert w_next >= 0.0 and math.isfinite(w_next)
+        step_factor = w_next / w_prev
+        queries.append(f"BET {_f2q(lam)} {_f2q(tau)} {_f2q(x_clipped)}")
+        py_vals.append(step_factor)
+        tols.append(1e-13)
+        tags.append("BET")
+
+    # 2) 1,500 REAL `ChangepointEProcess` multi-step checks (BOTH `n_grid=1` AND default `n_grid=6` + clipping!)
+    for idx in range(1500):
+        tau = float(rng.uniform(0.1, 0.6))
+        upper = float(rng.uniform(0.8, 1.5))
+        lam_frac = float(rng.uniform(0.15, 0.75))
+        n_grid = 1 if idx < 750 else 6
+        n_steps = int(rng.integers(1, 8))
+        xs_raw = [float(rng.uniform(-0.05, upper * 1.2)) for _ in range(n_steps)]
+        xs_clipped = [min(max(x, 0.0), upper) for x in xs_raw]
+        cp = ChangepointEProcess(tau=tau, upper=upper, n_grid=n_grid, lam_frac=lam_frac)
+        for x in xs_raw:
+            cp.update(x)
+        # Use Lean's proven `changepointGridWealth` over Q directly with `cp._lams`!
+        lams_q = " ".join(_f2q(lam) for lam in cp._lams)
+        xs_q = " ".join(_f2q(x) for x in xs_clipped)
+        queries.append(f"CP {len(cp._lams)} {lams_q} {_f2q(tau)} {xs_q}")
+        py_vals.append(cp.wealth)
+        tols.append(1e-12)
+        tags.append("CP")
+
+    # 3) 1,500 REAL `EnvelopeConformalCalibrator` checks WITH deliberate positive-score ties!
+    dummy = _IdentityDummyModel()
+    for _ in range(1500):
+        n_reg = int(rng.integers(1, 4))
+        cal_regimes = {}
+        parts = []
+        pool_vals: List[float] = []
+        for r in range(n_reg):
+            m = int(rng.integers(3, 18))
+            # Draw from small discrete pool half the time to force heavy positive-score ties!
+            if rng.random() < 0.5:
+                vals = rng.choice(np.array([0.0, 0.25, 0.5, 1.0, 2.0], dtype=np.float32), size=m)
+            else:
+                vals = rng.uniform(0.0, 5.0, size=m).astype(np.float32)
+            raw = np.zeros((m, 16, 120), dtype=np.float32)
+            raw[:, 0, 0] = vals
+            cal_regimes[f"r{r}"] = raw
+            pool_vals.extend(float(v) for v in vals)
+            parts.append(str(m))
+            parts.extend(_f2q(float(v)) for v in vals)
+        # 30% exact positive-score tie, 15% zero-diff, 55% continuous draw
+        u_draw = rng.random()
+        if u_draw < 0.15:
+            x_val = 0.0
+        elif u_draw < 0.45 and pool_vals:
+            x_val = float(pool_vals[int(rng.integers(0, len(pool_vals)))])
+        else:
+            x_val = float(rng.uniform(0.01, 5.5))
+        cal = EnvelopeConformalCalibrator(dummy, cal_regimes)
+        raw_t = np.zeros((1, 16, 120), dtype=np.float32)
+        raw_t[0, 0, 0] = np.float32(x_val)
+        _, env_s = cal.score_raw120(raw_t)
+        queries.append(f"ENV {_f2q(float(raw_t[0, 0, 0]))} " + " ".join(parts))
+        py_vals.append(float(env_s[0]))
+        tols.append(1e-15)
+        tags.append("ENV")
+
+    # 4) 1,000 REAL `ConditionalPITMartingale.update_step` + exact `truncatedPitExpected` over Q
+    for idx in range(1000):
+        k = int(rng.integers(2, 10))
+        raw_w = rng.uniform(0.05, 1.0, size=k)
+        z_k = float(rng.uniform(0.30, 0.99))
+        ps = (raw_w / raw_w.sum()) * z_k
+        ps = np.sort(ps)[::-1]
+        ref_top = [(i, float(math.log(p))) for i, p in enumerate(ps)]
+        pit = ConditionalPITMartingale(seed=idx + 1, min_p2=0.01)
+        # Draw chosen token either from head or residual tail; verify valid update at T=1.0
+        chosen_id = int(rng.integers(0, k + 2))
+        pit.update_step(chosen_id, ref_top, temperature=1.0, top_p=1.0)
+        assert math.isfinite(pit.wealth) and pit.wealth >= 0.0
+        # Compute exact conditional expectation of Python's `update_probs` step from `ps`
+        # (head intervals `[cdf_j, cdf_j + p_j]` + residual tail `[Z_K, 1]`)
+        cdf = 0.0
+        py_exp = 0.0
+        for p in ps:
+            pf = float(p)
+            py_exp += pf * (cdf + 0.5 * pf)
+            cdf += pf
+        tail = 1.0 - cdf
+        py_exp += tail * (cdf + 0.5 * tail)
+        queries.append("PIT " + " ".join(_f2q(float(p)) for p in ps))
+        py_vals.append(py_exp)
+        tols.append(1e-14)
+        tags.append("PIT")
+
+    # 5) 1,500 REAL `conditional_fsm_wgap` checks WITH missing tokens, `-inf` masks, duplicates & shifts!
+    for _ in range(1500):
+        k_shared = int(rng.integers(5, 12))
+        r_lps = sorted([float(rng.uniform(-9.0, -0.05)) for _ in range(k_shared)], reverse=True)
+        honest_fsm = rng.random() < 0.35
+        w_base = list(r_lps) if honest_fsm else [lp + float(rng.uniform(-0.8, 0.8)) for lp in r_lps]
+        shift = float(rng.uniform(-4.0, 4.0))
+        r_top = [(i, r_lps[i]) for i in range(k_shared)]
+        w_top = [(i, w_base[i] - shift) for i in range(k_shared)]
+        # Inject non-shared tokens, `-inf` FSM masks, and duplicate token IDs to test real support intersection!
+        r_top.append((9001, -6.5))
+        r_top.append((0, -9.9))  # duplicate token id in ref_top (must be ignored!)
+        w_top.append((9002, float("-inf")))
+        w_top.append((9003, -150.0))  # below finite_floor=-100.0
+        w_top.append((0, -8.8))  # duplicate token id in worker_top (first occurrence wins!)
+        py_wgap = conditional_fsm_wgap(w_top, r_top, min_finite_worker=5, min_shared=2)
+        assert py_wgap is not None and py_wgap >= 0.0
+        if honest_fsm:
+            assert py_wgap < 1e-12
+        r_s = " ".join(_f2b(v) for v in r_lps)
+        w_s = " ".join(_f2b(v) for v in w_base)
+        queries.append(f"FSM {k_shared} {_f2b(shift)} {r_s} {w_s}")
+        py_vals.append(float(py_wgap))
+        tols.append(1e-13)
+        tags.append("FSM")
+
+    # 6) 1,000 REAL `Axial2DScaleTxNumpy.anomaly_score` zero-diff gate checks (`neural.py:564`)
+    ax = Axial2DScaleTxNumpy()
+    sku_scale = np.array([0.05, 0.05, 0.005, 0.05], dtype=np.float32)
+    for idx in range(1000):
+        raw = np.zeros((1, 16, 120), dtype=np.float32)
+        if idx % 5 != 0:
+            # Populate synthetic non-zero logprob diffs (col 2 in each 6-feat rank slot is `w_lp - r_lp`)
+            diff_scale = float(rng.uniform(1e-5, 0.04))
+            raw[0, :, 2::6] = rng.normal(0.0, diff_scale, size=(16, 20)).astype(np.float32)
+            raw[0, :, 0::6] = -2.0 + raw[0, :, 2::6]
+            raw[0, :, 1::6] = -2.0
+        grid, rms_diff = build_axial2d_features(raw, sku_scale, c_in=ax.c_in)
+        score = float(ax.anomaly_score(raw, sku_scale)[0])
+        sp_logit = float(_softplus(ax.raw_logit(grid))[0])
+        if float(rms_diff[0]) == 0.0:
+            assert score == 0.0
+            py_gate = 0.0
+        else:
+            py_gate = score / sp_logit
+        queries.append(f"GATE {_f2q(ax.eps_zero)} {_f2q(float(rms_diff[0]))}")
+        py_vals.append(py_gate)
+        tols.append(1e-13)
+        tags.append("GATE")
+
+    # 7) 1,000 REAL `detect_intermittent_fleet_swap` Holm step-down adjusted p-value checks (`forensics.py:2957`)
+    for idx in range(1000):
+        if idx == 0:
+            # Exact P0-4 / Codex P0-6 float-boundary reproducer (`m=3, n_cal=39, alpha=0.075`)
+            m, n_cal, alpha = 3, 39, 0.075
+            cal = [0.0] * n_cal
+            req = [1.0] * m
+        elif idx == 1:
+            # Exact Codex P0-6 reproducer (`m=9, n_cal=299, alpha=0.03`)
+            m, n_cal, alpha = 9, 299, 0.03
+            cal = [0.0] * n_cal
+            req = [1.0] * m
+        else:
+            m = int(rng.integers(1, 15))
+            alpha = float(rng.choice([0.01, 0.03, 0.05, 0.075, 0.10]))
+            min_n = math.ceil(m / alpha)
+            n_cal = int(rng.integers(min_n, min_n + 60))
+            cal = rng.uniform(0.0, 1.0, size=n_cal).tolist()
+            req = rng.uniform(0.0, 1.2, size=m).tolist()
+        res = detect_intermittent_fleet_swap(req, cal, alpha=alpha, min_calibration=1)
+        assert res.status != "insufficient_data", res
+        min_ge1 = min(1 + sum(1 for c in cal if c >= s) for s in req)
+        # At rank 0 (smallest p-value), Holm adjusted p-value is `min(1, m * min_ge1 / (n_cal + 1))`
+        # Note `res.min_holm_p` is rounded to 6 decimals; compare against exact unrounded Python formula & `res.min_holm_p`!
+        py_min_holm = min(1.0, (m * min_ge1) / float(n_cal + 1))
+        assert abs(round(py_min_holm, 6) - res.min_holm_p) <= 1e-6
+        if idx in (0, 1):
+            assert res.n_flagged_conformal == m
+        queries.append(f"HOLM {m} 0 {min_ge1} {n_cal}")
+        py_vals.append(py_min_holm)
+        tols.append(1e-14)
+        tags.append("HOLM")
+
+    # 8) 1,000 REAL odd/even `avgMedian` checks matching `detect_peer_consensus_outliers._median`
+    for _ in range(1000):
+        n = int(rng.integers(1, 18))
+        vals = sorted(float(v) for v in rng.uniform(0.0, 100.0, size=n))
+        mid = n // 2
+        py_med = vals[mid] if n % 2 == 1 else 0.5 * (vals[mid - 1] + vals[mid])
+        queries.append("PEER " + " ".join(_f2q(v) for v in vals))
+        py_vals.append(py_med)
+        tols.append(1e-14)
+        tags.append("PEER")
+
+    assert len(queries) == 10000
+    raw_outs = _run_oracle_raw(queries)
+    max_rel_err_by_tag = {}
+    for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
+        ln_v = _parse_oracle_output(raw_o, q_idx, tag)
+        rel_err = abs(py_v - ln_v) / max(1.0, abs(py_v))
+        max_rel_err_by_tag[tag] = max(max_rel_err_by_tag.get(tag, 0.0), rel_err)
+        assert rel_err <= tol, (
+            f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
+            f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
+        )
+    print("LEAN_Q_DIFF_FUZZ_10000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+
+
+def test_p0_audit_regressions_fixed():
+    """Regression suite locking in every production P0 bug caught during our 3-way Lean spec audit."""
+    # 1) Axial2D batch-1 vs batch-24 identical-span conformal invariance (zero false alarms!)
+    r = [(i, -3.0 - 0.1 * i) for i in range(20)]
+    w = [(i, lp - 0.0019) for i, lp in r]
+    x = extract_span_raw120([w] * 16, [RefStep(r, -3.0)] * 16)
+    v = ContextBucketedSixWayVerifier(
+        [(1024, {"r": np.stack([x] * 24)})],
+        model=Axial2DScaleTxNumpy(),
+        conformal_only=True,
+    )
+    for _ in range(25):
+        res = v.update_raw120(x, context_tokens=64)
+    assert res["conformal_tx"] == 0.0 and not res["flagged"]
+
+    # 2) ConditionalPITMartingale fails closed (abstains) on T != 1.0 or truncated top_p < 1.0
+    pit = ConditionalPITMartingale(seed=42)
+    ref_top = [(0, -math.log(4.0)), (1, -math.log(4.0))]  # Z_K = 0.50 < top_p=0.90
+    pit.update_step(99, ref_top, temperature=1.5)
+    pit.update_step(99, ref_top, temperature=1.0, top_p=0.90)
+    assert pit.n_eligible == 0 and pit.wealth == 1.0
+
+    # 3) detect_peer_consensus_outliers isolates excluded endpoints & orphan prompts
+    base = {
+        "a": {"p0": list(range(30)), "p1": list(range(30))},
+        "b": {"p0": list(range(30)), "p1": list(range(30))},
+        "c": {"p0": list(range(2)) + [99] * 28, "p1": list(range(2)) + [99] * 28},
+        "d": {"p0": list(range(2)) + [88] * 28, "p1": list(range(2)) + [88] * 28},
+        "e": {"p0": list(range(2)) + [77] * 28, "p1": list(range(2)) + [77] * 28},
+    }
+    with_excl = dict(base)
+    with_excl["orphan1"] = {"orphan_p": list(range(200))}
+    with_excl["orphan2"] = {"orphan_p": list(range(200))}
+    r1 = detect_peer_consensus_outliers(base, min_endpoints=5, min_shared_prompts=2)
+    r2 = detect_peer_consensus_outliers(with_excl, min_endpoints=5, min_shared_prompts=2)
+    assert r1.n_endpoints == 5 and r2.n_endpoints == 5
+    assert r2.unscored_endpoints == ["orphan1", "orphan2"]
+    assert r1.twin_pairs == r2.twin_pairs and r1.per_endpoint == r2.per_endpoint

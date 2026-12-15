@@ -592,19 +592,40 @@ class EnvelopeConformalCalibrator:
         self.sku_scale = fit_sku_scale(all_cal, model.scale_floors)
         self.cal_scores: Dict[str, np.ndarray] = {}
         for rname, arr in cleaned.items():
-            sc = np.asarray(model.anomaly_score(arr, self.sku_scale), dtype=np.float64)
+            sc = self._score_consistent(arr)
             if not np.all(np.isfinite(sc)):
                 raise ValueError(f"Non-finite calibration anomaly scores in regime {rname!r}")
             self.cal_scores[rname] = np.sort(sc)
+
+    def _score_consistent(
+        self, raw120: np.ndarray, *, valid_mask: Optional[np.ndarray] = None
+    ) -> np.ndarray:
+        """Evaluate `model.anomaly_score` one span at a time so calibration batches and single-span
+        online inference share identical BLAS reduction order (zero batch-size FP drift)."""
+        arr = np.asarray(raw120, dtype=np.float32)
+        if arr.ndim == 2:
+            arr = arr[None, :, :]
+        n = arr.shape[0]
+        use_mask = valid_mask is not None and isinstance(self.model, Axial2DScaleTxNumpy)
+        vm = None
+        if use_mask:
+            vm = np.asarray(valid_mask, dtype=np.float32)
+            if vm.ndim == 2:
+                vm = vm[None, :, :]
+        out = np.empty(n, dtype=np.float64)
+        for i in range(n):
+            if use_mask and vm is not None:
+                sc_i = self.model.anomaly_score(arr[i : i + 1], self.sku_scale, valid_mask=vm[i : i + 1])
+            else:
+                sc_i = self.model.anomaly_score(arr[i : i + 1], self.sku_scale)
+            out[i] = float(np.asarray(sc_i, dtype=np.float64).reshape(-1)[0])
+        return out
 
     def score_raw120(
         self, raw120: np.ndarray, *, valid_mask: Optional[np.ndarray] = None
     ) -> Tuple[np.ndarray, np.ndarray]:
         """Return `(anomaly_scores, envelope_conformal_scores)` for `(N, 16, 120)` spans."""
-        if valid_mask is not None and isinstance(self.model, Axial2DScaleTxNumpy):
-            scores = np.asarray(self.model.anomaly_score(raw120, self.sku_scale, valid_mask=valid_mask), dtype=np.float64)
-        else:
-            scores = np.asarray(self.model.anomaly_score(raw120, self.sku_scale), dtype=np.float64)
+        scores = self._score_consistent(raw120, valid_mask=valid_mask)
         if not np.all(np.isfinite(scores)):
             raise ValueError("Non-finite anomaly scores produced during conformal ranking")
         n = len(scores)

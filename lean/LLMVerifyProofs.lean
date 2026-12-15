@@ -10,3 +10,7 @@ import LLMVerifyProofs.EProcess
 import LLMVerifyProofs.Conformal
 import LLMVerifyProofs.PIT
 import LLMVerifyProofs.FSMInvariance
+import LLMVerifyProofs.HolmFWER
+import LLMVerifyProofs.ContextRouting
+import LLMVerifyProofs.PeerConsensus
+import LLMVerifyProofs.ExactReceipt

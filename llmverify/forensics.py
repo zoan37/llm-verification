@@ -2946,15 +2946,15 @@ def detect_intermittent_fleet_swap(
                 problems=["per_request_max_spikes length mismatch or non-finite values"],
             )
 
-    p_vals = [
-        (1 + sum(1 for c in cal if c >= s)) / float(n_cal + 1)
-        for s in req
-    ]
-    order = sorted(range(m), key=lambda idx: p_vals[idx])
+    # Exact integer conformal rank numerators (1 + ge) avoid 1-ULP float drift in `(m - rank) * p_i`
+    # so the fail-closed threshold `m / (n_cal + 1) <= alpha` is always attainable at rank 0.
+    ge_num = [1 + sum(1 for c in cal if c >= s) for s in req]
+    p_vals = [g / float(n_cal + 1) for g in ge_num]
+    order = sorted(range(m), key=lambda idx: ge_num[idx])
     holm_p = [1.0] * m
     running_max = 0.0
     for rank, idx in enumerate(order):
-        adj = min(1.0, (m - rank) * p_vals[idx])
+        adj = min(1.0, ((m - rank) * ge_num[idx]) / float(n_cal + 1))
         if adj > running_max:
             running_max = adj
         holm_p[idx] = running_max
@@ -3745,9 +3745,33 @@ def detect_peer_consensus_outliers(
             norm[t] = cleaned
 
     all_tags = sorted(norm.keys())
+
+    # Fixed-point valid_tags filtering FIRST so excluded endpoints & their orphan prompts never
+    # pollute prompt medians, global_med, raw_means, or twin thresholds.
+    valid_tags = list(all_tags)
+    while True:
+        pair_eligible: Dict[Tuple[str, str], int] = defaultdict(int)
+        for i, a in enumerate(valid_tags):
+            for b in valid_tags[i + 1 :]:
+                cnt = 0
+                for p in set(norm[a].keys()) & set(norm[b].keys()):
+                    if norm[a][p][0] == norm[b][p][0]:
+                        cnt += 1
+                if cnt >= min_shared_prompts:
+                    pair_eligible[(a, b)] = cnt
+                    pair_eligible[(b, a)] = cnt
+        nxt = [t for t in valid_tags if sum(1 for o in valid_tags if o != t and (t, o) in pair_eligible) >= min_endpoints - 1]
+        if len(nxt) == len(valid_tags):
+            break
+        valid_tags = nxt
+
+    unscored_endpoints = sorted(set(tags) - set(valid_tags))
+    if len(valid_tags) < min_endpoints:
+        return _insuff("insufficient pairwise prompt overlap", len(valid_tags), unscored_endpoints)
+
     prompt_pairs: Dict[Any, Dict[Tuple[str, str], float]] = defaultdict(dict)
-    for i, a in enumerate(all_tags):
-        for b in all_tags[i + 1 :]:
+    for i, a in enumerate(valid_tags):
+        for b in valid_tags[i + 1 :]:
             shared = set(norm[a].keys()) & set(norm[b].keys())
             for p in shared:
                 ka, sa = norm[a][p]
@@ -3758,7 +3782,7 @@ def detect_peer_consensus_outliers(
                 prompt_pairs[p][(a, b)] = pl
                 prompt_pairs[p][(b, a)] = pl
 
-    # Per-prompt median centering: identical to raw means on complete grids, de-biased on missing prompts
+    # Per-prompt median centering strictly over retained valid_tags (de-biased on missing prompts)
     prompt_med: Dict[Any, float] = {}
     for p, pm in prompt_pairs.items():
         if len(pm) >= 2:
@@ -3766,8 +3790,8 @@ def detect_peer_consensus_outliers(
     global_med = (sum(prompt_med.values()) / float(len(prompt_med))) if prompt_med else 0.0
 
     pair_pfx: Dict[Tuple[str, str], float] = {}
-    for i, a in enumerate(all_tags):
-        for b in all_tags[i + 1 :]:
+    for i, a in enumerate(valid_tags):
+        for b in valid_tags[i + 1 :]:
             shared = set(norm[a].keys()) & set(norm[b].keys())
             adj_vals = [
                 prompt_pairs[p][(a, b)] - prompt_med[p] + global_med
@@ -3778,18 +3802,6 @@ def detect_peer_consensus_outliers(
                 mp = sum(adj_vals) / float(len(adj_vals))
                 pair_pfx[(a, b)] = mp
                 pair_pfx[(b, a)] = mp
-
-    # Fixed-point valid_tags filtering so dropped endpoints never pollute raw_means or twin thresholds
-    valid_tags = list(all_tags)
-    while True:
-        nxt = [t for t in valid_tags if sum(1 for o in valid_tags if o != t and (t, o) in pair_pfx) >= min_endpoints - 1]
-        if len(nxt) == len(valid_tags):
-            break
-        valid_tags = nxt
-
-    unscored_endpoints = sorted(set(tags) - set(valid_tags))
-    if len(valid_tags) < min_endpoints:
-        return _insuff("insufficient pairwise prompt overlap", len(valid_tags), unscored_endpoints)
 
     raw_means: Dict[str, float] = {}
     med_peers: Dict[str, float] = {}

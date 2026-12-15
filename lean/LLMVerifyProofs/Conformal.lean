@@ -22,23 +22,24 @@ section ConformalProofs
 variable {R : Type} [OrderedField R]
 
 /-- Count of calibration elements `c ∈ cal` satisfying `c ≥ x`. -/
-noncomputable def geCount (cal : List R) (x : R) : Nat :=
-  (cal.filter (fun c => (Classical.propDecidable (x ≤ c)).decide)).length
+def geCount (cal : List R) (x : R) : Nat :=
+  (cal.filter (fun c => decide (x ≤ c))).length
 
 theorem geCount_le_length (cal : List R) (x : R) : geCount cal x ≤ cal.length :=
   List.length_filter_le _ _
 
 /-- Finite-sample conformal p-value `u(cal, x) = (1 + #{c ∈ cal : c ≥ x}) / (m + 1)`. -/
-noncomputable def conformalPVal (cal : List R) (x : R) : R :=
+def conformalPVal (cal : List R) (x : R) : R :=
   ofNatR (geCount cal x + 1) / ofNatR (cal.length + 1)
 
-/-- Conformal nonconformity score `s(cal, x) = 1 - u(cal, x)` (with zero-diff gate `x ≤ 0 → 0`). -/
-noncomputable def conformalScore (cal : List R) (x : R) : R :=
+/-- Ungated conformal nonconformity score `s(cal, x) = 1 - u(cal, x)`. -/
+def conformalScore (cal : List R) (x : R) : R :=
   1 - conformalPVal cal x
 
-/-- Gated conformal score matching `EnvelopeConformalCalibrator.score_raw120` (`neural.py:570`). -/
-noncomputable def gatedConformalScore (cal : List R) (x : R) : R :=
-  if (Classical.propDecidable (x ≤ 0)).decide then 0 else conformalScore cal x
+/-- Gated conformal score matching `EnvelopeConformalCalibrator.score_raw120` (`llmverify/neural.py:618`):
+    returns `0` whenever `x ≤ 0`, else `conformalScore cal x`. -/
+def gatedConformalScore (cal : List R) (x : R) : R :=
+  if x ≤ 0 then 0 else conformalScore cal x
 
 /-- Theorem 7: Exact bounds on finite-sample conformal scores:
     `0 < u(cal, x) ≤ 1` and `0 ≤ s(cal, x) ≤ m / (m + 1)` — certifying `s_max = m / (m + 1)`
@@ -85,7 +86,7 @@ theorem conformal_rank_bounds (cal : List R) (x : R) :
     We state this cleanly via exact Nat arithmetic on `sum_{i ∈ xs} #{j ∈ xs : x_i ≤ x_j}`. -/
 private theorem geCount_append_pair (xs : List R) (a : R)
     (hnd : ∀ y ∈ xs, a ≠ y) :
-    geCount xs a + (xs.map (fun y => if (Classical.propDecidable (y ≤ a)).decide then 1 else 0)).sum = xs.length := by
+    geCount xs a + (xs.map (fun y => if y ≤ a then 1 else 0)).sum = xs.length := by
   induction xs with
   | nil => simp [geCount]
   | cons y ys ih =>
@@ -96,25 +97,43 @@ private theorem geCount_append_pair (xs : List R) (a : R)
     simp only [List.filter_cons, List.map_cons, List.sum_cons, List.length_cons]
     by_cases h1 : a ≤ y
     · have h2 : ¬(y ≤ a) := fun hya => hne (le_antisymm_f h1 hya)
-      simp only [h1, h2, decide_true, decide_false, Bool.false_eq_true, ↓reduceIte, List.length_cons]
+      simp only [h1, h2, decide_true, ↓reduceIte, List.length_cons]
       omega
     · have h2 : y ≤ a := by
         rcases le_total_f a y with hay | hya
         · exact False.elim (h1 hay)
         · exact hya
-      simp only [h1, h2, decide_true, decide_false, Bool.false_eq_true, ↓reduceIte]
+      simp only [h1, h2, decide_false, Bool.false_eq_true, ↓reduceIte]
+      omega
+
+private theorem geCount_append_pair_ge (xs : List R) (a : R) :
+    xs.length ≤ geCount xs a + (xs.map (fun y => if y ≤ a then 1 else 0)).sum := by
+  induction xs with
+  | nil => simp [geCount]
+  | cons y ys ih =>
+    unfold geCount at ih ⊢
+    simp only [List.filter_cons, List.map_cons, List.sum_cons, List.length_cons]
+    by_cases h1 : a ≤ y
+    · by_cases h2 : y ≤ a
+      · simp only [h1, h2, decide_true, ↓reduceIte, List.length_cons]; omega
+      · simp only [h1, h2, decide_true, ↓reduceIte, List.length_cons]; omega
+    · have h2 : y ≤ a := by
+        rcases le_total_f a y with hay | hya
+        · exact False.elim (h1 hay)
+        · exact hya
+      simp only [h1, h2, decide_false, Bool.false_eq_true, ↓reduceIte]
       omega
 
 private theorem map_geCount_cons (a : R) (ys zs : List R) :
     (zs.map (fun z => geCount (a :: ys) z)).sum =
-    (zs.map (fun z => if (Classical.propDecidable (z ≤ a)).decide then 1 else 0)).sum +
+    (zs.map (fun z => if z ≤ a then 1 else 0)).sum +
     (zs.map (fun z => geCount ys z)).sum := by
   induction zs with
   | nil => simp
   | cons z rest ih =>
     simp only [List.map_cons, List.sum_cons, ih]
     have h1 : geCount (a :: ys) z =
-              (if (Classical.propDecidable (z ≤ a)).decide then 1 else 0) + geCount ys z := by
+              (if z ≤ a then 1 else 0) + geCount ys z := by
       unfold geCount
       simp only [List.filter_cons]
       by_cases hza : z ≤ a
@@ -135,6 +154,22 @@ private theorem sum_geCount_self_distinct (xs : List R) (hdist : xs.Pairwise (·
       simp [le_refl_f a, Nat.add_comm]
     have hys_step := map_geCount_cons a ys ys
     have hpair := geCount_append_pair ys a hnd
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    rw [ha_self, hys_step]
+    have hmul : (ys.length + 1) * (ys.length + 1 + 1) = ys.length * (ys.length + 1) + 2 * ys.length + 2 := by
+      grind
+    omega
+
+private theorem sum_geCount_self_ge (xs : List R) :
+    xs.length * (xs.length + 1) ≤ 2 * (xs.map (fun x => geCount xs x)).sum := by
+  induction xs with
+  | nil => simp
+  | cons a ys ih =>
+    have ha_self : geCount (a :: ys) a = 1 + geCount ys a := by
+      unfold geCount
+      simp [le_refl_f a, Nat.add_comm]
+    have hys_step := map_geCount_cons a ys ys
+    have hpair := geCount_append_pair_ge ys a
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     rw [ha_self, hys_step]
     have hmul : (ys.length + 1) * (ys.length + 1 + 1) = ys.length * (ys.length + 1) + 2 * ys.length + 2 := by
@@ -234,9 +269,89 @@ theorem conformal_rank_exact_expectation (xs : List R) (m : Nat)
     exact ⟨hle, hne⟩
   exact ⟨hmean, hlt⟩
 
-/-- Multi-regime Envelope Conformal score (`EnvelopeConformalCalibrator` in `llmverify/neural.py:535-572`):
+/-- Theorem 8B (Finite-Sample Conformal Rank Expectation WITH Arbitrary Ties):
+    Over ANY list `xs` of `m + 1` scores (NO distinctness assumption — handles heavy ties such as
+    bit-exact `0.0` spans!), the exact leave-one-out average conformal score STILL satisfies:
+      `(1 / (m + 1)) * ∑_{i=0}^{m} (1 - geCount(xs, z_i) / (m + 1)) ≤ m / (2 * (m + 1)) < 1 / 2`! -/
+theorem conformal_rank_with_ties_le_half (xs : List R) (m : Nat)
+    (hlen : xs.length = m + 1) :
+    let nR : R := ofNatR (m + 1)
+    let looScore : R → R := fun x => 1 - ofNatR (geCount xs x) / nR
+    (listSum (xs.map looScore)) / nR ≤ ofNatR m / (ofNatR 2 * nR) ∧
+    ofNatR m / (ofNatR 2 * nR) < 1 / ofNatR 2 := by
+  intro nR looScore
+  have hn_pos : (0 : R) < nR := ofNatR_pos (Nat.succ_pos m)
+  have h2_pos : (0 : R) < ofNatR 2 := ofNatR_pos (by omega : 0 < 2)
+  have h2n_pos : (0 : R) < ofNatR 2 * nR := mul_pos_f h2_pos hn_pos
+  have hsum_nat : (m + 1) * (m + 2) ≤ 2 * (xs.map (fun x => geCount xs x)).sum := by
+    have h := sum_geCount_self_ge xs
+    rw [hlen] at h; exact h
+  have hsum_R : nR * ofNatR (m + 2) ≤ ofNatR (R := R) 2 * listSum (xs.map (fun x => ofNatR (geCount xs x))) := by
+    have h1 : listSum (xs.map (fun x => ofNatR (R := R) (geCount xs x))) =
+              ofNatR ((xs.map (fun x => geCount xs x)).sum) := by
+      have hmap : xs.map (fun x => ofNatR (R := R) (geCount xs x)) =
+                  (xs.map (fun x => geCount xs x)).map ofNatR := by rw [List.map_map]; rfl
+      rw [hmap, listSum_ofNatR_eq]
+    rw [h1, ← ofNatR_mul, ← ofNatR_mul]
+    exact ofNatR_le_of_le hsum_nat
+  have hS : listSum (xs.map looScore) = nR - listSum (xs.map (fun x => ofNatR (geCount xs x))) / nR := by
+    unfold looScore
+    have h1 : xs.map (fun x => (1 : R) - ofNatR (geCount xs x) / nR) =
+              xs.map (fun x => (1 : R) + (-(ofNatR (geCount xs x) * OrderedField.inv nR))) := rfl
+    rw [h1, listSum_map_add, listSum_map_const, hlen, mul_one_f]
+    have hneg_map : listSum (xs.map (fun x => -(ofNatR (R := R) (geCount xs x) * OrderedField.inv nR))) =
+                    -(listSum (xs.map (fun x => ofNatR (geCount xs x))) * OrderedField.inv nR) := by
+      have h2 : xs.map (fun x => -(ofNatR (R := R) (geCount xs x) * OrderedField.inv nR)) =
+                xs.map (fun x => (-OrderedField.inv nR) * ofNatR (geCount xs x)) := by
+        apply List.map_congr_left
+        intro x _
+        rw [neg_mul_f, mul_comm_f (OrderedField.inv nR)]
+      rw [h2, listSum_map_mul_left, neg_mul_f, mul_comm_f (OrderedField.inv nR)]
+    rw [hneg_map]; rfl
+  have hmean_le : listSum (xs.map looScore) / nR ≤ ofNatR m / (ofNatR 2 * nR) := by
+    have hdiv2 : ofNatR (R := R) (m + 2) ≤ (listSum (xs.map (fun x => ofNatR (R := R) (geCount xs x))) / nR) * ofNatR 2 := by
+      have h1 := div_le_div_of_pos_right hsum_R hn_pos
+      rw [mul_div_cancel_left_f hn_pos.2.symm, ← mul_div_assoc_f, mul_comm_f (ofNatR 2)] at h1
+      exact h1
+    have hmul_le : (listSum (xs.map looScore) / nR) * (ofNatR 2 * nR) ≤ ofNatR m := by
+      rw [mul_comm_f (ofNatR 2) nR, ← mul_assoc_f, div_mul_cancel_f _ hn_pos.2.symm, hS]
+      rw [right_distrib_sub]
+      have h2m : nR * ofNatR (R := R) 2 = ofNatR m + ofNatR (m + 2) := by
+        show ofNatR (R := R) (m + 1) * ofNatR 2 = ofNatR m + ofNatR (m + 2)
+        rw [← ofNatR_mul, ← ofNatR_add]
+        have : (m + 1) * 2 = m + (m + 2) := by omega
+        rw [this]
+      rw [h2m]
+      have hneg := neg_le_neg_f hdiv2
+      have hadd := add_le_add_left_f (ofNatR (R := R) m + ofNatR (m + 2)) hneg
+      rw [← sub_eq_add_neg, ← sub_eq_add_neg, add_sub_cancel_f] at hadd
+      exact hadd
+    have hd := div_le_div_of_pos_right hmul_le h2n_pos
+    have hcancel : (listSum (xs.map looScore) / nR) * (ofNatR 2 * nR) / (ofNatR 2 * nR) =
+                   listSum (xs.map looScore) / nR := by
+      rw [mul_comm_f _ (ofNatR 2 * nR), mul_div_cancel_left_f h2n_pos.2.symm]
+    rw [hcancel] at hd
+    exact hd
+  have hlt : ofNatR (R := R) m / (ofNatR 2 * nR) < 1 / ofNatR 2 := by
+    have hmlt : ofNatR (R := R) m < nR := ofNatR_lt_of_lt (Nat.lt_succ_self m)
+    have hle : ofNatR (R := R) m / (ofNatR 2 * nR) ≤ nR / (ofNatR 2 * nR) :=
+      div_le_div_of_pos_right hmlt.1 h2n_pos
+    have hne : ofNatR (R := R) m / (ofNatR 2 * nR) ≠ nR / (ofNatR 2 * nR) := by
+      intro heq
+      have hmul := congrArg (fun x => x * (ofNatR (R := R) 2 * nR)) heq
+      rw [div_mul_cancel_f _ h2n_pos.2.symm, div_mul_cancel_f _ h2n_pos.2.symm] at hmul
+      exact hmlt.2 hmul
+    have hhalf : nR / (ofNatR (R := R) 2 * nR) = 1 / ofNatR 2 := by
+      calc nR / (ofNatR (R := R) 2 * nR)
+          = (nR * 1) / (nR * ofNatR 2) := by rw [mul_one_f, mul_comm_f (ofNatR 2) nR]
+        _ = 1 / ofNatR 2 := mul_div_mul_left_f hn_pos.2.symm 1 (ofNatR 2) h2_pos.2.symm
+    rw [hhalf] at hle hne
+    exact ⟨hle, hne⟩
+  exact ⟨hmean_le, hlt⟩
+
+/-- Multi-regime Envelope Conformal score (`EnvelopeConformalCalibrator` in `llmverify/neural.py:568-620`):
     `s_env(x) = min_{r ∈ regimes} gatedConformalScore(r, x)`, starting from `1` (`env = 1.0`). -/
-noncomputable def envelopeScore (regimes : List (List R)) (x : R) : R :=
+def envelopeScore (regimes : List (List R)) (x : R) : R :=
   regimes.foldl (fun acc cal => minR acc (gatedConformalScore cal x)) 1
 
 /-- Theorem 9A: `EnvelopeConformalCalibrator` pointwise dominance — for EVERY individual allowed honest

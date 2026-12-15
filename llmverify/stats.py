@@ -305,6 +305,14 @@ class EProcess:
     _sum_sq: float = 0.0
     history_max: float = 1.0
 
+    def __post_init__(self):
+        if not math.isfinite(self.tau) or self.tau <= 0.0:
+            raise ValueError(f"tau must be finite and > 0, got {self.tau!r}")
+        if not math.isfinite(self.upper) or self.upper < 0.0:
+            raise ValueError(f"upper must be finite and >= 0, got {self.upper!r}")
+        if not math.isfinite(self.lam_frac) or not (0.0 <= self.lam_frac < 1.0):
+            raise ValueError(f"lam_frac must be finite and in [0, 1), got {self.lam_frac!r}")
+
     def update(self, x: float) -> float:
         xf = float(x)
         if not math.isfinite(xf):
@@ -377,8 +385,10 @@ class ChangepointEProcess:
     def __post_init__(self):
         if self.tau <= 0 or not math.isfinite(self.tau):
             raise ValueError(f"tau must be finite and > 0, got {self.tau!r}")
-        if not (0.0 < self.lam_frac < 1.0) or not math.isfinite(self.lam_frac):
-            raise ValueError(f"lam_frac must be in (0, 1), got {self.lam_frac!r}")
+        if not math.isfinite(self.upper) or self.upper < 0.0:
+            raise ValueError(f"upper must be finite and >= 0, got {self.upper!r}")
+        if not math.isfinite(self.lam_frac) or not (0.0 < self.lam_frac <= 1.0 - 1e-6):
+            raise ValueError(f"lam_frac must be finite and in (0, 1 - 1e-6], got {self.lam_frac!r}")
         if not self._lams:
             max_lam = self.lam_frac / max(self.tau, 1e-12)
             # Geometrically spaced fixed bets from subtle drift up to max_lam (always <= max_lam!)
@@ -530,8 +540,8 @@ class PolynomialConformalChangepointEProcess:
 
     def __init__(self, powers: Sequence[float] = (2.0, 4.0, 8.0, 16.0)) -> None:
         p_vals = tuple(float(k) for k in powers)
-        if not p_vals or any((not math.isfinite(k)) or k <= 0.0 for k in p_vals):
-            raise ValueError(f"powers must be a non-empty sequence of finite values > 0, got {powers!r}")
+        if not p_vals or any((not math.isfinite(k)) or k < 1.0 for k in p_vals):
+            raise ValueError(f"powers must be a non-empty sequence of finite values >= 1, got {powers!r}")
         self.powers = p_vals
         self.n: int = 0
         self._log_w: float = -math.inf
@@ -595,18 +605,21 @@ class ConditionalPITMartingale:
 
     def update_probs(self, probs_desc: Sequence[float], chosen_rank: Optional[int]) -> float:
         self.n_seen += 1
-        if len(probs_desc) < 2 or float(probs_desc[1]) < self.min_p2:
+        if len(probs_desc) < 2:
+            return self.wealth
+        clean_probs = [float(p) for p in probs_desc]
+        if any(not math.isfinite(p) for p in clean_probs) or clean_probs[1] < self.min_p2:
             return self.wealth
         self.n_eligible += 1
-        head_mass = min(1.0, max(0.0, sum(max(0.0, float(p)) for p in probs_desc)))
-        if chosen_rank is None or chosen_rank < 0 or chosen_rank >= len(probs_desc):
+        head_mass = min(1.0, max(0.0, sum(max(0.0, p) for p in clean_probs)))
+        if chosen_rank is None or chosen_rank < 0 or chosen_rank >= len(clean_probs):
             # Randomized residual-tail PIT: under exact sampling from a truncated head of mass Z_K,
             # P(rank is None) = 1 - Z_K, so drawing U ~ Uniform[Z_K, 1] preserves exact Uniform[0, 1] null!
             tail_mass = max(0.0, 1.0 - head_mass)
             u_pit = min(1.0, max(0.0, head_mass + self._rng.random() * tail_mass))
         else:
-            cdf_prev = sum(max(0.0, float(p)) for p in probs_desc[:chosen_rank])
-            p_k = max(0.0, float(probs_desc[chosen_rank]))
+            cdf_prev = sum(max(0.0, p) for p in clean_probs[:chosen_rank])
+            p_k = max(0.0, clean_probs[chosen_rank])
             u_pit = min(1.0, max(0.0, cdf_prev + self._rng.random() * p_k))
         self.wealth = self.ep.update(u_pit)
         if self.wealth > self.history_max:
@@ -621,32 +634,42 @@ class ConditionalPITMartingale:
         temperature: float = 1.0,
         top_p: float = 1.0,
     ) -> float:
-        if temperature <= 0.0 or len(ref_top) < 2:
+        temp_f = float(temperature)
+        top_p_f = float(top_p)
+        if not math.isfinite(temp_f) or not math.isfinite(top_p_f) or temp_f <= 0.0 or top_p_f <= 0.0 or len(ref_top) < 2:
             self.n_seen += 1
             return self.wealth
-        # Sort descending by logprob to guarantee valid descending-rank PIT ordering
-        sorted_top = sorted(((int(tid), float(lp)) for tid, lp in ref_top), key=lambda kv: kv[1], reverse=True)
+        # With truncated top-K logprobs alone, the full-vocabulary partition function Z(T) is unknown
+        # when T != 1.0; renormalizing the truncated head to 1.0 would bias honest tail draws to U = 1.0.
+        # Fail closed (abstain) unless T == 1.0 so the exact unnormalized residual-tail PIT holds.
+        if abs(temp_f - 1.0) > 1e-9:
+            self.n_seen += 1
+            return self.wealth
+        # Sort descending by logprob (deterministic tie-break by token id) for valid PIT ordering
+        sorted_top = sorted(((int(tid), float(lp)) for tid, lp in ref_top), key=lambda kv: (-kv[1], kv[0]))
+        if any(not math.isfinite(lp) for _, lp in sorted_top):
+            self.n_seen += 1
+            return self.wealth
         ids = [tid for tid, _ in sorted_top]
         raw_lps = [lp for _, lp in sorted_top]
-        if abs(float(temperature) - 1.0) <= 1e-9:
-            # Preserve true unnormalized top-K probability mass Z_K <= 1.0 so residual-tail PIT stays exact!
-            probs = [math.exp(max(lp, -60.0)) for lp in raw_lps]
-            s = sum(probs)
-            if s > 1.0:
-                probs = [p / s for p in probs]
-        else:
-            lps = [lp / float(temperature) for lp in raw_lps]
-            m = max(lps)
-            exps = [math.exp(max(v - m, -60.0)) for v in lps]
-            s = sum(exps) or 1.0
-            probs = [e / s for e in exps]
-        if top_p < 1.0:
+        # Preserve true unnormalized top-K probability mass Z_K <= 1.0 so residual-tail PIT stays exact!
+        probs = [math.exp(max(lp, -60.0)) for lp in raw_lps]
+        s = sum(probs)
+        if s > 1.0:
+            probs = [p / s for p in probs]
+            s = 1.0
+        if top_p_f < 1.0:
+            # Only exact when the entire top_p nucleus is contained within the observed top-K head;
+            # otherwise the truncated nucleus tail is unknown and we fail closed (abstain).
+            if s < top_p_f - 1e-9:
+                self.n_seen += 1
+                return self.wealth
             csum = 0.0
             keep = 0
             for p in probs:
                 csum += p
                 keep += 1
-                if csum >= top_p:
+                if csum >= top_p_f:
                     break
             ids = ids[:keep]
             probs = probs[:keep]
@@ -692,10 +715,12 @@ class TailSpikeEProcess:
     _log_m: List[float] = field(default_factory=list)
 
     def __post_init__(self):
+        if not math.isfinite(self.p0) or not (0.0 < self.p0 < 1.0):
+            raise ValueError(f"p0 must be finite and in (0, 1), got {self.p0!r}")
         if not self._rates:
-            self._rates = [float(p1) for p1 in self.alt_rates if self.p0 < float(p1) < 1.0]
+            self._rates = [float(p1) for p1 in self.alt_rates if math.isfinite(float(p1)) and self.p0 < float(p1) < 1.0]
             if not self._rates:
-                self._rates = [min(0.99, self.p0 * 10.0)]
+                self._rates = [0.5 * (self.p0 + 1.0)]
         if not self._log_m:
             self._log_m = [0.0] * len(self._rates)
 

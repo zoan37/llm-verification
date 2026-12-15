@@ -34,6 +34,7 @@ class OrderedField (R : Type) where
   le_total : ∀ a b, le a b ∨ le b a
   add_le_add_left : ∀ {a b} c, le a b → le (add c a) (add c b)
   mul_nonneg : ∀ {a b}, le zero a → le zero b → le zero (mul a b)
+  leDec : ∀ a b, Decidable (le a b)
 
 section FieldOps
 
@@ -48,6 +49,8 @@ instance : Mul R := ⟨OrderedField.mul⟩
 instance : Div R := ⟨fun a b => OrderedField.mul a (OrderedField.inv b)⟩
 instance : LE R := ⟨OrderedField.le⟩
 instance : LT R := ⟨fun a b => OrderedField.le a b ∧ a ≠ b⟩
+instance : DecidableRel (OrderedField.le (R := R)) := OrderedField.leDec
+instance (a b : R) : Decidable (a ≤ b) := OrderedField.leDec a b
 
 @[simp] theorem add_assoc_f (a b c : R) : (a + b) + c = a + (b + c) := OrderedField.add_assoc a b c
 @[simp] theorem add_comm_f (a b : R) : a + b = b + a := OrderedField.add_comm a b
@@ -347,14 +350,14 @@ theorem ofNatR_lt_of_lt {m n : Nat} (h : m < n) : ofNatR (R := R) m < ofNatR n :
       rw [add_zero_f]; exact heq
     exact hp.2 (add_left_cancel_f h0)
 
--- Classical max/min/abs in any linearly ordered field
-noncomputable def maxR (a b : R) : R :=
-  if Classical.propDecidable (a ≤ b) |>.decide then b else a
+-- Computable max/min/abs in any linearly ordered field with decidable order
+def maxR (a b : R) : R :=
+  if a ≤ b then b else a
 
-noncomputable def minR (a b : R) : R :=
-  if Classical.propDecidable (a ≤ b) |>.decide then a else b
+def minR (a b : R) : R :=
+  if a ≤ b then a else b
 
-noncomputable def absR (a : R) : R := maxR a (-a)
+def absR (a : R) : R := maxR a (-a)
 
 theorem le_maxR_left (a b : R) : a ≤ maxR a b := by
   unfold maxR
@@ -652,6 +655,158 @@ private theorem qLeRep_compat {a1 b1 a2 b2 : QRep} (ha : qEquiv a1 a2) (hb : qEq
 private def qLe : Q → Q → Prop :=
   Quotient.lift₂ qLeRep fun _ _ _ _ ha hb => propext (qLeRep_compat ha hb)
 
+private def qLeBool : Q → Q → Bool :=
+  Quotient.lift₂ (fun a b => decide (a.num * (b.den : Int) ≤ b.num * (a.den : Int))) fun a1 b1 a2 b2 ha hb => by
+    have hiff : a1.num * (b1.den : Int) ≤ b1.num * (a1.den : Int) ↔
+                a2.num * (b2.den : Int) ≤ b2.num * (a2.den : Int) := qLeRep_compat ha hb
+    by_cases h1 : a1.num * (b1.den : Int) ≤ b1.num * (a1.den : Int)
+    · have h2 : a2.num * (b2.den : Int) ≤ b2.num * (a2.den : Int) := hiff.mp h1
+      simp [h1, h2]
+    · have h2 : ¬(a2.num * (b2.den : Int) ≤ b2.num * (a2.den : Int)) := fun hc => h1 (hiff.mpr hc)
+      simp [h1, h2]
+
+private theorem qLeBool_iff (a b : Q) : qLeBool a b = true ↔ qLe a b := by
+  refine Quotient.inductionOn₂ a b fun a b => ?_
+  show decide (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) = true ↔
+       a.num * (b.den : Int) ≤ b.num * (a.den : Int)
+  exact decide_eq_true_iff
+
+private def qLeDec (a b : Q) : Decidable (qLe a b) :=
+  if h : qLeBool a b = true then
+    isTrue ((qLeBool_iff a b).mp h)
+  else
+    isFalse (fun hle => h ((qLeBool_iff a b).mpr hle))
+
+/-- Construct an exact rational `n / d` (`d > 0`) in `Q`. -/
+def qOfIntDen (n : Int) (d : Nat) (hd : 0 < d) : Q :=
+  let g := n.natAbs.gcd d
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hd
+  have hd' : 0 < d / g := Nat.div_pos (Nat.le_of_dvd hd (Nat.gcd_dvd_right _ _)) hg
+  Quotient.mk qSetoid ⟨n / (g : Int), d / g, hd'⟩
+
+private def qNormPair (a : QRep) : Int × Nat :=
+  if a.num = 0 then (0, 1)
+  else
+    let g := a.num.natAbs.gcd a.den
+    (a.num / (g : Int), a.den / g)
+
+private theorem nat_eq_of_coprime_mul_eq {a1 d1 a2 d2 : Nat}
+    (hc1 : Nat.gcd a1 d1 = 1) (hc2 : Nat.gcd a2 d2 = 1)
+    (hd1 : 0 < d1) (hd2 : 0 < d2) (hmul : a1 * d2 = a2 * d1) :
+    a1 = a2 ∧ d1 = d2 := by
+  have h1 : d1 ∣ a1 * d2 := ⟨a2, by rw [hmul, Nat.mul_comm]⟩
+  have h1' : d1 ∣ d2 := (Nat.Coprime.symm hc1).dvd_of_dvd_mul_left h1
+  have h2 : d2 ∣ a2 * d1 := ⟨a1, by rw [← hmul, Nat.mul_comm]⟩
+  have h2' : d2 ∣ d1 := (Nat.Coprime.symm hc2).dvd_of_dvd_mul_left h2
+  have hd_eq : d1 = d2 := Nat.dvd_antisymm h1' h2'
+  subst hd_eq
+  have ha_eq : a1 = a2 := Nat.eq_of_mul_eq_mul_right hd1 hmul
+  exact ⟨ha_eq, rfl⟩
+
+private theorem qNormPair_compat {a b : QRep} (h : qEquiv a b) :
+    qNormPair a = qNormPair b := by
+  have h' : a.num * (b.den : Int) = b.num * (a.den : Int) := h
+  have had : (0 : Int) < a.den := by have := a.den_pos; omega
+  have hbd : (0 : Int) < b.den := by have := b.den_pos; omega
+  unfold qNormPair
+  by_cases haz : a.num = 0
+  · have hbz : b.num = 0 := by
+      rw [haz, Int.zero_mul] at h'
+      rcases Int.mul_eq_zero.mp h'.symm with h1 | h2
+      · exact h1
+      · omega
+    simp [haz, hbz]
+  · have hbz : b.num ≠ 0 := by
+      intro hb0
+      rw [hb0, Int.zero_mul] at h'
+      rcases Int.mul_eq_zero.mp h' with h1 | h2
+      · exact haz h1
+      · omega
+    simp only [haz, hbz, ↓reduceIte]
+    let ga := a.num.natAbs.gcd a.den
+    let gb := b.num.natAbs.gcd b.den
+    have hga : 0 < ga := Nat.gcd_pos_of_pos_right _ a.den_pos
+    have hgb : 0 < gb := Nat.gcd_pos_of_pos_right _ b.den_pos
+    have hda_dvd : ga ∣ a.den := Nat.gcd_dvd_right _ _
+    have hdb_dvd : gb ∣ b.den := Nat.gcd_dvd_right _ _
+    have hna_dvd : ga ∣ a.num.natAbs := Nat.gcd_dvd_left _ _
+    have hnb_dvd : gb ∣ b.num.natAbs := Nat.gcd_dvd_left _ _
+    have hd1 : 0 < a.den / ga := Nat.div_pos (Nat.le_of_dvd a.den_pos hda_dvd) hga
+    have hd2 : 0 < b.den / gb := Nat.div_pos (Nat.le_of_dvd b.den_pos hdb_dvd) hgb
+    have hc1 : Nat.gcd (a.num.natAbs / ga) (a.den / ga) = 1 :=
+      Nat.coprime_div_gcd_div_gcd hga
+    have hc2 : Nat.gcd (b.num.natAbs / gb) (b.den / gb) = 1 :=
+      Nat.coprime_div_gcd_div_gcd hgb
+    have habs_mul : a.num.natAbs * b.den = b.num.natAbs * a.den := by
+      have hm := congrArg Int.natAbs h'
+      simpa [Int.natAbs_mul] using hm
+    have hred_mul : (a.num.natAbs / ga) * (b.den / gb) = (b.num.natAbs / gb) * (a.den / ga) := by
+      have hscale : ((a.num.natAbs / ga) * (b.den / gb)) * (ga * gb) =
+                    ((b.num.natAbs / gb) * (a.den / ga)) * (ga * gb) := by
+        have e1 : (a.num.natAbs / ga) * ga = a.num.natAbs := Nat.div_mul_cancel hna_dvd
+        have e2 : (b.den / gb) * gb = b.den := Nat.div_mul_cancel hdb_dvd
+        have e3 : (b.num.natAbs / gb) * gb = b.num.natAbs := Nat.div_mul_cancel hnb_dvd
+        have e4 : (a.den / ga) * ga = a.den := Nat.div_mul_cancel hda_dvd
+        calc ((a.num.natAbs / ga) * (b.den / gb)) * (ga * gb)
+            = ((a.num.natAbs / ga) * ga) * ((b.den / gb) * gb) := by grind
+          _ = a.num.natAbs * b.den := by rw [e1, e2]
+          _ = b.num.natAbs * a.den := habs_mul
+          _ = ((b.num.natAbs / gb) * gb) * ((a.den / ga) * ga) := by rw [e3, e4]
+          _ = ((b.num.natAbs / gb) * (a.den / ga)) * (ga * gb) := by grind
+      exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hga hgb) hscale
+    rcases nat_eq_of_coprime_mul_eq hc1 hc2 hd1 hd2 hred_mul with ⟨habs_eq, hden_eq⟩
+    have hsign_pos : a.num > 0 ↔ b.num > 0 := by
+      constructor
+      · intro hap
+        have hp : a.num * (b.den : Int) > 0 := Int.mul_pos hap hbd
+        rw [h'] at hp
+        by_cases hbp : b.num > 0
+        · exact hbp
+        · have : b.num * (a.den : Int) ≤ 0 := Int.mul_nonpos_of_nonpos_of_nonneg (by omega) (by omega)
+          omega
+      · intro hbp
+        have hp : b.num * (a.den : Int) > 0 := Int.mul_pos hbp had
+        rw [← h'] at hp
+        by_cases hap : a.num > 0
+        · exact hap
+        · have : a.num * (b.den : Int) ≤ 0 := Int.mul_nonpos_of_nonpos_of_nonneg (by omega) (by omega)
+          omega
+    have hnum_eq : a.num / (ga : Int) = b.num / (gb : Int) := by
+      have ha_dvd_i : (ga : Int) ∣ a.num := Int.ofNat_dvd_left.mpr hna_dvd
+      have hb_dvd_i : (gb : Int) ∣ b.num := Int.ofNat_dvd_left.mpr hnb_dvd
+      have ha_abs : (a.num / (ga : Int)).natAbs = a.num.natAbs / ga := by
+        rw [Int.natAbs_ediv_of_dvd ha_dvd_i]; rfl
+      have hb_abs : (b.num / (gb : Int)).natAbs = b.num.natAbs / gb := by
+        rw [Int.natAbs_ediv_of_dvd hb_dvd_i]; rfl
+      have habs_div : (a.num / (ga : Int)).natAbs = (b.num / (gb : Int)).natAbs := by
+        rw [ha_abs, hb_abs, habs_eq]
+      by_cases hap : a.num > 0
+      · have hbp : b.num > 0 := hsign_pos.mp hap
+        have hpa : a.num / (ga : Int) ≥ 0 := Int.ediv_nonneg (by omega) (by omega)
+        have hpb : b.num / (gb : Int) ≥ 0 := Int.ediv_nonneg (by omega) (by omega)
+        omega
+      · have hbn : b.num < 0 := by
+          have := mt hsign_pos.mpr hap; omega
+        have han : a.num < 0 := by omega
+        have hna : a.num / (ga : Int) ≤ 0 := by
+          have h1 : (a.num / (ga : Int)) * (ga : Int) = a.num := Int.ediv_mul_cancel ha_dvd_i
+          by_cases hc : a.num / (ga : Int) ≤ 0
+          · exact hc
+          · have : (a.num / (ga : Int)) * (ga : Int) > 0 := Int.mul_pos (by omega) (by omega)
+            omega
+        have hnb : b.num / (gb : Int) ≤ 0 := by
+          have h1 : (b.num / (gb : Int)) * (gb : Int) = b.num := Int.ediv_mul_cancel hb_dvd_i
+          by_cases hc : b.num / (gb : Int) ≤ 0
+          · exact hc
+          · have : (b.num / (gb : Int)) * (gb : Int) > 0 := Int.mul_pos (by omega) (by omega)
+            omega
+        omega
+    exact Prod.ext hnum_eq hden_eq
+
+/-- Extract the unique reduced `(numerator, denominator)` pair from any exact rational `q : Q`. -/
+def qToPair : Q → Int × Nat :=
+  Quotient.lift qNormPair fun _ _ h => qNormPair_compat h
+
 instance : OrderedField Q where
   zero := qZero
   one := qOne
@@ -660,6 +815,7 @@ instance : OrderedField Q where
   mul := qMul
   inv := qInv
   le := qLe
+  leDec := qLeDec
   add_assoc a b c := by
     refine Quotient.inductionOn₃ a b c fun a b c => Quotient.sound ?_
     show ((a.num * b.den + b.num * a.den) * c.den + c.num * ((a.den * b.den : Nat) : Int)) *

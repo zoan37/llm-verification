@@ -182,16 +182,23 @@ def conditional_fsm_wgap(
     Returns `None` on heavily constrained structural syntax steps (`len(worker_finite) < min_finite_worker`
     or `len(shared) < min_shared`).
     """
-    w_fin = [(int(tk), float(lp)) for tk, lp in worker_top if math.isfinite(lp) and float(lp) > finite_floor]
-    if len(w_fin) < min_finite_worker:
+    w_map: Dict[int, float] = {}
+    for tk, lp in worker_top:
+        tki, lpf = int(tk), float(lp)
+        if math.isfinite(lpf) and lpf > finite_floor and tki not in w_map:
+            w_map[tki] = lpf
+    if len(w_map) < min_finite_worker:
         return None
-    w_map = dict(w_fin)
-    r_fin = [(int(tk), float(lp)) for tk, lp in ref_top if math.isfinite(lp) and int(tk) in w_map]
-    if len(r_fin) < min_shared:
+    r_map: Dict[int, float] = {}
+    for tk, lp in ref_top:
+        tki, lpf = int(tk), float(lp)
+        if math.isfinite(lpf) and tki in w_map and tki not in r_map:
+            r_map[tki] = lpf
+    if len(r_map) < min_shared:
         return None
 
-    r_lps = [lp for _, lp in r_fin]
-    w_lps = [w_map[tk] for tk, _ in r_fin]
+    r_lps = list(r_map.values())
+    w_lps = [w_map[tk] for tk in r_map]
     mr, mw = max(r_lps), max(w_lps)
     zr = math.log(sum(math.exp(x - mr) for x in r_lps)) + mr
     zw = math.log(sum(math.exp(x - mw) for x in w_lps)) + mw
