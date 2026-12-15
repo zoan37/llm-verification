@@ -591,3 +591,44 @@ def test_axial2d_k5_absent_slot_zero_mask():
     sku20 = fit_sku_scale(raw_k20)
     grid_k20, _ = build_axial2d_features(raw_k20, sku20, c_in=11)
     assert np.allclose(grid_k20[0, :, :, 0], raw_k20.reshape(16, 20, 6)[:, :, 0])
+
+
+def test_axial2d_v3_pure_numpy_int8_and_k5_padding():
+    import sys
+    from llmverify.neural import (
+        Axial2DScaleTxNumpy,
+        SixWayVovkWangVerifier,
+        build_axial2d_features,
+        extract_span_raw120,
+        extract_span_raw120_and_mask,
+        fit_sku_scale,
+    )
+
+    ax3 = Axial2DScaleTxNumpy(version="v3")
+    assert ax3.param_count == 369723
+    assert ax3.c_in == 13 and ax3.pool == "mean_rms_max"
+    assert ax3.d_model == 96 and ax3.n_layers == 3 and ax3.n_heads == 4
+
+    cal_h = np.stack([extract_span_raw120(*_make_synthetic_span(3100 + i, noise_std=0.04)) for i in range(24)])
+    sku = fit_sku_scale(cal_h)
+
+    # 1) Hard zero-diff monotonicity gate: bit-exact spans ALWAYS score exact 0.0
+    exact = extract_span_raw120(*_make_synthetic_span(3199, noise_std=0.0))
+    assert float(ax3.anomaly_score(exact, sku)[0]) == 0.0
+
+    # 2) Clear separation on tail-biased rank-swap cheat & SixWay integration
+    hon = np.stack([extract_span_raw120(*_make_synthetic_span(3200 + i, noise_std=0.04)) for i in range(12)])
+    cht = np.stack([extract_span_raw120(*_make_synthetic_span(3300 + i, noise_std=0.04, tail_bias=0.35, rank_swap=True)) for i in range(12)])
+    assert float(ax3.anomaly_score(cht, sku).mean()) > float(ax3.anomaly_score(hon, sku).mean())
+
+    ver6 = SixWayVovkWangVerifier({"honest": cal_h}, model=ax3)
+    r0 = ver6.update_raw120(exact, regret=0.0, wgap=0.0)
+    assert r0["anomaly_tx"] == 0.0 and not r0["flagged"]
+
+    # 3) Absent-slot zero-padding extends cleanly across all 13 channels (incl. entropy + rel_pw_spike)
+    wt, rs = _make_synthetic_span(3400, noise_std=0.04)
+    raw_k5, mask_k5 = extract_span_raw120_and_mask([step[:5] for step in wt], rs)
+    g13, _ = build_axial2d_features(raw_k5, fit_sku_scale(raw_k5), c_in=13, valid_mask=mask_k5)
+    assert g13.shape == (1, 16, 20, 13)
+    assert np.all(g13[0][~mask_k5] == 0.0)
+    assert "torch" not in sys.modules

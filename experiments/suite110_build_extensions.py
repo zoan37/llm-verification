@@ -369,4 +369,11 @@ def build_suite110_111_extensions(scored_dir: Path) -> Dict[str, Any]:
         _attach_neural(dr.get("regimes") or {}, dr_n)
         out["exp_dr_ood_cold_expert_trap"] = dr
 
+    # Suite 124 (Exp DS): Axial2D v3 510 GB Data, Feature-Channel & Parameter-Scaling Study ($0/hr local MPS)
+    ds = _load(scored_dir / "suite124_axial2d_v3_scaling.json") or _load(
+        Path(__file__).resolve().parent / "results" / "suite124_axial2d_v3_scaling.json"
+    )
+    if ds and ds.get("shipped_v3_int8_numpy"):
+        out["exp_ds_axial2d_v3_scaling"] = ds
+
     return out

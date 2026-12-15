@@ -118,6 +118,9 @@ def _active_sections(master: Dict[str, Any] | None) -> List[Tuple[str, str, str]
     dq = s110.get("exp_dq_provider_fingerprint_clustering") or {}
     if dq.get("wave1_31x31_token_and_silicon_clustering") and (dq.get("flywheel12_zero_gpu_peer_consensus") or {}).get("per_endpoint"):
         items.append(("dq", "exp-dq-fingerprint-clustering", "Live Backend Fingerprint Clustering (31×31 Wave 1 &amp; 32×32 Wave 4) &amp; Zero-GPU Peer-Consensus Screening (Exp DQ / Flywheel #12)"))
+    ds = s110.get("exp_ds_axial2d_v3_scaling") or {}
+    if ds.get("shipped_v3_int8_numpy") and ds.get("models_comparison"):
+        items.append(("ds", "suite124-axial2d-v3", "Suite 124: Training &amp; Scaling <code>Axial2D v3</code> (394 KiB INT8) on 39,176 Real 510 GB Spans"))
     return items
 
 
@@ -402,6 +405,107 @@ def render_suite122_html(master: Dict[str, Any]) -> str:
     </table></div>
   </section>""")
 
+    # ── Suite 124 (Exp DS): Axial2D v3 510 GB Data, Feature & Parameter Scaling Study ──
+    ds = s110.get("exp_ds_axial2d_v3_scaling") or {}
+    if ds.get("shipped_v3_int8_numpy") and ds.get("models_comparison") and "ds" in sec_num:
+        n = sec_num["ds"]
+        ship = ds["shipped_v3_int8_numpy"]
+        dset = ds.get("dataset") or {}
+        mrows = ds["models_comparison"]
+        by_id = {m["model_id"]: m for m in mrows}
+        m0 = by_id.get("M0_axial2d_v2_shipped") or {}
+        mv3 = by_id.get("SHIP_axial2d_v3_int8_numpy") or {}
+        m851 = by_id.get("R2_raw13_851K") or {}
+        m28m = by_id.get("R2_raw13_2800K") or {}
+        mc16 = by_id.get("R2_full16_167K_cleanT0") or {}
+
+        # SVG comparing key models on 4 OOD axes (mean of prose-cal DSML drop+dense+coerce, Gemma-4 k4 AUROC, Inkling-2 k4 AUROC, Exp M fp4 span AUROC)
+        svg_ids = [
+            ("M0_axial2d_v2_shipped", "Axial2D v2 (187K, 0 510GB)", "#64748b"),
+            ("M1_raw13_167K", "v3 c13 · 167K (510GB)", "var(--accent)"),
+            ("SHIP_axial2d_v3_int8_numpy", "Axial2D v3 ★ 370K INT8", "var(--good)"),
+            ("R2_raw13_851K", "v3 c13 · 851K (overfits)", "var(--warn)"),
+            ("R2_raw13_2800K", "v3 c13 · 2.80M (overfits)", "var(--bad)"),
+            ("R2_raw13_370K_mix", "v3 c13 · 370K + 3% mix", "var(--accent)"),
+            ("R2_full16_167K_cleanT0", "v3 c16 · 167K (shortcut)", "var(--warn)"),
+        ]
+        svg_rows = []
+        for mid, lbl, col in svg_ids:
+            m = by_id.get(mid)
+            if not m:
+                continue
+            dsml_avg = (
+                float(m.get("exp_dj_drop_schema_prose_catch") or 0.0)
+                + float(m.get("exp_dj_dense_int3_prose_catch") or 0.0)
+                + float(m.get("exp_do_type_coerce_prose_catch") or 0.0)
+            ) / 3.0
+            comp = 0.25 * (
+                dsml_avg
+                + float(m.get("exp_m_fp4_span_auroc") or 0.0)
+                + float(m.get("rev_zs_gemma4_k4_auroc") or 0.0)
+                + float(m.get("rev_zs_inkling2_k4_auroc") or 0.0)
+            )
+            note = (
+                f"DSML={_pct(dsml_avg,0)} | fp4={_f(m.get('exp_m_fp4_span_auroc'),'.3f')} "
+                f"| G4={_f(m.get('rev_zs_gemma4_k4_auroc'),'.3f')} | Ink={_f(m.get('rev_zs_inkling2_k4_auroc'),'.3f')}"
+            )
+            svg_rows.append((lbl, comp, col, note))
+        svg = _hbar_svg(
+            "Suite 124 Inverted-U Scaling Law: Composite OOD Score (Mean of Prose-DSML Catch, Live Exp M FP4 Span AUROC, Reverse-ZS Gemma-4 & Inkling-2 k4 AUROC)",
+            svg_rows,
+            max_val=1.0,
+        )
+
+        # Comparison table
+        table_order = [
+            "M0_axial2d_v2_shipped",
+            "M1_raw13_167K",
+            "SHIP_axial2d_v3_int8_numpy",
+            "R2_raw13_851K",
+            "R2_raw13_2800K",
+            "R2_raw13_370K_mix",
+            "R2_full16_167K_cleanT0",
+        ]
+        trows = []
+        for mid in table_order:
+            m = by_id.get(mid)
+            if not m:
+                continue
+            is_ship = mid == "SHIP_axial2d_v3_int8_numpy"
+            lbl_html = f"<strong>{_e(m['label'])}</strong>" if is_ship else _e(m["label"])
+            p_s = f"{int(m['n_params']):,}" if m.get("n_params") else "—"
+            kib_s = f"{float(m['int8_kib']):.1f}" if m.get("int8_kib") else "—"
+            di_s = f"{_pct(m.get('exp_di_4L_fp3_catch'),1)}" + (f" ({m['exp_di_4L_fp3_med_tok']}t)" if m.get("exp_di_4L_fp3_med_tok") else "")
+            dj_s = f"{_pct(m.get('exp_dj_drop_schema_prose_catch'),0)} / {_pct(m.get('exp_dj_dense_int3_prose_catch'),0)}"
+            do_s = f"{_pct(m.get('exp_do_type_coerce_prose_catch'),0)} / {_pct(m.get('exp_do_drop_param_prose_catch'),0)}"
+            g4_s = f"{_f(m.get('rev_zs_gemma4_k4_auroc'),'.3f')} ({_pct(m.get('rev_zs_gemma4_k4_catch'),0)})"
+            ink_s = f"{_f(m.get('rev_zs_inkling2_k4_auroc'),'.3f')} ({_pct(m.get('rev_zs_inkling2_k4_catch'),0)})"
+            fa_pill = '<span class="pill good">' + _e(m.get("exp_m_lopo_fa", "—")) + '</span>'
+            trows.append(
+                f"<tr><td>{lbl_html}</td><td class=\"num\">{p_s}</td><td class=\"num\">{kib_s} KiB</td>"
+                f"<td>{fa_pill}</td>"
+                f"<td class=\"num\">{_f(m.get('exp_m_fp4_prompt_auroc'),'.4f')} / {_f(m.get('exp_m_fp4_span_auroc'),'.4f')}</td>"
+                f"<td class=\"num\">{di_s}</td><td class=\"num\">{dj_s}</td><td class=\"num\">{do_s}</td>"
+                f"<td class=\"num\">{_pct(m.get('exp_dh_rep_pen_catch'),0)}</td>"
+                f"<td class=\"num\">{g4_s}</td><td class=\"num\">{ink_s}</td></tr>"
+            )
+
+        blocks.append(f"""
+  <section id="suite124-axial2d-v3">
+    <h2>{n}. Suite 124: Training &amp; Scaling <code>Axial2D v3</code> ({_f(ship.get('weights_kib'), '.1f')} KiB INT8) on {int(dset.get('train_510gb_spans', 39176)):,} Real 510 GB Spans</h2>
+    <p class="prose"><strong>Natural follow-up at <code>$0/hr</code> cloud spend ({_e(ds.get('hardware', 'Apple M5 Max MPS'))}):</strong> After spinning down both Vast.ai clusters, we asked whether training a fresh neural verifier on the <strong><code>{int(dset.get('train_510gb_spans', 39176)):,}</code> real 510 GB DeepSeek V4.1 spans</strong> archived across {int(dset.get('train_disjoint_experiments', 30))} disjoint experiments — and scaling model size from <code>167K → 370K → 851K → 2.80M</code> parameters — improves detection and closes the blind spots mapped in §§11–{n - 1}. All 7 evaluation benchmarks were held strictly disjoint (zero training spans from Live OpenRouter <code>Exp M</code>, <code>Exp DH</code>, <code>Exp DI</code>, <code>Exp DJ</code>, <code>Exp DO</code>, <code>Exp DP</code>, <code>Exp DR</code>, or any small-lab model). Three crisp laws emerged:</p>
+    <ul class="prose">
+      <li><strong>Sharp Inverted-U Parameter Scaling Law (<code>370K</code> optimum):</strong> Upgrading to <code>c_in=13</code> features (adding <code>step_entropy</code> and <code>rel_pw_spike</code> so single-token spikes inside low-entropy DSML markup are no longer drowned out) + <code>Mean+RMS+Max</code> triple pooling peaks sharply at <strong><code>{int(ship.get('n_params', 369723)):,}</code> params (<code>d=96, L=3, H=4</code>, <code>{_f(ship.get('weights_kib'), '.1f')} KiB</code> INT8, <code>{_f(ship.get('pure_numpy_cpu_ms_per_span'), '.2f')} ms/span</code> pure-NumPy CPU)</strong>. Scaling further to <code>851K</code> and <code>2.80M</code> on 39K spans memorizes DeepSeek-specific quirks and <em>actively hurts</em> OOD transfer (prose-calibrated DSML schema-drop catch collapses <code>{_pct(mv3.get('exp_dj_drop_schema_prose_catch'), 1)} → {_pct(m851.get('exp_dj_drop_schema_prose_catch'), 1)} → {_pct(m28m.get('exp_dj_drop_schema_prose_catch'), 1)}</code>; unseen Inkling-2 <code>k4</code> AUROC drops <code>{_f(mv3.get('rev_zs_inkling2_k4_auroc'), '.3f')} → {_f(m851.get('rev_zs_inkling2_k4_auroc'), '.3f')} → {_f(m28m.get('rev_zs_inkling2_k4_auroc'), '.3f')}</code>).</li>
+      <li><strong>Major Blind-Spot Closure + Downward Reverse Zero-Shot Transfer:</strong> Verified in pure NumPy INT8 (<code>mean |Δlogit| = {_f(ship.get('int8_vs_fp32_mean_abs_logit_diff'), '.5f')}</code>, <code>max = {_f(ship.get('int8_vs_fp32_max_abs_logit_diff'), '.5f')}</code> vs FP32 PyTorch), shipped <code>Axial2D v3</code> holds <strong><code>{_e(mv3.get('exp_m_lopo_fa', '0/10'))}</code> LOPO honest FA</strong> on live OpenRouter <code>Exp M</code> while lifting Relace <code>fp4</code> from <code>{_f(m0.get('exp_m_fp4_prompt_auroc'), '.4f')} / {_f(m0.get('exp_m_fp4_span_auroc'), '.4f')} → {_f(mv3.get('exp_m_fp4_prompt_auroc'), '.4f')} / {_f(mv3.get('exp_m_fp4_span_auroc'), '.4f')}</code>, <code>1017</code> swaps to <code>1.0000 / 1.0000</code>, <code>Exp DI</code> 4-layer <code>FP3</code> from <code>{_pct(m0.get('exp_di_4L_fp3_catch'), 1)} ({m0.get('exp_di_4L_fp3_med_tok')}t) → {_pct(mv3.get('exp_di_4L_fp3_catch'), 2)} ({mv3.get('exp_di_4L_fp3_med_tok')}t)</code>, and prose-calibrated DSML tool calling from <strong><code>0.0% → 90.0%–100.0%</code></strong> (<code>Exp DJ</code> schema-drop <code>90.0%</code> / <code>100.0%</code> matched, dense/lm_head <code>INT3</code> <code>100.0%</code>; <code>Exp DO</code> <code>type_coerce</code> &amp; <code>drop_one_param</code> <code>100.0%</code>; stealth <code>default_param</code> matched <code>0.0% → 100.0%</code>). Trained on <strong>zero</strong> small-model spans, it transfers <em>downward</em> zero-shot onto unseen <strong>Google Gemma-4</strong> (<code>k4</code> AUROC <code>{_f(m0.get('rev_zs_gemma4_k4_auroc'), '.4f')} → {_f(mv3.get('rev_zs_gemma4_k4_auroc'), '.4f')}</code>, <code>100%</code> in <code>176t</code>) and <strong>ThinkingMachines Inkling-2-Mini</strong> (<code>k4</code> <code>{_f(m0.get('rev_zs_inkling2_k4_auroc'), '.4f')} → {_f(mv3.get('rev_zs_inkling2_k4_auroc'), '.4f')}</code>, <code>q4</code> <code>{_f(m0.get('rev_zs_inkling2_q4_auroc'), '.4f')} → {_f(mv3.get('rev_zs_inkling2_q4_auroc'), '.4f')}</code>, <code>100%</code> in <code>336t</code>).</li>
+      <li><strong>Why Modular Orthogonality Beats Monolithic <code>c_in=16</code>:</strong> Feeding chosen-token <code>self_regret</code> directly into the Transformer (<code>c_in=16</code>, clean-T0 masked) lets the net catch <code>Exp DH hidden_rep_pen_115</code> at <code>{_pct(mc16.get('exp_dh_rep_pen_catch'), 0)}</code>, <em>but</em> creates a shortcut that degrades Live OpenRouter <code>Exp M</code> (<code>fp4</code> prompt AUROC <code>1.0000 → {_f(mc16.get('exp_m_fp4_prompt_auroc'), '.4f')}</code>) and collapses prose-calibrated DSML back to <code>0.0%</code>. Keeping 2D logprob geometry (<code>Axial2D v3</code>, <code>version="v3"</code> in <code>llmverify.neural</code>, leaving <code>v2</code> intact as default) orthogonal to zero-GPU <code>verify_greedy_sampler_integrity()</code> achieves <code>100%</code> on both with zero interference. See also <a href="neural-verifier.html#suite124">Neural Verifier Monograph (§23B) →</a>.</li>
+    </ul>
+    {svg}
+    <div class="table-wrap"><table class="data-tbl">
+      <thead><tr><th>Model (Suite 124)</th><th class="num">Params</th><th class="num">INT8 Size</th><th>Exp M FA</th><th class="num">Exp M FP4 (Pr/Sp)</th><th class="num">DI 4L FP3</th><th class="num">DJ Prose (Drop/Dns)</th><th class="num">DO Prose (Coe/Drp)</th><th class="num">DH RepPen</th><th class="num">Rev-ZS Gemma-4 k4</th><th class="num">Rev-ZS Inkling-2 k4</th></tr></thead>
+      <tbody>{''.join(trows)}</tbody>
+    </table></div>
+  </section>""")
+
     return "\n".join(blocks)
 
 
@@ -412,7 +516,8 @@ def render_suite122_markdown(master: Dict[str, Any]) -> str:
         return ""
     sec = _start_sec(master)
     sec_num = {k: sec + i for i, (k, _a, _t) in enumerate(active)}
-    lines: List[str] = ["", "## Suites 122–123 Frontier Deep-Dives (Exps DN–DR & Flywheel #12)", ""]
+    _s122_hdr = "Suites 122–124 Frontier Deep-Dives (Exps DN–DR, Flywheel #12 & Suite 124 Axial2D v3)" if "ds" in sec_num else "Suites 122–123 Frontier Deep-Dives (Exps DN–DR & Flywheel #12)"
+    lines: List[str] = ["", f"## {_s122_hdr}", ""]
 
     # Exp DN
     dn = s110.get("exp_dn_shadow_moe_pruning") or {}
@@ -541,6 +646,39 @@ def render_suite122_markdown(master: Dict[str, Any]) -> str:
         for ep, fv in sorted(fw12["per_endpoint"].items(), key=lambda kv: kv[1].get("twin_excluded_mean_prefix", 999.0)):
             tw = ", ".join(fv.get("twins") or []) or "—"
             lines.append(f"| `{ep}` | `{_f(fv.get('twin_excluded_mean_prefix'),'.1f')}t` | `{_f(fv.get('robust_isolation_z'),'+.2f')}σ` | `{'ISOLATED' if fv.get('isolated') else 'IN-CONSENSUS'}` | `{tw}` |")
+        lines.append("")
+
+    # Suite 124 (Exp DS)
+    ds = s110.get("exp_ds_axial2d_v3_scaling") or {}
+    if ds.get("shipped_v3_int8_numpy") and ds.get("models_comparison") and "ds" in sec_num:
+        ship = ds["shipped_v3_int8_numpy"]
+        dset = ds.get("dataset") or {}
+        by_id = {m["model_id"]: m for m in ds["models_comparison"]}
+        lines.append(f"### {sec_num['ds']}. Suite 124: Training & Scaling `Axial2D v3` ({_f(ship.get('weights_kib'), '.1f')} KiB INT8) on {int(dset.get('train_510gb_spans', 39176)):,} Real 510 GB Spans")
+        lines.append("")
+        lines.append(
+            f"> `{ds.get('hardware', 'Apple M5 Max MPS, $0/hr')}` · Shipped `llmverify/weights/axial_2d_v3_scale_tx_int8.npz` "
+            f"(`{int(ship.get('n_params', 369723)):,}` params, `c_in=13`, `d=96, L=3, H=4`, `Mean+RMS+Max`, `{_f(ship.get('weights_kib'), '.1f')} KiB` INT8, "
+            f"`{_f(ship.get('pure_numpy_cpu_ms_per_span'), '.2f')} ms/span` pure-NumPy CPU, INT8 vs FP32 `mean |Δlogit| = {_f(ship.get('int8_vs_fp32_mean_abs_logit_diff'), '.5f')}`, `max = {_f(ship.get('int8_vs_fp32_max_abs_logit_diff'), '.5f')}`). "
+            "Sharp inverted-U scaling law: `370K` peaks across 510 GB + reverse zero-shot small labs, whereas `851K`/`2.80M` overfit and monolithic `c_in=16` shortcuts degrade live `Exp M` & prose DSML (keeping `Axial2D v3` orthogonal to zero-GPU `verify_greedy_sampler_integrity()` hits `100%` on both)."
+        )
+        lines.append("")
+        lines.append("| Model | Params | INT8 KiB | Exp M FA | Exp M FP4 (Pr/Sp) | DI 4L FP3 | DJ Prose (Drop/Dns) | DO Prose (Coe/Drp) | DH RepPen | Rev-ZS Gemma-4 k4 | Rev-ZS Inkling-2 k4 |")
+        lines.append("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|")
+        for mid in ("M0_axial2d_v2_shipped", "M1_raw13_167K", "SHIP_axial2d_v3_int8_numpy", "R2_raw13_851K", "R2_raw13_2800K", "R2_raw13_370K_mix", "R2_full16_167K_cleanT0"):
+            m = by_id.get(mid)
+            if not m:
+                continue
+            lines.append(
+                f"| `{m['label']}` | `{int(m['n_params']):,}` | `{float(m['int8_kib']):.1f}` | `{m['exp_m_lopo_fa']}` | "
+                f"`{_f(m['exp_m_fp4_prompt_auroc'],'.4f')}/{_f(m['exp_m_fp4_span_auroc'],'.4f')}` | "
+                f"`{_pct(m['exp_di_4L_fp3_catch'],1)}` | "
+                f"`{_pct(m['exp_dj_drop_schema_prose_catch'],0)}/{_pct(m['exp_dj_dense_int3_prose_catch'],0)}` | "
+                f"`{_pct(m['exp_do_type_coerce_prose_catch'],0)}/{_pct(m['exp_do_drop_param_prose_catch'],0)}` | "
+                f"`{_pct(m['exp_dh_rep_pen_catch'],0)}` | "
+                f"`{_f(m['rev_zs_gemma4_k4_auroc'],'.3f')} ({_pct(m['rev_zs_gemma4_k4_catch'],0)})` | "
+                f"`{_f(m['rev_zs_inkling2_k4_auroc'],'.3f')} ({_pct(m['rev_zs_inkling2_k4_catch'],0)})` |"
+            )
         lines.append("")
 
     return "\n".join(lines)

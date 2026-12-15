@@ -32,7 +32,7 @@
 - **`3 / 26` persistent regret outliers (two-stage non-circular procedure: Wave 1 exploratory all-25 LOO MWU discovery on ≥1 GPU + Wave 2 prompt-paired Wilcoxon 9-endpoint Holm confirmation on 24 unseen short greedy prompts on both GPUs; `relace/fp4` had mixed Wave 1 H200/Wilcoxon before strong `23/24` B200 & `24/24` H200 Wave 2 confirmation):**
   - Disclosed `fp4`: **`relace/fp4`** and **`relace/prime`**.
   - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = 0.0123` (B200) / `8.65e-05` (H200); Wave 2 (`24` unseen short greedy prompts out of `42`) short `T=0` regret `0.0384` (B200) / `0.0375` (H200), exceeding the 6-provider control mean on **`22/24` prompts** on both GPUs (paired Wilcoxon `p_holm = 1.29e-04` B200 / `1.14e-04` H200). Divergence magnitude matches the two Relace `fp4` endpoints (other `fp4`/`mxfp4` routes such as `pearl-research/fp4`, `wafer/mxfp4`, and `primalabs/mxfp4` showed no divergence); internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.
-- **Extended Frontier Research Highlights (Suites 103–123, §§15–85):**
+- **Extended Frontier Research Highlights (Suites 103–124, §§15–86):**
   - **32-Endpoint Wave 4 & Pre-Release Wave 5 Live Re-Audit (§64, §80):** Re-auditing all 32 live OpenRouter endpoints (Wave 4) (descriptive 32-route sweep where `river` `0.0196` and `relace/fp4` `0.0189` overlapped) and re-checking 12 key routes live on `2026-12-15T15:44:22Z` (Wave 5, `4x H200 NVL`, non-thinking `T=0`) reproduces the three-way persistent regret separation — advertised-`fp8` `featherless/fp8` (`0.0379`) and disclosed-`fp4` `relace/prime` (`0.0326`) & `relace/fp4` (`0.0306`) — above clean routes (`modal/fast` `0.0049`, `fireworks` `0.0068`, `inferact-vllm` `0.0071`, `makora/fp8` `0.0085`, `deepseek` `0.0091`, `baseten` `0.0103`, `wafer/mxfp4` `0.0111`), with `deepinfra/fp8` (`0.0154`, partial `4/10` coverage) and `river` (`0.0153`, `10/10`; not Holm-significant in Wave 3, `p = 0.627 / 1.000`) mildly elevated as descriptive follow-ups. In Wave 4 (§64), five clean non-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`) exhibited elevated thinking-mode regret at requested `T=0` (`T_eq ≈ 0.93–1.07`) consistent with sampling or serving-stack differences rather than weight degradation, and `baseten` auto-closed reasoning under tight `max_tokens=160–200` in Exp CI (thinking probes excluded from Wave 5 scoring).
   - **Confounders Bounded on 510 GB Silicon:** Submitted batch concurrency `B=1 → 48` (Exp DF, including 32 padding prompts) stayed flat at `0.0056–0.0087` (`0.0%` 80-stream bootstrap crossings), and comparing Blackwell's 4-bit `nvfp4_ds_mla` against explicit 8-bit `fp8_ds_mla` (Exp DK, tested configs) shifted regret by only `+0.0036–0.0057` nats (`0.0%` crossings, `48/48` 14k needles both).
   - **Post-Logit Sampler Blind Spot & Zero-Referee Flywheel #11 Closure (Exp DH, Exp DJ):** Pure top-K logprob detectors (`Axial2D v2`, 80-stream within-sample bootstrap) reached `100.0%` on the three Exp DH prose prompt-tampering arms (structured tool-schema drop `tool_drop_one_schema` stayed `0.0%` under prose calibration), 19-message history truncation (Exp DI), nearest-grid `FP3` MoE surgery (`10L+`, Exp DI), and 4–5 stacked micro-cheats (Exp DF), yet scored `0.0%` on hidden `repetition_penalty=1.15` (`52.9×` regret; Exp DJ tool-marker heuristic `16/16 → 4/16`) and hidden `T=0.50` because serving stacks emit pre-sampler raw logprobs. Strictly zero-referee `verify_greedy_sampler_integrity()` flags all 4/4 Exp DH post-logit cheats (`2.41%–14.78%`) and Exp DJ `rep_pen=1.15` (`3.50%`) at `0/n = 0.00%` on all clean streams (honest boundary: ultra-low-entropy DSML `tool_temp_050` stayed at `0.36% < 2.0%` default `max_mismatch_rate=0.02` threshold), while referee-dependent `classify_tamper_channel()` provides descriptive triage.
@@ -556,7 +556,7 @@
 | `modal/fast` | `10/10` | `0.00490` | `1275` | `98.67%` | `0.61s` | `0.00%` |
 
 
-## Suites 122–123 Frontier Deep-Dives (Exps DN–DR & Flywheel #12)
+## Suites 122–124 Frontier Deep-Dives (Exps DN–DR, Flywheel #12 & Suite 124 Axial2D v3)
 
 ### 81. 384-Expert Traffic Concentration & Shadow MoE Pruning (Exp DN)
 
@@ -662,3 +662,17 @@
 | `cloudflare` | `36.5t` | `-0.99σ` | `IN-CONSENSUS` | `—` |
 | `pareto-inference/fp8` | `36.5t` | `-0.99σ` | `IN-CONSENSUS` | `—` |
 | `morph/fp8` | `39.2t` | `-1.92σ` | `IN-CONSENSUS` | `—` |
+
+### 86. Suite 124: Training & Scaling `Axial2D v3` (394.3 KiB INT8) on 39,176 Real 510 GB Spans
+
+> `Apple M5 Max (PyTorch MPS training; pure-NumPy CPU verification, $0/hr cloud spend)` · Shipped `llmverify/weights/axial_2d_v3_scale_tx_int8.npz` (`369,723` params, `c_in=13`, `d=96, L=3, H=4`, `Mean+RMS+Max`, `394.3 KiB` INT8, `2.73 ms/span` pure-NumPy CPU, INT8 vs FP32 `mean |Δlogit| = 0.00484`, `max = 0.03388`). Sharp inverted-U scaling law: `370K` peaks across 510 GB + reverse zero-shot small labs, whereas `851K`/`2.80M` overfit and monolithic `c_in=16` shortcuts degrade live `Exp M` & prose DSML (keeping `Axial2D v3` orthogonal to zero-GPU `verify_greedy_sampler_integrity()` hits `100%` on both).
+
+| Model | Params | INT8 KiB | Exp M FA | Exp M FP4 (Pr/Sp) | DI 4L FP3 | DJ Prose (Drop/Dns) | DO Prose (Coe/Drp) | DH RepPen | Rev-ZS Gemma-4 k4 | Rev-ZS Inkling-2 k4 |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| `Axial2D v2 (shipped baseline, 0 510GB spans)` | `187,159` | `212.3` | `0/10` | `0.9854/0.9095` | `60.0%` | `0%/0%` | `0%/0%` | `0%` | `0.783 (89%)` | `0.800 (90%)` |
+| `v3 c_in=13 · 167K (d=64, L=3, pure 510GB)` | `166,619` | `182.2` | `0/10` | `1.0000/0.9850` | `100.0%` | `32%/100%` | `100%/100%` | `0%` | `0.976 (100%)` | `0.719 (21%)` |
+| `Axial2D v3 SHIPPED · 370K (INT8 pure-NumPy)` | `369,723` | `394.3` | `0/10` | `1.0000/0.9802` | `98.8%` | `90%/100%` | `100%/100%` | `0%` | `0.982 (100%)` | `0.835 (100%)` |
+| `v3 c_in=13 · 851K (d=128, L=4, pure 510GB)` | `851,483` | `931.3` | `0/10` | `1.0000/0.9858` | `100.0%` | `31%/99%` | `79%/100%` | `0%` | `0.922 (100%)` | `0.679 (0%)` |
+| `v3 c_in=13 · 2.80M (d=192, L=6, pure 510GB)` | `2,795,163` | `3057.2` | `0/10` | `0.9997/0.9814` | `100.0%` | `1%/15%` | `30%/100%` | `0%` | `0.902 (100%)` | `0.768 (65%)` |
+| `v3 c_in=13 · 370K + 3% small-lab mix` | `369,723` | `404.4` | `0/10` | `1.0000/0.9833` | `98.8%` | `2%/19%` | `51%/100%` | `0%` | `0.993 (100%)` | `0.894 (100%)` |
+| `v3 c_in=16 · 167K (clean-T0 masked self_regret)` | `166,817` | `182.5` | `0/10` | `0.9236/0.8845` | `100.0%` | `0%/0%` | `0%/0%` | `100%` | `0.993 (100%)` | `0.874 (100%)` |
