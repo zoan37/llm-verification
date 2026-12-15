@@ -8,7 +8,7 @@
 ### At-a-Glance: Flagged Providers, Watchlist & Serving Quirks
 
 - **Confirmed persistent regret outliers (3 / 26 Day-0 routes — replicated on 42 unseen Wave 2 prompts on both B200 & H200):**
-  - **`featherless/fp8`** *(advertised `fp8`, zero logprobs)* — primary outlier vs advertised precision: Wave 2 `0.0384` B200 / `0.0375` H200, `22/24` wins on both GPUs (`p_holm ≤ 1.3e-4`; Wave 5 `0.0379`); magnitude resembles Relace's `fp4` routes, internal mechanism unresolved.
+  - **`featherless/fp8`** *(advertised `fp8`, zero logprobs)* — **primary outlier vs advertised precision (divergence magnitude resembles Relace's disclosed-`fp4` routes rather than clean `fp8` endpoints; internal mechanism unresolved from external logits alone):** Wave 2 `0.0384` B200 / `0.0375` H200, `22/24` wins on both GPUs (`p_holm ≤ 1.3e-4`; Wave 5 `0.0379`).
   - **`relace/prime`** *(disclosed `fp4`)* — confirmed Wave 1 & Wave 2 (`p_holm ≤ 2.4e-4`; Wave 5 `0.0326`); also has a `step 0 BOS=0` logprob plumbing bug.
   - **`relace/fp4`** *(disclosed `fp4`)* — mixed Wave 1, strongly confirmed Wave 2 (`23/24` B200 & `24/24` H200 wins, `p_holm ≤ 9.9e-5`; Wave 5 `0.0306`); shares `step 0 BOS=0` bug & near-identical outputs with `relace/prime`.
 - **Descriptive watchlist & serving quirks (NOT confirmed weight outliers):**
