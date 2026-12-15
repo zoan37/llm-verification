@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Standalone reproducible zero-shot Axial2D v2 neural evaluator for Suite 111 dual-logprob experiments (Exps CN, CO, CP).
+
+Uses the exact same frozen `Axial2DScaleTxNumpy` checkpoint (`axial2d_scale_tx_v2.npz`) and clean-SKU
+calibration (`CLEAN_ENDPOINTS` from `exp_m_axial2d_b200_spans.json`, `n_cal=710` spans across 5 clean endpoints) as Suites 108-110.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from suite108_zeroshot_neural_eval import (
+    CLEAN_ENDPOINTS,
+    DEFAULT_AXIAL2D_WEIGHTS_PATH,
+    Axial2DScaleTxNumpy,
+    _auroc,
+    _eval_stream,
+    _extract_spans,
+    fit_sku_scale,
+)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scored-dir", required=True)
+    args = ap.parse_args()
+    sd = Path(args.scored_dir)
+
+    live = json.loads((sd / "exp_m_axial2d_b200_spans.json").read_text())
+    by_ep = live.get("spans_by_endpoint") or live
+    cal_raw = _extract_spans([sp for ep in CLEAN_ENDPOINTS for sp in by_ep.get(ep, [])])
+    sku = fit_sku_scale(cal_raw)
+    tx = Axial2DScaleTxNumpy(DEFAULT_AXIAL2D_WEIGHTS_PATH)
+    cal_sorted = np.sort(tx.anomaly_score(cal_raw, sku))
+    nc = int(len(cal_sorted))
+
+    jobs = [
+        ("exp_cn_spans_h200.json", "exp_cn_zeroshot_neural_eval.json", "suite111_exp_cn_zeroshot_neural", "honest_clean_ref", "auroc_vs_clean", 11110),
+        ("exp_co_spans_b200.json", "exp_co_zeroshot_neural_eval.json", "suite111_exp_co_zeroshot_neural", "agent_honest_full_14turn", "auroc_vs_honest_agent", 11120),
+        ("exp_cp_spans_h200.json", "exp_cp_zeroshot_neural_eval.json", "suite111_exp_cp_zeroshot_neural", "honest_clean_ref", "auroc_vs_clean", 11130),
+        ("exp_cq_spans_h200.json", "exp_cq_zeroshot_neural_eval.json", "suite112_exp_cq_zeroshot_neural", "T0_honest_clean", "auroc_vs_clean", 11210),
+        ("exp_cr_spans_h200.json", "exp_cr_zeroshot_neural_eval.json", "suite112_exp_cr_zeroshot_neural", "engram_honest_full", "auroc_vs_clean", 11220),
+        ("exp_cs_spans_h200.json", "exp_cs_zeroshot_neural_eval.json", "suite113_exp_cs_zeroshot_neural", "honest_clean_ref", "auroc_vs_clean", 11310),
+        ("exp_cu_spans_b200.json", "exp_cu_zeroshot_neural_eval.json", "suite113_exp_cu_zeroshot_neural", "ckpt_1214_honest_0pct_swap", "auroc_vs_1214", 11320),
+    ]
+
+    for in_name, out_name, exp_id, ref_key, au_key, base_seed in jobs:
+        p = sd / in_name
+        if not p.exists():
+            continue
+        sp_map = json.loads(p.read_text())["spans_by_regime"]
+        if ref_key not in sp_map:
+            ref_key = next(iter(sp_map.keys()))
+        ref_sc = tx.anomaly_score(_extract_spans(sp_map[ref_key]), sku)
+        t1_ref_sc = tx.anomaly_score(_extract_spans(sp_map["T1_honest_clean"]), sku) if "T1_honest_clean" in sp_map else None
+        res = {}
+        for idx, (k, sps) in enumerate(sp_map.items()):
+            if not sps:
+                continue
+            arr = _extract_spans(sps)
+            if len(arr) == 0:
+                continue
+            sc = tx.anomaly_score(arr, sku)
+            row = _eval_stream(cal_sorted, sc, seed=base_seed + idx)
+            cmp_sc = t1_ref_sc if (t1_ref_sc is not None and k.startswith("T1_")) else ref_sc
+            row[au_key] = round(_auroc(cmp_sc, sc), 4)
+            row["n_spans"] = int(len(sc))
+            res[k] = row
+        (sd / out_name).write_text(json.dumps({"experiment": exp_id, "n_cal": nc, "results": res}, indent=2))
+        print(f"[Suite 111 Neural] Wrote {out_name} ({len(res)} regimes, n_cal={nc})", flush=True)
+
+
+if __name__ == "__main__":
+    main()

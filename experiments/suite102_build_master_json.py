@@ -760,6 +760,7 @@ def main() -> None:
         "suite107_frontier_deep_dives": __import__("suite107_build_extensions").build_suite107_extensions(scored_dir),
         "suite108_frontier_deep_dives": __import__("suite108_build_extensions").build_suite108_extensions(scored_dir),
         "suite109_frontier_deep_dives": __import__("suite109_build_extensions").build_suite109_extensions(scored_dir),
+        "suite110_111_frontier_deep_dives": __import__("suite110_build_extensions").build_suite110_111_extensions(scored_dir),
     }
 
     def _sanitize_json(obj):

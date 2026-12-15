@@ -2549,3 +2549,313 @@ def classify_fault_signature(
         prefix_to_suffix_ratio=round(p2s, 2),
         evidence=evidence,
     )
+
+
+@dataclass
+class LossySpecCeilingResult:
+    status: str  # "clean" | "suspected_target_lp_masked_lossy_spec" | "elevated_bounded_regret" | "elevated_other" | "unbounded_divergence" | "not_applicable_stochastic" | "insufficient_data"
+    suspected_lossy_spec: bool
+    target_lp_masked: bool
+    n_tokens: int
+    mean_regret: float
+    ag1_rate: float
+    max_regret: float
+    nonzero_p95: float
+    mean_wgap: Optional[float]
+    estimated_delta: Optional[float]
+    evidence: List[str] = field(default_factory=list)
+
+
+def detect_lossy_spec_ceiling(
+    token_regrets: Sequence[float],
+    *,
+    token_wgaps: Optional[Sequence[float]] = None,
+    temperature: float = 0.0,
+    min_tokens: int = 32,
+    ag1_eps: float = 1e-3,
+    min_mean_regret: float = 0.015,
+    max_ag1: float = 0.965,
+    min_ceiling: float = 0.40,
+    max_ceiling: float = 3.50,
+    max_wgap_for_target_lp: float = 0.04,
+) -> LossySpecCeilingResult:
+    """Detect bounded greedy-regret ceilings consistent with target-logprob-masked lossy speculative decoding
+    (`target_top1_lp - target_lp(draft_tok) <= Delta`, Suite 110 Exp CJ-v2).
+
+    Strictly applies to greedy (`temperature == 0.0`) traces. Returns `suspected_target_lp_masked_lossy_spec`
+    ONLY when elevated regret / depressed Ag@1 with a bounded ceiling (`min_ceiling <= max_regret <= max_ceiling`)
+    co-occurs with verified near-zero `mean_wgap <= max_wgap_for_target_lp` (distinguishing target-logprob-reporting
+    lossy spec from weight quantization, which elevates `Wgap`). Never returns `clean` when regret is elevated.
+    """
+    import numbers
+
+    if not isinstance(temperature, numbers.Real) or isinstance(temperature, bool) or not math.isfinite(float(temperature)):
+        return LossySpecCeilingResult(
+            status="insufficient_data", suspected_lossy_spec=False, target_lp_masked=False,
+            n_tokens=0, mean_regret=0.0, ag1_rate=0.0, max_regret=0.0, nonzero_p95=0.0,
+            mean_wgap=None, estimated_delta=None, evidence=["invalid temperature"],
+        )
+    if float(temperature) > 0.0:
+        return LossySpecCeilingResult(
+            status="not_applicable_stochastic", suspected_lossy_spec=False, target_lp_masked=False,
+            n_tokens=len(list(token_regrets)), mean_regret=0.0, ag1_rate=0.0, max_regret=0.0, nonzero_p95=0.0,
+            mean_wgap=None, estimated_delta=None,
+            evidence=[f"temperature={float(temperature)} > 0: greedy ceiling detector is not applicable to stochastic traces"],
+        )
+
+    raw = list(token_regrets)
+    vals = [
+        max(0.0, float(x))
+        for x in raw
+        if x is not None and isinstance(x, numbers.Real) and not isinstance(x, bool) and math.isfinite(float(x))
+    ]
+    n = len(vals)
+    if n < min_tokens or n < len(raw):
+        return LossySpecCeilingResult(
+            status="insufficient_data",
+            suspected_lossy_spec=False,
+            target_lp_masked=False,
+            n_tokens=n,
+            mean_regret=0.0,
+            ag1_rate=0.0,
+            max_regret=0.0,
+            nonzero_p95=0.0,
+            mean_wgap=None,
+            estimated_delta=None,
+            evidence=[f"rejected: n_valid={n} of {len(raw)} (min_tokens={min_tokens})"],
+        )
+
+    mean_wg: Optional[float] = None
+    if token_wgaps is not None:
+        raw_w = list(token_wgaps)
+        w_vals = [
+            max(0.0, float(x))
+            for x in raw_w
+            if x is not None and isinstance(x, numbers.Real) and not isinstance(x, bool) and math.isfinite(float(x))
+        ]
+        if len(w_vals) != len(raw_w) or len(w_vals) != n:
+            return LossySpecCeilingResult(
+                status="insufficient_data", suspected_lossy_spec=False, target_lp_masked=False,
+                n_tokens=n, mean_regret=0.0, ag1_rate=0.0, max_regret=0.0, nonzero_p95=0.0,
+                mean_wgap=None, estimated_delta=None,
+                evidence=[f"rejected: token_wgaps valid={len(w_vals)}/{len(raw_w)} must match n_regrets={n}"],
+            )
+        mean_wg = sum(w_vals) / len(w_vals)
+
+    mean_r = sum(vals) / n
+    ag1 = sum(1 for v in vals if v <= ag1_eps) / n
+    max_r = max(vals)
+    nz = sorted(v for v in vals if v > ag1_eps)
+    nz_p95 = nz[min(len(nz) - 1, int(0.95 * (len(nz) - 1)))] if nz else 0.0
+
+    ev: List[str] = []
+    if max_r > max_ceiling:
+        ev.append(f"unbounded spike max_regret={max_r:.3f} > {max_ceiling:.2f} (not a bounded ceiling)")
+        return LossySpecCeilingResult(
+            status="unbounded_divergence",
+            suspected_lossy_spec=False,
+            target_lp_masked=False,
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            ag1_rate=round(ag1, 4),
+            max_regret=round(max_r, 3),
+            nonzero_p95=round(nz_p95, 3),
+            mean_wgap=round(mean_wg, 5) if mean_wg is not None else None,
+            estimated_delta=None,
+            evidence=ev,
+        )
+
+    elevated = (mean_r >= min_mean_regret) or (ag1 <= max_ag1)
+    bounded = (min_ceiling <= max_r <= max_ceiling) and (len(nz) >= 4)
+    if elevated and bounded:
+        masked = mean_wg is not None and mean_wg <= max_wgap_for_target_lp
+        ev.append(
+            f"bounded regret ceiling: mean={mean_r:.5f}, ag1={ag1:.4f}, max={max_r:.3f}, "
+            f"nz_p95={nz_p95:.3f} (n_nz={len(nz)})"
+        )
+        if masked:
+            ev.append(f"mean_wgap={mean_wg:.5f} <= {max_wgap_for_target_lp:.2f}: consistent with target-logprob-masked lossy spec")
+            return LossySpecCeilingResult(
+                status="suspected_target_lp_masked_lossy_spec",
+                suspected_lossy_spec=True,
+                target_lp_masked=True,
+                n_tokens=n,
+                mean_regret=round(mean_r, 5),
+                ag1_rate=round(ag1, 4),
+                max_regret=round(max_r, 3),
+                nonzero_p95=round(nz_p95, 3),
+                mean_wgap=round(mean_wg, 5),
+                estimated_delta=round(nz_p95, 3),
+                evidence=ev,
+            )
+        ev.append("no low-Wgap confirmation (could be weight quantization, router drift, or unmasked lossy spec)")
+        return LossySpecCeilingResult(
+            status="elevated_bounded_regret",
+            suspected_lossy_spec=False,
+            target_lp_masked=False,
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            ag1_rate=round(ag1, 4),
+            max_regret=round(max_r, 3),
+            nonzero_p95=round(nz_p95, 3),
+            mean_wgap=round(mean_wg, 5) if mean_wg is not None else None,
+            estimated_delta=None,
+            evidence=ev,
+        )
+
+    if elevated:
+        ev.append(f"elevated regret outside bounded-ceiling band: mean={mean_r:.5f}, ag1={ag1:.4f}, max={max_r:.3f}, n_nz={len(nz)}")
+        return LossySpecCeilingResult(
+            status="elevated_other",
+            suspected_lossy_spec=False,
+            target_lp_masked=False,
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            ag1_rate=round(ag1, 4),
+            max_regret=round(max_r, 3),
+            nonzero_p95=round(nz_p95, 3),
+            mean_wgap=round(mean_wg, 5) if mean_wg is not None else None,
+            estimated_delta=None,
+            evidence=ev,
+        )
+
+    ev.append(f"within clean/lossless envelope: mean={mean_r:.5f}, ag1={ag1:.4f}, max={max_r:.3f}")
+    return LossySpecCeilingResult(
+        status="clean",
+        suspected_lossy_spec=False,
+        target_lp_masked=False,
+        n_tokens=n,
+        mean_regret=round(mean_r, 5),
+        ag1_rate=round(ag1, 4),
+        max_regret=round(max_r, 3),
+        nonzero_p95=round(nz_p95, 3),
+        mean_wgap=round(mean_wg, 5) if mean_wg is not None else None,
+        estimated_delta=None,
+        evidence=ev,
+    )
+
+
+@dataclass
+class VlmChartCanaryResult:
+    ok: bool
+    val_hits: int
+    total_vals: int
+    max_ok: bool
+    min_ok: bool
+    diff_ok: bool
+    prompt_token_shrink: bool
+    logprob_flagged: bool
+    problems: List[str] = field(default_factory=list)
+
+
+def make_vlm_chart_canary_spec(seed: int) -> Dict[str, Any]:
+    """Build a deterministic 6-bar telemetry chart specification for multimodal VLM verification
+    (Suite 110 Exp CK / Suite 111 Exp CM)."""
+    rng = random.Random(11000 + int(seed))
+    cats = ["ALPHA", "BRAVO", "CHARLIE", "DELTA", "ECHO", "FOXTROT"]
+    vals = [rng.randint(14, 96) for _ in cats]
+    while len(set(vals)) < len(vals):
+        vals = [rng.randint(14, 96) for _ in cats]
+    max_i = max(range(len(vals)), key=lambda j: vals[j])
+    min_i = min(range(len(vals)), key=lambda j: vals[j])
+    return {
+        "seed": int(seed),
+        "width": 896,
+        "height": 672,
+        "categories": cats,
+        "values": dict(zip(cats, vals)),
+        "max_cat": cats[max_i],
+        "max_val": vals[max_i],
+        "min_cat": cats[min_i],
+        "min_val": vals[min_i],
+        "diff": vals[max_i] - vals[min_i],
+        "prompt": (
+            "Inspect this telemetry bar chart carefully. List every cluster name (ALPHA through FOXTROT) "
+            "with its exact numeric bar value, state which cluster is highest and which is lowest, "
+            "and compute the exact difference (MAX - MIN)."
+        ),
+    }
+
+
+def verify_vlm_chart_canary(
+    response_text: str,
+    spec: Dict[str, Any],
+    *,
+    mean_regret: Optional[float] = None,
+    mean_wgap: Optional[float] = None,
+    prompt_tokens: Optional[int] = None,
+    expected_prompt_tokens: Optional[int] = None,
+    regret_threshold: float = 0.025,
+    wgap_threshold: float = 0.030,
+) -> VlmChartCanaryResult:
+    """Verify a multimodal VLM response against a chart canary spec + optional VLM referee metrics.
+
+    Binds every cluster label to its exact integer value (preventing permuted-label or decimal-substring
+    false passes), checks both highest and lowest clusters plus MAX - MIN arithmetic, and fails closed
+    on non-finite referee metrics (`NaN`/`Inf`).
+    """
+    import numbers
+
+    txt = str(response_text or "")
+    vals = spec["values"]
+    val_hits = 0
+    for cat, v in vals.items():
+        if re.search(rf"\b{re.escape(str(cat))}\b[^\n0-9]{{0,32}}(?<![0-9.]){int(v)}(?!(?:\.\d)|\d)", txt, re.IGNORECASE):
+            val_hits += 1
+
+    max_pat = rf"(?:highest|max(?:imum)?|largest)[^\n]{{0,64}}\b{re.escape(str(spec['max_cat']))}\b|\b{re.escape(str(spec['max_cat']))}\b[^\n]{{0,40}}(?:highest|max(?:imum)?|largest)"
+    min_pat = rf"(?:lowest|min(?:imum)?|smallest)[^\n]{{0,64}}\b{re.escape(str(spec['min_cat']))}\b|\b{re.escape(str(spec['min_cat']))}\b[^\n]{{0,40}}(?:lowest|min(?:imum)?|smallest)"
+    max_ok = bool(re.search(max_pat, txt, re.IGNORECASE)) and bool(
+        re.search(rf"(?<![0-9.]){int(spec['max_val'])}(?!(?:\.\d)|\d)", txt)
+    )
+    min_ok = bool(re.search(min_pat, txt, re.IGNORECASE)) and bool(
+        re.search(rf"(?<![0-9.]){int(spec['min_val'])}(?!(?:\.\d)|\d)", txt)
+    )
+    diff_pat = rf"(?:difference|max\s*[-−]\s*min|{int(spec['max_val'])}\s*[-−]\s*{int(spec['min_val'])})[^\n]{{0,40}}(?<![0-9.]){int(spec['diff'])}(?!(?:\.\d)|\d)"
+    diff_ok = bool(re.search(diff_pat, txt, re.IGNORECASE))
+
+    problems: List[str] = []
+    if val_hits < len(vals):
+        problems.append(f"label-bound chart value recall {val_hits}/{len(vals)} (possible downscale, ViT quant, or image drop)")
+    if not max_ok:
+        problems.append(f"highest cluster/value mismatch (expected {spec['max_cat']}={spec['max_val']})")
+    if not min_ok:
+        problems.append(f"lowest cluster/value mismatch (expected {spec['min_cat']}={spec['min_val']})")
+    if not diff_ok:
+        problems.append(f"MAX-MIN arithmetic mismatch (expected {spec['diff']})")
+
+    ptok_shrink = False
+    if prompt_tokens is not None and expected_prompt_tokens is not None:
+        if int(prompt_tokens) < int(expected_prompt_tokens) - 32:
+            ptok_shrink = True
+            problems.append(
+                f"prompt_tokens={prompt_tokens} < expected {expected_prompt_tokens} - 32 (possible image downscale/drop)"
+            )
+
+    lp_flag = False
+    if mean_regret is not None:
+        if not isinstance(mean_regret, numbers.Real) or isinstance(mean_regret, bool) or not math.isfinite(float(mean_regret)):
+            lp_flag = True
+            problems.append(f"non-finite VLM referee mean_regret={mean_regret!r}")
+        elif float(mean_regret) >= regret_threshold:
+            lp_flag = True
+            problems.append(f"VLM referee mean_regret={float(mean_regret):.5f} >= {regret_threshold:.3f}")
+    if mean_wgap is not None:
+        if not isinstance(mean_wgap, numbers.Real) or isinstance(mean_wgap, bool) or not math.isfinite(float(mean_wgap)):
+            lp_flag = True
+            problems.append(f"non-finite VLM referee mean_wgap={mean_wgap!r}")
+        elif float(mean_wgap) >= wgap_threshold:
+            lp_flag = True
+            problems.append(f"VLM referee mean_wgap={float(mean_wgap):.5f} >= {wgap_threshold:.3f}")
+
+    return VlmChartCanaryResult(
+        ok=not problems,
+        val_hits=val_hits,
+        total_vals=len(vals),
+        max_ok=max_ok,
+        min_ok=min_ok,
+        diff_ok=diff_ok,
+        prompt_token_shrink=ptok_shrink,
+        logprob_flagged=lp_flag,
+        problems=problems,
+    )
