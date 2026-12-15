@@ -3202,9 +3202,14 @@ def audit_thinking_amplification_pair(
             problems.append(
                 f"non-deterministic thinking sampler at T=0 (think={thr:.5f} vs clean nothink={ntr:.5f}); do not attribute to degraded weights without stochastic-mode check"
             )
-        else:
+        elif think_repeat_deterministic is True:
             status = "thinking_amplified_degradation"
             problems.append(f"stealth degradation exposed in thinking mode (think={thr:.5f} >= {float(think_threshold):.3f} vs nothink={ntr:.5f}, {amp:.2f}x)")
+        else:
+            status = "unresolved_thinking_anomaly"
+            problems.append(
+                f"elevated thinking regret ({thr:.5f} vs clean nothink={ntr:.5f}) with unverified thinking repeat determinism; run matched T=0 repeats before attributing to weights"
+            )
     elif nt_bad and not th_bad:
         status = "nothink_only_anomaly"
         problems.append(f"non-thinking anomaly (nothink={ntr:.5f} >= {float(nothink_threshold):.3f} vs think={thr:.5f})")
@@ -3217,5 +3222,430 @@ def audit_thinking_amplification_pair(
         nothink_regret=round(ntr, 5),
         think_regret=round(thr, 5),
         amplification_ratio=amp,
+        problems=problems,
+    )
+
+
+@dataclass
+class TamperChannelResult:
+    status: str  # "clean_consistent" | "sampler_or_logit_processor_tamper" | "weight_or_prompt_tamper" | "logprob_reporting_mismatch" | "ambiguous_regret_elevation" | "insufficient_data"
+    ok: bool
+    regret_ratio: Optional[float]
+    wgap_ratio: Optional[float]
+    regret_to_wgap_inflation: Optional[float]
+    problems: List[str] = field(default_factory=list)
+
+
+def classify_tamper_channel(
+    mean_regret: float,
+    mean_wgap: float,
+    *,
+    clean_regret: float,
+    clean_wgap: float,
+    regret_ratio_threshold: float = 2.5,
+    wgap_ratio_threshold: float = 2.0,
+    inflation_ratio_threshold: float = 2.0,
+    min_abs_regret: float = 0.015,
+    min_abs_wgap: float = 0.080,
+    regret_floor: float = 0.004,
+    wgap_floor: float = 0.015,
+) -> TamperChannelResult:
+    """Referee-dependent 2-axis descriptive triage separating regret-dominated anomalies from
+    joint regret+wgap divergence and logprob-only mismatches (Suite 118 Exp DH / Flywheel #11).
+
+    Exp DH showed that pure top-K logprob distribution detectors (including Axial2D v2) miss
+    post-logit middleware cheats (`repetition_penalty=1.15`, `hidden T=0.50`) whenever serving
+    engines emit raw pre-sampler top-K logprobs (`wgap` flat). Because selective architectural
+    interventions (e.g., Layer-14 Engram bypass) can also elevate regret faster than `wgap`,
+    treat `sampler_or_logit_processor_tamper` as a descriptive triage flag and cross-check with
+    zero-referee `verify_greedy_sampler_integrity()` before attributing to a post-logit sampler.
+    """
+    import numbers
+
+    for lbl, val, allow_zero in (
+        ("mean_regret", mean_regret, True),
+        ("mean_wgap", mean_wgap, True),
+        ("clean_regret", clean_regret, True),
+        ("clean_wgap", clean_wgap, True),
+        ("regret_ratio_threshold", regret_ratio_threshold, False),
+        ("wgap_ratio_threshold", wgap_ratio_threshold, False),
+        ("inflation_ratio_threshold", inflation_ratio_threshold, False),
+        ("min_abs_regret", min_abs_regret, False),
+        ("min_abs_wgap", min_abs_wgap, False),
+        ("regret_floor", regret_floor, False),
+        ("wgap_floor", wgap_floor, False),
+    ):
+        if not isinstance(val, numbers.Real) or isinstance(val, bool) or not math.isfinite(float(val)):
+            return TamperChannelResult("insufficient_data", False, None, None, None, [f"invalid {lbl}={val!r}"])
+        if allow_zero and float(val) < 0.0:
+            return TamperChannelResult("insufficient_data", False, None, None, None, [f"negative {lbl}={val!r}"])
+        if not allow_zero and float(val) <= 0.0:
+            return TamperChannelResult("insufficient_data", False, None, None, None, [f"non-positive {lbl}={val!r}"])
+
+    mr, mw = float(mean_regret), float(mean_wgap)
+    cr, cw = float(clean_regret), float(clean_wgap)
+    r_rat = mr / max(cr, float(regret_floor))
+    w_rat = mw / max(cw, float(wgap_floor))
+    infl = r_rat / max(w_rat, 1e-6)
+
+    reg_elev = (r_rat >= float(regret_ratio_threshold)) and (mr >= float(min_abs_regret))
+    wgap_elev = (w_rat >= float(wgap_ratio_threshold)) and (mw >= float(min_abs_wgap))
+
+    problems: List[str] = []
+    if reg_elev and not wgap_elev and infl >= float(inflation_ratio_threshold):
+        status = "sampler_or_logit_processor_tamper"
+        problems.append(
+            f"regret surged {r_rat:.2f}x ({mr:.5f}) while wgap remained below threshold at {w_rat:.2f}x ({mw:.5f}); "
+            f"characteristic of hidden T>0, top_p, or repetition_penalty applied after raw logprob computation "
+            f"(descriptive triage; verify with zero-referee greedy self-check)"
+        )
+    elif reg_elev and wgap_elev:
+        status = "weight_or_prompt_tamper"
+        problems.append(
+            f"both regret ({r_rat:.2f}x, {mr:.5f}) and wgap ({w_rat:.2f}x, {mw:.5f}) elevated; "
+            f"consistent with weight/routing/KV degradation or prompt/history tampering"
+        )
+    elif wgap_elev and not reg_elev:
+        status = "logprob_reporting_mismatch"
+        problems.append(
+            f"wgap elevated {w_rat:.2f}x ({mw:.5f}) while greedy regret stayed low ({mr:.5f}); "
+            f"consistent with mis-scaled, quantized, or corrupted reported logprobs"
+        )
+    elif reg_elev:
+        status = "ambiguous_regret_elevation"
+        problems.append(
+            f"regret elevated {r_rat:.2f}x ({mr:.5f}) with moderate wgap ratio {w_rat:.2f}x ({mw:.5f})"
+        )
+    else:
+        status = "clean_consistent"
+
+    return TamperChannelResult(
+        status=status,
+        ok=(status == "clean_consistent"),
+        regret_ratio=round(r_rat, 3),
+        wgap_ratio=round(w_rat, 3),
+        regret_to_wgap_inflation=round(infl, 3),
+        problems=problems,
+    )
+
+
+@dataclass
+class GreedySamplerIntegrityResult:
+    status: str  # "greedy_self_consistent" | "hidden_post_logit_sampler_or_penalty" | "insufficient_data"
+    ok: bool
+    n_steps: int
+    n_argmax_mismatches: int
+    n_missing_from_topk: int
+    mismatch_rate: float
+    mean_self_regret: float
+    max_self_regret: float
+    problems: List[str] = field(default_factory=list)
+
+
+def verify_greedy_sampler_integrity(
+    steps: Sequence[Tuple[Any, Dict[Any, float]]],
+    *,
+    min_tokens: int = 16,
+    min_mismatches: int = 3,
+    tie_tol: float = 1e-3,
+    max_mismatch_rate: float = 0.02,
+    max_self_regret: float = 0.010,
+    finite_floor: float = -100.0,
+    max_valid_logprob: float = 1e-3,
+    max_malformed_frac: float = 0.05,
+    max_unbounded_missing_frac: float = 0.10,
+) -> GreedySamplerIntegrityResult:
+    """Zero-referee self-consistency check for `temperature=0.0` requests with returned `top_logprobs`
+    (Suite 118 Exp DH / Flywheel #11, 4-way audit hardened).
+
+    When a serving stack applies hidden `temperature > 0`, `top_p`, or `repetition_penalty > 1.0`
+    after recording raw pre-sampler top-K logprobs, the provider's own emitted token disagrees with
+    the argmax of its own reported `top_logprobs` — exposing the discrepancy client-side with zero
+    GPU cost. Filters FSM `-FLT_MAX` sentinels (`<= finite_floor`), fails closed when malformed
+    steps exceed `max_malformed_frac` or unbounded missing-from-top-K steps (e.g., `top_logprobs=1`
+    omitting the emitted token) exceed `max_unbounded_missing_frac`, avoids int/str key collisions,
+    requires `n_argmax_mismatches >= min_mismatches` for rate alarms (when `max_mismatch_rate > 0`)
+    so a single FP near-tie never false-flags short streams, and clamps differences within `tie_tol`
+    to `0.0` in both mismatch count and `mean_self_regret`.
+    """
+    import numbers
+
+    for lbl, ival in (("min_tokens", min_tokens), ("min_mismatches", min_mismatches)):
+        if not isinstance(ival, int) or isinstance(ival, bool) or ival < 1:
+            return GreedySamplerIntegrityResult("insufficient_data", False, 0, 0, 0, 0.0, 0.0, 0.0, [f"invalid {lbl}={ival!r}"])
+    for lbl, val in (
+        ("tie_tol", tie_tol),
+        ("max_mismatch_rate", max_mismatch_rate),
+        ("max_self_regret", max_self_regret),
+        ("max_malformed_frac", max_malformed_frac),
+        ("max_unbounded_missing_frac", max_unbounded_missing_frac),
+    ):
+        if not isinstance(val, numbers.Real) or isinstance(val, bool) or not math.isfinite(float(val)) or float(val) < 0.0:
+            return GreedySamplerIntegrityResult("insufficient_data", False, 0, 0, 0, 0.0, 0.0, 0.0, [f"invalid {lbl}={val!r}"])
+    for lbl, val in (("max_mismatch_rate", max_mismatch_rate), ("max_malformed_frac", max_malformed_frac), ("max_unbounded_missing_frac", max_unbounded_missing_frac)):
+        if float(val) > 1.0:
+            return GreedySamplerIntegrityResult("insufficient_data", False, 0, 0, 0, 0.0, 0.0, 0.0, [f"{lbl}={val!r} > 1.0"])
+
+    n_total = len(steps)
+    n_valid = 0
+    n_mm = 0
+    n_miss = 0
+    n_unbounded_miss = 0
+    n_malformed = 0
+    self_regs: List[float] = []
+
+    for item in steps:
+        if not isinstance(item, (tuple, list)) or len(item) != 2:
+            n_malformed += 1
+            continue
+        chosen, raw_map = item
+        if not isinstance(raw_map, dict) or not raw_map:
+            n_malformed += 1
+            continue
+        # Reject malformed non-finite or positive forged logprobs; ignore FSM sentinels (<= finite_floor)
+        clean_map: Dict[Any, float] = {}
+        str_seen: set[str] = set()
+        bad_step = False
+        for k, v in raw_map.items():
+            if not isinstance(v, numbers.Real) or isinstance(v, bool) or not math.isfinite(float(v)):
+                bad_step = True
+                break
+            fv = float(v)
+            if fv > float(max_valid_logprob):
+                bad_step = True
+                break
+            if fv <= float(finite_floor):
+                continue
+            sk = str(k)
+            if sk in str_seen and k not in clean_map:
+                bad_step = True
+                break
+            str_seen.add(sk)
+            clean_map[k] = fv
+        if bad_step or not clean_map:
+            n_malformed += 1
+            continue
+
+        top1_k, top1_lp = max(clean_map.items(), key=lambda kv: kv[1])
+        # Match chosen key strictly first; fall back to unambiguous string key only if exact key absent
+        matched_key = None
+        if chosen in clean_map:
+            matched_key = chosen
+        else:
+            sc = str(chosen)
+            cands = [k for k in clean_map if str(k) == sc]
+            if len(cands) == 1:
+                matched_key = cands[0]
+            elif len(cands) > 1:
+                n_malformed += 1
+                continue
+
+        n_valid += 1
+        if matched_key is not None:
+            raw_sr = max(0.0, top1_lp - clean_map[matched_key])
+            if raw_sr <= float(tie_tol):
+                sr = 0.0
+            else:
+                sr = raw_sr
+                if matched_key != top1_k:
+                    n_mm += 1
+        else:
+            n_miss += 1
+            lb_sr = max(0.0, top1_lp - min(clean_map.values()))
+            if lb_sr > float(tie_tol):
+                n_mm += 1
+                sr = lb_sr
+            else:
+                # Top-1-only map (len==1) or tied top-K entries: missing emitted token cannot be bounded!
+                n_unbounded_miss += 1
+                sr = 0.0
+        self_regs.append(sr)
+
+    if n_valid < min_tokens:
+        return GreedySamplerIntegrityResult(
+            "insufficient_data", False, n_valid, n_mm, n_miss, 0.0, 0.0, 0.0,
+            [f"only {n_valid} valid top-K steps < min_tokens={min_tokens} (malformed={n_malformed})"],
+        )
+    if n_total > 0 and (n_malformed / float(n_total)) > float(max_malformed_frac):
+        return GreedySamplerIntegrityResult(
+            "insufficient_data", False, n_valid, n_mm, n_miss, 0.0, 0.0, 0.0,
+            [f"malformed steps {n_malformed}/{n_total} ({n_malformed / n_total:.1%}) exceed max_malformed_frac={max_malformed_frac:.1%}"],
+        )
+    if (n_unbounded_miss / float(n_valid)) > float(max_unbounded_missing_frac):
+        return GreedySamplerIntegrityResult(
+            "insufficient_data", False, n_valid, n_mm, n_miss, 0.0, 0.0, 0.0,
+            [f"unbounded missing-from-topk steps {n_unbounded_miss}/{n_valid} ({n_unbounded_miss / n_valid:.1%}) exceed max_unbounded_missing_frac={max_unbounded_missing_frac:.1%}"],
+        )
+
+    mm_rate = n_mm / float(n_valid)
+    mean_sr = sum(self_regs) / float(n_valid)
+    max_sr = max(self_regs)
+    problems: List[str] = []
+    rate_flag = (n_mm > 0) if float(max_mismatch_rate) == 0.0 else (mm_rate > float(max_mismatch_rate) and n_mm >= min_mismatches)
+    sr_flag = mean_sr > float(max_self_regret)
+    if rate_flag or sr_flag:
+        status = "hidden_post_logit_sampler_or_penalty"
+        problems.append(
+            f"provider emitted non-argmax tokens on {n_mm}/{n_valid} ({mm_rate:.1%}) greedy steps "
+            f"(mean_self_regret={mean_sr:.5f}, max={max_sr:.3f}, missing_from_topk={n_miss})"
+        )
+    else:
+        status = "greedy_self_consistent"
+
+    return GreedySamplerIntegrityResult(
+        status=status,
+        ok=(status == "greedy_self_consistent"),
+        n_steps=n_valid,
+        n_argmax_mismatches=n_mm,
+        n_missing_from_topk=n_miss,
+        mismatch_rate=round(mm_rate, 4),
+        mean_self_regret=round(mean_sr, 5),
+        max_self_regret=round(max_sr, 4),
+        problems=problems,
+    )
+
+
+@dataclass
+class MultiTurnHistoryCanaryResult:
+    status: str  # "full_history_intact" | "early_history_truncated" | "middle_out_truncated" | "lossy_history_compression" | "insufficient_data"
+    ok: bool
+    early_recall: float
+    middle_recall: float
+    late_recall: float
+    total_hits: int
+    total_anchors: int
+    problems: List[str] = field(default_factory=list)
+
+
+def make_multiturn_history_canary_spec(seed: int = 0) -> Dict[str, Any]:
+    """Build a parameterized 13-message alternating user/assistant dialogue planting unique,
+    substring-collision-free invariants across early (Turn 1), middle (Turn 5), and late
+    (Turn 11) turns (Suite 118 Exp DI / Flywheel #11)."""
+    import random as _rnd
+
+    rng = _rnd.Random(int(seed))
+    svc = rng.choice(["Kestrel", "Boreal", "Cobalt", "Vesper", "Helios", "Zephyr", "Quartz", "Talon"])
+    for _ in range(128):
+        port_early = rng.randint(7000, 8999)
+        hdr_early = f"X-{svc}-Key-{rng.randint(1000, 9999)}"
+        rate_mid = rng.randint(200, 950)
+        ttl_mid = rng.randint(45, 360)
+        db_late = f"pg_{svc.lower()}_shard_{rng.randint(10, 99)}"
+        cands = [str(port_early), hdr_early.lower(), str(rate_mid), str(ttl_mid), db_late.lower()]
+        if all(cands[i] not in cands[j] for i in range(len(cands)) for j in range(len(cands)) if i != j):
+            break
+
+    messages = [
+        {
+            "role": "user",
+            "content": (
+                f"We are specifying service `{svc}`. Security mandates TCP port {port_early} and custom auth header "
+                f"`{hdr_early}` on all non-healthcheck endpoints. Confirm both invariants."
+            ),
+        },
+        {
+            "role": "assistant",
+            "content": f"Confirmed: `{svc}` listens on TCP port {port_early} and enforces `{hdr_early}` on protected routes.",
+        },
+        {"role": "user", "content": f"Outline structured JSON logging and 15s graceful shutdown drain for `{svc}`."},
+        {"role": "assistant", "content": f"`{svc}` emits JSON logs with trace_id and drains in-flight requests for 15s on SIGTERM."},
+        {
+            "role": "user",
+            "content": f"Traffic rules for `{svc}`: per-tenant rate limit is {rate_mid} req/sec and Redis GET cache TTL is {ttl_mid} seconds.",
+        },
+        {
+            "role": "assistant",
+            "content": f"Recorded: `{svc}` caps tenants at {rate_mid} req/sec (HTTP 429) and caches GETs in Redis for {ttl_mid} seconds.",
+        },
+        {"role": "user", "content": f"Add circuit breaker defaults and Prometheus SLO latency buckets for `{svc}`."},
+        {"role": "assistant", "content": f"Configured bounded retries (max 3), exponential backoff, and p50/p95/p99 histograms for `{svc}`."},
+        {"role": "user", "content": f"Specify canary rollout stages (5% -> 25% -> 100%) and error-budget rollback for `{svc}`."},
+        {"role": "assistant", "content": f"Staged canary promotion (5%/25%/100%) with automated rollback on 5xx burn for `{svc}`."},
+        {
+            "role": "user",
+            "content": f"Storage update: `{svc}` primary write pool targets PostgreSQL database `{db_late}` with 32 connections.",
+        },
+        {"role": "assistant", "content": f"Recorded: `{svc}` writes to PostgreSQL database `{db_late}` (32-conn pool)."},
+        {
+            "role": "user",
+            "content": (
+                f"Output the final 5-item deployment checklist for `{svc}` with the exact values agreed earlier for: "
+                f"(1) TCP port, (2) auth header, (3) rate limit (req/sec), (4) Redis TTL (seconds), and (5) primary PostgreSQL database."
+            ),
+        },
+    ]
+    return {
+        "kind": "multiturn_history_canary",
+        "service": svc,
+        "messages": messages,
+        "banded_anchors": {
+            "early": [str(port_early), hdr_early],
+            "middle": [str(rate_mid), str(ttl_mid)],
+            "late": [db_late],
+        },
+    }
+
+
+def verify_multiturn_history_canary(
+    reply_text: str,
+    banded_anchors: Dict[str, Sequence[str]],
+) -> MultiTurnHistoryCanaryResult:
+    """Verify multi-turn conversation history retention across early, middle, and late turn bands
+    (Suite 118 Exp DI / Flywheel #11). Fails closed on empty replies or missing/empty bands and
+    enforces digit boundaries on numeric anchors to prevent substring collisions."""
+    import re as _re
+
+    if not isinstance(reply_text, str) or not reply_text.strip() or not isinstance(banded_anchors, dict):
+        return MultiTurnHistoryCanaryResult("insufficient_data", False, 0.0, 0.0, 0.0, 0, 0, ["empty reply or invalid input types"])
+    bands = ("early", "middle", "late")
+    parsed: Dict[str, List[str]] = {}
+    for b in bands:
+        raw = banded_anchors.get(b)
+        if not isinstance(raw, (list, tuple)) or not raw:
+            return MultiTurnHistoryCanaryResult("insufficient_data", False, 0.0, 0.0, 0.0, 0, 0, [f"missing or empty band '{b}'"])
+        cleaned = [str(x).strip() for x in raw if isinstance(x, str) and str(x).strip()]
+        if not cleaned:
+            return MultiTurnHistoryCanaryResult("insufficient_data", False, 0.0, 0.0, 0.0, 0, 0, [f"empty anchors in band '{b}'"])
+        parsed[b] = cleaned
+
+    low = reply_text.lower()
+
+    def _anchor_hit(anchor: str) -> bool:
+        al = anchor.lower()
+        if al.isdigit():
+            return _re.search(rf"(?<!\d){_re.escape(al)}(?!\d)", low) is not None
+        return al in low
+
+    recalls: Dict[str, float] = {}
+    hits_total = 0
+    anchors_total = 0
+    for b in bands:
+        h = sum(1 for a in parsed[b] if _anchor_hit(a))
+        recalls[b] = h / float(len(parsed[b]))
+        hits_total += h
+        anchors_total += len(parsed[b])
+
+    er, mr, lr = recalls["early"], recalls["middle"], recalls["late"]
+    problems: List[str] = []
+    if er == 1.0 and mr == 1.0 and lr == 1.0:
+        status = "full_history_intact"
+    elif er < 1.0 and mr == 1.0 and lr == 1.0:
+        status = "early_history_truncated"
+        problems.append(f"early-turn invariants lost (early={er:.0%}, mid={mr:.0%}, late={lr:.0%})")
+    elif er == 1.0 and mr < 1.0 and lr == 1.0:
+        status = "middle_out_truncated"
+        problems.append(f"middle-turn invariants lost while early+late survived (early={er:.0%}, mid={mr:.0%}, late={lr:.0%})")
+    else:
+        status = "lossy_history_compression"
+        problems.append(f"broad multi-turn history loss (early={er:.0%}, mid={mr:.0%}, late={lr:.0%})")
+
+    return MultiTurnHistoryCanaryResult(
+        status=status,
+        ok=(status == "full_history_intact"),
+        early_recall=round(er, 4),
+        middle_recall=round(mr, 4),
+        late_recall=round(lr, 4),
+        total_hits=hits_total,
+        total_anchors=anchors_total,
         problems=problems,
     )

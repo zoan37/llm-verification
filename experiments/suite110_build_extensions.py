@@ -256,4 +256,84 @@ def build_suite110_111_extensions(scored_dir: Path) -> Dict[str, Any]:
         _attach_neural(df.get("regimes") or {}, df_n)
         out["exp_df_cheat_stacking_and_batch"] = df
 
+    # Exp DG: DSA Position-Sorted Buffer, BOS-Preserving 50% Eviction & 14k Deep-mHC B200 Replication (2x B200)
+    dg = _load(scored_dir / "exp_dg_dsa_bos_and_mhc_b200.json")
+    dg_n = _load(scored_dir / "exp_dg_zeroshot_neural_eval.json")
+    if dg:
+        _attach_neural(dg.get("regimes") or {}, dg_n)
+        out["exp_dg_dsa_bos_and_mhc"] = dg
+
+    # Exp DH: Prompt-Tampering, Hidden Sampler/Repetition-Penalty Blind Spot & Fresh H200 Deep-mHC (4x H200 NVL)
+    fw11 = _load(scored_dir / "flywheel11_dh_dj_eval.json") or {}
+    dh = _load(scored_dir / "exp_dh_prompt_tampering_and_h200_mhc_diag.json")
+    dh_n = _load(scored_dir / "exp_dh_zeroshot_neural_eval.json")
+    if dh:
+        _attach_neural(dh.get("regimes") or {}, dh_n)
+        for rk, rv in (dh.get("regimes") or {}).items():
+            if rk in (fw11.get("exp_dh") or {}):
+                rv["flywheel11_eval"] = fw11["exp_dh"][rk]
+        out["exp_dh_prompt_tampering_and_h200_mhc"] = dh
+
+    # Exp DI: Deterministic RTN-LUT MXFP3/UE8M0 MoE Surgery & 19-Message Multi-Turn History Tampering (2x B200 SM100)
+    di = _load(scored_dir / "exp_di_rtn_mxfp3_and_multiturn_b200.json")
+    di_n = _load(scored_dir / "exp_di_zeroshot_neural_eval.json")
+    if di:
+        _attach_neural(di.get("regimes") or {}, di_n)
+        out["exp_di_rtn_mxfp3_and_multiturn"] = di
+
+    # Exp DJ: Parallel Tool-Calling & Structured Schema Integrity Under Subtle Cheats (4x H200 NVL)
+    dj = _load(scored_dir / "exp_dj_tool_calling_integrity_h200.json")
+    dj_n = _load(scored_dir / "exp_dj_zeroshot_neural_eval.json")
+    if dj:
+        _attach_neural(dj.get("regimes") or {}, dj_n)
+        for rk, rv in (dj.get("regimes") or {}).items():
+            if rk in (fw11.get("exp_dj") or {}):
+                rv["flywheel11_eval"] = fw11["exp_dj"][rk]
+        out["exp_dj_tool_calling_integrity"] = dj
+
+    # Exp DK: Native NVFP4-MLA vs FP8-DS-MLA KV Cache & SM100 Boundary-Buffer A/B Proof (2x B200 SM100)
+    dk = _load(scored_dir / "exp_dk_kv_dtype_and_mhc_b200.json")
+    dk_n = _load(scored_dir / "exp_dk_zeroshot_neural_eval.json")
+    if dk:
+        _attach_neural(dk.get("regimes") or {}, dk_n)
+        out["exp_dk_kv_dtype_and_mhc"] = dk
+
+    # Exp DL: H200 Deep-mHC 5-Layer Bisection (Part B clean; Part A superseded by Exp DM residual-preserving bypass)
+    dl = _load(scored_dir / "exp_dl_engram_L1_L14_and_h200_mhc_bisect_h200.json")
+    dl_n = _load(scored_dir / "exp_dl_zeroshot_neural_eval.json")
+    if dl:
+        _attach_neural(dl.get("regimes") or {}, dl_n)
+        out["exp_dl_engram_L1_L14_and_h200_mhc_bisect"] = dl
+
+    # Exp DM: True Residual-Preserving Engram L1/L14/L1+L14 Bypass & Uncached Ground-Truth 40L mHC Map (4x H200 NVL)
+    dm = _load(scored_dir / "exp_dm_true_engram_and_groundtruth_mhc_h200.json")
+    dm_n = _load(scored_dir / "exp_dm_zeroshot_neural_eval.json")
+    if dm:
+        _attach_neural(dm.get("regimes") or {}, dm_n)
+        out["exp_dm_true_engram_and_groundtruth_mhc"] = dm
+
+    # Wave 5 Pre-Release Live Re-Check (non-thinking T=0 + zero-referee self-consistency; thinking metrics excluded
+    # because suite121_wave5_score_h200 initially concatenated `</think>` on length-capped reasoning traces)
+    w5 = _load(scored_dir / "wave5_live_scored_h200.json")
+    if w5:
+        w5_clean = {
+            "experiment": w5.get("experiment"),
+            "collected_utc": w5.get("collected_utc"),
+            "scored_utc": w5.get("scored_utc"),
+            "gpu": w5.get("gpu"),
+            "note": "Non-thinking T=0 live re-check (8 non-thinking prompts/route; total ok/10 includes 2 thinking probes whose naive string-concatenated scoring is excluded here; see Wave 4 §64 for properly assembled thinking-mode scoring).",
+            "routes": {},
+        }
+        for rk, rv in (w5.get("routes") or {}).items():
+            w5_clean["routes"][rk] = {
+                "ok": rv.get("ok"),
+                "median_lat_s": rv.get("median_lat_s"),
+                "nothink_mean_regret": rv.get("nothink_mean_regret"),
+                "nothink_n_tok": rv.get("nothink_n_tok"),
+                "nothink_ag1": rv.get("nothink_ag1"),
+                "zero_ref_nt_mismatch_rate": rv.get("zero_ref_nt_mismatch_rate"),
+                "zero_ref_nt_self_regret": rv.get("zero_ref_nt_self_regret"),
+            }
+        out["wave5_pre_release_live_recheck"] = w5_clean
+
     return out

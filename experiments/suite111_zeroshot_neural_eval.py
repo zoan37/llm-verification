@@ -26,8 +26,10 @@ from suite108_zeroshot_neural_eval import (
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scored-dir", required=True)
+    ap.add_argument("--only", default="", help="Optional comma-separated experiment prefixes to run (e.g. exp_de,exp_df,exp_dg)")
     args = ap.parse_args()
     sd = Path(args.scored_dir)
+    only_set = {x.strip() for x in args.only.split(",") if x.strip()}
 
     live = json.loads((sd / "exp_m_axial2d_b200_spans.json").read_text())
     by_ep = live.get("spans_by_endpoint") or live
@@ -55,9 +57,18 @@ def main() -> None:
         ("exp_dd_spans_h200.json", "exp_dd_zeroshot_neural_eval.json", "suite116_exp_dd_zeroshot_neural", "clean_14k", "auroc_vs_clean", 11620),
         ("exp_de_spans_b200.json", "exp_de_zeroshot_neural_eval.json", "suite117_exp_de_zeroshot_neural", "ctx_0.6k__clean", "auroc_vs_clean", 11710),
         ("exp_df_spans_h200.json", "exp_df_zeroshot_neural_eval.json", "suite117_exp_df_zeroshot_neural", "honest_batch_B16", "auroc_vs_clean", 11720),
+        ("exp_dg_spans_b200.json", "exp_dg_zeroshot_neural_eval.json", "suite117_exp_dg_zeroshot_neural", "clean_14k", "auroc_vs_clean", 11730),
+        ("exp_dh_spans_h200.json", "exp_dh_zeroshot_neural_eval.json", "suite118_exp_dh_zeroshot_neural", "clean_honest", "auroc_vs_matched_clean", 11810),
+        ("exp_di_spans_b200.json", "exp_di_zeroshot_neural_eval.json", "suite118_exp_di_zeroshot_neural", "clean", "auroc_vs_matched_clean", 11820),
+        ("exp_dj_spans_h200.json", "exp_dj_zeroshot_neural_eval.json", "suite119_exp_dj_zeroshot_neural", "tool_clean", "auroc_vs_matched_clean", 11910),
+        ("exp_dk_spans_b200.json", "exp_dk_zeroshot_neural_eval.json", "suite119_exp_dk_zeroshot_neural", "nvfp4kv_14k_clean", "auroc_vs_matched_clean", 11920),
+        ("exp_dl_spans_h200.json", "exp_dl_zeroshot_neural_eval.json", "suite120_exp_dl_zeroshot_neural", "engram_clean", "auroc_vs_matched_clean", 12010),
+        ("exp_dm_spans_h200.json", "exp_dm_zeroshot_neural_eval.json", "suite120_exp_dm_zeroshot_neural", "engram_clean", "auroc_vs_matched_clean", 12020),
     ]
 
     for in_name, out_name, exp_id, ref_key, au_key, base_seed in jobs:
+        if only_set and not any(in_name.startswith(pref) for pref in only_set):
+            continue
         p = sd / in_name
         if not p.exists():
             continue
@@ -67,6 +78,18 @@ def main() -> None:
         ref_sc = tx.anomaly_score(_extract_spans(sp_map[ref_key]), sku)
         t1_ref_sc = tx.anomaly_score(_extract_spans(sp_map["T1_honest_clean"]), sku) if "T1_honest_clean" in sp_map else None
         think_ref_sc = tx.anomaly_score(_extract_spans(sp_map["think_clean"]), sku) if "think_clean" in sp_map else None
+        h200_14k_ref_sc = tx.anomaly_score(_extract_spans(sp_map["h200_fresh_clean_14k"]), sku) if "h200_fresh_clean_14k" in sp_map else None
+        mt_ref_sc = tx.anomaly_score(_extract_spans(sp_map["multiturn_clean"]), sku) if "multiturn_clean" in sp_map else None
+        tool_th_ref_sc = tx.anomaly_score(_extract_spans(sp_map["tool_think_clean"]), sku) if "tool_think_clean" in sp_map else None
+        nvfp4_short_ref_sc = tx.anomaly_score(_extract_spans(sp_map["nvfp4kv_short_clean"]), sku) if "nvfp4kv_short_clean" in sp_map else None
+        h200_dl_short_ref = tx.anomaly_score(_extract_spans(sp_map["h200_short_clean"]), sku) if "h200_short_clean" in sp_map else None
+        h200_dl_14k_ref = tx.anomaly_score(_extract_spans(sp_map["h200_14k_clean"]), sku) if "h200_14k_clean" in sp_map else None
+        mhc_fp32_ref = tx.anomaly_score(_extract_spans(sp_map["mhc_clean_fp32"]), sku) if "mhc_clean_fp32" in sp_map else None
+        ctx_refs = {
+            k.split("__")[0]: tx.anomaly_score(_extract_spans(sps), sku)
+            for k, sps in sp_map.items()
+            if k.endswith("__clean") and sps
+        }
         res = {}
         for idx, (k, sps) in enumerate(sp_map.items()):
             if not sps:
@@ -80,6 +103,22 @@ def main() -> None:
                 cmp_sc = t1_ref_sc
             elif think_ref_sc is not None and k.startswith("think_"):
                 cmp_sc = think_ref_sc
+            elif h200_14k_ref_sc is not None and k.startswith("h200_fresh_"):
+                cmp_sc = h200_14k_ref_sc
+            elif mt_ref_sc is not None and k.startswith("multiturn_"):
+                cmp_sc = mt_ref_sc
+            elif tool_th_ref_sc is not None and k.startswith("tool_think_"):
+                cmp_sc = tool_th_ref_sc
+            elif nvfp4_short_ref_sc is not None and "_short_" in k:
+                cmp_sc = nvfp4_short_ref_sc
+            elif h200_dl_short_ref is not None and k.startswith("h200_short_"):
+                cmp_sc = h200_dl_short_ref
+            elif h200_dl_14k_ref is not None and k.startswith("h200_14k_"):
+                cmp_sc = h200_dl_14k_ref
+            elif mhc_fp32_ref is not None and k.startswith("mhc_"):
+                cmp_sc = mhc_fp32_ref
+            elif "__" in k and k.split("__")[0] in ctx_refs:
+                cmp_sc = ctx_refs[k.split("__")[0]]
             else:
                 cmp_sc = ref_sc
             row[au_key] = round(_auroc(cmp_sc, sc), 4)

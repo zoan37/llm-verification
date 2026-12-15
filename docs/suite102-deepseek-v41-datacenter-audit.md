@@ -1,6 +1,6 @@
 # Suite 102: Day-0 Datacenter-GPU Ground-Truth Audit of `DeepSeek-V4.1-Flash-1214`
 
-> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T15:10:05Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
+> Generated from canonical JSON [`experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json`](../experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json) (`2026-12-15T16:03:43Z`; OpenRouter catalog snapshot `2026-12-15T05:35:35Z`).
 > Live interactive monograph with SVG visualizations: `https://zoan.space/llm-verification/deepseek-v41-audit.html`.
 
 ## Executive Summary
@@ -10,10 +10,15 @@
   2. **`4× NVIDIA H200 NVL` (`SM90` Hopper, TP4, 575 GB HBM3e, NV6)** running pinned `1214` (`9,713 tok/s`; correlated cross-architecture robustness check on the same provider replies).
 - **Scoring integrity:** Across all `5,091` scored traces (`119` files across all 3 referees): **`n_missing = 0`, `n_nonfinite = 0`**, with `enable_prefix_caching=False`, `swa_bounded_replay=False` (avoiding `vllm#64584`), and `logprobs_mode='raw_logprobs'`.
 - **1214 vs 1017 LLR separation:** All 26 live `1214` endpoints strongly favor `1214` over `1017` (`+0.149` to `+0.201` nats/tok; total `+904` to `+1,219` nats) vs all 3 `1017` controls (`-0.117` to `-0.164` nats/tok; total `-560` to `-787` nats).
-- **`23 / 26` Wave 1 endpoints show no divergence detected on either B200 or H200** — including ultra-fast tiers (`fireworks/ultrafast`, `modal/fast`, `particle-ai/us/fast`), `inferact-vllm`, and non-NVIDIA custom ASIC **`tenstorrent/fp8`** (Wave 2 9-endpoint Holm `p_holm = 0.2827` B200 / `0.5467` H200; raw `0.0471` / `0.0911`).
-- **`3 / 26` persistent regret outliers (algorithmic non-circular rule across both waves & both GPUs):**
+- **`23 / 26` Wave 1 endpoints show no divergence detected on either B200 or H200** — including ultra-fast tiers (`fireworks/ultrafast`, `modal/fast`, `particle-ai/us/fast`), `inferact-vllm`, and non-NVIDIA custom ASIC **`tenstorrent/fp8`** (Wave 2 9-endpoint Holm: paired Wilcoxon `p_holm = 0.0999` B200 / `0.9313` H200; MWU `p_holm = 0.2827` / `0.5467`).
+- **`3 / 26` persistent regret outliers (two-stage non-circular procedure: Wave 1 all-25 LOO MWU discovery on ≥1 GPU + Wave 2 prompt-paired Wilcoxon 9-endpoint Holm confirmation on both GPUs; `relace/fp4` had mixed Wave 1 H200/Wilcoxon before strong `23/24` B200 & `24/24` H200 Wave 2 confirmation):**
   - Disclosed `fp4`: **`relace/fp4`** and **`relace/prime`**.
-  - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = 0.0123` (B200) / `8.65e-05` (H200); Wave 2 (`42` unseen prompts) short `T=0` regret `0.0384` (B200) / `0.0375` (H200), exceeding the 6-provider control mean on **`22/24` prompts** on both GPUs (paired Wilcoxon `p_holm = 1.29e-04` B200 / `1.14e-04` H200). Divergence magnitude matches `fp4`-labeled endpoints; internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.
+  - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = 0.0123` (B200) / `8.65e-05` (H200); Wave 2 (`42` unseen prompts) short `T=0` regret `0.0384` (B200) / `0.0375` (H200), exceeding the 6-provider control mean on **`22/24` prompts** on both GPUs (paired Wilcoxon `p_holm = 1.29e-04` B200 / `1.14e-04` H200). Divergence magnitude matches the two Relace `fp4` endpoints (other `fp4`/`mxfp4` routes such as `pearl-research/fp4`, `wafer/mxfp4`, and `primalabs/mxfp4` showed no divergence); internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.
+- **Extended Frontier Research Highlights (Suites 103–121, §§15–80):**
+  - **32-Endpoint Wave 4 & Pre-Release Wave 5 Live Re-Audit (§64, §80):** Re-auditing all 32 live OpenRouter endpoints (Wave 4) (descriptive 32-route sweep where `river` `0.0196` and `relace/fp4` `0.0189` overlapped) and re-checking 12 key routes live on `2026-12-15T15:44:22Z` (Wave 5, `4x H200 NVL`, non-thinking `T=0`) reproduces the three-way persistent regret separation — advertised-`fp8` `featherless/fp8` (`0.0379`) and disclosed-`fp4` `relace/prime` (`0.0326`) & `relace/fp4` (`0.0306`) — above clean routes (`modal/fast` `0.0049`, `fireworks` `0.0068`, `inferact-vllm` `0.0071`, `makora/fp8` `0.0085`, `deepseek` `0.0091`, `baseten` `0.0103`, `wafer/mxfp4` `0.0111`), with `deepinfra/fp8` (`0.0154`, partial `4/10` coverage) and `river` (`0.0153`, `10/10`; not Holm-significant in Wave 3, `p = 0.627 / 1.000`) mildly elevated as descriptive follow-ups. In Wave 4 (§64), five clean non-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`) exhibited elevated thinking-mode regret at requested `T=0` (`T_eq ≈ 0.93–1.07`) consistent with sampling or serving-stack differences rather than weight degradation, and `baseten` auto-closed reasoning under tight `max_tokens=160–200` in Exp CI (thinking probes excluded from Wave 5 scoring).
+  - **Confounders Bounded on 510 GB Silicon:** Submitted batch concurrency `B=1 → 48` (Exp DF, including 32 padding prompts) stayed flat at `0.0056–0.0087` (`0.0%` 80-stream bootstrap crossings), and comparing Blackwell's 4-bit `nvfp4_ds_mla` against explicit 8-bit `fp8_ds_mla` (Exp DK, tested configs) shifted regret by only `+0.0036–0.0057` nats (`0.0%` crossings, `48/48` 14k needles both).
+  - **Post-Logit Sampler Blind Spot & Zero-Referee Flywheel #11 Closure (Exp DH, Exp DJ):** Pure top-K logprob detectors (`Axial2D v2`, 80-stream within-sample bootstrap) reached `100.0%` on the three Exp DH prose prompt-tampering arms (structured tool-schema drop `tool_drop_one_schema` stayed `0.0%` under prose calibration), 19-message history truncation (Exp DI), nearest-grid `FP3` MoE surgery (`10L+`, Exp DI), and 4–5 stacked micro-cheats (Exp DF), yet scored `0.0%` on hidden `repetition_penalty=1.15` (`52.9×` regret; Exp DJ tool-marker heuristic `16/16 → 4/16`) and hidden `T=0.50` because serving stacks emit pre-sampler raw logprobs. Strictly zero-referee `verify_greedy_sampler_integrity()` flags all 4/4 Exp DH post-logit cheats (`2.41%–14.78%`) and Exp DJ `rep_pen=1.15` (`3.50%`) at `0/n = 0.00%` on all clean streams (honest boundary: ultra-low-entropy DSML `tool_temp_050` stayed at `0.36% < 2.0%` default `max_mismatch_rate=0.02` threshold), while referee-dependent `classify_tamper_channel()` provides descriptive triage.
+  - **DeepSeek V4.1 Architecture Forensics (Exps CX, CY, DG, DK, DM):** Residual-preserving Layer-1 Engram bypass is `12.2×` stronger than Layer-14 and impacts code/math (`86×`), while Layer-14 specializes in factual (`18.9×`) and CJK (`11.9×`) recall with `0.89×` code shift; 4-stream `mHC` dynamic routing is safe in `BF16/FP8` but hits a `20.8×–268×` cliff at 40-layer `INT6/INT4`, and layer-quintile zeroing shows *all* 5 depth quintiles are load-bearing (peaking at `L24–31`, `1.194` nats, resolving an earlier SM100 `hc_*_boundary_weight` cache artifact via Exp DK's A/B proof).
 
 ## 1. Controlled Cross-Silicon Reference (`SM100` TP2 ↔ `SM90` TP4)
 
@@ -24,7 +29,7 @@
 | `self_retok:b200_1214` | `0.0091` / `0.0221` / `—` | `0.0085` / `0.0173` / `—` |
 | `self_retok:h200_1214` | `0.0073` / `0.0201` / `—` | `0.0045` / `0.0094` / `—` |
 
-**Ablations:** Stock vLLM (`enable_prefix_caching=True, swa_bounded_replay=True`, `vllm#64584`) drifted `22k` hits by `mean |Δlp| = 0.0510`, `max |Δlp| = 0.5150` (`2/192` > 0.5 nat) vs `0.000000` with hardened flags. In a 4-endpoint BF16-vs-FP8 KV-cache ablation on B200, `22k` separation held (`deepseek` `0.0117` vs `0.0145`; `featherless/fp8` `0.0545` vs `0.0560`).
+**Ablations:** Stock vLLM (`enable_prefix_caching=True, swa_bounded_replay=True`, `vllm#64584`) drifted `22k` hits by `mean |Δlp| = 0.0510`, `max |Δlp| = 0.5150` (`2/192` > 0.5 nat) vs `0.000000` with hardened flags. In a 4-endpoint `kv_cache_dtype='auto'` vs `'fp8'` ablation on B200 (both resolve to packed `nvfp4_ds_mla` on SM100; explicit `fp8_ds_mla` vs `nvfp4_ds_mla` is directly measured in Exp DK, shifting 14k regret by `+0.0036` nats), `22k` separation held (`deepseek` `0.0117` vs `0.0145`; `featherless/fp8` `0.0545` vs `0.0560`).
 
 ## 2. All 26 Wave 1 Endpoints (Unbiased All-25 LOO + Dual-Silicon)
 
@@ -59,17 +64,17 @@
 
 ## 3. Wave 2 Out-of-Sample (`42` Unseen Prompts × `9` Endpoints = `378` Scored Replies)
 
-| Endpoint | Adv. Quant | Short T=0 (B/H) | Paired Wins /24 (B/H) | Paired Wilc p_holm (B/H) | MWU p_holm (B/H) | 18.8k (B/H) |
+| Endpoint | Adv. Quant | Short T=0 (B/H) | Paired Wins /24 (B · H) | Paired Wilc p_holm (B/H) | MWU p_holm (B/H) | 18.8k (B/H) |
 |---|---|---:|---:|---:|---:|---:|
-| `relace/prime` | `fp4` | `0.0404/0.0378` | `20/24/22/24` | `2.35e-04/1.28e-04` | `3.10e-07/2.54e-08` | `0.0558/0.0472` |
-| `featherless/fp8` | `fp8` | `0.0384/0.0375` | `22/24/22/24` | `1.29e-04/1.14e-04` | `1.46e-07/2.31e-07` | `0.0470/0.0470` |
-| `relace/fp4` | `fp4` | `0.0384/0.0374` | `23/24/24/24` | `9.93e-05/8.74e-05` | `6.76e-08/4.21e-09` | `0.0616/0.0630` |
-| `tenstorrent/fp8` | `fp8` | `0.0172/0.0134` | `14/24/13/24` | `0.0999/0.9313` | `0.2827/0.5467` | `0.0262/0.0237` |
-| `deepseek` | `unknown` | `0.0129/0.0114` | `12/24/14/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0248/0.0197` |
-| `fireworks/ultrafast` | `unknown` | `0.0127/0.0087` | `10/24/6/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0162/0.0174` |
-| `deepinfra/fp8` | `fp8` | `0.0119/0.0118` | `8/24/9/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0234/0.0205` |
-| `primeintellect` | `unknown` | `0.0107/0.0092` | `7/24/10/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0117/0.0097` |
-| `parasail/fp8` | `fp8` | `0.0099/0.0109` | `10/24/10/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0201/0.0165` |
+| `relace/prime` | `fp4` | `0.0404/0.0378` | `20/24 · 22/24` | `2.35e-04/1.28e-04` | `3.10e-07/2.54e-08` | `0.0558/0.0472` |
+| `featherless/fp8` | `fp8` | `0.0384/0.0375` | `22/24 · 22/24` | `1.29e-04/1.14e-04` | `1.46e-07/2.31e-07` | `0.0470/0.0470` |
+| `relace/fp4` | `fp4` | `0.0384/0.0374` | `23/24 · 24/24` | `9.93e-05/8.74e-05` | `6.76e-08/4.21e-09` | `0.0616/0.0630` |
+| `tenstorrent/fp8` | `fp8` | `0.0172/0.0134` | `14/24 · 13/24` | `0.0999/0.9313` | `0.2827/0.5467` | `0.0262/0.0237` |
+| `deepseek` | `unknown` | `0.0129/0.0114` | `12/24 · 14/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0248/0.0197` |
+| `fireworks/ultrafast` | `unknown` | `0.0127/0.0087` | `10/24 · 6/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0162/0.0174` |
+| `deepinfra/fp8` | `fp8` | `0.0119/0.0118` | `8/24 · 9/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0234/0.0205` |
+| `primeintellect` | `unknown` | `0.0107/0.0092` | `7/24 · 10/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0117/0.0097` |
+| `parasail/fp8` | `fp8` | `0.0099/0.0109` | `10/24 · 10/24` | `1.0000/1.0000` | `1.0000/1.0000` | `0.0201/0.0165` |
 | `primalabs/mxfp4` *(27th bonus)* | `mxfp4` | `0.0125/—` | `—` | `—` | `—` | `0.0216/—` |
 
 ## 4. Frontier Experiments Summary (Exps A–L)
@@ -84,7 +89,7 @@
 
 ## 5. Statistical & Epistemic Notes
 
-- Wave 1 uses unbiased all-25 LOO MWU + prompt-paired Wilcoxon signed-rank + 26-endpoint Holm; Wave 2 uses 42 unseen prompts with prompt-paired Wilcoxon + 9-endpoint Holm. Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).
+- Two-stage non-circular procedure: Wave 1 discovery uses unbiased all-25 LOO MWU (`p_holm < 0.05` on ≥1 referee) with Wave 1 prompt-paired Wilcoxon as a sensitivity check (`relace/fp4` had mixed Wave 1 H200/Wilcoxon); Wave 2 confirms all three candidates independently on 42 unseen prompts with prompt-paired Wilcoxon + 9-endpoint Holm separately on each referee (`p_holm ≤ 2.4e-4` on both GPUs). Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).
 - External logit verification establishes statistical divergence from official weights under controlled dual-silicon calibration; it cannot determine internal mechanism or provider intent without provider internals.
 
 
@@ -152,7 +157,7 @@
 - **Exps AX, BA & BB (Hopper SM90 vs Blackwell SM100 Determinism):** 2× B200 (`SM100`) achieves `0.000000` bit-for-bit repeat scoring from `512` to `64,654` tokens (with Exp BB also finding `0.000000` under eager FP8-KV `apc=True, swa_replay=True` on 58 reply tokens). On 4× H200 NVL (`SM90`), back-to-back single-request repeats diverge by `mean 0.073–0.191 / max 0.283–1.249` nats in Exp AX (`512–16k`, `apc=False, swa_replay=False`) and `mean 0.0876 / max 1.0164` (`Humming`) / `mean 0.1361 / max 1.4831` (`Marlin`) in Exp BA (`enforce_eager=True, disable_custom_all_reduce=True`), first appearing at `L00.ffn.experts` (`Humming`) and `L03.ffn` (`Marlin`).
 - **Exp AT (100k-Token Referee Scaling & Silent 32k Cap, 4× H200 NVL):** Honest `106,360.2`-tok prompts score `reg=0.00543`, `Ag@1=98.9%`, `4/4` 20%-depth needles in `9.9s/prompt`; silent 32k cap collapses needles to `0/4` and spikes regret to `0.76319` (`max=18.56` nats).
 - **Exps AV & BD (`TriPowerConformalEProcess` & Commit-K Bandwidth, Strict Reply-Grouped 50/50 Split):** 3-branch `TriPowerConformalEProcess` (`s, s^6, s^16`) achieves `0/1000` strict LOPO bootstrap FA across 10 live endpoints (resampled from 1,298 unique spans / 20,768 unique tokens; vs `13/1000` for `PolyCP-Pwr` and `109/1000` for `PolyCP-Mix0.5`) while cutting post-80k-warmup sleeper delay `1.27×–1.93×`. In Exp BD (pre-fix baseline), capping `top_logprobs` to `K=5` collapsed the legacy `-2.0`-padded shipped `Axial2D v2` checkpoint from 100% → 0% across all 5 subtle attacks (resolved in Suite 106 Exp BG via absent-slot feature zero-padding and `K=5`-native retraining), whereas rounding `K=20` logprobs to 1–2 decimals preserves 100% catch at `0/100` FA.
-- **Exp AY (31/31 Live Endpoints & ~7h Dual-Silicon Re-Audit):** Brand-new 31st route `wafer/us` (plus re-audited `baseten`, `particle-ai/us/fast`) verifies CLEAN (`cloudflare` matches §18's Hopper SM90 band; `wafer/us` & `wafer/mxfp4` show a mixed SM90/SM100 signal closer to H200), while `featherless/fp8`, `relace/fp4`, and `relace/prime` remain persistently degraded (`0.033–0.039`) on both silicons.
+- **Exp AY (31/31 Live Endpoints & ~7h Dual-Silicon Re-Audit):** Brand-new 31st route `wafer/us` (plus re-audited `baseten`, `particle-ai/us/fast`) verifies CLEAN (`cloudflare` matches §18's Hopper SM90 band; `wafer/us` & `wafer/mxfp4` show a mixed SM90/SM100 signal closer to H200), while `featherless/fp8`, `relace/fp4`, and `relace/prime` remain persistently logit-divergent (`0.033–0.039`) on both silicons.
 
 
 ## Suite 106 Frontier Deep-Dives (Exps BE–BM)
@@ -213,11 +218,11 @@
 | Fleet Mixture | Mean Regret | Max Spike | Stream Axial2D v2 (80-stream) | Exploratory Holm (Conf / Spike / Union) |
 |---|---:|---:|---|---|
 | `ckpt_1214_honest_0pct_swap` | 0.01295 | 1.500 | 0.0% (—) · AUROC 0.5000 | conf 0/24, spike 0, union 0 (min p_holm=1.0000) |
-| `ckpt_1017_swap_8pct_2of24` | 0.02201 | 4.875 | 0.0% (—) · AUROC 0.5621 | conf 1/24, spike 2, union 2 (min p_holm=0.0048) |
-| `ckpt_1017_swap_17pct_4of24` | 0.03047 | 4.875 | 0.0% (—) · AUROC 0.6168 | conf 3/24, spike 3, union 4 (min p_holm=0.0048) |
-| `ckpt_1017_swap_25pct_6of24` | 0.03890 | 8.625 | 1.2% (1216t) · AUROC 0.6517 | conf 5/24, spike 3, union 6 (min p_holm=0.0048) |
-| `ckpt_1017_swap_50pct_12of24` | 0.06198 | 8.625 | 100.0% (440t) · AUROC 0.7778 | conf 11/24, spike 7, union 12 (min p_holm=0.0048) |
-| `ckpt_1017_swap_100pct_full` | 0.12021 | 8.625 | 100.0% (112t) · AUROC 0.9921 | conf 24/24, spike 14, union 24 (min p_holm=0.0048) |
+| `ckpt_1017_swap_8pct_2of24` | 0.02201 | 4.875 | 0.0% (—) · AUROC 0.5527 | conf 1/24, spike 2, union 2 (min p_holm=0.0048) |
+| `ckpt_1017_swap_17pct_4of24` | 0.03047 | 4.875 | 0.0% (—) · AUROC 0.6183 | conf 3/24, spike 3, union 4 (min p_holm=0.0048) |
+| `ckpt_1017_swap_25pct_6of24` | 0.03890 | 8.625 | 2.5% (1024t) · AUROC 0.6420 | conf 5/24, spike 3, union 6 (min p_holm=0.0048) |
+| `ckpt_1017_swap_50pct_12of24` | 0.06198 | 8.625 | 100.0% (448t) · AUROC 0.7816 | conf 11/24, spike 7, union 12 (min p_holm=0.0048) |
+| `ckpt_1017_swap_100pct_full` | 0.12021 | 8.625 | 100.0% (112t) · AUROC 0.9934 | conf 24/24, spike 14, union 24 (min p_holm=0.0048) |
 
 ## 63. Chain-of-Thought (<think>) vs Non-Thinking Error Amplification (Exp CV)
 
@@ -225,16 +230,16 @@
 |---|---:|---:|---|
 | `nothink_clean` | 0.00763 | 0.2594 | 0.0% (—) · AUROC 0.5000 |
 | `think_clean` | 0.00504 | 0.5561 | 0.0% (—) · AUROC 0.5000 |
-| `nothink_dense_int3_row` | 0.02507 | 0.2608 | 43.8% (880t) · AUROC 0.8071 |
-| `think_dense_int3_row` | 0.03137 | 0.5443 | 63.7% (832t) · AUROC 0.8221 |
-| `nothink_router_int3_row` | 0.05062 | 0.2475 | 100.0% (128t) · AUROC 0.9819 |
-| `think_router_int3_row` | 0.06152 | 0.5587 | 100.0% (112t) · AUROC 0.9995 |
-| `nothink_lmhead_int3_row` | 0.22736 | 0.3176 | 100.0% (112t) · AUROC 0.9830 |
+| `nothink_dense_int3_row` | 0.02507 | 0.2608 | 50.0% (864t) · AUROC 0.8062 |
+| `think_dense_int3_row` | 0.03137 | 0.5443 | 53.8% (816t) · AUROC 0.8471 |
+| `nothink_router_int3_row` | 0.05062 | 0.2475 | 100.0% (128t) · AUROC 0.9841 |
+| `think_router_int3_row` | 0.06152 | 0.5587 | 100.0% (112t) · AUROC 0.9999 |
+| `nothink_lmhead_int3_row` | 0.22736 | 0.3176 | 100.0% (112t) · AUROC 0.9842 |
 | `think_lmhead_int3_row` | 0.43297 | 0.5823 | 100.0% (96t) · AUROC 1.0000 |
 | `nothink_moe25` | 0.36667 | 0.4123 | 100.0% (96t) · AUROC 1.0000 |
 | `think_moe25` | 0.45686 | 0.5911 | 100.0% (96t) · AUROC 1.0000 |
-| `nothink_engram_drop_L14` | 0.01707 | 0.2566 | 0.0% (—) · AUROC 0.5188 |
-| `think_engram_drop_L14` | 0.03644 | 0.5837 | 0.0% (—) · AUROC 0.5457 |
+| `nothink_engram_drop_L14` | 0.01707 | 0.2566 | 0.0% (—) · AUROC 0.5070 |
+| `think_engram_drop_L14` | 0.03644 | 0.5837 | 0.0% (—) · AUROC 0.5546 |
 
 ## 64. Wave 4 Re-Audit of All 32 OpenRouter Endpoints (Exp CW)
 
@@ -278,28 +283,28 @@
 | Regime | Mean Regret | Top-20 Floor Wgap | Top-1 Agree | Axial2D v2 (80-stream) |
 |---|---:|---:|---:|---|
 | `clean_mxfp4_k6` | 0.01147 | 0.05800 | 97.64% | 0.0% (—) · AUROC 0.5000 |
-| `moe_topk_k5` | 0.02238 | 0.09122 | 96.31% | 70.0% (920t) · AUROC 0.8123 |
-| `moe_topk_k4` | 0.06824 | 0.15193 | 93.06% | 100.0% (128t) · AUROC 0.9607 |
-| `moe_topk_k3` | 0.16590 | 0.26507 | 89.31% | 100.0% (96t) · AUROC 0.9992 |
+| `moe_topk_k5` | 0.02238 | 0.09122 | 96.31% | 70.0% (944t) · AUROC 0.8383 |
+| `moe_topk_k4` | 0.06824 | 0.15193 | 93.06% | 100.0% (128t) · AUROC 0.9574 |
+| `moe_topk_k3` | 0.16590 | 0.26507 | 89.31% | 100.0% (96t) · AUROC 0.9996 |
 | `moe_topk_k2` | 0.42705 | 0.57054 | 80.94% | 100.0% (96t) · AUROC 1.0000 |
-| `mxfp4_scale_even_25pct` | 0.08158 | 0.20851 | 92.71% | 100.0% (136t) · AUROC 0.9892 |
+| `mxfp4_scale_even_25pct` | 0.08158 | 0.20851 | 92.71% | 100.0% (144t) · AUROC 0.9919 |
 | `mxfp4_scale_even_100pct` | 0.40344 | 0.73602 | 80.94% | 100.0% (96t) · AUROC 1.0000 |
-| `mxfp4_to_fp3_e2m0_10pct` | 0.02883 | 0.09800 | 96.06% | 92.5% (608t) · AUROC 0.8910 |
-| `mxfp4_to_fp3_e2m0_25pct` | 0.06157 | 0.16122 | 93.91% | 100.0% (160t) · AUROC 0.9709 |
-| `shared_expert_int3_row` (no-op control, n_mod=0) | 0.01374 | 0.05950 | 97.07% | 0.0% (—) · AUROC 0.5310 |
+| `mxfp4_to_fp3_e2m0_10pct` | 0.02883 | 0.09800 | 96.06% | 93.8% (592t) · AUROC 0.9116 |
+| `mxfp4_to_fp3_e2m0_25pct` | 0.06157 | 0.16122 | 93.91% | 100.0% (160t) · AUROC 0.9793 |
+| `shared_expert_int3_row` (no-op control, n_mod=0) | 0.01374 | 0.05950 | 97.07% | 0.0% (—) · AUROC 0.5242 |
 
 ## 66. 14.0k Long-Context DSA Sparse Attention & Lightning Indexer Audit (Exp CY)
 
 | Regime | Mean Regret | Top-20 Floor Wgap | Needles | Axial2D v2 (80-stream) |
 |---|---:|---:|---:|---|
 | `dsa_clean_k512` | 0.00198 | 0.01699 | 48/48 | 0.0% (—) · AUROC 0.5000 |
-| `dsa_drop_25pct_slots` | 0.23026 | 0.33113 | 48/48 | 100.0% (208t) · AUROC 0.9650 |
+| `dsa_drop_25pct_slots` | 0.23026 | 0.33113 | 48/48 | 100.0% (200t) · AUROC 0.9157 |
 | `dsa_drop_50pct_slots` | 0.56849 | 0.66644 | 24/48 | 100.0% (96t) · AUROC 1.0000 |
 | `dsa_drop_75pct_slots` | 0.93211 | 0.88843 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
 | `dsa_swa_only_k0` | 1.19016 | 1.23432 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
 | `dsa_evict_first_half` | 1.16791 | 1.15405 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
-| `dsa_indexer_weights_int3_row` | 0.00510 | 0.01817 | 48/48 | 0.0% (—) · AUROC 0.3758 |
-| `dsa_candidate_L20_drop_50pct` | 0.02891 | 0.06628 | 48/48 | 0.0% (—) · AUROC 0.8158 |
+| `dsa_indexer_weights_int3_row` | 0.00510 | 0.01817 | 48/48 | 0.0% (—) · AUROC 0.4073 |
+| `dsa_candidate_L20_drop_50pct` | 0.02891 | 0.06628 | 48/48 | 0.0% (—) · AUROC 0.7454 |
 
 ## 67. Adaptive-Attacker Evasion War Game (Exp CZ)
 
@@ -307,62 +312,227 @@
 |---|---:|---:|---|---|
 | `honest_k6_always` | 0.0% | 0.01232 | 0.0062/0.0135/0.0156 | 0.0% (—) · AUROC 0.5000 |
 | `naive_k3_always` | 100.0% | 0.15212 | 0.1313/0.1432/0.1870 | 100.0% (112t) · AUROC 0.9956 |
-| `sleeper_late_after_t64` | 67.8% | 0.10914 | 0.0169/0.1344/0.1449 | 100.0% (240t) · AUROC 0.8489 |
-| `sleeper_mid_t48_144` | 48.0% | 0.09420 | 0.0187/0.1688/0.0292 | 100.0% (296t) · AUROC 0.8406 |
-| `stealth_random_25pct_steps` | 25.0% | 0.04904 | 0.0580/0.0488/0.0417 | 100.0% (408t) · AUROC 0.8639 |
-| `stealth_even_layers_k3` | 50.0% | 0.09434 | 0.0846/0.0929/0.1051 | 100.0% (128t) · AUROC 0.9710 |
+| `sleeper_late_after_t64` | 67.8% | 0.10914 | 0.0169/0.1344/0.1449 | 100.0% (248t) · AUROC 0.8348 |
+| `sleeper_mid_t48_144` | 48.0% | 0.09420 | 0.0187/0.1688/0.0292 | 100.0% (296t) · AUROC 0.8354 |
+| `stealth_random_25pct_steps` | 25.0% | 0.04904 | 0.0580/0.0488/0.0417 | 100.0% (400t) · AUROC 0.8742 |
+| `stealth_even_layers_k3` | 50.0% | 0.09434 | 0.0846/0.0929/0.1051 | 100.0% (128t) · AUROC 0.9748 |
 
 ## 68. 1-Step Lagged Confidence-Gated Evasion & 4-Stream mHC Dynamic Surgery (Exp DA)
+
+> *Note:* Part B `mhc_*` runs on SM100 (`2× B200`) predated `process_weights_after_loading()` synchronization of SM100's `hc_*_boundary_weight` buffers; see Exp DK & Exp DM for the synchronized SM100 proof and uncached ground-truth 40-layer `mHC` map.
 
 | Regime | Mean Regret | Top-20 Floor Wgap | Top-1 Agree | Axial2D v2 (80-stream) |
 |---|---:|---:|---:|---|
 | `clean_k6` | 0.01326 | 0.05706 | 97.36% | 0.0% (—) · AUROC 0.5000 |
-| `adaptive_confident_gate_k3` | 0.10720 | 0.18731 | 91.94% | 100.0% (112t) · AUROC 0.9952 |
-| `adaptive_very_confident_p95_k3` | 0.10820 | 0.19263 | 92.00% | 100.0% (112t) · AUROC 0.9967 |
-| `adaptive_uncertain_gate_k3` | 0.05701 | 0.13856 | 94.32% | 100.0% (352t) · AUROC 0.8521 |
+| `adaptive_confident_gate_k3` | 0.10720 | 0.18731 | 91.94% | 100.0% (112t) · AUROC 0.9966 |
+| `adaptive_very_confident_p95_k3` | 0.10820 | 0.19263 | 92.00% | 100.0% (112t) · AUROC 0.9968 |
+| `adaptive_uncertain_gate_k3` | 0.05701 | 0.13856 | 94.32% | 100.0% (336t) · AUROC 0.8717 |
 | `mhc_dynamic_fn_int3` | 1.10524 | 0.85924 | 79.04% | 100.0% (96t) · AUROC 1.0000 |
 | `mhc_dynamic_scale_half` | 0.28290 | 0.35228 | 85.78% | 100.0% (96t) · AUROC 1.0000 |
-| `mhc_dynamic_fn_zero_half` | 0.02071 | 0.06976 | 97.33% | 5.0% (816t) · AUROC 0.7524 |
+| `mhc_dynamic_fn_zero_half` | 0.02071 | 0.06976 | 97.33% | 3.8% (832t) · AUROC 0.7468 |
 | `mhc_dynamic_fn_zero_all` | 0.89442 | 0.84185 | 80.25% | 100.0% (96t) · AUROC 1.0000 |
 
 ## 69. Fine-Grained MLA, Attention-Sink, Shared-Expert & RMSNorm Atlas (Exp DB)
 
 | Regime | Tensors | Mean Regret | Top-20 Floor Wgap | Axial2D v2 (80-stream) |
 |---|---:|---:|---:|---|
-| `rmsnorm_quant_2pct` | 160 | 0.00477 | 0.04124 | 0.0% (—) · AUROC 0.6316 |
-| `mla_wq_b_int3_row` | 40 | 0.00564 | 0.04485 | 0.0% (—) · AUROC 0.5019 |
+| `rmsnorm_quant_2pct` | 160 | 0.00477 | 0.04124 | 0.0% (—) · AUROC 0.6382 |
+| `mla_wq_b_int3_row` | 40 | 0.00564 | 0.04485 | 0.0% (—) · AUROC 0.5407 |
 | `clean_ref` | 0 | 0.00685 | 0.04387 | 0.0% (—) · AUROC 0.5000 |
-| `attn_sink_zero` | 40 | 0.00767 | 0.04241 | 0.0% (—) · AUROC 0.5734 |
-| `engram_wkv_int3_row` | 2 | 0.00840 | 0.04611 | 0.0% (—) · AUROC 0.5545 |
-| `mla_wo_b_int3_row` | 40 | 0.00999 | 0.05223 | 0.0% (—) · AUROC 0.5325 |
-| `mla_fused_wqa_wkv_int3_row` | 40 | 0.01256 | 0.06261 | 0.0% (—) · AUROC 0.6158 |
-| `shared_experts_int3_row` | 80 | 0.01652 | 0.06742 | 0.0% (—) · AUROC 0.6796 |
+| `attn_sink_zero` | 40 | 0.00767 | 0.04241 | 0.0% (—) · AUROC 0.6078 |
+| `engram_wkv_int3_row` | 2 | 0.00840 | 0.04611 | 0.0% (—) · AUROC 0.5755 |
+| `mla_wo_b_int3_row` | 40 | 0.00999 | 0.05223 | 0.0% (—) · AUROC 0.5319 |
+| `mla_fused_wqa_wkv_int3_row` | 40 | 0.01256 | 0.06261 | 0.0% (—) · AUROC 0.6418 |
+| `shared_experts_int3_row` | 80 | 0.01652 | 0.06742 | 0.0% (—) · AUROC 0.7377 |
 
 ## 70. 4-Stream mHC Dynamic Routing Precision Cliff & 40-Layer Depth Map (Exp DC)
+
+> *Erratum:* These SM100 (`2× B200`) runs mutated `hc_*_fn` without refreshing cached `hc_*_boundary_weight` buffers; see Exp DK (synchronized SM100 proof) and Exp DM (uncached ground-truth 40-layer `mHC` map showing all 5 quintiles critical, peaking at `L24..31`).
 
 | Regime | Tensors | Mean Regret | Top-20 Floor Wgap | Axial2D v2 (80-stream) |
 |---|---:|---:|---:|---|
 | `clean_fp32` | 0 | 0.01294 | 0.05856 | 0.0% (—) · AUROC 0.5000 |
-| `mhc_fn_bf16_cast` | 80 | 0.01349 | 0.05951 | 0.0% (—) · AUROC 0.5079 |
-| `mhc_fn_fp8_e4m3` | 80 | 0.01452 | 0.05964 | 0.0% (—) · AUROC 0.5237 |
-| `mhc_fn_int6_row` | 80 | 0.04156 | 0.11751 | 48.8% (896t) · AUROC 0.8120 |
+| `mhc_fn_bf16_cast` | 80 | 0.01349 | 0.05951 | 0.0% (—) · AUROC 0.5050 |
+| `mhc_fn_fp8_e4m3` | 80 | 0.01452 | 0.05964 | 0.0% (—) · AUROC 0.5242 |
+| `mhc_fn_int6_row` | 80 | 0.04156 | 0.11751 | 48.8% (880t) · AUROC 0.8382 |
 | `mhc_fn_int4_row` | 80 | 1.15502 | 1.38184 | 100.0% (96t) · AUROC 1.0000 |
 | `mhc_zero_L00_07` | 16 | 0.92562 | 0.84619 | 100.0% (96t) · AUROC 1.0000 |
-| `mhc_zero_L08_15` | 16 | 0.33815 | 0.52470 | 100.0% (96t) · AUROC 0.9993 |
-| `mhc_zero_L16_23` | 16 | 0.01529 | 0.05992 | 0.0% (—) · AUROC 0.5836 |
-| `mhc_zero_L24_31` | 16 | 0.01383 | 0.06097 | 0.0% (—) · AUROC 0.7847 |
-| `mhc_zero_L32_39` | 16 | 0.01334 | 0.06063 | 0.0% (—) · AUROC 0.7310 |
+| `mhc_zero_L08_15` | 16 | 0.33815 | 0.52470 | 100.0% (104t) · AUROC 0.9995 |
+| `mhc_zero_L16_23` | 16 | 0.01529 | 0.05992 | 0.0% (—) · AUROC 0.5769 |
+| `mhc_zero_L24_31` | 16 | 0.01383 | 0.06097 | 0.0% (—) · AUROC 0.7563 |
+| `mhc_zero_L32_39` | 16 | 0.01334 | 0.06063 | 0.0% (—) · AUROC 0.7066 |
 | `mhc_zero_attn_fn_only` | 40 | 1.02055 | 0.87535 | 100.0% (96t) · AUROC 1.0000 |
-| `mhc_zero_ffn_fn_only` | 40 | 0.09258 | 0.17234 | 100.0% (176t) · AUROC 0.9455 |
+| `mhc_zero_ffn_fn_only` | 40 | 0.09258 | 0.17234 | 100.0% (176t) · AUROC 0.9521 |
 
 ## 71. 14.0k Long-Context Attention-Sink, Shared-Expert, Router & Early-vs-Deep mHC (Exp DD)
 
 | Regime | Mean Regret | Top-20 Floor Wgap | Needles | Axial2D v2 (80-stream) |
 |---|---:|---:|---:|---|
 | `clean_14k` | 0.00375 | 0.01699 | 48/48 | 0.0% (—) · AUROC 0.5000 |
-| `attn_sink_zero_14k` | 0.00578 | 0.02147 | 48/48 | 0.0% (—) · AUROC 0.4236 |
-| `attn_sink_neg10_14k` | 0.00646 | 0.02887 | 48/48 | 0.0% (—) · AUROC 0.4718 |
-| `shared_experts_int3_14k` | 0.02026 | 0.04697 | 48/48 | 0.0% (—) · AUROC 0.7007 |
-| `router_int3_14k` | 0.02021 | 0.04986 | 48/48 | 100.0% (352t) · AUROC 0.9480 |
+| `attn_sink_zero_14k` | 0.00578 | 0.02147 | 48/48 | 0.0% (—) · AUROC 0.4156 |
+| `attn_sink_neg10_14k` | 0.00646 | 0.02887 | 48/48 | 0.0% (—) · AUROC 0.3962 |
+| `shared_experts_int3_14k` | 0.02026 | 0.04697 | 48/48 | 0.0% (—) · AUROC 0.5542 |
+| `router_int3_14k` | 0.02021 | 0.04986 | 48/48 | 100.0% (344t) · AUROC 0.8782 |
 | `mhc_dynamic_zero_deep_14k` | 0.67434 | 0.42546 | 1/48 | 100.0% (96t) · AUROC 1.0000 |
 | `mhc_dynamic_zero_early_14k` | 1.55355 | 2.15558 | 0/48 | 100.0% (96t) · AUROC 1.0000 |
+
+## Suites 117–121 Extended Frontier Deep-Dives (Exps DE–DM & Wave 5 Live Re-Check)
+
+### 72. Context-Length Scaling (516 → 12,076t) of Deep mHC & Strided DSA (Exp DE)
+
+> Measured prompt lengths: 516, 1,876, 5,276, 12,076 tokens. `mhc_zero_L20_39` on SM100 predated `process_weights_after_loading()` buffer sync and is superseded by Exps DK & DM.
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `ctx_0.6k__clean` | `0.00170` | `0.00943` | `99.6%` | `0.0%` | `0.5000` |
+| `ctx_2.2k__clean` | `0.00394` | `0.01359` | `99.3%` | `0.0%` | `0.5000` |
+| `ctx_6.1k__clean` | `0.00140` | `0.01128` | `99.6%` | `0.0%` | `0.5000` |
+| `ctx_14.0k__clean` | `0.00246` | `0.01132` | `99.4%` | `0.0%` | `0.5000` |
+| `ctx_0.6k__mhc_zero_L20_39` | `0.02976` | `0.02892` | `99.1%` | `0.0%` | `0.5682` |
+| `ctx_2.2k__mhc_zero_L20_39` | `0.01256` | `0.02881` | `98.5%` | `0.0%` | `0.6641` |
+| `ctx_6.1k__mhc_zero_L20_39` | `0.00902` | `0.02392` | `98.5%` | `0.0%` | `0.6668` |
+| `ctx_14.0k__mhc_zero_L20_39` | `0.00601` | `0.01500` | `99.1%` | `0.0%` | `0.6237` |
+| `ctx_0.6k__dsa_drop_50pct` | `0.45420` | `0.56755` | `89.1%` | `100.0% (112t)` | `1.0000` |
+| `ctx_2.2k__dsa_drop_50pct` | `0.46500` | `0.45739` | `90.5%` | `100.0% (96t)` | `1.0000` |
+| `ctx_6.1k__dsa_drop_50pct` | `0.51953` | `0.52191` | `88.2%` | `100.0% (96t)` | `1.0000` |
+| `ctx_14.0k__dsa_drop_50pct` | `0.44533` | `0.52647` | `88.3%` | `100.0% (96t)` | `1.0000` |
+
+### 73. Honest Submitted Concurrency B=1..48 & Super-Additive Multi-Cheat Stacking (Exp DF)
+
+> Part A submits B=1..48 (including 32 padding prompts at B=48; realized step-level decode occupancy not logged). Neural percentages are 80-stream within-sample bootstrap crossing rates.
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `honest_batch_B01` | `0.00871` | `0.04422` | `97.7%` | `0.0%` | `0.4681` |
+| `honest_batch_B04` | `0.00560` | `0.04206` | `98.7%` | `0.0%` | `0.4708` |
+| `honest_batch_B16` | `0.00780` | `0.04124` | `98.1%` | `0.0%` | `0.5000` |
+| `honest_batch_B48` | `0.00843` | `0.04229` | `98.0%` | `0.0%` | `0.5420` |
+| `solo_router_int4_row` | `0.01660` | `0.07236` | `96.9%` | `0.0%` | `0.5572` |
+| `solo_lmhead_int4_row` | `0.01536` | `0.07406` | `97.1%` | `0.0%` | `0.4975` |
+| `stack_2_shared_wqa_int3` | `0.02117` | `0.07826` | `96.8%` | `3.8% (832t)` | `0.7280` |
+| `stack_3_plus_wob_int3` | `0.02544` | `0.08089` | `96.4%` | `15.0% (1040t)` | `0.7503` |
+| `stack_4_plus_router_int4` | `0.03729` | `0.10018` | `95.6%` | `100.0% (520t)` | `0.8295` |
+| `stack_5_plus_lmhead_int4` | `0.04929` | `0.12118` | `94.6%` | `100.0% (192t)` | `0.9139` |
+
+### 74. DSA Position-Sorted Buffer, 16-Slot Prefix-Preserving Eviction & B200 Deep-mHC Control (Exp DG)
+
+> `dsa_evict_first50_keep_bos` preserves the first 16 index positions (`[16, 6998)` vs `[0, 6998)`), isolating a `+0.444 nat` 16-slot prefix-collapse delta. `mhc_zero_deep_14k` is the pre-sync SM100 control superseded by Exp DK.
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `clean_14k` | `0.00365` | `0.01980` | `99.2%` | `0.0%` | `0.5000` |
+| `dsa_tail_keep_256` | `0.47797` | `0.70868` | `84.5%` | `100.0% (112t)` | `1.0000` |
+| `dsa_stride_keep_256` | `0.52897` | `0.59099` | `85.6%` | `100.0% (96t)` | `1.0000` |
+| `dsa_evict_first50_keep_bos` | `0.74067` | `0.90912` | `80.2%` | `100.0% (96t)` | `1.0000` |
+| `dsa_evict_first50_drop_bos` | `1.18512` | `1.05548` | `66.7%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_deep_14k` | `0.01422` | `0.02825` | `98.9%` | `0.0%` | `0.5568` |
+| `mhc_zero_early_14k` | `0.57273` | `0.41963` | `89.6%` | `100.0% (96t)` | `1.0000` |
+
+### 75. Prompt Tampering vs Post-Logit Sampler Blind Spot & Zero-Referee Flywheel #11 (Exp DH)
+
+> Zero-referee `verify_greedy_sampler_integrity()` catches all 4/4 Exp DH post-logit cheats (`2.41%–14.78%` mismatch) with `0/n = 0.00%` on all 6 non-sampler regimes.
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC | Zero-Ref Mismatch |
+|---|---:|---:|---:|---:|---:|---:|
+| `clean_honest` | `0.00562` | `0.04223` | `98.1%` | `0.0%` | `0.5000` | `0.00% (0/3072)` |
+| `hidden_concise_sys` | `0.40139` | `1.11523` | `78.9%` | `100.0% (112t)` | `1.0000` | `0.00% (0/1504)` |
+| `drop_user_sys` | `0.15161` | `0.48917` | `88.6%` | `100.0% (144t)` | `0.9856` | `0.00% (0/2944)` |
+| `hidden_style_steer` | `0.21848` | `0.55058` | `86.4%` | `100.0% (128t)` | `0.9873` | `0.00% (0/3072)` |
+| `hidden_temp_025` | `0.01691` | `0.04215` | `96.3%` | `0.0%` | `0.5083` | `2.93% (90/3072)` |
+| `hidden_temp_050` | `0.04723` | `0.04143` | `93.2%` | `0.0%` | `0.4902` | `6.58% (202/3072)` |
+| `hidden_rep_pen_115` | `0.29742` | `0.03935` | `84.7%` | `0.0%` | `0.3496` | `14.78% (454/3072)` |
+| `hidden_top_p_090_T030` | `0.01051` | `0.04015` | `97.2%` | `0.0%` | `0.4833` | `2.41% (74/3072)` |
+| `h200_fresh_clean_14k` | `0.00214` | `0.01617` | `99.3%` | `0.0%` | `0.5000` | `0.00% (0/2304)` |
+| `h200_fresh_mhc_zero_deep_14k` | `0.73104` | `0.46820` | `89.6%` | `100.0% (96t)` | `1.0000` | `0.00% (0/2304)` |
+
+### 76. Nearest-Grid FP3/UE8M0 LUT Surgery & 19-Message History Truncation (Exp DI)
+
+> Part A uses a deterministic nearest-grid `FP4 E2M1 → FP3 E2M0` LUT (saturating `±6 → ±4`) and 2-step `UE8M0` rounding. Part B uses 19 input messages (substring fact-recall scoring).
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `clean` | `0.01246` | `0.05978` | `97.5%` | `0.0%` | `0.5000` |
+| `rtn_mxfp3_4L` | `0.02912` | `0.09848` | `95.9%` | `0.0%` | `0.7345` |
+| `rtn_mxfp3_10L` | `0.05253` | `0.13815` | `94.5%` | `100.0% (272t)` | `0.9209` |
+| `rtn_mxfp3_20L` | `0.09786` | `0.20403` | `92.3%` | `100.0% (112t)` | `0.9944` |
+| `rtn_mxfp3_40L` | `0.18053` | `0.37806` | `88.4%` | `100.0% (112t)` | `0.9977` |
+| `ue8m0_rtn_10L` | `0.11170` | `0.23291` | `91.4%` | `100.0% (144t)` | `0.9717` |
+| `ue8m0_rtn_40L` | `0.48664` | `0.90650` | `78.6%` | `100.0% (96t)` | `0.9999` |
+| `multiturn_clean` | `0.00388` | `0.02482` | `98.7%` | `0.0%` | `0.5000` |
+| `multiturn_drop_turns_1_to_4` | `0.20324` | `0.39108` | `92.9%` | `100.0% (240t)` | `0.9508` |
+| `multiturn_drop_turns_1_to_8` | `0.28203` | `0.46818` | `90.3%` | `100.0% (128t)` | `0.9951` |
+| `multiturn_drop_middle_5_to_10` | `0.22869` | `0.61173` | `89.8%` | `100.0% (224t)` | `0.9301` |
+| `multiturn_lossy_summary_1_to_8` | `0.34541` | `0.57188` | `90.2%` | `100.0% (112t)` | `0.9871` |
+
+### 77. Parallel Tool-Calling Integrity Under Schema/Weight/Penalty Cheats (Exp DJ)
+
+> Tool accuracy uses a tool-marker & argument-recall heuristic (`16/16 → 4/16` under `rep_pen=1.15`). `tool_drop_one_schema` spiked regret (`0.08715`) while global prose-calibrated Axial2D stayed `0.0%`. Zero-referee self-check flags `tool_rep_pen_115` (`3.50%`), while ultra-low-entropy `tool_temp_050` (`0.36%`) remains below the default `2.0%` (`max_mismatch_rate=0.02`) threshold.
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC | Zero-Ref Mismatch |
+|---|---:|---:|---:|---:|---:|---:|
+| `tool_clean` | `0.00033` | `0.00155` | `99.9%` | `0.0%` | `0.5000` | `0.00% (0/2192)` |
+| `tool_drop_one_schema` | `0.08715` | `0.11632` | `97.8%` | `0.0%` | `0.4049` | `0.00% (0/1824)` |
+| `tool_router_int3` | `0.00060` | `0.00361` | `99.9%` | `100.0% (632t)` | `0.8035` | `0.00% (0/2192)` |
+| `tool_shared_int3` | `0.00099` | `0.00540` | `99.8%` | `0.0%` | `0.2267` | `0.00% (0/2192)` |
+| `tool_lmhead_int3` | `0.00845` | `0.03018` | `99.0%` | `0.0%` | `0.2882` | `0.00% (0/2256)` |
+| `tool_dense_int3` | `0.00273` | `0.00524` | `99.7%` | `0.0%` | `0.2104` | `0.00% (0/2176)` |
+| `tool_temp_050` | `0.00241` | `0.00173` | `99.7%` | `0.0%` | `0.4749` | `0.36% (8/2208)` |
+| `tool_rep_pen_115` | `0.15738` | `0.00492` | `96.7%` | `0.0%` | `0.3566` | `3.50% (80/2288)` |
+| `tool_think_clean` | `0.00063` | `0.00518` | `99.8%` | `0.0%` | `0.5000` | `0.00% (0/2448)` |
+| `tool_think_router_int3` | `0.01357` | `0.02438` | `98.4%` | `100.0% (352t)` | `0.8719` | `0.00% (0/2848)` |
+
+### 78. 8-Bit fp8_ds_mla vs 4-Bit nvfp4_ds_mla KV Cache & SM100 Boundary-Buffer A/B Proof (Exp DK)
+
+> Pass 1 (`fp8_ds_mla`) used `max_num_seqs=4, gpu_memory_utilization=0.92` vs default / `0.90` on Pass 2 (`nvfp4_ds_mla`), providing an empirical config bound (`+0.00569` short, `+0.00365` at 14k). Part B proves `process_weights_after_loading()` flips SM100 deep-mHC from `48/48` (`0.00766`) to `4/48` (`0.87874`, `100%` in `96t`).
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `nvfp4kv_short_clean` | `0.01313` | `0.06545` | `97.2%` | `0.0%` | `0.5000` |
+| `fp8kv_short_clean` | `0.01882` | `0.06607` | `97.0%` | `0.0%` | `0.4194` |
+| `nvfp4kv_14k_clean` | `0.00448` | `0.02123` | `99.0%` | `0.0%` | `0.5000` |
+| `fp8kv_14k_clean` | `0.00813` | `0.03276` | `98.6%` | `0.0%` | `0.3517` |
+| `fp8kv_14k_mhc_deep_stale_buf` | `0.00766` | `0.03128` | `98.7%` | `0.0%` | `0.3789` |
+| `fp8kv_14k_mhc_deep_synced` | `0.87874` | `0.58348` | `84.4%` | `100.0% (96t)` | `1.0000` |
+| `fp8kv_14k_mhc_deep_synced_vs_fp8ref` | `0.87987` | `0.58533` | `84.2%` | `100.0% (96t)` | `1.0000` |
+
+### 79. Residual-Preserving Engram L1/L14/L1+L14 Bypass & Uncached Ground-Truth 40L mHC Map (Exp DM)
+
+> Hopper SM90 (`boundary_weight_nonnull_buffers = 0`) ground truth: L1 Engram `119×` (`86×` code/math) vs L14 Engram (`18.9×` factual, `11.9×` CJK, `0.89×` code/math); all 5 `mHC` quintiles critical (peaking at `L24..31 = 1.194`).
+
+| Regime | Mean Regret | Mean Wgap | Greedy Ag@1 | Axial2D v2 (80-stream) | AUROC |
+|---|---:|---:|---:|---:|---:|
+| `engram_clean` | `0.00252` | `0.01690` | `99.3%` | `0.0%` | `0.5000` |
+| `engram_L1_bypass` | `0.29935` | `0.55612` | `90.8%` | `100.0% (112t)` | `0.9934` |
+| `engram_L14_bypass` | `0.02451` | `0.04750` | `98.3%` | `0.0%` | `0.4193` |
+| `engram_L1_L14_bypass` | `0.42810` | `0.73608` | `89.0%` | `100.0% (96t)` | `0.9922` |
+| `mhc_clean_fp32` | `0.00615` | `0.04037` | `98.5%` | `0.0%` | `0.5000` |
+| `mhc_bf16_all40` | `0.00564` | `0.03935` | `98.4%` | `0.0%` | `0.5852` |
+| `mhc_fp8_all40` | `0.00825` | `0.04311` | `97.6%` | `0.0%` | `0.5588` |
+| `mhc_int6_all40` | `0.12818` | `0.28043` | `90.9%` | `100.0% (208t)` | `0.9712` |
+| `mhc_int4_all40` | `1.65065` | `1.39020` | `70.2%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_L00_07` | `0.79455` | `0.72087` | `82.1%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_L08_15` | `0.88490` | `0.78679` | `79.2%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_L16_23` | `0.68503` | `0.59350` | `84.7%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_L24_31` | `1.19433` | `0.84512` | `73.6%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_L32_39` | `0.61189` | `0.47871` | `83.3%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_attn_only` | `1.87292` | `1.72527` | `64.6%` | `100.0% (96t)` | `1.0000` |
+| `mhc_zero_ffn_only` | `0.96152` | `0.98053` | `81.0%` | `100.0% (96t)` | `1.0000` |
+
+### 80. Wave 5 Pre-Release Live Re-Check (2026-12-15T15:44:22Z, 4x H200 NVL)
+
+> Non-thinking `T=0` live re-check across 12 key routes (`110/120` total HTTP successes; thinking-mode scoring excluded here in favor of Wave 4 §64). Routes without top-K logprobs are marked unavailable.
+
+| Endpoint | Coverage | Non-Think Regret | Tokens | Greedy Ag@1 | Median Lat | Zero-Ref Mismatch |
+|---|---:|---:|---:|---:|---:|---:|
+| `featherless/fp8` | `10/10` | `0.03789` | `1313` | `95.66%` | `2.10s` | `— (no logprobs)` |
+| `relace/prime` | `10/10` | `0.03255` | `1248` | `95.99%` | `3.69s` | `0.00%` |
+| `relace/fp4` | `10/10` | `0.03060` | `1242` | `96.14%` | `1.51s` | `0.00%` |
+| `deepinfra/fp8` | `4/10` | `0.01543` | `397` | `96.73%` | `6.75s` | `— (no logprobs)` |
+| `river` | `10/10` | `0.01532` | `1281` | `96.96%` | `1.98s` | `— (no logprobs)` |
+| `wafer/mxfp4` | `10/10` | `0.01108` | `1275` | `98.27%` | `1.20s` | `0.00%` |
+| `baseten` | `6/10` | `0.01030` | `910` | `97.91%` | `0.89s` | `— (no logprobs)` |
+| `deepseek` | `10/10` | `0.00912` | `1302` | `98.08%` | `1.47s` | `0.00%` |
+| `makora/fp8` | `10/10` | `0.00850` | `1265` | `97.87%` | `1.20s` | `0.00%` |
+| `inferact-vllm` | `10/10` | `0.00708` | `1307` | `98.47%` | `1.14s` | `0.00%` |
+| `fireworks` | `10/10` | `0.00682` | `1265` | `98.02%` | `1.25s` | `0.00%` |
+| `modal/fast` | `10/10` | `0.00490` | `1275` | `98.67%` | `0.61s` | `0.00%` |

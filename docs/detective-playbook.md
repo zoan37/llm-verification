@@ -117,7 +117,7 @@ Whenever you have local weights (NVIDIA CUDA, Apple Metal, or AMD Vulkan — rem
 # Teacher-force a random sample of real multi-turn OpenAI-format logs on your local GPU
 # Supports both greedy (T=0) turns and unseeded stochastic (T>0, top_p) turns via Martingale Excess-NLL Z-score!
 python -m llmverify audit-trace /path/to/real_agent_trace.jsonl \
-  --referee "ssh spark /home/zoan/lv/engine/lv-engine -m /path/to/model.gguf" \
+  --referee "ssh spark /path/to/lv/engine/lv-engine -m /path/to/model.gguf" \
   --template-kwargs '{"enable_thinking": false}' \
   --n 8 --max-tokens 160
 ```

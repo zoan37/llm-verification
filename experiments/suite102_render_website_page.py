@@ -42,7 +42,9 @@ def verdict_pill(v: str) -> str:
         return '<span class="pill good">NO DIVERGENCE</span>'
     if v == "regret_outlier_disclosed_fp4":
         return '<span class="pill warn">OUTLIER · Disclosed FP4</span>'
-    return '<span class="pill bad">OUTLIER · Adv. FP8</span>'
+    if v == "regret_outlier_adv_fp8":
+        return '<span class="pill bad">OUTLIER · Adv. FP8</span>'
+    return f'<span class="pill">UNKNOWN ({esc(v)})</span>'
 
 
 def build_llr_svg(master: dict) -> str:
@@ -569,6 +571,38 @@ def render_html(master: dict) -> str:
     </div>
 """
 
+    # Dynamic Wave 5 summary snippet (suppressed cleanly if Wave 5 data is absent from master JSON!)
+    _w5 = ((master.get("suite110_111_frontier_deep_dives") or {}).get("wave5_pre_release_live_recheck") or {})
+    _w5r = _w5.get("routes") or {}
+    if _w5r:
+        _w5_f = (_w5r.get("featherless/fp8") or {}).get("nothink_mean_regret")
+        _w5_rp = (_w5r.get("relace/prime") or {}).get("nothink_mean_regret")
+        _w5_rf = (_w5r.get("relace/fp4") or {}).get("nothink_mean_regret")
+        _w5_clean_items = [
+            f"<code>{esc(k)}</code> <code>{_w5r[k]['nothink_mean_regret']:.4f}</code>"
+            for k in ("modal/fast", "fireworks", "inferact-vllm", "makora/fp8", "deepseek", "baseten", "wafer/mxfp4")
+            if k in _w5r and _w5r[k].get("nothink_mean_regret") is not None
+        ]
+        _w5_rv = (_w5r.get("river") or {}).get("nothink_mean_regret")
+        _w5_di = (_w5r.get("deepinfra/fp8") or {}).get("nothink_mean_regret")
+        _w5_di_ok = (_w5r.get("deepinfra/fp8") or {}).get("ok", "4/10")
+        w5_title_html = '32-Endpoint Wave 4 &amp; Pre-Release Wave 5 Live Re-Audit (<a href="#exp-cw-wave4-32ep">§64</a>, <a href="#wave5-live-recheck">§80</a>)'
+        w5_exec_html = (
+            f' (descriptive 32-route sweep where <code>river</code> <code>0.0196</code> and <code>relace/fp4</code> <code>0.0189</code> overlapped) '
+            f'and re-checking {len(_w5r)} key routes live on <code>{esc(_w5.get("collected_utc", ""))}</code> '
+            f'(<a href="#wave5-live-recheck">Wave 5</a>, <code>{esc(_w5.get("gpu", "4x H200 NVL"))}</code>, non-thinking <code>T=0</code>) '
+            f'reproduces the three-way persistent regret separation — advertised-<code>fp8</code> <code>featherless/fp8</code> '
+            f'(<code>{_w5_f:.4f}</code>) and disclosed-<code>fp4</code> <code>relace/prime</code> (<code>{_w5_rp:.4f}</code>) &amp; '
+            f'<code>relace/fp4</code> (<code>{_w5_rf:.4f}</code>) — above clean routes ({", ".join(_w5_clean_items)}), '
+            f'with <code>deepinfra/fp8</code> (<code>{_w5_di:.4f}</code>, partial <code>{esc(_w5_di_ok)}</code> coverage) and <code>river</code> '
+            f'(<code>{_w5_rv:.4f}</code>, <code>10/10</code>; not Holm-significant in Wave 3, <code>p = 0.627 / 1.000</code>) mildly elevated as descriptive follow-ups'
+        )
+    else:
+        w5_title_html = '32-Endpoint Wave 4 Live Re-Audit (<a href="#exp-cw-wave4-32ep">§64</a>)'
+        w5_exec_html = (
+            ' (descriptive 32-route sweep where <code>featherless/fp8</code> and <code>relace/prime</code> led while <code>river</code> and <code>relace/fp4</code> overlapped)'
+        )
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -650,7 +684,7 @@ def render_html(master: dict) -> str:
 
   <div class="stats">
     <div class="stat"><div class="v">26 / 26</div><div class="l"><b>Consistent with <code>1214</code> over <code>1017</code>:</b> same-silicon LLR separates all 26 live endpoints (<code>+{hl["min_1214_llr_per_tok"]:.3f}</code> to <code>+0.201</code> nats/tok) from <code>1017</code> controls (<code>{hl["max_1017_ctrl_llr_per_tok"]:.3f}</code> to <code>-0.164</code> nats/tok).</div></div>
-    <div class="stat"><div class="v">23 / 26</div><div class="l"><b>Day-0 no divergence detected on B200 or H200</b> (expanded to <b>31 cumulative endpoints</b> across <a href="#newcomers-30">§12</a> &amp; <a href="#exp-ay-31st-longitudinal">§26</a> with <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and <code>deepinfra/fp4</code>): includes ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), <code>inferact-vllm</code>, and non-NVIDIA ASIC <b><code>tenstorrent/fp8</code></b>.</div></div>
+    <div class="stat"><div class="v">23 / 26</div><div class="l"><b>Day-0 no divergence detected on B200 or H200</b> (expanded to <b>33 cumulative distinct endpoints</b> across <a href="#newcomers-30">§12</a>, <a href="#exp-ay-31st-longitudinal">§26</a>, and <a href="#exp-cw-wave4-32ep">§64</a> including <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and <code>wafer/us</code>): includes ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), <code>inferact-vllm</code>, and non-NVIDIA ASIC <b><code>tenstorrent/fp8</code></b>.</div></div>
     <div class="stat"><div class="v">3 / 26</div><div class="l"><b>Persistent regret outliers across both waves &amp; GPUs:</b> disclosed <code>fp4</code> <code>relace/fp4</code> &amp; <code>relace/prime</code>, plus <b><code>featherless/fp8</code></b> (advertised <code>fp8</code>; Wave 2 paired wins <code>{f_w2["b200_1214"]["paired_wins_24"]}</code> on both GPUs, Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code>).</div></div>
     <div class="stat"><div class="v">76 ms</div><div class="l"><b>510 GB Verify-Before-Act (scoped):</b> <code>0/72</code> false alarms &amp; <code>72/72</code> 1-token surgical hijacks caught across 12 agent scenarios × 6 live providers; explicit boundary failures documented in §10.</div></div>
   </div>
@@ -682,17 +716,28 @@ def render_html(master: dict) -> str:
 {__import__("suite109_render_sections").render_suite109_toc_links(master)}
 {__import__("suite110_render_sections").render_suite110_toc_links(master)}
 {__import__("suite114_render_sections").render_suite114_toc_links(master)}
-    <a href="#method">{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master) + __import__("suite114_render_sections").count_suite114_sections(master)} · Method, Limits &amp; Reproducibility</a>
+{__import__("suite117_render_sections").render_suite117_toc_links(master)}
+    <a href="#method">{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master) + __import__("suite114_render_sections").count_suite114_sections(master) + __import__("suite117_render_sections").count_suite117_sections(master)} · Method, Limits &amp; Reproducibility</a>
   </div>
 
   <!-- SECTION 1 -->
   <section id="exec" class="prose">
     <h2>1. Executive summary</h2>
     <div class="callout bad">
-      <b>Primary Regret Outlier vs Advertised Precision — <code>featherless/fp8</code>:</b> Listed on OpenRouter with <code>quantization: fp8</code> (<code>$0.100/$0.600</code> per M tokens, <code>262,144</code> context cap, zero logprobs returned; catalog snapshot <code>{esc(master["openrouter_catalog_snapshot_utc"])}</code>), <code>featherless/fp8</code> diverged from our official-weights referees more than all 23 non-outlier endpoints in Wave 1 — unbiased all-25 LOO <code>p_holm = {fmt_p(f_w1["b200_1214"]["p_holm_all25"])}</code> (B200) and <code>{fmt_p(f_w1["h200_1214"]["p_holm_all25"])}</code> (H200) — and again on <b>42 brand-new unseen prompts in Wave 2</b>: short <code>T=0</code> regret <b><code>{f_w2["b200_1214"]["short_t0_regret"]:.4f}</code></b> (B200) and <b><code>{f_w2["h200_1214"]["short_t0_regret"]:.4f}</code></b> (H200), exceeding the 6-provider control prompt mean on <b><code>{f_w2["b200_1214"]["paired_wins_24"]}</code> unseen prompts</b> on both GPUs (prompt-paired Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code> B200 / <code>{fmt_p(f_w2["h200_1214"]["short_t0_p_holm_wilc"])}</code> H200; <code>18.8k</code> regret <code>{f_w2["b200_1214"]["long_19k_regret"]:.4f}</code> on both GPUs). The magnitude of divergence is similar to endpoints openly labeled <code>fp4</code> (<code>relace/fp4</code>: <code>{rf_w2["b200_1214"]["short_t0_regret"]:.4f}</code> B200 / <code>{rf_w2["h200_1214"]["short_t0_regret"]:.4f}</code> H200; <code>relace/prime</code>: <code>{rp_w2["b200_1214"]["short_t0_regret"]:.4f}</code> / <code>{rp_w2["h200_1214"]["short_t0_regret"]:.4f}</code>; and <code>1017:nebius/fp4</code> on <code>1017</code>). Follow-up tests narrow out context truncation (passes <code>16/16</code> <code>71k</code> needles and <code>4/4</code> <code>167k</code> needles), local stock-vLLM FP8 KV-cache quantization (<code>ctrl_fp8_kv = 0.0112</code> on B200 in §13), and multi-turn chat-template token drift (exact <code>454/454</code> prompt tokens across a 12-message alternating conversation and <code>4/4</code> multi-turn tool calls in Exp L); on 6 multimodal vision probes (§15), it also recorded the highest regret among 16 live endpoints (<code>0.0341</code>, directional, one-sided sign-flip <code>p = 0.0625</code>). <b>Internal mechanism remains unresolved from external measurements alone:</b> reduced weight precision (bracketed between <code>cheat_moe_k5</code> and full Attention <code>MXFP4</code> in §13), other KV-cache implementations, or serving-stack kernel differences are possible, and we make no claim of provider intent.
+      <b>Primary Regret Outlier vs Advertised Precision — <code>featherless/fp8</code>:</b> Listed on OpenRouter with <code>quantization: fp8</code> (<code>$0.100/$0.600</code> per M tokens, <code>262,144</code> context cap, zero logprobs returned; catalog snapshot <code>{esc(master["openrouter_catalog_snapshot_utc"])}</code>), <code>featherless/fp8</code> diverged from our official-weights referees more than all 23 non-outlier endpoints in Wave 1 — unbiased all-25 LOO <code>p_holm = {fmt_p(f_w1["b200_1214"]["p_holm_all25"])}</code> (B200) and <code>{fmt_p(f_w1["h200_1214"]["p_holm_all25"])}</code> (H200) — and again on <b>42 brand-new unseen prompts in Wave 2</b>: short <code>T=0</code> regret <b><code>{f_w2["b200_1214"]["short_t0_regret"]:.4f}</code></b> (B200) and <b><code>{f_w2["h200_1214"]["short_t0_regret"]:.4f}</code></b> (H200), exceeding the 6-provider control prompt mean on <b><code>{f_w2["b200_1214"]["paired_wins_24"]}</code> unseen prompts</b> on both GPUs (prompt-paired Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code> B200 / <code>{fmt_p(f_w2["h200_1214"]["short_t0_p_holm_wilc"])}</code> H200; <code>18.8k</code> regret <code>{f_w2["b200_1214"]["long_19k_regret"]:.4f}</code> on both GPUs). The magnitude of divergence is similar to the two Relace endpoints openly labeled <code>fp4</code> (<code>relace/fp4</code>: <code>{rf_w2["b200_1214"]["short_t0_regret"]:.4f}</code> B200 / <code>{rf_w2["h200_1214"]["short_t0_regret"]:.4f}</code> H200; <code>relace/prime</code>: <code>{rp_w2["b200_1214"]["short_t0_regret"]:.4f}</code> / <code>{rp_w2["h200_1214"]["short_t0_regret"]:.4f}</code>; and <code>1017:nebius/fp4</code> on <code>1017</code> — note that other <code>fp4</code>/<code>mxfp4</code> endpoints such as <code>pearl-research/fp4</code>, <code>wafer/mxfp4</code>, and <code>primalabs/mxfp4</code> showed no divergence). Follow-up tests narrow out context truncation (passes <code>16/16</code> <code>71k</code> needles and <code>4/4</code> <code>167k</code> needles), local stock-vLLM FP8 KV-cache quantization (<code>ctrl_fp8_kv = 0.0112</code> on B200 in §13), and multi-turn chat-template token drift (exact <code>454/454</code> prompt tokens across a 12-message alternating conversation and <code>4/4</code> multi-turn tool calls in Exp L); on 6 multimodal vision probes (§15), it also recorded the highest regret among 16 live endpoints (<code>0.0341</code>, directional, one-sided sign-flip <code>p = 0.0625</code>). <b>Internal mechanism remains unresolved from external measurements alone:</b> reduced weight precision (bracketed between <code>cheat_moe_k5</code> and full Attention <code>MXFP4</code> in §13), other KV-cache implementations, or serving-stack kernel differences are possible, and we make no claim of provider intent.
     </div>
     <div class="callout good">
-      <b>23 / 26 Wave 1 endpoints show no divergence detected on either Blackwell or Hopper:</b> Every Wave 1 endpoint strongly favors <code>1214</code> over <code>1017</code> on same-silicon LLR, and 23 of 26 fall inside the non-outlier envelope on both referees — including ultra-fast routes (<code>fireworks/ultrafast</code> median <code>{lat_a["fireworks/ultrafast"]:.2f}s</code>, <code>particle-ai/us/fast</code> <code>{lat_a["particle-ai/us/fast"]:.2f}s</code>, <code>modal/fast</code> <code>{lat_a["modal/fast"]:.2f}s</code>), low-cost <code>inferact-vllm</code> (<code>$0.018/$0.200</code>), non-NVIDIA custom ASIC <b><code>tenstorrent/fp8</code></b> (Wave 2 9-endpoint Holm <code>p_holm = {fmt_p(tt_w2["b200_1214"]["short_t0_p_holm_mwu"])}</code> B200 / <code>{fmt_p(tt_w2["h200_1214"]["short_t0_p_holm_mwu"])}</code> H200; raw <code>{fmt_p(tt_w2["b200_1214"]["short_t0_p_mwu"])}</code> / <code>{fmt_p(tt_w2["h200_1214"]["short_t0_p_mwu"])}</code>), plus the newly launched 27th endpoint <b><code>primalabs/mxfp4</code></b> (<code>quant=mxfp4</code>, Wave 2 short <code>T=0</code> regret <code>{pl_bonus["summary"]["W2_A_short_t0"]["mean_regret"]:.4f}</code> on B200). <em>Note: non-rejection does not prove bit-exact equivalence; it means no divergence exceeded our protocol's detectable threshold.</em>
+      <b>23 / 26 Wave 1 endpoints show no divergence detected on either Blackwell or Hopper:</b> Every Wave 1 endpoint strongly favors <code>1214</code> over <code>1017</code> on same-silicon LLR, and 23 of 26 fall inside the non-outlier envelope on both referees — including ultra-fast routes (<code>fireworks/ultrafast</code> median <code>{lat_a["fireworks/ultrafast"]:.2f}s</code>, <code>particle-ai/us/fast</code> <code>{lat_a["particle-ai/us/fast"]:.2f}s</code>, <code>modal/fast</code> <code>{lat_a["modal/fast"]:.2f}s</code>), low-cost <code>inferact-vllm</code> (<code>$0.018/$0.200</code>), non-NVIDIA custom ASIC <b><code>tenstorrent/fp8</code></b> (Wave 2 9-endpoint Holm: paired Wilcoxon <code>p_holm = {fmt_p(tt_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code> B200 / <code>{fmt_p(tt_w2["h200_1214"]["short_t0_p_holm_wilc"])}</code> H200; MWU <code>p_holm = {fmt_p(tt_w2["b200_1214"]["short_t0_p_holm_mwu"])}</code> / <code>{fmt_p(tt_w2["h200_1214"]["short_t0_p_holm_mwu"])}</code>), plus the newly launched 27th endpoint <b><code>primalabs/mxfp4</code></b> (<code>quant=mxfp4</code>, Wave 2 short <code>T=0</code> regret <code>{pl_bonus["summary"]["W2_A_short_t0"]["mean_regret"]:.4f}</code> on B200). <em>Note: non-rejection does not prove bit-exact equivalence; it means no divergence exceeded our protocol's detectable threshold.</em>
+    </div>
+    <div class="callout info">
+      <b>Extended Frontier Research Takeaways (Suites 103–121, §§15–80 — 80+ controlled datacenter experiments on <code>2× B200</code> SM100 &amp; <code>4× H200 NVL</code> SM90):</b>
+      <ul style="margin:8px 0 2px 18px; line-height:1.55;">
+        <li><b>{w5_title_html}:</b> Re-auditing all 32 live OpenRouter endpoints (Wave 4){w5_exec_html}. Crucially, thinking-mode controls establish <b>important fairness guardrails</b>: in Wave 4 (§64), five clean non-thinking routes (<code>deepseek</code>, <code>alibaba</code>, <code>deepinfra/fp8</code>, <code>inference-net/fp8</code>, <code>inference-net/fp8/us</code>) exhibited elevated thinking-mode regret at requested <code>T=0</code> (<code>T_eq ≈ 0.93–1.07</code>) consistent with sampling or serving-stack differences rather than weight degradation — so thinking-only divergence without matched repeat-determinism controls must never be attributed to degraded weights — and <code>baseten</code> auto-closed reasoning under tight <code>max_tokens=160–200</code> in Exp CI (thinking probes excluded from Wave 5 scoring).</li>
+        <li><b>Confounding Excuses Bounded Directly on 510 GB Silicon:</b> Raising submitted batch concurrency <code>48×</code> on unmodified weights (<code>B=1 → 4 → 16 → 48</code> including 32 padding prompts, <a href="#exp-df-cheat-stacking">Exp DF</a>) kept mean regret flat at <code>0.0056–0.0087</code> (<code>0.0%</code> 80-stream bootstrap crossings), and comparing Blackwell's 4-bit <code>nvfp4_ds_mla</code> against explicit 8-bit <code>fp8_ds_mla</code> (<a href="#exp-dk-kv-dtype">Exp DK</a>, tested configs) shifted regret by only <code>+0.0036–0.0057</code> nats (<code>0.0%</code> crossings, <code>48/48</code> 14k needles both) — bounding batching and tested MLA KV-cache precision well below <code>0.038–0.040</code> live outliers.</li>
+        <li><b>Post-Logit Sampler Blind Spot Discovered &amp; Addressed (<a href="#exp-dh-prompt-sampler">Exp DH</a>, <a href="#exp-dj-tool-calling">Exp DJ</a>):</b> Zero-shot <code>Axial2D v2</code> (<code>212 KiB</code> pure-NumPy Transformer; 80-stream within-sample bootstrap) reached <b>100.0%</b> crossing on the three Exp DH prose prompt-tampering arms (<code>hidden_concise_sys</code>, <code>drop_user_sys</code>, <code>hidden_style_steer</code>; note structured tool-schema drop <code>tool_drop_one_schema</code> in Exp DJ stayed <code>0.0%</code> under prose calibration), 19-message history truncation (<code>60/60 → 12–38/60</code>, <a href="#exp-di-rtn-multiturn">Exp DI</a>), nearest-grid <code>FP3</code> MoE surgery (<code>10/40+</code> layers, <a href="#exp-di-rtn-multiturn">Exp DI</a>), and 4–5 stacked sub-threshold micro-cheats (<a href="#exp-df-cheat-stacking">Exp DF</a>). However, because serving engines emit raw pre-sampler top-20 logprobs, <code>Axial2D v2</code> scored <code>0.0%</code> on hidden <code>repetition_penalty=1.15</code> (<code>52.9×</code> regret; cutting Exp DJ's tool-marker heuristic pass rate <code>16/16 → 4/16</code>) and hidden <code>T=0.50</code>. Pairing it with strictly zero-referee <code>verify_greedy_sampler_integrity()</code> flags all 4/4 Exp DH post-logit cheats (<code>2.41%–14.78%</code> argmax mismatch) and Exp DJ's <code>rep_pen=1.15</code> (<code>3.50%</code>) at <code>0/n = 0.00%</code> across all clean streams with zero GPU cost (honest boundary: ultra-low-entropy DSML <code>tool_temp_050</code> stayed at <code>0.36%</code>, below the default <code>2.0%</code> <code>max_mismatch_rate=0.02</code> threshold), while referee-dependent <code>classify_tamper_channel()</code> provides descriptive triage.</li>
+        <li><b>DeepSeek V4.1 Architectural Forensics (<a href="#exp-cx-mxfp4-moe">Exp CX</a>, <a href="#exp-cy-dsa-indexer">Exp CY</a>, <a href="#exp-dg-dsa-bos-mhc">Exp DG</a>, <a href="#exp-dk-kv-dtype">Exp DK</a>, <a href="#exp-dm-engram-mhc">Exp DM</a>):</b> In-memory surgery across all 510 GB reveals: (a) <b>Engram specialization</b> — residual-preserving Layer-1 bypass is <code>12.2×</code> stronger than Layer-14 and hits code/math (<code>86×</code>), while Layer-14 specializes cleanly in factual entities (<code>18.9×</code>) and CJK idioms (<code>11.9×</code>) with <code>0.89×</code> code/math shift; (b) <b>4-stream <code>mHC</code> dynamic routing</b> is safe in <code>BF16</code>/<code>FP8</code> but hits a <code>20.8×–268×</code> cliff at <code>INT6</code>/<code>INT4</code> and is load-bearing across <em>all</em> 5 depth quintiles (peaking at <code>L24–31</code>, <code>1.194</code> nats — resolving an earlier SM100 <code>hc_*_boundary_weight</code> buffer-cache artifact via direct A/B proof in <a href="#exp-dk-kv-dtype">Exp DK</a>); and (c) <b>DSA sparse attention</b> sorts its <code>topk_indices_buffer</code> by token position, with 16-slot prefix-preserving vs dropping 50% eviction separating a <code>+0.444 nat</code> prefix-collapse delta.</li>
+        <li><b>Economics &amp; Adaptive Defenses (<a href="#neural-and-economics">§11</a>, <a href="#exp-cz-adaptive-evasion">§67</a>, <a href="#exp-da-adaptive-mhc">§68</a>):</b> Single-pass 510 GB referee scoring costs <code>$0.0079–$0.0148 / 1M tokens</code> at 5% spot-check on rented <code>2× B200</code>, and uniform span sampling reaches <b>100.0%</b> 80-stream bootstrap crossing on prefix-honest sleepers, middle-window sleepers, random 25% step cheats, and 1-step confidence-gated evaders.</li>
+      </ul>
     </div>
   </section>
 
@@ -702,7 +747,7 @@ def render_html(master: dict) -> str:
     <p>A pre-launch multi-reviewer methodology audit flagged an active bug in stock vLLM (<a href="https://github.com/vllm-project/vllm/issues/64584"><code>vllm#64584</code> ↗</a>): on hybrid Sliding-Window Attention models, default vLLM enables both <code>enable_prefix_caching=True</code> and <code>swa_bounded_replay=True</code>. When scoring multiple providers on the same long prompt, cold vs warm prefix-cache hits diverge. We reproduced this live on <code>2× B200</code>:</p>
     <ul>
       <li><b>Default vLLM (<code>enable_prefix_caching=True, swa_bounded_replay=True</code>):</b> <code>22k</code> warm prefix-cache hit shifted raw logprobs by <b><code>mean |Δlp| = {a64["mean_diff"]:.4f}</code> nats, <code>max |Δlp| = {a64["max_diff"]:.4f}</code> nats</b> (<code>{a64["n_gt_05"]}/{a64["n_tok"]}</code> tokens &gt; 0.5 nats; note that absolute logprob drift and mean regret are distinct metrics, yet 0.5-nat prefix-cache perturbations can flip top-1 tokens and corrupt multi-provider comparisons).</li>
-      <li><b>Hardened referees (<code>enable_prefix_caching=False, swa_bounded_replay=False, logprobs_mode="raw_logprobs"</code>):</b> <code>2× B200</code> achieved <b><code>repeat_max_diff = 0.000000</code></b> on <code>22k</code> prefills. In a 4-endpoint <code>kv_cache_dtype="auto"</code> vs explicit <code>"fp8"</code> ablation on B200 (note: in DeepSeek-V4.1's vLLM MLA backend <code>attention.py</code>, both <code>"auto"</code> and <code>"fp8"</code> resolve to the native UE8M0 block-scaled <code>fp8_ds_mla</code> packed layout on both SM100 and SM90 — see <a href="#exp-bf-bm-eviction">§31</a>), the <code>22k</code> gap between honest endpoints and outliers was preserved (<code>deepseek</code>: <code>{akv["1214:deepseek"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:deepseek"]["long22k_reg_fp8"]:.4f}</code>; <code>featherless/fp8</code>: <code>{akv["1214:featherless/fp8"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:featherless/fp8"]["long22k_reg_fp8"]:.4f}</code>; on short prompts, <code>relace/prime</code> shifted <code>{akv["1214:relace/prime"]["short_reg_auto"]:.4f} → {akv["1214:relace/prime"]["short_reg_fp8"]:.4f}</code>).</li>
+      <li><b>Hardened referees (<code>enable_prefix_caching=False, swa_bounded_replay=False, logprobs_mode="raw_logprobs"</code>):</b> <code>2× B200</code> achieved <b><code>repeat_max_diff = 0.000000</code></b> on <code>22k</code> prefills. In a 4-endpoint <code>kv_cache_dtype="auto"</code> vs explicit <code>"fp8"</code> ablation on B200 (note: in DeepSeek-V4.1's vLLM MLA backend <code>attention.py</code>, both <code>"auto"</code> and <code>"fp8"</code> resolve to the architecture's preferred packed MLA format — <code>nvfp4_ds_mla</code> on SM100 and <code>fp8_ds_mla</code> on SM90; explicit <code>kv_cache_dtype="fp8_ds_mla"</code> vs <code>nvfp4_ds_mla</code> on SM100 is directly measured in <a href="#exp-dk-kv-dtype">Exp DK</a>, shifting <code>14.0k</code> regret by just <code>+0.0036</code> nats with <code>0.0%</code> FA and <code>48/48</code> needles), the <code>22k</code> gap between honest endpoints and outliers was preserved (<code>deepseek</code>: <code>{akv["1214:deepseek"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:deepseek"]["long22k_reg_fp8"]:.4f}</code>; <code>featherless/fp8</code>: <code>{akv["1214:featherless/fp8"]["long22k_reg_auto"]:.4f}</code> vs <code>{akv["1214:featherless/fp8"]["long22k_reg_fp8"]:.4f}</code>; on short prompts, <code>relace/prime</code> shifted <code>{akv["1214:relace/prime"]["short_reg_auto"]:.4f} → {akv["1214:relace/prime"]["short_reg_fp8"]:.4f}</code>).</li>
       <li><b>SM100 vs SM90 determinism difference:</b> On <code>2× B200</code> (SM100 native FP4 tensor cores), repeated <code>22k</code> prefills were bit-exact (<code>repeat_max_diff = 0.0</code>). On <code>4× H200 NVL</code> (SM90 Hopper TP4, split-K dequant + TP4 allreduce), the engine was healthy (<code>22k mean_regret = {refs["h200_1214"]["qualification"]["long_10k_96tok"]["mean_regret"]:.4f}</code>, <code>Agree@1 = {100*refs["h200_1214"]["qualification"]["long_10k_96tok"]["agree1"]:.1f}%</code>, <code>9,713 tok/s</code>) but non-deterministic (<code>repeat_mean_diff = {refs["h200_1214"]["qualification"]["long_10k_96tok"]["repeat_mean_diff"]:.4f}</code>, <code>repeat_max_diff = {refs["h200_1214"]["qualification"]["long_10k_96tok"]["repeat_max_diff"]:.4f}</code>), so we ran Hopper with explicit <code>--max-repeat-mean-diff 0.05 --max-repeat-max-diff 1.0</code>. Note that both referees score the same provider replies — Hopper is a correlated cross-architecture robustness check, while Wave 2 provides independent out-of-sample replication.</li>
     </ul>
   </section>
@@ -749,7 +794,7 @@ def render_html(master: dict) -> str:
   <section id="llr">
     <div class="prose">
       <h2>4. Same-silicon <code>1214</code> vs <code>1017</code> LLR (nats per token)</h2>
-      <p>Scoring every reply under both pinned checkpoints (<code>ds41-1214</code> and <code>ds41-1017</code>) on the same <code>2× B200</code> yields the exact per-token log-likelihood ratio <code>LLR/tok = (Σ log p₁₂₁₄ − Σ log p₁₀₁₇) / N_tokens</code>, putting self-baselines (<code>n=72</code> replies), live <code>1214</code> endpoints (<code>n=38–39</code>), and <code>1017</code> controls (<code>n=32</code>) on a common per-token scale. All 3 <code>1017</code> controls score <b><code>−0.117</code> to <code>−0.164</code> nats/tok (<code>0%</code> positive replies)</b>, while all 26 live <code>1214</code> endpoints score <b><code>+0.150</code> to <code>+0.201</code> nats/tok (<code>97–100%</code> positive)</b>.</p>
+      <p>Scoring every reply under both pinned checkpoints (<code>ds41-1214</code> and <code>ds41-1017</code>) on the same <code>2× B200</code> yields the exact per-token log-likelihood ratio <code>LLR/tok = (Σ log p₁₂₁₄ − Σ log p₁₀₁₇) / N_tokens</code>, putting self-baselines (<code>n=72</code> replies), live <code>1214</code> endpoints (<code>n=38–39</code>), and <code>1017</code> controls (<code>n=32</code>) on a common per-token scale. All 3 <code>1017</code> controls score <b><code>{hl["max_1017_ctrl_llr_per_tok"]:.3f}</code> to <code>−0.164</code> nats/tok (<code>0%</code> positive replies)</b>, while all 26 live <code>1214</code> endpoints score <b><code>+{hl["min_1214_llr_per_tok"]:.3f}</code> to <code>+0.201</code> nats/tok (<code>97–100%</code> positive)</b>.</p>
     </div>
     <div class="chart-card">
       <div class="chart-title">Exact Per-Token Log-Likelihood Ratio <code>(log p₁₂₁₄ − log p₁₀₁₇) / tok</code> on <code>2× B200</code> (total nats in parentheses)</div>
@@ -768,7 +813,7 @@ def render_html(master: dict) -> str:
   <section id="master-table">
     <div class="prose">
       <h2>5. Complete 26-endpoint master forensic table (unbiased all-25 LOO)</h2>
-      <p>Verdicts are assigned strictly by a pre-specified non-circular rule: Wave 1 unbiased all-25 leave-one-out MWU <code>p_holm &lt; 0.05</code> AND prompt-paired Wilcoxon <code>p_holm &lt; 0.05</code> (never pre-excluding outliers from the Wave 1 reference pool). <code>wgap</code> excludes index 0 so Relace's <code>step 0 BOS=0</code> logprob plumbing bug does not inflate its weight-gap score. Fireworks caps <code>top_logprobs ≤ 5</code> (ceiling Jaccard vs top-20 referee = <code>5/20 = 0.250</code>; Fireworks hits <code>99.6–100%</code> of ceiling). Click or press Enter on any column header to sort.</p>
+      <p>Verdicts follow a transparent two-stage non-circular procedure (never pre-excluding outliers from the Wave 1 reference pool): <b>Wave 1 discovery</b> flags candidates with unbiased all-25 leave-one-out MWU <code>p_holm &lt; 0.05</code> on at least one referee, with Wave 1 prompt-paired Wilcoxon reported as a sensitivity check (explicitly disclosing <code>relace/fp4</code>'s mixed Wave 1 results: B200 MWU <code>p_holm = 0.0174</code>, H200 MWU <code>0.0720</code>, Wilcoxon <code>0.0816 / 0.1294</code>, while <code>featherless/fp8</code> and <code>relace/prime</code> passed both tests on both GPUs); <b>Wave 2 confirmatory replication</b> independently verified all three candidates on 42 unseen prompts via prompt-paired Wilcoxon signed-rank with 9-endpoint Holm adjustment separately on each referee (<code>p_holm ≤ 2.4e-4</code> on both GPUs; <code>relace/fp4</code> won <code>23/24</code> on B200 and <code>24/24</code> on H200). <code>wgap</code> excludes index 0 so Relace's <code>step 0 BOS=0</code> logprob plumbing bug does not inflate its weight-gap score. Fireworks caps <code>top_logprobs ≤ 5</code> (ceiling Jaccard vs top-20 referee = <code>5/20 = 0.250</code>; Fireworks hits <code>99.6–100%</code> of ceiling). Click or press Enter on any column header to sort.</p>
     </div>
     <div class="filter-bar" id="filter-bar">
       <button class="filter-btn active" data-filter="all">All (26)</button>
@@ -967,15 +1012,16 @@ def render_html(master: dict) -> str:
   {__import__("suite109_render_sections").render_suite109_html(master)}
   {__import__("suite110_render_sections").render_suite110_html_sections(master)}
   {__import__("suite114_render_sections").render_suite114_html_sections(master)}
+  {__import__("suite117_render_sections").render_suite117_html(master)}
 
   <!-- METHOD & REPRODUCIBILITY -->
   <section id="method" class="prose">
-    <h2>{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master) + __import__("suite114_render_sections").count_suite114_sections(master)}. Method, limits &amp; full reproducibility</h2>
+    <h2>{(52 if ((master.get("suite109_frontier_deep_dives") or {}).get("exp_cg_cross_ckpt_1017_mhc") or {}).get("regimes") else 51) + __import__("suite110_render_sections").count_suite110_sections(master) + __import__("suite114_render_sections").count_suite114_sections(master) + __import__("suite117_render_sections").count_suite117_sections(master)}. Method, limits &amp; full reproducibility</h2>
     <ul>
       <li><b>Pinned checkpoints &amp; engines:</b> <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> @ <code>1589ebaad349c28fa53ee02584ff0b48c1728522</code>; <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> @ <code>08c8657f02291e11b6f6b63e0e16014f8e748518</code>. Exact vLLM launch flags and self-qualification records are preserved inside the canonical JSON. Strict zero-fallback mode (plus empty-context and <code>temperature==1.0</code> validation) was also backported to <code>HttpVllmReferee</code> in <a href="https://github.com/zoan37/llm-verification/blob/main/llmverify/engine.py"><code>llmverify/engine.py</code> ↗</a>.</li>
       <li><b>Statistical scope &amp; limits:</b> Wave 1 uses unbiased all-25 leave-one-out MWU and prompt-paired Wilcoxon signed-rank tests with 26-endpoint Holm-Bonferroni correction. Wave 2 uses 42 unseen prompts × 9 endpoints (378 scored replies) with prompt-paired Wilcoxon signed-rank and 9-endpoint Holm-Bonferroni, extended to 31/31 live endpoints via Wave 1+2 scoring of <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and Exp AY's dual-silicon audit of <code>wafer/us</code>. Reused-pool conformal betting scores are reported strictly as descriptive log-scale separation, not formal finite-sample Ville bounds (see <a href="https://github.com/zoan37/llm-verification/blob/main/docs/soundness.md"><code>docs/soundness.md</code> ↗</a>).</li>
       <li><b>Epistemic boundary:</b> Even with our 13-regime controlled cheat &amp; exact in-place OCP <code>MXFP8 → MXFP4</code> positive-control ladder bracketing live outliers (<code>0.038–0.040</code>) between <code>cheat_moe_k5</code> (<code>0.025</code>) and full Attention <code>MXFP4</code> (<code>0.060</code>) while ruling out FP8 KV-cache (<code>0.011</code>), external logit auditing detects statistical divergence from official weights and cannot uniquely identify internal serving mechanisms or provider intent without provider internals.</li>
-      <li><b>Artifacts &amp; code:</b> <a href="https://github.com/zoan37/llm-verification/blob/main/experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json"><code>suite102_deepseek_v41_1214_datacenter_audit.json</code> ↗</a> · <a href="https://github.com/zoan37/llm-verification/blob/main/docs/suite102-deepseek-v41-datacenter-audit.md">Markdown Report ↗</a> · <a href="https://github.com/zoan37/llm-verification/tree/main/experiments">All Suite 102–113 Scripts ↗</a>.</li>
+      <li><b>Artifacts &amp; code:</b> <a href="https://github.com/zoan37/llm-verification/blob/main/experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json"><code>suite102_deepseek_v41_1214_datacenter_audit.json</code> ↗</a> · <a href="https://github.com/zoan37/llm-verification/blob/main/docs/suite102-deepseek-v41-datacenter-audit.md">Markdown Report ↗</a> · <a href="https://github.com/zoan37/llm-verification/tree/main/experiments">All Suite 102–121 Scripts ↗</a>.</li>
     </ul>
   </section>
 </main>
@@ -1099,7 +1145,8 @@ def render_html(master: dict) -> str:
     tbody.innerHTML = rows.map(d => {{
       const cls = d.verdict === "regret_outlier_adv_fp8" ? "row-bad" : (d.verdict === "regret_outlier_disclosed_fp4" ? "row-warn" : "");
       const pill = d.verdict === "no_divergence_detected" ? '<span class="pill good">NO DIVERGENCE</span>' :
-                   (d.verdict === "regret_outlier_disclosed_fp4" ? '<span class="pill warn">OUTLIER · FP4</span>' : '<span class="pill bad">OUTLIER · Adv. FP8</span>');
+                   (d.verdict === "regret_outlier_disclosed_fp4" ? '<span class="pill warn">OUTLIER · FP4</span>' :
+                   (d.verdict === "regret_outlier_adv_fp8" ? '<span class="pill bad">OUTLIER · Adv. FP8</span>' : `<span class="pill">UNKNOWN (${{escHtml(d.verdict)}})</span>`));
       const wg = d.wgap_b != null ? `${{d.wgap_b.toFixed(4)}} / ${{d.wgap_h.toFixed(4)}}` : "—";
       const ph = `${{fmtP(d.p_holm_b)}} / ${{fmtP(d.p_holm_h)}}`;
       const pin = d.price_in != null ? `$${{d.price_in.toFixed(3)}}` : "—";
@@ -1149,6 +1196,34 @@ def render_markdown(master: dict) -> str:
     f_w2 = next(r for r in w2 if r["tag"] == "featherless/fp8")
     tt_w2 = next(r for r in w2 if r["tag"] == "tenstorrent/fp8")
 
+    _w5 = ((master.get("suite110_111_frontier_deep_dives") or {}).get("wave5_pre_release_live_recheck") or {})
+    _w5r = _w5.get("routes") or {}
+    if _w5r:
+        _w5_f = (_w5r.get("featherless/fp8") or {}).get("nothink_mean_regret")
+        _w5_rp = (_w5r.get("relace/prime") or {}).get("nothink_mean_regret")
+        _w5_rf = (_w5r.get("relace/fp4") or {}).get("nothink_mean_regret")
+        _w5_rv = (_w5r.get("river") or {}).get("nothink_mean_regret")
+        _w5_di = (_w5r.get("deepinfra/fp8") or {}).get("nothink_mean_regret")
+        _w5_di_ok = (_w5r.get("deepinfra/fp8") or {}).get("ok", "4/10")
+        _w5_clean_md = ", ".join(
+            f"`{k}` `{_w5r[k]['nothink_mean_regret']:.4f}`"
+            for k in ("modal/fast", "fireworks", "inferact-vllm", "makora/fp8", "deepseek", "baseten", "wafer/mxfp4")
+            if k in _w5r and _w5r[k].get("nothink_mean_regret") is not None
+        )
+        w5_title_md = "32-Endpoint Wave 4 & Pre-Release Wave 5 Live Re-Audit (§64, §80)"
+        w5_exec_md = (
+            f" (descriptive 32-route sweep where `river` `0.0196` and `relace/fp4` `0.0189` overlapped) "
+            f"and re-checking {len(_w5r)} key routes live on `{_w5.get('collected_utc', '')}` (Wave 5, `{_w5.get('gpu', '4x H200 NVL')}`, non-thinking `T=0`) "
+            f"reproduces the three-way persistent regret separation — advertised-`fp8` `featherless/fp8` (`{_w5_f:.4f}`) and disclosed-`fp4` "
+            f"`relace/prime` (`{_w5_rp:.4f}`) & `relace/fp4` (`{_w5_rf:.4f}`) — above clean routes ({_w5_clean_md}), "
+            f"with `deepinfra/fp8` (`{_w5_di:.4f}`, partial `{_w5_di_ok}` coverage) and `river` (`{_w5_rv:.4f}`, `10/10`; not Holm-significant in Wave 3, `p = 0.627 / 1.000`) mildly elevated as descriptive follow-ups"
+        )
+    else:
+        w5_title_md = "32-Endpoint Wave 4 Live Re-Audit (§64)"
+        w5_exec_md = (
+            " (descriptive 32-route sweep where `featherless/fp8` and `relace/prime` led while `river` and `relace/fp4` overlapped)"
+        )
+
     lines = [
         "# Suite 102: Day-0 Datacenter-GPU Ground-Truth Audit of `DeepSeek-V4.1-Flash-1214`",
         "",
@@ -1162,10 +1237,15 @@ def render_markdown(master: dict) -> str:
         "  2. **`4× NVIDIA H200 NVL` (`SM90` Hopper, TP4, 575 GB HBM3e, NV6)** running pinned `1214` (`9,713 tok/s`; correlated cross-architecture robustness check on the same provider replies).",
         f"- **Scoring integrity:** Across all `{hl['total_scored_traces_all_referees']:,}` scored traces (`{hl['total_scored_files_all_referees']}` files across all 3 referees): **`n_missing = {hl['total_missing_tokens_all_referees']}`, `n_nonfinite = {hl['total_nonfinite_tokens_all_referees']}`**, with `enable_prefix_caching=False`, `swa_bounded_replay=False` (avoiding `vllm#64584`), and `logprobs_mode='raw_logprobs'`.",
         f"- **1214 vs 1017 LLR separation:** All 26 live `1214` endpoints strongly favor `1214` over `1017` (`+{hl['min_1214_llr_per_tok']:.3f}` to `+0.201` nats/tok; total `+{hl['min_1214_llr_nats']:.0f}` to `+1,219` nats) vs all 3 `1017` controls (`{hl['max_1017_ctrl_llr_per_tok']:.3f}` to `-0.164` nats/tok; total `{hl['max_1017_ctrl_llr_nats']:.0f}` to `-787` nats).",
-        f"- **`{hl['no_divergence_detected_count']} / 26` Wave 1 endpoints show no divergence detected on either B200 or H200** — including ultra-fast tiers (`fireworks/ultrafast`, `modal/fast`, `particle-ai/us/fast`), `inferact-vllm`, and non-NVIDIA custom ASIC **`tenstorrent/fp8`** (Wave 2 9-endpoint Holm `p_holm = {fmt_p(tt_w2['b200_1214']['short_t0_p_holm_mwu'])}` B200 / `{fmt_p(tt_w2['h200_1214']['short_t0_p_holm_mwu'])}` H200; raw `{fmt_p(tt_w2['b200_1214']['short_t0_p_mwu'])}` / `{fmt_p(tt_w2['h200_1214']['short_t0_p_mwu'])}`).",
-        "- **`3 / 26` persistent regret outliers (algorithmic non-circular rule across both waves & both GPUs):**",
+        f"- **`{hl['no_divergence_detected_count']} / 26` Wave 1 endpoints show no divergence detected on either B200 or H200** — including ultra-fast tiers (`fireworks/ultrafast`, `modal/fast`, `particle-ai/us/fast`), `inferact-vllm`, and non-NVIDIA custom ASIC **`tenstorrent/fp8`** (Wave 2 9-endpoint Holm: paired Wilcoxon `p_holm = {fmt_p(tt_w2['b200_1214']['short_t0_p_holm_wilc'])}` B200 / `{fmt_p(tt_w2['h200_1214']['short_t0_p_holm_wilc'])}` H200; MWU `p_holm = {fmt_p(tt_w2['b200_1214']['short_t0_p_holm_mwu'])}` / `{fmt_p(tt_w2['h200_1214']['short_t0_p_holm_mwu'])}`).",
+        "- **`3 / 26` persistent regret outliers (two-stage non-circular procedure: Wave 1 all-25 LOO MWU discovery on ≥1 GPU + Wave 2 prompt-paired Wilcoxon 9-endpoint Holm confirmation on both GPUs; `relace/fp4` had mixed Wave 1 H200/Wilcoxon before strong `23/24` B200 & `24/24` H200 Wave 2 confirmation):**",
         "  - Disclosed `fp4`: **`relace/fp4`** and **`relace/prime`**.",
-        f"  - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = {fmt_p(f_w1['b200_1214']['p_holm_all25'])}` (B200) / `{fmt_p(f_w1['h200_1214']['p_holm_all25'])}` (H200); Wave 2 (`42` unseen prompts) short `T=0` regret `{f_w2['b200_1214']['short_t0_regret']:.4f}` (B200) / `{f_w2['h200_1214']['short_t0_regret']:.4f}` (H200), exceeding the 6-provider control mean on **`{f_w2['b200_1214']['paired_wins_24']}` prompts** on both GPUs (paired Wilcoxon `p_holm = {fmt_p(f_w2['b200_1214']['short_t0_p_holm_wilc'])}` B200 / `{fmt_p(f_w2['h200_1214']['short_t0_p_holm_wilc'])}` H200). Divergence magnitude matches `fp4`-labeled endpoints; internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.",
+        f"  - Advertised `fp8` (zero logprobs): **`featherless/fp8`** — Wave 1 unbiased all-25 LOO `p_holm = {fmt_p(f_w1['b200_1214']['p_holm_all25'])}` (B200) / `{fmt_p(f_w1['h200_1214']['p_holm_all25'])}` (H200); Wave 2 (`42` unseen prompts) short `T=0` regret `{f_w2['b200_1214']['short_t0_regret']:.4f}` (B200) / `{f_w2['h200_1214']['short_t0_regret']:.4f}` (H200), exceeding the 6-provider control mean on **`{f_w2['b200_1214']['paired_wins_24']}` prompts** on both GPUs (paired Wilcoxon `p_holm = {fmt_p(f_w2['b200_1214']['short_t0_p_holm_wilc'])}` B200 / `{fmt_p(f_w2['h200_1214']['short_t0_p_holm_wilc'])}` H200). Divergence magnitude matches the two Relace `fp4` endpoints (other `fp4`/`mxfp4` routes such as `pearl-research/fp4`, `wafer/mxfp4`, and `primalabs/mxfp4` showed no divergence); internal mechanism (reduced precision, KV-cache settings, or kernel differences) is unresolved without provider internals.",
+        "- **Extended Frontier Research Highlights (Suites 103–121, §§15–80):**",
+        f"  - **{w5_title_md}:** Re-auditing all 32 live OpenRouter endpoints (Wave 4){w5_exec_md}. In Wave 4 (§64), five clean non-thinking routes (`deepseek`, `alibaba`, `deepinfra/fp8`, `inference-net/fp8`, `inference-net/fp8/us`) exhibited elevated thinking-mode regret at requested `T=0` (`T_eq ≈ 0.93–1.07`) consistent with sampling or serving-stack differences rather than weight degradation, and `baseten` auto-closed reasoning under tight `max_tokens=160–200` in Exp CI (thinking probes excluded from Wave 5 scoring).",
+        "  - **Confounders Bounded on 510 GB Silicon:** Submitted batch concurrency `B=1 → 48` (Exp DF, including 32 padding prompts) stayed flat at `0.0056–0.0087` (`0.0%` 80-stream bootstrap crossings), and comparing Blackwell's 4-bit `nvfp4_ds_mla` against explicit 8-bit `fp8_ds_mla` (Exp DK, tested configs) shifted regret by only `+0.0036–0.0057` nats (`0.0%` crossings, `48/48` 14k needles both).",
+        "  - **Post-Logit Sampler Blind Spot & Zero-Referee Flywheel #11 Closure (Exp DH, Exp DJ):** Pure top-K logprob detectors (`Axial2D v2`, 80-stream within-sample bootstrap) reached `100.0%` on the three Exp DH prose prompt-tampering arms (structured tool-schema drop `tool_drop_one_schema` stayed `0.0%` under prose calibration), 19-message history truncation (Exp DI), nearest-grid `FP3` MoE surgery (`10L+`, Exp DI), and 4–5 stacked micro-cheats (Exp DF), yet scored `0.0%` on hidden `repetition_penalty=1.15` (`52.9×` regret; Exp DJ tool-marker heuristic `16/16 → 4/16`) and hidden `T=0.50` because serving stacks emit pre-sampler raw logprobs. Strictly zero-referee `verify_greedy_sampler_integrity()` flags all 4/4 Exp DH post-logit cheats (`2.41%–14.78%`) and Exp DJ `rep_pen=1.15` (`3.50%`) at `0/n = 0.00%` on all clean streams (honest boundary: ultra-low-entropy DSML `tool_temp_050` stayed at `0.36% < 2.0%` default `max_mismatch_rate=0.02` threshold), while referee-dependent `classify_tamper_channel()` provides descriptive triage.",
+        "  - **DeepSeek V4.1 Architecture Forensics (Exps CX, CY, DG, DK, DM):** Residual-preserving Layer-1 Engram bypass is `12.2×` stronger than Layer-14 and impacts code/math (`86×`), while Layer-14 specializes in factual (`18.9×`) and CJK (`11.9×`) recall with `0.89×` code shift; 4-stream `mHC` dynamic routing is safe in `BF16/FP8` but hits a `20.8×–268×` cliff at 40-layer `INT6/INT4`, and layer-quintile zeroing shows *all* 5 depth quintiles are load-bearing (peaking at `L24–31`, `1.194` nats, resolving an earlier SM100 `hc_*_boundary_weight` cache artifact via Exp DK's A/B proof).",
         "",
         "## 1. Controlled Cross-Silicon Reference (`SM100` TP2 ↔ `SM90` TP4)",
         "",
@@ -1183,7 +1263,7 @@ def render_markdown(master: dict) -> str:
     a64 = abls["vllm_64584_prefix_cache_drift"]["long_22k"]
     lines += [
         "",
-        f"**Ablations:** Stock vLLM (`enable_prefix_caching=True, swa_bounded_replay=True`, `vllm#64584`) drifted `22k` hits by `mean |Δlp| = {a64['mean_diff']:.4f}`, `max |Δlp| = {a64['max_diff']:.4f}` (`{a64['n_gt_05']}/{a64['n_tok']}` > 0.5 nat) vs `0.000000` with hardened flags. In a 4-endpoint BF16-vs-FP8 KV-cache ablation on B200, `22k` separation held (`deepseek` `0.0117` vs `0.0145`; `featherless/fp8` `0.0545` vs `0.0560`).",
+        f"**Ablations:** Stock vLLM (`enable_prefix_caching=True, swa_bounded_replay=True`, `vllm#64584`) drifted `22k` hits by `mean |Δlp| = {a64['mean_diff']:.4f}`, `max |Δlp| = {a64['max_diff']:.4f}` (`{a64['n_gt_05']}/{a64['n_tok']}` > 0.5 nat) vs `0.000000` with hardened flags. In a 4-endpoint `kv_cache_dtype='auto'` vs `'fp8'` ablation on B200 (both resolve to packed `nvfp4_ds_mla` on SM100; explicit `fp8_ds_mla` vs `nvfp4_ds_mla` is directly measured in Exp DK, shifting 14k regret by `+0.0036` nats), `22k` separation held (`deepseek` `0.0117` vs `0.0145`; `featherless/fp8` `0.0545` vs `0.0560`).",
         "",
         "## 2. All 26 Wave 1 Endpoints (Unbiased All-25 LOO + Dual-Silicon)",
         "",
@@ -1192,7 +1272,9 @@ def render_markdown(master: dict) -> str:
     ]
     for r in w1:
         b, h = r["b200_1214"], r["h200_1214"]
-        wgs = f"{b['wgap_B_skip0']:.4f}/{h['wgap_B_skip0']:.4f}" if b["wgap_B_skip0"] is not None else "—"
+        wb_s = f"{b['wgap_B_skip0']:.4f}" if b["wgap_B_skip0"] is not None else "—"
+        wh_s = f"{h['wgap_B_skip0']:.4f}" if h["wgap_B_skip0"] is not None else "—"
+        wgs = f"{wb_s}/{wh_s}" if (b["wgap_B_skip0"] is not None or h["wgap_B_skip0"] is not None) else "—"
         pin = f"${r['price_in_per_m']:.3f}" if r["price_in_per_m"] is not None else "—"
         lines.append(
             f"| `{r['tag']}` | `{r['advertised_quant']}` | `{pin}` | `{r['verdict']}` | "
@@ -1206,14 +1288,14 @@ def render_markdown(master: dict) -> str:
         "",
         "## 3. Wave 2 Out-of-Sample (`42` Unseen Prompts × `9` Endpoints = `378` Scored Replies)",
         "",
-        "| Endpoint | Adv. Quant | Short T=0 (B/H) | Paired Wins /24 (B/H) | Paired Wilc p_holm (B/H) | MWU p_holm (B/H) | 18.8k (B/H) |",
+        "| Endpoint | Adv. Quant | Short T=0 (B/H) | Paired Wins /24 (B · H) | Paired Wilc p_holm (B/H) | MWU p_holm (B/H) | 18.8k (B/H) |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
     for r in w2:
         b, h = r["b200_1214"], r["h200_1214"]
         lines.append(
             f"| `{r['tag']}` | `{r['advertised_quant']}` | `{b['short_t0_regret']:.4f}/{h['short_t0_regret']:.4f}` | "
-            f"`{b['paired_wins_24']}/{h['paired_wins_24']}` | "
+            f"`{b['paired_wins_24']} · {h['paired_wins_24']}` | "
             f"`{fmt_p(b['short_t0_p_holm_wilc'])}/{fmt_p(h['short_t0_p_holm_wilc'])}` | "
             f"`{fmt_p(b['short_t0_p_holm_mwu'])}/{fmt_p(h['short_t0_p_holm_mwu'])}` | "
             f"`{b['long_19k_regret']:.4f}/{h['long_19k_regret']:.4f}` |"
@@ -1238,7 +1320,7 @@ def render_markdown(master: dict) -> str:
         "",
         "## 5. Statistical & Epistemic Notes",
         "",
-        "- Wave 1 uses unbiased all-25 LOO MWU + prompt-paired Wilcoxon signed-rank + 26-endpoint Holm; Wave 2 uses 42 unseen prompts with prompt-paired Wilcoxon + 9-endpoint Holm. Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).",
+        "- Two-stage non-circular procedure: Wave 1 discovery uses unbiased all-25 LOO MWU (`p_holm < 0.05` on ≥1 referee) with Wave 1 prompt-paired Wilcoxon as a sensitivity check (`relace/fp4` had mixed Wave 1 H200/Wilcoxon); Wave 2 confirms all three candidates independently on 42 unseen prompts with prompt-paired Wilcoxon + 9-endpoint Holm separately on each referee (`p_holm ≤ 2.4e-4` on both GPUs). Reused-pool conformal betting scores are descriptive only, not formal finite-sample Ville bounds (see [`docs/soundness.md`](soundness.md)).",
         "- External logit verification establishes statistical divergence from official weights under controlled dual-silicon calibration; it cannot determine internal mechanism or provider intent without provider internals.",
         "",
     ]
@@ -1251,6 +1333,7 @@ def render_markdown(master: dict) -> str:
     lines.append(__import__("suite109_render_sections").render_suite109_markdown(master))
     lines.append(__import__("suite110_render_sections").render_suite110_markdown(master))
     lines.append(__import__("suite114_render_sections").render_suite114_markdown(master))
+    lines.append(__import__("suite117_render_sections").render_suite117_markdown(master))
     return "\n".join(lines)
 
 

@@ -117,8 +117,8 @@ def build_suite106_extensions(scored_dir: Path) -> Dict[str, Any]:
                     bf_clean[k] = v
             bf_clean["kv_cache_resolution_note"] = (
                 "In vLLM DeepSeek-V4.1 MLA (vllm/models/deepseek_v41/attention.py:_resolve_dsv4_kv_cache_dtype), "
-                "both kv_cache_dtype='auto' and 'fp8' resolve to native UE8M0 block-scaled fp8_ds_mla on Hopper SM90 "
-                "and Blackwell SM100. Part 1 is therefore an A/A consistency check under fp8_ds_mla rather than BF16-vs-FP8. "
+                "both kv_cache_dtype='auto' and 'fp8' resolve to packed_kv_cache_dtype (fp8_ds_mla on Hopper SM90 "
+                "and nvfp4_ds_mla on Blackwell SM100). Part 1 (run on Hopper SM90) is therefore an A/A consistency check under fp8_ds_mla rather than a 16-bit-vs-8-bit contrast; explicit fp8_ds_mla vs nvfp4_ds_mla on SM100 is directly measured in Exp DK. "
                 "Middle-drop (4k+4k) physically splices prompt tokens prior to prefill; single-fact synthesis embeds one critical fact at 50% depth."
             )
         bm_clean = {k: v for k, v in (bm or {}).items() if k not in ("load_s", "elapsed_s")}
