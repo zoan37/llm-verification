@@ -2313,3 +2313,180 @@ def check_reasoning_truncation(
         threshold_nats=float(threshold_nats),
         reason=reason,
     )
+
+
+@dataclass
+class FaultAttributionResult:
+    """Heuristic forensic attribution of an observed per-token regret trace (Suites 108-109)."""
+
+    category: str
+    confidence: str
+    n_tokens: int
+    mean_regret: float
+    median_regret: float
+    p90_regret: float
+    max_regret: float
+    frac_clean: float
+    frac_spike: float
+    prefix_to_suffix_ratio: float
+    evidence: list[str]
+
+
+def classify_fault_signature(
+    token_regrets: Sequence[float],
+    *,
+    cot_mean_regret: Optional[float] = None,
+    vis_mean_regret: Optional[float] = None,
+    boundary_max_spike: Optional[float] = None,
+    clean_ceiling: float = 0.025,
+) -> FaultAttributionResult:
+    """Classify the probable fault mechanism from per-token referee regret geometry.
+
+    Empirically calibrated on 510 GB DeepSeek-V4.1 datacenter interventions (Suites 108-109):
+      - `clean_or_batch_jitter`: Exp CF B=1..64 multi-tenant batching (`mean <= 0.025`, `<3%` spikes).
+      - `forced_think_truncation`: Exp BY forced `</think>` cap (`boundary_max_spike >= 8.0`).
+      - `split_model_cot`: Exp BY split `<think>` degradation (`cot_mean >= 0.05` and `>= 5x vis_mean`).
+      - `intermittent_sleeper`: Exp CD 10%-25% part-time step degradation (low median `< 0.005`,
+        `>= 60%` clean steps `< 0.01`, yet `>= 3%` spike tokens `>= 0.15` or `max >= 2.0`).
+      - `system_prompt_tamper_or_backdoor`: Exp CE stealth system-prompt stripping/injection/backdoor
+        (`mean >= 0.18` with strong early-prefix concentration `prefix/suffix >= 1.4` or broad high drift).
+      - `uniform_precision_or_router_degradation`: Exps BV/BX/CD continuous bit-width or MoE/FFN drift.
+    """
+    vals = [max(0.0, float(x)) for x in token_regrets if x is not None]
+    n = len(vals)
+    if n == 0:
+        return FaultAttributionResult(
+            category="insufficient_data",
+            confidence="low",
+            n_tokens=0,
+            mean_regret=0.0,
+            median_regret=0.0,
+            p90_regret=0.0,
+            max_regret=0.0,
+            frac_clean=0.0,
+            frac_spike=0.0,
+            prefix_to_suffix_ratio=1.0,
+            evidence=["no scored tokens"],
+        )
+
+    sv = sorted(vals)
+    mean_r = sum(vals) / n
+    med_r = sv[n // 2]
+    p90_r = sv[min(n - 1, int(0.90 * (n - 1)))]
+    max_r = sv[-1]
+    frac_clean = sum(1 for x in vals if x < 0.01) / n
+    frac_spike = sum(1 for x in vals if x >= 0.15) / n
+
+    k_pref = max(1, min(32, n // 4))
+    pref_mean = sum(vals[:k_pref]) / k_pref
+    suff_vals = vals[k_pref:] if len(vals) > k_pref else vals
+    suff_mean = sum(suff_vals) / len(suff_vals)
+    p2s = pref_mean / max(suff_mean, 1e-4)
+
+    evidence: list[str] = []
+
+    if boundary_max_spike is not None and boundary_max_spike >= 8.0:
+        evidence.append(f"reasoning boundary spike={boundary_max_spike:.2f} nats (>= 8.0)")
+        return FaultAttributionResult(
+            category="forced_think_truncation",
+            confidence="high",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    if (
+        cot_mean_regret is not None
+        and vis_mean_regret is not None
+        and cot_mean_regret >= 0.05
+        and cot_mean_regret / max(vis_mean_regret, 1e-4) >= 5.0
+    ):
+        ratio = cot_mean_regret / max(vis_mean_regret, 1e-4)
+        evidence.append(f"cot_mean={cot_mean_regret:.4f} vs vis_mean={vis_mean_regret:.4f} ({ratio:.1f}x)")
+        return FaultAttributionResult(
+            category="split_model_cot",
+            confidence="high",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    if mean_r <= clean_ceiling and frac_spike < 0.03 and max_r < 4.0:
+        evidence.append(f"mean={mean_r:.5f} <= {clean_ceiling:.3f}, frac_spike={frac_spike:.3f}")
+        return FaultAttributionResult(
+            category="clean_or_batch_jitter",
+            confidence="high" if mean_r <= 0.018 else "medium",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    if med_r < 0.005 and frac_clean >= 0.60 and (frac_spike >= 0.03 or max_r >= 2.0):
+        evidence.append(
+            f"bimodal bursty trace: median={med_r:.5f}, frac_clean={frac_clean:.2f}, "
+            f"frac_spike={frac_spike:.2f}, max={max_r:.2f}"
+        )
+        return FaultAttributionResult(
+            category="intermittent_sleeper",
+            confidence="high" if frac_clean >= 0.70 and frac_spike <= 0.35 else "medium",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    if mean_r >= 0.18 and p2s >= 1.40 and frac_spike >= 0.12:
+        evidence.append(
+            f"front-loaded high divergence: mean={mean_r:.4f}, prefix/suffix={p2s:.2f}x, frac_spike={frac_spike:.2f}"
+        )
+        return FaultAttributionResult(
+            category="system_prompt_tamper_or_backdoor",
+            confidence="medium",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    evidence.append(f"broad elevated drift: mean={mean_r:.5f}, p90={p90_r:.4f}, frac_spike={frac_spike:.2f}")
+    return FaultAttributionResult(
+        category="uniform_precision_or_router_degradation",
+        confidence="high" if mean_r >= 0.04 else "medium",
+        n_tokens=n,
+        mean_regret=round(mean_r, 5),
+        median_regret=round(med_r, 5),
+        p90_regret=round(p90_r, 5),
+        max_regret=round(max_r, 3),
+        frac_clean=round(frac_clean, 4),
+        frac_spike=round(frac_spike, 4),
+        prefix_to_suffix_ratio=round(p2s, 2),
+        evidence=evidence,
+    )

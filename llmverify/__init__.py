@@ -12,7 +12,11 @@ from .consensus import (
     diff_eval_reports,
     load_raw_dir,
 )
-from .forensics import check_engine_privacy_config
+from .forensics import (
+    FaultAttributionResult,
+    check_engine_privacy_config,
+    classify_fault_signature,
+)
 try:
     from .gauntlet import GauntletReport, run_gauntlet
 except ImportError:  # optional cryptography dep
