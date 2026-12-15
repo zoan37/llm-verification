@@ -2335,30 +2335,33 @@ class FaultAttributionResult:
 def classify_fault_signature(
     token_regrets: Sequence[float],
     *,
+    token_wgaps: Optional[Sequence[float]] = None,
     cot_mean_regret: Optional[float] = None,
     vis_mean_regret: Optional[float] = None,
     boundary_max_spike: Optional[float] = None,
     clean_ceiling: float = 0.025,
+    min_tokens: int = 16,
 ) -> FaultAttributionResult:
-    """Classify the probable fault mechanism from per-token referee regret geometry.
+    """Classify the probable fault mechanism from per-token referee regret (and optional Wgap) geometry.
 
     Empirically calibrated on 510 GB DeepSeek-V4.1 datacenter interventions (Suites 108-109):
-      - `clean_or_batch_jitter`: Exp CF B=1..64 multi-tenant batching (`mean <= 0.025`, `<3%` spikes).
-      - `forced_think_truncation`: Exp BY forced `</think>` cap (`boundary_max_spike >= 8.0`).
-      - `split_model_cot`: Exp BY split `<think>` degradation (`cot_mean >= 0.05` and `>= 5x vis_mean`).
-      - `intermittent_sleeper`: Exp CD 10%-25% part-time step degradation (low median `< 0.005`,
-        `>= 60%` clean steps `< 0.01`, yet `>= 3%` spike tokens `>= 0.15` or `max >= 2.0`).
-      - `system_prompt_tamper_or_backdoor`: Exp CE stealth system-prompt stripping/injection/backdoor
-        (`mean >= 0.18` with strong early-prefix concentration `prefix/suffix >= 1.4` or broad high drift).
-      - `uniform_precision_or_router_degradation`: Exps BV/BX/CD continuous bit-width or MoE/FFN drift.
+      - Requires at least `min_tokens` finite samples; non-finite values (`NaN`/`Inf`) are rejected.
+      - Because greedy traces have `regret == 0.0` on every top-1-agreeing token (`Ag@1` often
+        70%-95% even under uniform quantization or system-prompt tampering), token-only regrets
+        cannot cleanly separate uniform degradation from intermittent sleepers unless either
+        per-token `token_wgaps` are supplied (which shift continuously on uniform degradation)
+        or a clear structural cue (boundary spike, CoT/visible split, or front-loaded prefix
+        surge) is present. Otherwise, returns `ambiguous_divergence` rather than over-attributing.
     """
-    vals = [max(0.0, float(x)) for x in token_regrets if x is not None]
+    raw_list = list(token_regrets)
+    vals = [max(0.0, float(x)) for x in raw_list if x is not None and isinstance(x, (int, float)) and math.isfinite(float(x))]
     n = len(vals)
-    if n == 0:
+    if n < min_tokens or n < len(raw_list):
+        ev = [f"insufficient finite tokens ({n} valid of {len(raw_list)}, need >= {min_tokens})"]
         return FaultAttributionResult(
             category="insufficient_data",
             confidence="low",
-            n_tokens=0,
+            n_tokens=n,
             mean_regret=0.0,
             median_regret=0.0,
             p90_regret=0.0,
@@ -2366,8 +2369,18 @@ def classify_fault_signature(
             frac_clean=0.0,
             frac_spike=0.0,
             prefix_to_suffix_ratio=1.0,
-            evidence=["no scored tokens"],
+            evidence=ev,
         )
+
+    def _finite_opt(v: Optional[float]) -> Optional[float]:
+        if v is None:
+            return None
+        fv = float(v)
+        return fv if math.isfinite(fv) else None
+
+    cot_r = _finite_opt(cot_mean_regret)
+    vis_r = _finite_opt(vis_mean_regret)
+    bnd_s = _finite_opt(boundary_max_spike)
 
     sv = sorted(vals)
     mean_r = sum(vals) / n
@@ -2383,10 +2396,16 @@ def classify_fault_signature(
     suff_mean = sum(suff_vals) / len(suff_vals)
     p2s = pref_mean / max(suff_mean, 1e-4)
 
+    wg_vals: Optional[list[float]] = None
+    if token_wgaps is not None:
+        cand = [max(0.0, float(x)) for x in token_wgaps if x is not None and isinstance(x, (int, float)) and math.isfinite(float(x))]
+        if len(cand) >= min_tokens:
+            wg_vals = cand
+
     evidence: list[str] = []
 
-    if boundary_max_spike is not None and boundary_max_spike >= 8.0:
-        evidence.append(f"reasoning boundary spike={boundary_max_spike:.2f} nats (>= 8.0)")
+    if bnd_s is not None and bnd_s >= 8.0:
+        evidence.append(f"reasoning boundary spike={bnd_s:.2f} nats (>= 8.0)")
         return FaultAttributionResult(
             category="forced_think_truncation",
             confidence="high",
@@ -2402,13 +2421,14 @@ def classify_fault_signature(
         )
 
     if (
-        cot_mean_regret is not None
-        and vis_mean_regret is not None
-        and cot_mean_regret >= 0.05
-        and cot_mean_regret / max(vis_mean_regret, 1e-4) >= 5.0
+        cot_r is not None
+        and vis_r is not None
+        and cot_r >= 0.05
+        and vis_r <= clean_ceiling * 2.0
+        and cot_r / max(vis_r, 1e-4) >= 5.0
     ):
-        ratio = cot_mean_regret / max(vis_mean_regret, 1e-4)
-        evidence.append(f"cot_mean={cot_mean_regret:.4f} vs vis_mean={vis_mean_regret:.4f} ({ratio:.1f}x)")
+        ratio = cot_r / max(vis_r, 1e-4)
+        evidence.append(f"cot_mean={cot_r:.4f} vs clean vis_mean={vis_r:.4f} ({ratio:.1f}x)")
         return FaultAttributionResult(
             category="split_model_cot",
             confidence="high",
@@ -2424,41 +2444,23 @@ def classify_fault_signature(
         )
 
     if mean_r <= clean_ceiling and frac_spike < 0.03 and max_r < 4.0:
-        evidence.append(f"mean={mean_r:.5f} <= {clean_ceiling:.3f}, frac_spike={frac_spike:.3f}")
-        return FaultAttributionResult(
-            category="clean_or_batch_jitter",
-            confidence="high" if mean_r <= 0.018 else "medium",
-            n_tokens=n,
-            mean_regret=round(mean_r, 5),
-            median_regret=round(med_r, 5),
-            p90_regret=round(p90_r, 5),
-            max_regret=round(max_r, 3),
-            frac_clean=round(frac_clean, 4),
-            frac_spike=round(frac_spike, 4),
-            prefix_to_suffix_ratio=round(p2s, 2),
-            evidence=evidence,
-        )
+        if wg_vals is None or (sum(wg_vals) / len(wg_vals)) <= 0.10:
+            evidence.append(f"mean={mean_r:.5f} <= {clean_ceiling:.3f}, frac_spike={frac_spike:.3f}")
+            return FaultAttributionResult(
+                category="clean_or_batch_jitter",
+                confidence="high" if mean_r <= 0.018 else "medium",
+                n_tokens=n,
+                mean_regret=round(mean_r, 5),
+                median_regret=round(med_r, 5),
+                p90_regret=round(p90_r, 5),
+                max_regret=round(max_r, 3),
+                frac_clean=round(frac_clean, 4),
+                frac_spike=round(frac_spike, 4),
+                prefix_to_suffix_ratio=round(p2s, 2),
+                evidence=evidence,
+            )
 
-    if med_r < 0.005 and frac_clean >= 0.60 and (frac_spike >= 0.03 or max_r >= 2.0):
-        evidence.append(
-            f"bimodal bursty trace: median={med_r:.5f}, frac_clean={frac_clean:.2f}, "
-            f"frac_spike={frac_spike:.2f}, max={max_r:.2f}"
-        )
-        return FaultAttributionResult(
-            category="intermittent_sleeper",
-            confidence="high" if frac_clean >= 0.70 and frac_spike <= 0.35 else "medium",
-            n_tokens=n,
-            mean_regret=round(mean_r, 5),
-            median_regret=round(med_r, 5),
-            p90_regret=round(p90_r, 5),
-            max_regret=round(max_r, 3),
-            frac_clean=round(frac_clean, 4),
-            frac_spike=round(frac_spike, 4),
-            prefix_to_suffix_ratio=round(p2s, 2),
-            evidence=evidence,
-        )
-
-    if mean_r >= 0.18 and p2s >= 1.40 and frac_spike >= 0.12:
+    if mean_r >= 0.18 and p2s >= 1.40 and frac_spike >= 0.08:
         evidence.append(
             f"front-loaded high divergence: mean={mean_r:.4f}, prefix/suffix={p2s:.2f}x, frac_spike={frac_spike:.2f}"
         )
@@ -2476,10 +2478,67 @@ def classify_fault_signature(
             evidence=evidence,
         )
 
-    evidence.append(f"broad elevated drift: mean={mean_r:.5f}, p90={p90_r:.4f}, frac_spike={frac_spike:.2f}")
+    if wg_vals is not None:
+        wg_clean = sum(1 for w in wg_vals if w < 0.08) / len(wg_vals)
+        wg_hi = sum(1 for w in wg_vals if w >= 0.20) / len(wg_vals)
+        wg_mean = sum(wg_vals) / len(wg_vals)
+        if wg_clean >= 0.55 and (wg_hi >= 0.04 or frac_spike >= 0.03):
+            evidence.append(
+                f"bimodal Wgap trace: wg_clean={wg_clean:.2f}, wg_hi={wg_hi:.2f}, mean_r={mean_r:.4f}"
+            )
+            return FaultAttributionResult(
+                category="intermittent_sleeper",
+                confidence="high" if wg_clean >= 0.65 and wg_hi <= 0.40 else "medium",
+                n_tokens=n,
+                mean_regret=round(mean_r, 5),
+                median_regret=round(med_r, 5),
+                p90_regret=round(p90_r, 5),
+                max_regret=round(max_r, 3),
+                frac_clean=round(frac_clean, 4),
+                frac_spike=round(frac_spike, 4),
+                prefix_to_suffix_ratio=round(p2s, 2),
+                evidence=evidence,
+            )
+        evidence.append(f"broad elevated Wgap={wg_mean:.4f} (wg_clean={wg_clean:.2f}), mean_r={mean_r:.4f}")
+        return FaultAttributionResult(
+            category="uniform_precision_or_router_degradation",
+            confidence="high" if mean_r >= 0.04 or wg_mean >= 0.15 else "medium",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    # Without per-token Wgap, greedy regret is 0.0 on all Ag@1 tokens, so uniform precision drift
+    # and intermittent sleepers overlap; only classify as uniform when bulk tokens diverge, else ambiguous.
+    if frac_clean < 0.50:
+        evidence.append(f"dense non-zero regret drift: mean={mean_r:.5f}, frac_clean={frac_clean:.2f}")
+        return FaultAttributionResult(
+            category="uniform_precision_or_router_degradation",
+            confidence="medium",
+            n_tokens=n,
+            mean_regret=round(mean_r, 5),
+            median_regret=round(med_r, 5),
+            p90_regret=round(p90_r, 5),
+            max_regret=round(max_r, 3),
+            frac_clean=round(frac_clean, 4),
+            frac_spike=round(frac_spike, 4),
+            prefix_to_suffix_ratio=round(p2s, 2),
+            evidence=evidence,
+        )
+
+    evidence.append(
+        f"elevated sparse regret (mean={mean_r:.5f}, frac_clean={frac_clean:.2f}) without per-token Wgap; "
+        "could reflect uniform quantization, intermittent sleeper, FSM masking, or sampler mismatch"
+    )
     return FaultAttributionResult(
-        category="uniform_precision_or_router_degradation",
-        confidence="high" if mean_r >= 0.04 else "medium",
+        category="ambiguous_divergence",
+        confidence="low",
         n_tokens=n,
         mean_regret=round(mean_r, 5),
         median_regret=round(med_r, 5),

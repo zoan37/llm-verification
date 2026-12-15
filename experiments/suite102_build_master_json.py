@@ -759,10 +759,20 @@ def main() -> None:
         "suite106_frontier_deep_dives": __import__("suite106_build_extensions").build_suite106_extensions(scored_dir),
         "suite107_frontier_deep_dives": __import__("suite107_build_extensions").build_suite107_extensions(scored_dir),
         "suite108_frontier_deep_dives": __import__("suite108_build_extensions").build_suite108_extensions(scored_dir),
+        "suite109_frontier_deep_dives": __import__("suite109_build_extensions").build_suite109_extensions(scored_dir),
     }
 
+    def _sanitize_json(obj):
+        if isinstance(obj, float):
+            return obj if math.isfinite(obj) else None
+        if isinstance(obj, dict):
+            return {k: _sanitize_json(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [_sanitize_json(v) for v in obj]
+        return obj
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(master, indent=2))
+    out_path.write_text(json.dumps(_sanitize_json(master), indent=2, allow_nan=False))
     print(f"WROTE MASTER JSON ({out_path.stat().st_size:,} bytes) -> {out_path}")
     print("Headline:", json.dumps(master["headline"], indent=2))
     print("\nWave 1 Unbiased All-25 LOO Top-5:")
