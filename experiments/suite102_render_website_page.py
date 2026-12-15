@@ -690,7 +690,7 @@ def render_html(master: dict) -> str:
 <main>
   <div class="prose">
     <div class="eyebrow">Suite 102 · Day-0 Datacenter-GPU Ground-Truth Audit · 14–15 December 2026 · 2× NVIDIA B200 (SM100) + 4× NVIDIA H200 NVL (SM90)</div>
-    <h1>Auditing all 26 Day-0 OpenRouter endpoints (expanded to 33 cumulative routes) of a 510 GB frontier model</h1>
+    <h1>Auditing all 26 live OpenRouter endpoints of a 510 GB frontier model on Day 0</h1>
     <p class="lede">On <code>2026-12-14T15:00:11Z</code>, DeepSeek released <b><code>DeepSeek-V4.1-Flash-1214</code></b> (<code>510.30 GB</code>, 40-layer hybrid MLA/SWA + 384 MXFP4 MoE experts + 3 MTP heads + two 384M-row MXFP8 Engram tables). Within hours of launch, we rented datacenter GPUs — <b><code>2× NVIDIA B200</code> (SM100 Blackwell, TP2)</b> hosting <em>both</em> pinned <code>1214</code> and <code>1017</code> checkpoints, plus <b><code>4× NVIDIA H200 NVL</code> (SM90 Hopper, TP4)</b> — and scored <b>all 26 live OpenRouter endpoints</b> plus 3 <code>1017</code> controls, an out-of-sample Wave 2 (<b>42 brand-new unseen prompts across 9 endpoints = 378 scored replies</b>), and a bonus check on the 27th endpoint (<code>primalabs/mxfp4</code>) that went live mid-audit. Across all <code>{hl["total_scored_traces_all_referees"]:,}</code> scored traces on all three referees: <b><code>{hl["total_missing_tokens_all_referees"]}</code> missing tokens and <code>{hl["total_nonfinite_tokens_all_referees"]}</code> non-finite logprobs</b>.</p>
   </div>
 
