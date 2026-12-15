@@ -382,3 +382,27 @@ def test_fit_teff_mle_and_exact_discrete_pit_audit():
 
     # 3. Direct fit_teff_mle empty guard
     assert fit_teff_mle([]) == 1.0
+
+
+def test_audit_reasoning_trace_catches_split_cot_and_forced_think_cap():
+    from llmverify.stats import audit_reasoning_trace
+
+    # 1. Honest full <think>...</think><visible> passes cleanly
+    honest = [0.0005] * 100 + [0.001] * 60
+    r_ok = audit_reasoning_trace(honest, think_end_idx=99)
+    assert r_ok["status"] == "OK" and r_ok["flags"] == []
+
+    # 2. Redacted/hidden <think> fails explicitly (Exp BY blind-spot guard)
+    r_red = audit_reasoning_trace([0.0016] * 60, think_end_idx=None, cot_committed=False)
+    assert r_red["status"] == "FAIL" and "redacted_reasoning_trace" in r_red["flags"]
+
+    # 3. Forced early </think> cap (e.g., 182.6-nat boundary spike in Exp BY cap_64)
+    forced = [0.001] * 63 + [182.6] + [0.0008] * 80
+    r_cap = audit_reasoning_trace(forced, think_end_idx=63)
+    assert r_cap["status"] == "FAIL" and "forced_early_think_cap" in r_cap["flags"]
+
+    # 4. Split-model CoT cheating (25% evicted MoE during <think>, honest 510 GB visible)
+    split = [0.357] * 140 + [0.0016] * 60
+    r_sp = audit_reasoning_trace(split, think_end_idx=139)
+    assert r_sp["status"] == "FAIL" and "split_model_cot_degradation" in r_sp["flags"]
+    assert r_sp["cot_to_vis_ratio"] >= 40.0

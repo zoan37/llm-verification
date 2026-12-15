@@ -1213,3 +1213,90 @@ def exact_discrete_pit_audit(
         "pit_prompt_cluster_z": round(clus_z, 2),
         "pit_prompt_cluster_p": round(math.erfc(abs(clus_z) / math.sqrt(2.0)), 6),
     }
+
+
+def audit_reasoning_trace(
+    regrets: Sequence[float],
+    *,
+    think_end_idx: Optional[int] = None,
+    cot_committed: bool = True,
+    cap_spike_threshold: float = 8.0,
+    cot_regret_threshold: float = 0.05,
+    split_ratio: float = 4.0,
+) -> Dict[str, Any]:
+    """Audit a reasoning-model trace (`<think>...</think><visible>`) for split-model CoT cheating,
+    forced early `</think>` capping, and hidden/redacted reasoning traces (Suite 108 Exp BY).
+
+    Exp BY demonstrated on 510 GB DeepSeek-V4.1 that:
+      - Running a degraded 25%-evicted MoE ONLY during `<think>` and the honest model for visible
+        output yields `0.0016` regret on visible-only tokens conditioned on the degraded CoT, but
+        `0.3576` regret on the committed CoT tokens (`223x` CoT/visible asymmetry).
+      - Forcing an early `</think>` stop token produces `27–182`-nat spikes right at `think_end_idx`
+        while leaving subsequent visible tokens near `0.001` regret.
+    """
+    flags: List[str] = []
+    if not cot_committed:
+        flags.append("redacted_reasoning_trace")
+        return {
+            "status": "FAIL",
+            "flags": flags,
+            "n_tokens": len(regrets),
+            "cot_tokens": 0,
+            "vis_tokens": len(regrets),
+            "cot_mean_regret": None,
+            "vis_mean_regret": round(sum(regrets) / len(regrets), 5) if regrets else None,
+            "boundary_max_spike": None,
+            "cot_to_vis_ratio": None,
+        }
+
+    regs = [max(0.0, float(r)) for r in regrets]
+    n = len(regs)
+    if n == 0:
+        return {"status": "INSUFFICIENT", "flags": [], "n_tokens": 0}
+
+    if think_end_idx is None or think_end_idx < 0 or think_end_idx >= n:
+        full_mean = sum(regs) / n
+        if full_mean >= cot_regret_threshold:
+            flags.append("elevated_trace_regret")
+        return {
+            "status": "FAIL" if flags else "OK",
+            "flags": flags,
+            "n_tokens": n,
+            "cot_tokens": n,
+            "vis_tokens": 0,
+            "cot_mean_regret": round(full_mean, 5),
+            "vis_mean_regret": None,
+            "boundary_max_spike": None,
+            "cot_to_vis_ratio": None,
+        }
+
+    cot_slice = regs[: think_end_idx + 1]
+    vis_slice = regs[think_end_idx + 1 :]
+    cot_mean = sum(cot_slice) / max(len(cot_slice), 1)
+    vis_mean = sum(vis_slice) / len(vis_slice) if vis_slice else None
+
+    lo = max(0, think_end_idx - 1)
+    hi = min(n, think_end_idx + 2)
+    boundary_spike = max(regs[lo:hi]) if hi > lo else 0.0
+    if boundary_spike >= cap_spike_threshold:
+        flags.append("forced_early_think_cap")
+
+    ratio = None
+    if vis_mean is not None:
+        ratio = cot_mean / max(vis_mean, 0.005)
+        if cot_mean >= cot_regret_threshold and ratio >= split_ratio:
+            flags.append("split_model_cot_degradation")
+    elif cot_mean >= cot_regret_threshold:
+        flags.append("elevated_cot_regret")
+
+    return {
+        "status": "FAIL" if flags else "OK",
+        "flags": flags,
+        "n_tokens": n,
+        "cot_tokens": len(cot_slice),
+        "vis_tokens": len(vis_slice),
+        "cot_mean_regret": round(cot_mean, 5),
+        "vis_mean_regret": round(vis_mean, 5) if vis_mean is not None else None,
+        "boundary_max_spike": round(boundary_spike, 3),
+        "cot_to_vis_ratio": round(ratio, 2) if ratio is not None else None,
+    }
