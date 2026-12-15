@@ -650,7 +650,7 @@ def render_html(master: dict) -> str:
 
   <div class="stats">
     <div class="stat"><div class="v">26 / 26</div><div class="l"><b>Consistent with <code>1214</code> over <code>1017</code>:</b> same-silicon LLR separates all 26 live endpoints (<code>+{hl["min_1214_llr_per_tok"]:.3f}</code> to <code>+0.201</code> nats/tok) from <code>1017</code> controls (<code>{hl["max_1017_ctrl_llr_per_tok"]:.3f}</code> to <code>-0.164</code> nats/tok).</div></div>
-    <div class="stat"><div class="v">23 / 26</div><div class="l"><b>Day-0 no divergence detected on B200 or H200</b> (expanded to <b>31 cumulative endpoints</b> across <a href="#newcomers-30">§12</a> &amp; <a href="#exp-ay-31-endpoints">§26</a> with <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and <code>deepinfra/fp4</code>): includes ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), <code>inferact-vllm</code>, and non-NVIDIA ASIC <b><code>tenstorrent/fp8</code></b>.</div></div>
+    <div class="stat"><div class="v">23 / 26</div><div class="l"><b>Day-0 no divergence detected on B200 or H200</b> (expanded to <b>31 cumulative endpoints</b> across <a href="#newcomers-30">§12</a> &amp; <a href="#exp-ay-31st-longitudinal">§26</a> with <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and <code>deepinfra/fp4</code>): includes ultra-fast tiers (<code>fireworks/ultrafast</code>, <code>modal/fast</code>, <code>particle-ai/us/fast</code>), <code>inferact-vllm</code>, and non-NVIDIA ASIC <b><code>tenstorrent/fp8</code></b>.</div></div>
     <div class="stat"><div class="v">3 / 26</div><div class="l"><b>Persistent regret outliers across both waves &amp; GPUs:</b> disclosed <code>fp4</code> <code>relace/fp4</code> &amp; <code>relace/prime</code>, plus <b><code>featherless/fp8</code></b> (advertised <code>fp8</code>; Wave 2 paired wins <code>{f_w2["b200_1214"]["paired_wins_24"]}</code> on both GPUs, Wilcoxon <code>p_holm = {fmt_p(f_w2["b200_1214"]["short_t0_p_holm_wilc"])}</code>).</div></div>
     <div class="stat"><div class="v">76 ms</div><div class="l"><b>510 GB Verify-Before-Act (scoped):</b> <code>0/72</code> false alarms &amp; <code>72/72</code> 1-token surgical hijacks caught across 12 agent scenarios × 6 live providers; explicit boundary failures documented in §10.</div></div>
   </div>
@@ -677,7 +677,8 @@ def render_html(master: dict) -> str:
     <a href="#s104-reasoning-agentic">19 · Reasoning Sabotage, Hidden-Thinking, Agentic MITM &amp; Watermarks (Exps AG–AR)</a>
 {__import__("suite105_render_sections").render_suite105_toc_links()}
 {__import__("suite106_render_sections").render_suite106_toc_links()}
-    <a href="#method">34 · Method, Limits &amp; Reproducibility</a>
+{__import__("suite107_render_sections").render_suite107_toc_links()}
+    <a href="#method">39 · Method, Limits &amp; Reproducibility</a>
   </div>
 
   <!-- SECTION 1 -->
@@ -957,15 +958,16 @@ def render_html(master: dict) -> str:
   {__import__("suite104_render_sections").render_suite104_html(master)}
   {__import__("suite105_render_sections").render_suite105_html(master)}
   {__import__("suite106_render_sections").render_suite106_html(master)}
+  {__import__("suite107_render_sections").render_suite107_html(master)}
 
-  <!-- SECTION 34: METHOD & REPRODUCIBILITY -->
+  <!-- SECTION 39: METHOD & REPRODUCIBILITY -->
   <section id="method" class="prose">
-    <h2>34. Method, limits &amp; full reproducibility</h2>
+    <h2>39. Method, limits &amp; full reproducibility</h2>
     <ul>
       <li><b>Pinned checkpoints &amp; engines:</b> <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> @ <code>1589ebaad349c28fa53ee02584ff0b48c1728522</code>; <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> @ <code>08c8657f02291e11b6f6b63e0e16014f8e748518</code>. Exact vLLM launch flags and self-qualification records are preserved inside the canonical JSON. Strict zero-fallback mode (plus empty-context and <code>temperature==1.0</code> validation) was also backported to <code>HttpVllmReferee</code> in <a href="https://github.com/zoan37/llm-verification/blob/main/llmverify/engine.py"><code>llmverify/engine.py</code> ↗</a>.</li>
       <li><b>Statistical scope &amp; limits:</b> Wave 1 uses unbiased all-25 leave-one-out MWU and prompt-paired Wilcoxon signed-rank tests with 26-endpoint Holm-Bonferroni correction. Wave 2 uses 42 unseen prompts × 9 endpoints (378 scored replies) with prompt-paired Wilcoxon signed-rank and 9-endpoint Holm-Bonferroni, extended to 31/31 live endpoints via Wave 1+2 scoring of <code>baseten</code>, <code>stepfun/fp8</code>, <code>wafer/mxfp4</code>, <code>primalabs/mxfp4</code>, and Exp AY's dual-silicon audit of <code>wafer/us</code>. Reused-pool conformal betting scores are reported strictly as descriptive log-scale separation, not formal finite-sample Ville bounds (see <a href="https://github.com/zoan37/llm-verification/blob/main/docs/soundness.md"><code>docs/soundness.md</code> ↗</a>).</li>
       <li><b>Epistemic boundary:</b> Even with our 13-regime controlled cheat &amp; exact in-place OCP <code>MXFP8 → MXFP4</code> positive-control ladder bracketing live outliers (<code>0.038–0.040</code>) between <code>cheat_moe_k5</code> (<code>0.025</code>) and full Attention <code>MXFP4</code> (<code>0.060</code>) while ruling out FP8 KV-cache (<code>0.011</code>), external logit auditing detects statistical divergence from official weights and cannot uniquely identify internal serving mechanisms or provider intent without provider internals.</li>
-      <li><b>Artifacts &amp; code:</b> <a href="https://github.com/zoan37/llm-verification/blob/main/experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json"><code>suite102_deepseek_v41_1214_datacenter_audit.json</code> ↗</a> · <a href="https://github.com/zoan37/llm-verification/blob/main/docs/suite102-deepseek-v41-datacenter-audit.md">Markdown Report ↗</a> · <a href="https://github.com/zoan37/llm-verification/tree/main/experiments">All Suite 102–106 Scripts ↗</a>.</li>
+      <li><b>Artifacts &amp; code:</b> <a href="https://github.com/zoan37/llm-verification/blob/main/experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json"><code>suite102_deepseek_v41_1214_datacenter_audit.json</code> ↗</a> · <a href="https://github.com/zoan37/llm-verification/blob/main/docs/suite102-deepseek-v41-datacenter-audit.md">Markdown Report ↗</a> · <a href="https://github.com/zoan37/llm-verification/tree/main/experiments">All Suite 102–107 Scripts ↗</a>.</li>
     </ul>
   </section>
 </main>
@@ -1236,6 +1238,7 @@ def render_markdown(master: dict) -> str:
     lines.append(__import__("suite104_render_sections").render_suite104_markdown(master))
     lines.append(__import__("suite105_render_sections").render_suite105_markdown(master))
     lines.append(__import__("suite106_render_sections").render_suite106_markdown(master))
+    lines.append(__import__("suite107_render_sections").render_suite107_markdown(master))
     return "\n".join(lines)
 
 

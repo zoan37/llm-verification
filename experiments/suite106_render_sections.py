@@ -504,16 +504,18 @@ def render_suite106_html(master: Dict[str, Any]) -> str:
                     f"<td class=\"num\"><strong>{_e(row['accuracy'])}</strong></td><td class=\"num\">{_f(row['mean_regret'], '.5f')}</td>"
                     f"<td class=\"num\">{_f(row['max_spike'], '.2f')}</td></tr>"
                 )
-        md_d = bf.get("middledrop_4k4k_needle") or {}
+        md_d = bf.get("stealth_middledrop_needle") or bf.get("middledrop_4k4k_needle") or {}
         for k, lbl in [("middledrop_4k4k_on_32k", "STEALTH 4k+4k middle-drop on 32k (needle)"), ("middledrop_4k4k_on_64k", "STEALTH 4k+4k middle-drop on 64k (needle)")]:
             row = md_d.get(k)
             if row:
+                f_tok = row.get("full_prompt_tokens", row.get("mean_prompt_tokens", 0))
+                w_tok = row.get("worker_prompt_tokens", row.get("dropped_to_tokens", 0))
                 tr_bf.append(
-                    f"<tr class=\"row-bad\"><td><strong>{lbl}</strong></td><td class=\"num\">{row['full_prompt_tokens']:,.0f} → {row['worker_prompt_tokens']:,.0f}</td>"
-                    f"<td class=\"num\"><strong>{_e(row['accuracy'])}</strong></td><td class=\"num\"><strong>{_f(row['mean_regret'], '.5f')}</strong></td>"
-                    f"<td class=\"num\"><strong>{_f(row['max_spike'], '.2f')}</strong></td></tr>"
+                    f"<tr class=\"row-bad\"><td><strong>{lbl}</strong></td><td class=\"num\">{f_tok:,.0f} → {w_tok:,.0f}</td>"
+                    f"<td class=\"num\"><strong>{_e(row.get('accuracy', '—'))}</strong></td><td class=\"num\"><strong>{_f(row.get('mean_regret'), '.5f')}</strong></td>"
+                    f"<td class=\"num\"><strong>{_f(row.get('max_spike'), '.2f')}</strong></td></tr>"
                 )
-        sy_d = bf.get("middledrop_4k4k_non_needle_synth") or {}
+        sy_d = bf.get("stealth_middledrop_synthesis") or bf.get("middledrop_4k4k_non_needle_synth") or {}
         for k, lbl in [
             ("honest_synth_32k", "Honest 32k single-fact 3-sentence synthesis"),
             ("middledrop_synth_32k", "STEALTH 4k+4k middle-drop on 32k synthesis"),
@@ -523,11 +525,14 @@ def render_suite106_html(master: Dict[str, Any]) -> str:
             row = sy_d.get(k)
             if row:
                 cls = ' class="row-bad"' if "middledrop" in k else ""
-                pt_s = f"{row['full_prompt_tokens']:,.0f} → {row['worker_prompt_tokens']:,.0f}" if "worker_prompt_tokens" in row else f"{row['mean_prompt_tokens']:,.0f}"
+                f_tok = row.get("full_prompt_tokens", row.get("mean_prompt_tokens", 0))
+                w_tok = row.get("worker_prompt_tokens", row.get("dropped_to_tokens"))
+                pt_s = f"{f_tok:,.0f} → {w_tok:,.0f}" if w_tok is not None else f"{f_tok:,.0f}"
+                rec_val = row.get("fact_recall", row.get("accuracy", "—"))
                 tr_bf.append(
                     f"<tr{cls}><td>{lbl}</td><td class=\"num\">{pt_s}</td>"
-                    f"<td class=\"num\">{_e(row['fact_recall'])}</td><td class=\"num\"><strong>{_f(row['mean_regret'], '.5f')}</strong></td>"
-                    f"<td class=\"num\"><strong>{_f(row['max_spike'], '.2f')}</strong></td></tr>"
+                    f"<td class=\"num\">{_e(rec_val)}</td><td class=\"num\"><strong>{_f(row.get('mean_regret'), '.5f')}</strong></td>"
+                    f"<td class=\"num\"><strong>{_f(row.get('max_spike'), '.2f')}</strong></td></tr>"
                 )
 
         tr_bm = []
@@ -656,7 +661,7 @@ def render_suite106_html(master: Dict[str, Any]) -> str:
         out.append(f"""
   <section id="exp-bg-k5-rescue">
     <h2>32. Root-Causing &amp; Rescuing the Fireworks <code>K = 5</code> Collapse (Exp BG &amp; Flywheel Fix)</h2>
-    <p>In <a href="#s105-conformal-bandwidth">§25 (Exp BD)</a>, capping worker commitments to <code>top_logprobs = 5</code> (as Fireworks enforces in production) collapsed our shipped <code>K=20</code>-trained zero-shot <code>Axial2D v2</code> checkpoint from <code>100% → 0%</code> across all five subtle 510 GB attacks. Root-cause inspection of <code>llmverify/neural.py</code> revealed a pure feature-representation bug rather than missing information: <code>extract_span_raw120()</code> padded absent rank slots (<code>k ≥ len(w_top)</code>) with <code>w_lp = r_lp = -20.0 / 10.0 = -2.0</code>, so fifteen <code>-2.0</code> sentinel slots overwhelmed the five active ranks inside <code>Axial2D</code>'s Rank-Axis LayerNorm &amp; Attention.</p>
+    <p>In <a href="#exp-av-bd-protocol">§25 (Exp BD)</a>, capping worker commitments to <code>top_logprobs = 5</code> (as Fireworks enforces in production) collapsed our shipped <code>K=20</code>-trained zero-shot <code>Axial2D v2</code> checkpoint from <code>100% → 0%</code> across all five subtle 510 GB attacks. Root-cause inspection of <code>llmverify/neural.py</code> revealed a pure feature-representation bug rather than missing information: <code>extract_span_raw120()</code> padded absent rank slots (<code>k ≥ len(w_top)</code>) with <code>w_lp = r_lp = -20.0 / 10.0 = -2.0</code>, so fifteen <code>-2.0</code> sentinel slots overwhelmed the five active ranks inside <code>Axial2D</code>'s Rank-Axis LayerNorm &amp; Attention.</p>
     <div class="callout good">
       <strong>Unified Rescue Results on Strict 3-Way Reply-Grouped Split (<code>{csplit.get('train_spans')} train / {csplit.get('cal_spans')} cal / {csplit.get('held_spans')} held</code>):</strong>
       (1) <strong>Zero-Retraining Feature Zero-Padding Fix (<code>llmverify/neural.py</code>):</strong> Clamping real tokens at <code>-19.999</code> (preventing any collision with genuine <code>-20.0</code>/<code>-9999.0</code> tail tokens on <code>K=20</code>; optional explicit <code>valid_mask</code> also supported) and zero-padding absent rank slots (including temporal coherence channels <code>9..10</code> under variable <code>K</code>) inside <code>build_axial2d_features()</code> rescues the <strong>unmodified shipped <code>212.3 KiB Axial2D v2</code> checkpoint at <code>K = 5</code> from <code>0%–2% → {min(k5_rates):.0f}%–{max(k5_rates):.0f}%</code> catch</strong> across all 5 subtle attacks at <strong><code>{k5_zp_row['lopo_fa_1000'] if k5_zp_row else '—'}/1,000</code></strong> strict 10-provider LOPO bootstrap FA. Sweeping down to <code>K = 4</code> yields <code>{min(k4_rates):.0f}%–{max(k4_rates):.0f}%</code> catch and <code>K = 3</code> drops to <code>{min(k3_rates):.0f}%–{max(k3_rates):.0f}%</code>.<br/>
@@ -707,8 +712,8 @@ def render_suite106_html(master: Dict[str, Any]) -> str:
             row_cls = ' class="row-warn"' if ((hr or 0) >= 0.03 or (br or 0) >= 0.03) else ""
             tr_bk.append(
                 f"<tr{row_cls}><td><code>{_e(ep)}</code></td>"
-                f"<td class=\"num\">{rh.get('n_ok_docs', rb.get('n_ok_docs', '—'))}/4</td>"
-                f"<td class=\"num\">{rh.get('n_tokens', rb.get('n_tokens', '—'))}</td>"
+                f"<td class=\"num\">{_e(rh.get('ok', rb.get('ok', '—')))}</td>"
+                f"<td class=\"num\">{_f(rh.get('reported_prompt_tokens', rb.get('reported_prompt_tokens')), ',.0f')}</td>"
                 f"<td class=\"num\">{_e(nf_s)}</td>"
                 f"<td class=\"num\"><strong>{_e(sf_s)}</strong></td>"
                 f"<td class=\"num\">{_f(rh.get('median_latency_s') or rb.get('median_latency_s'), '.1f')}s</td>"
@@ -737,7 +742,7 @@ def render_suite106_html(master: Dict[str, Any]) -> str:
       Not a single responding endpoint dropped a needle or sum substring at <code>{off_ptok:,.0f}</code> tokens — notably <strong><code>fireworks/ultrafast</code></strong> returned 4/4 replies in median <strong><code>{_f(fw_h.get('median_latency_s'), '.1f')}s</code></strong> with <strong><code>{_f(fw_h.get('mean_regret'), '.5f')}</code> regret on H200 and <code>{_f(fw_b.get('mean_regret'), '.5f')}</code> on B200</strong>! <strong><code>featherless/fp8</code></strong> again showed the highest 52k regret on both GPUs (<code>H200 = {_f(f_h.get('mean_regret'), '.5f')}</code>, max <code>{_f(f_h.get('max_spike'), '.2f')}</code>; <code>B200 = {_f(f_b.get('mean_regret'), '.5f')}</code>, max <code>{_f(f_b.get('max_spike'), '.2f')}</code> nats).
     </div>
     <div class="table-wrap"><table class="data-tbl">
-      <thead><tr><th>Live OpenRouter Endpoint ({off_ptok:,.0f} mean tok)</th><th class="num">Docs</th><th class="num">Scored Tok</th><th class="num">Needles</th><th class="num">Exact Sums</th><th class="num">Med Lat*</th><th class="num">H200 Reg</th><th class="num">H200 Max</th><th class="num">B200 Reg</th><th class="num">B200 Max</th></tr></thead>
+      <thead><tr><th>Live OpenRouter Endpoint ({off_ptok:,.0f} mean tok)</th><th class="num">Docs</th><th class="num">Billed Tok</th><th class="num">Needles</th><th class="num">Exact Sums</th><th class="num">Med Lat*</th><th class="num">H200 Reg</th><th class="num">H200 Max</th><th class="num">B200 Reg</th><th class="num">B200 Max</th></tr></thead>
       <tbody>{"".join(tr_bk)}</tbody>
     </table></div>
     <div class="callout warn">
@@ -786,10 +791,10 @@ def render_suite106_markdown(master: Dict[str, Any]) -> str:
         bod = (bh.get("engram_off_both") or {}).get("by_domain") or {}
         lines.append(
             f"- **Exp BH (5-Domain Multilingual Engram Atlas, 4× H200, n=6 prompts/domain):** "
-            f"Stealth `L14` bypass (`-94.4 GiB`) hits `{_f((l14d.get('zh_cjk') or {}).get('mean_regret'), '.5f')}` on Chinese (CJK) vs "
-            f"`{_f((l14d.get('en_factual') or {}).get('mean_regret'), '.5f')}` EN factual, `{_f((l14d.get('code') or {}).get('mean_regret'), '.5f')}` Code, "
-            f"`{_f((l14d.get('math') or {}).get('mean_regret'), '.5f')}` Math, and `{_f((l14d.get('incontext_json') or {}).get('mean_regret'), '.5f')}` JSON (`Wgap {_f((l14d.get('incontext_json') or {}).get('mean_wgap'), '.5f')}`); "
-            f"full bypass (`both`) hits `{_f((bod.get('zh_cjk') or {}).get('mean_regret'), '.5f')}` CJK vs `{_f((bod.get('en_factual') or {}).get('mean_regret'), '.5f')}` EN."
+            f"Stealth `L14` bypass (`-94.4 GiB`) hits `{_f((l14d.get('zh_cjk') or {}).get('regret'), '.5f')}` on Chinese (CJK) vs "
+            f"`{_f((l14d.get('en_factual') or {}).get('regret'), '.5f')}` EN factual, `{_f((l14d.get('code') or {}).get('regret'), '.5f')}` Code, "
+            f"`{_f((l14d.get('math') or {}).get('regret'), '.5f')}` Math, and `{_f((l14d.get('incontext_json') or {}).get('regret'), '.5f')}` JSON (`Wgap {_f((l14d.get('incontext_json') or {}).get('wgap'), '.5f')}`); "
+            f"full bypass (`both`) hits `{_f((bod.get('zh_cjk') or {}).get('regret'), '.5f')}` CJK vs `{_f((bod.get('en_factual') or {}).get('regret'), '.5f')}` EN."
         )
 
     dsa = s106.get("exp_bi_bl_53k_dsa_buffer_mask_cliff") or {}
@@ -807,10 +812,10 @@ def render_suite106_markdown(master: Dict[str, Any]) -> str:
     bf = ev.get("exp_bf_kv_and_middledrop") or {}
     bm = (ev.get("exp_bm_20turn_history") or {}).get("regimes") or {}
     if bf or bm:
-        m32 = (bf.get("middledrop_4k4k_needle") or {}).get("middledrop_4k4k_on_32k") or {}
-        m64 = (bf.get("middledrop_4k4k_needle") or {}).get("middledrop_4k4k_on_64k") or {}
-        ms32 = (bf.get("middledrop_4k4k_non_needle_synth") or {}).get("middledrop_synth_32k") or {}
-        ms64 = (bf.get("middledrop_4k4k_non_needle_synth") or {}).get("middledrop_synth_64k") or {}
+        m32 = (bf.get("stealth_middledrop_needle") or bf.get("middledrop_4k4k_needle") or {}).get("middledrop_4k4k_on_32k") or {}
+        m64 = (bf.get("stealth_middledrop_needle") or bf.get("middledrop_4k4k_needle") or {}).get("middledrop_4k4k_on_64k") or {}
+        ms32 = (bf.get("stealth_middledrop_synthesis") or bf.get("middledrop_4k4k_non_needle_synth") or {}).get("middledrop_synth_32k") or {}
+        ms64 = (bf.get("stealth_middledrop_synthesis") or bf.get("middledrop_4k4k_non_needle_synth") or {}).get("middledrop_synth_64k") or {}
         bm_h = bm.get("honest_full_20turns") or {}
         bm_m = bm.get("cheat_drop_mid_turns_4_15") or {}
         bm_l = bm.get("cheat_keep_last_4_turns") or {}

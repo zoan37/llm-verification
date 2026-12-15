@@ -240,7 +240,9 @@ def main() -> None:
     total_scored_files = 0
     for p in sorted(scored_dir.glob("*_scored_*.json")):
         dd = json.loads(p.read_text())
-        recs = dd.get("records") or []
+        recs = dd.get("records")
+        if not isinstance(recs, list):
+            continue
         total_scored_files += 1
         total_traces_all += len(recs)
         for r in recs:
@@ -755,6 +757,7 @@ def main() -> None:
         "suite104_frontier_deep_dives": __import__("suite104_build_extensions").build_suite104_extensions(scored_dir),
         "suite105_frontier_deep_dives": __import__("suite105_build_extensions").build_suite105_extensions(scored_dir),
         "suite106_frontier_deep_dives": __import__("suite106_build_extensions").build_suite106_extensions(scored_dir),
+        "suite107_frontier_deep_dives": __import__("suite107_build_extensions").build_suite107_extensions(scored_dir),
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
