@@ -328,3 +328,57 @@ def test_tripower_and_polynomial_conformal_changepoint():
         PolynomialConformalChangepointEProcess(powers=())
     with pytest.raises(ValueError):
         PolynomialConformalChangepointEProcess(powers=(2.0, -1.0))
+
+
+def test_fit_teff_mle_and_exact_discrete_pit_audit():
+    import math
+    import random
+    from llmverify.stats import exact_discrete_pit_audit, fit_teff_mle
+
+    rng = random.Random(1067)
+    base_lps = [-0.25, -1.8, -2.6, -3.4, -4.1, -5.0, -6.2, -7.5]
+    # Normalize exact log-probs
+    m = max(base_lps)
+    logz = m + math.log(sum(math.exp(x - m) for x in base_lps))
+    rtop = [(i, x - logz) for i, x in enumerate(base_lps)]
+    ps = [math.exp(lp) for _, lp in rtop]
+
+    # 1. Honest T=1.0 sampling -> T_eff near 1.0, both condZ and clusZ calibrated (|z| < 2.5)
+    honest_steps = []
+    for pid in range(24):
+        for _ in range(100):
+            u = rng.random()
+            acc = 0.0
+            cid = 0
+            for i, p in enumerate(ps):
+                acc += p
+                if u <= acc:
+                    cid = i
+                    break
+            honest_steps.append((pid, rtop, cid))
+    res_h = exact_discrete_pit_audit(honest_steps, seed=106)
+    assert 0.90 <= res_h["t_eff_mle"] <= 1.12, f"honest T_eff off: {res_h}"
+    assert abs(res_h["pit_mid_cond_z"]) < 2.5 and abs(res_h["pit_prompt_cluster_z"]) < 2.5
+
+    # 2. Silent T=0.60 sharpening -> T_eff drops ~0.60 and both condZ & clusZ strongly negative
+    ps_06 = [math.exp(lp / 0.60) for _, lp in rtop]
+    z06 = sum(ps_06)
+    ps_06 = [p / z06 for p in ps_06]
+    sharp_steps = []
+    for pid in range(24):
+        for _ in range(100):
+            u = rng.random()
+            acc = 0.0
+            cid = 0
+            for i, p in enumerate(ps_06):
+                acc += p
+                if u <= acc:
+                    cid = i
+                    break
+            sharp_steps.append((pid, rtop, cid))
+    res_s = exact_discrete_pit_audit(sharp_steps, seed=106)
+    assert 0.50 <= res_s["t_eff_mle"] <= 0.72, f"sharp T_eff off: {res_s}"
+    assert res_s["pit_mid_cond_z"] < -3.0 and res_s["pit_prompt_cluster_z"] < -3.0
+
+    # 3. Direct fit_teff_mle empty guard
+    assert fit_teff_mle([]) == 1.0

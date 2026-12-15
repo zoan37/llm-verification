@@ -1077,3 +1077,139 @@ def evaluate_eprocess_profile(
         "honest_max_wealth": round(max_w, 4),
         "cheats": cheats_out,
     }
+
+
+def fit_teff_mle(
+    steps: Sequence[Tuple[Sequence[float], float]],
+    *,
+    t_min: float = 0.25,
+    t_max: float = 2.50,
+) -> float:
+    """Estimate effective sampling temperature `T_eff` by conditional top-K maximum likelihood.
+
+    Each element of `steps` is `(ref_top_logprobs, chosen_ref_logprob)` for a token present in
+    the referee's top-K head. Minimizes `-sum_t [lp_chosen / T - log sum_k exp(lp_k / T)]` via
+    coarse grid + golden-section search. Honest `T = 1.0` sampling yields `T_eff ≈ 1.0`; silent
+    temperature sharpening (`T < 1`), nucleus truncation (`top_p < 1`), or lowest-NLL Best-of-N
+    cherry-picking drive `T_eff < 1.0` (Suite 106 Exp BE & Suite 107 Exp BN).
+    """
+    if not steps:
+        return 1.0
+
+    def _nll(temp: float) -> float:
+        inv_t = 1.0 / temp
+        tot = 0.0
+        for lps, clp in steps:
+            if not lps:
+                continue
+            m = max(lps) * inv_t
+            s = sum(math.exp(lp * inv_t - m) for lp in lps)
+            tot += -(clp * inv_t - (m + math.log(max(s, 1e-30))))
+        return tot
+
+    n_grid = 45
+    best_t = 1.0
+    best_v = _nll(1.0)
+    for i in range(n_grid + 1):
+        t = t_min + (t_max - t_min) * (i / n_grid)
+        v = _nll(t)
+        if v < best_v:
+            best_v, best_t = v, t
+    a = max(t_min, best_t - 0.08)
+    b = min(t_max, best_t + 0.08)
+    phi = (math.sqrt(5.0) - 1.0) / 2.0
+    for _ in range(32):
+        c = b - phi * (b - a)
+        d = a + phi * (b - a)
+        if _nll(c) < _nll(d):
+            b = d
+        else:
+            a = c
+    return 0.5 * (a + b)
+
+
+def exact_discrete_pit_audit(
+    steps: Sequence[Tuple[int, Sequence[Tuple[int, float]], int]],
+    *,
+    seed: int = 106,
+) -> Dict[str, Any]:
+    """Compute calibrated discrete Probability Integral Transform (PIT) statistics for stochastic
+    sampling (`T = 1.0`) without the uniform-`1/12` miscalibration of naive midpoint PIT.
+
+    Each item in `steps` is `(prompt_id, ref_top_k_id_lp_pairs, chosen_token_id)`.
+    Returns:
+      - `pit_mid_mean` & `pit_mid_cond_z`: deterministic midpoint `(cdf_lo + 0.5 * q_c)` normalized
+        by its exact conditional discrete variance `(1 - sum q_i^3) / 12` per step.
+      - `pit_rand_mean` & `pit_rand_z`: exact randomized PIT `U ~ Uniform(cdf_lo, cdf_lo + q_c)`,
+        which is strictly `Uniform(0, 1)` under the true conditional distribution `q`.
+      - `pit_prompt_cluster_z` & `pit_prompt_cluster_p`: prompt-clustered standard error on
+        randomized PIT means, accounting for within-prompt autocorrelation.
+      - `t_eff_mle`: conditional top-K effective temperature MLE.
+    """
+    rng = random.Random(seed)
+    mid_vals: List[float] = []
+    mid_vars: List[float] = []
+    rand_vals: List[float] = []
+    by_prompt: Dict[int, List[float]] = {}
+    teff_steps: List[Tuple[List[float], float]] = []
+
+    for pid, rtop, cid in steps:
+        if not rtop:
+            continue
+        rmap = {int(tk): float(lp) for tk, lp in rtop}
+        if int(cid) not in rmap:
+            continue
+        lps = [float(lp) for _, lp in rtop]
+        m_lp = max(lps)
+        ps = [math.exp(max(-30.0, lp - m_lp)) for lp in lps]
+        psum = sum(ps)
+        if psum <= 1e-12:
+            continue
+        qs = [p / psum for p in ps]
+        cdf_lo = 0.0
+        q_c = qs[-1]
+        for (tk, _), q in zip(rtop, qs):
+            if int(tk) == int(cid):
+                q_c = q
+                break
+            cdf_lo += q
+        mid_vals.append(cdf_lo + 0.5 * q_c)
+        mid_vars.append(max(0.0, (1.0 - sum(q * q * q for q in qs)) / 12.0))
+        u = cdf_lo + rng.random() * q_c
+        rand_vals.append(u)
+        by_prompt.setdefault(int(pid), []).append(u)
+        teff_steps.append((lps, rmap[int(cid)]))
+
+    n = len(mid_vals)
+    if n == 0:
+        return {"n_tokens": 0, "t_eff_mle": 1.0}
+
+    mid_mean = sum(mid_vals) / n
+    mid_se = math.sqrt(sum(mid_vars)) / n
+    mid_z = (mid_mean - 0.5) / max(mid_se, 1e-12)
+
+    rand_mean = sum(rand_vals) / n
+    rand_z = (rand_mean - 0.5) / math.sqrt(1.0 / (12.0 * n))
+
+    p_means = [sum(vs) / len(vs) for vs in by_prompt.values() if vs]
+    if len(p_means) > 1:
+        pm_avg = sum(p_means) / len(p_means)
+        pm_var = sum((x - pm_avg) ** 2 for x in p_means) / (len(p_means) - 1)
+        pm_se = math.sqrt(pm_var / len(p_means))
+        clus_z = (pm_avg - 0.5) / max(pm_se, 1e-12)
+    else:
+        clus_z = rand_z
+
+    return {
+        "n_tokens": n,
+        "n_prompts": len(p_means),
+        "t_eff_mle": round(fit_teff_mle(teff_steps), 4),
+        "pit_mid_mean": round(mid_mean, 4),
+        "pit_mid_cond_z": round(mid_z, 2),
+        "pit_mid_cond_p": round(math.erfc(abs(mid_z) / math.sqrt(2.0)), 6),
+        "pit_rand_mean": round(rand_mean, 4),
+        "pit_rand_z": round(rand_z, 2),
+        "pit_rand_p": round(math.erfc(abs(rand_z) / math.sqrt(2.0)), 6),
+        "pit_prompt_cluster_z": round(clus_z, 2),
+        "pit_prompt_cluster_p": round(math.erfc(abs(clus_z) / math.sqrt(2.0)), 6),
+    }
