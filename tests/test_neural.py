@@ -595,6 +595,7 @@ def test_axial2d_k5_absent_slot_zero_mask():
 
 def test_axial2d_v3_pure_numpy_int8_and_k5_padding():
     import sys
+    import pytest
     from llmverify.neural import (
         Axial2DScaleTxNumpy,
         SixWayVovkWangVerifier,
@@ -628,7 +629,68 @@ def test_axial2d_v3_pure_numpy_int8_and_k5_padding():
     # 3) Absent-slot zero-padding extends cleanly across all 13 channels (incl. entropy + rel_pw_spike)
     wt, rs = _make_synthetic_span(3400, noise_std=0.04)
     raw_k5, mask_k5 = extract_span_raw120_and_mask([step[:5] for step in wt], rs)
-    g13, _ = build_axial2d_features(raw_k5, fit_sku_scale(raw_k5), c_in=13, valid_mask=mask_k5)
-    assert g13.shape == (1, 16, 20, 13)
-    assert np.all(g13[0][~mask_k5] == 0.0)
+    sku_k5 = fit_sku_scale(raw_k5)
+    g13_auto, _ = build_axial2d_features(raw_k5, sku_k5, c_in=13)
+    g13_mask, _ = build_axial2d_features(raw_k5, sku_k5, c_in=13, valid_mask=mask_k5)
+    assert g13_auto.shape == (1, 16, 20, 13)
+    assert np.array_equal(g13_auto, g13_mask)
+    assert np.all(g13_auto[0][~mask_k5] == 0.0)
+
+    # 4) Short (<16 token) span trailing padding matches auto-sentinel vs explicit valid_mask bit-for-bit!
+    raw_short, mask_short = extract_span_raw120_and_mask(wt[:4], rs[:4])
+    sku_short = fit_sku_scale(raw_short)
+    gs_auto, _ = build_axial2d_features(raw_short, sku_short, c_in=13)
+    gs_mask, _ = build_axial2d_features(raw_short, sku_short, c_in=13, valid_mask=mask_short)
+    assert np.array_equal(gs_auto, gs_mask)
+    assert np.all(gs_auto[0, 4:, :, :] == 0.0)
+    assert float(ax3.anomaly_score(raw_short, sku_short)[0]) == float(
+        ax3.anomaly_score(raw_short, sku_short, valid_mask=mask_short)[0]
+    )
+
+    # 5) Reference formula verification for channels 11 (step_entropy) and 12 (rel_pw_spike)
+    raw_full = extract_span_raw120(wt, rs)
+    g_full, _ = build_axial2d_features(raw_full, sku, c_in=13)
+    x6 = raw_full.reshape(16, 20, 6)
+    r_p = np.exp(np.clip(x6[:, :, 1] * 10.0, -20.0, 0.0))
+    rn = r_p / np.clip(r_p.sum(axis=-1, keepdims=True), 1e-8, None)
+    ent_ref = -np.sum(rn * np.log(np.clip(rn, 1e-8, 1.0)), axis=-1, keepdims=True)
+    assert np.allclose(g_full[0, :, :, 11], ent_ref / 3.0, atol=1e-6)
+    s_pw = max(float(sku[2]), 0.005)
+    rel_pw_ref = np.arcsinh((np.abs(x6[:, :, 4]) / (ent_ref + 0.05)) / s_pw)
+    assert np.allclose(g_full[0, :, :, 12], rel_pw_ref, atol=1e-6)
+
+    # 6) v3 catches cheat stream & stays clean on honest stream inside BOTH SixWay & ContextBucketedSixWay!
+    from llmverify.neural import ContextBucketedSixWayVerifier, EnvelopeConformalCalibrator
+
+    v6_hon = SixWayVovkWangVerifier({"honest": cal_h}, model=ax3, conformal_only=True)
+    for i in range(12):
+        r_h = v6_hon.update_raw120(hon[i])
+        assert not r_h["flagged"]
+    v6_cht = SixWayVovkWangVerifier({"honest": cal_h}, model=ax3, conformal_only=True)
+    for i in range(12):
+        r_c = v6_cht.update_raw120(cht[i])
+    assert r_c["flagged"] and r_c["wealth_6way"] >= 1000.0
+
+    cb3 = ContextBucketedSixWayVerifier([(1024, {"honest": cal_h})], model=ax3, conformal_only=True)
+    for i in range(12):
+        rc_b = cb3.update_raw120(cht[i], context_tokens=256)
+    assert rc_b["flagged"] and rc_b["wealth_6way"] >= 1000.0
+
+    # 7) Strict defensive validation: invalid version, c_in, shape, batched update, NaN extraction & calibration
+    with pytest.raises(ValueError):
+        Axial2DScaleTxNumpy(version="v4")
+    with pytest.raises(ValueError):
+        build_axial2d_features(raw_full, sku, c_in=12)
+    with pytest.raises(ValueError):
+        ax3.raw_logit(np.zeros((1, 16, 20, 1), dtype=np.float32))
+    with pytest.raises(ValueError):
+        ver6.update_raw120(hon[:2])
+    bad_wt = [[(wt[0][0][0], float("nan"))] + list(wt[0][1:])] + list(wt[1:])
+    with pytest.raises(ValueError):
+        extract_span_raw120_and_mask(bad_wt, rs)
+    bad_cal = cal_h.copy()
+    bad_cal[0, 0, 2] = np.nan
+    with pytest.raises(ValueError):
+        EnvelopeConformalCalibrator(ax3, {"honest": bad_cal})
+
     assert "torch" not in sys.modules

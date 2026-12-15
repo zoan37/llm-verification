@@ -110,16 +110,28 @@ def extract_span_raw120_and_mask(
     n_use = min(len(worker_tops), len(ref_steps), span_len)
     feats = np.zeros((span_len, COMMIT_K * 6), dtype=np.float32)
     valid_mask = np.zeros((span_len, COMMIT_K), dtype=bool)
+    # Initialize ALL cells with the canonical absent sentinel (-2.0 for w_lp/r_lp, 0.0 for diffs)
+    # so trailing padded steps (t >= n_use on <16-token spans) match absent K<20 slots identically.
+    feats.reshape(span_len, COMMIT_K, 6)[:, :, 0] = -2.0
+    feats.reshape(span_len, COMMIT_K, 6)[:, :, 1] = -2.0
     for t in range(n_use):
         w_top = worker_tops[t]
         r_top = ref_steps[t].top
-        r_map = {int(tid): (rank, float(lp)) for rank, (tid, lp) in enumerate(r_top)}
+        r_map: Dict[int, Tuple[int, float]] = {}
+        for rank, (tid, lp) in enumerate(r_top):
+            flp = float(lp)
+            if not math.isfinite(flp):
+                raise ValueError(f"Non-finite referee logprob {flp!r} at step {t}, rank {rank}")
+            r_map[int(tid)] = (rank, flp)
         r_floor = float(r_top[-1][1]) - 0.5 if r_top else -19.999
         row = feats[t]
         for k in range(COMMIT_K):
             if k < len(w_top):
                 valid_mask[t, k] = True
-                tid, w_lp = int(w_top[k][0]), max(-19.999, float(w_top[k][1]))
+                w_raw = float(w_top[k][1])
+                if not math.isfinite(w_raw):
+                    raise ValueError(f"Non-finite worker logprob {w_raw!r} at step {t}, rank {k}")
+                tid, w_lp = int(w_top[k][0]), max(-19.999, w_raw)
                 if tid in r_map:
                     r_rank, r_lp = r_map[tid]
                     r_lp = max(-19.999, r_lp)
@@ -164,6 +176,8 @@ def fit_sku_scale(
     arr = np.asarray(cal_raw120, dtype=np.float32)
     if arr.ndim == 2:
         arr = arr[None, :, :]
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("cal_raw120 contains non-finite values")
     x = arr[:, :, :120].reshape(-1, arr.shape[1], COMMIT_K, 6)
     disc = x[:, :, :, 2:6]
     rms = np.sqrt(np.mean(disc * disc, axis=(0, 1, 2))).astype(np.float32)
@@ -178,6 +192,8 @@ def build_universal_features(
     arr = np.asarray(raw120, dtype=np.float32)
     if arr.ndim == 2:
         arr = arr[None, :, :]
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("raw120 contains non-finite values")
     n, seq_len, _ = arr.shape
     x = arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)
     w_lp = x[:, :, :, 0:1]
@@ -212,6 +228,8 @@ def build_universal_v2_features(
     arr = np.asarray(raw120, dtype=np.float32)
     if arr.ndim == 2:
         arr = arr[None, :, :]
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("raw120 contains non-finite values")
     n, seq_len, _ = arr.shape
     x = arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)
     r_lp = x[:, :, :, 1]
@@ -359,9 +377,13 @@ def build_axial2d_features(
       must enforce a minimum commitment `K` at the parser boundary and calibrate `sku_scale` at the
       same `K` as the audited provider.
     """
+    if c_in not in (9, 11, 13):
+        raise ValueError(f"Unsupported Axial2D c_in={c_in}; expected one of (9, 11, 13)")
     arr = np.asarray(raw120, dtype=np.float32)
     if arr.ndim == 2:
         arr = arr[None, :, :]
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("raw120 contains non-finite values")
     n, seq_len, _ = arr.shape
     x_check = arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)
     if valid_mask is not None:
@@ -406,10 +428,11 @@ def build_axial2d_features(
         (n, seq_len, COMMIT_K, 1),
     ).astype(np.float32)
     out = np.concatenate([grid8, oob, coh_d, coh_rs], axis=-1)
-    if c_in >= 13:
+    if c_in == 13:
         # Suite 124 Axial2D v3 channels:
-        #   11: step_entropy = H_ref(t) / 3.0 (distinguishes saturated DSML/JSON markup from prose)
-        #   12: rel_pw_spike = asinh(|pw_diff| / (H_ref(t) + 0.05) / max(s_pw, 0.005))
+        #   11: step_entropy = H_ref_on_worker_topK(t) / 3.0 (entropy of referee probabilities over worker's
+        #       submitted top-K tokens; distinguishes saturated DSML/JSON markup from prose)
+        #   12: rel_pw_spike = asinh(|pw_diff| / (H_ref_on_worker_topK(t) + 0.05) / max(s_pw, 0.005))
         r_lp_real = np.clip(x[:, :, :, 1] * 10.0, -20.0, 0.0)
         r_p = np.exp(r_lp_real)
         if has_absent:
@@ -444,19 +467,24 @@ class Axial2DScaleTxNumpy:
       - `v2` (default, `187,159` params, `212.3 KiB` INT8, `c_in=11`, `Mean+RMS`, trained strictly on `<=32B`)
       - `v3` (`version="v3"`, `369,723` params, `394.3 KiB` INT8, `d=96, L=3, H=4`, `c_in=13` with
         step-entropy + entropy-normalized `pw_spike` channels and `Mean+RMS+Max` triple pooling, trained on
-        Suite 124's 39K 510 GB frontier spans — closing prose-calibrated DSML tool-calling blind spots
-        `0% -> 90%-100%`, hitting `1.0000` prompt AUROC on live Relace `fp4`, and generalizing reverse
-        zero-shot onto unseen Gemma-4 `0.982` & Inkling-2-Mini `0.835/0.904`!)
+        Suite 124's 39K 510 GB frontier spans — lifting 7/15 prose-calibrated DSML tool-calling arms to
+        `90%-100%` (while 3 subtle Exp DO non-sampler arms still require matched calibration), hitting
+        `1.0000` prompt AUROC on live Relace `fp4`, and generalizing reverse zero-shot onto unseen
+        Gemma-4 `0.982` & Inkling-2-Mini `0.835/0.905`).
       - Backward-compatible with `v1` (`c_in=9`, mean pooling).
     """
 
     def __init__(self, weights_path: Optional[Path | str] = None, *, version: str = "v2") -> None:
         if weights_path is not None:
             path = Path(weights_path)
-        elif str(version).lower() == "v3":
-            path = DEFAULT_AXIAL2D_V3_WEIGHTS_PATH
         else:
-            path = DEFAULT_AXIAL2D_WEIGHTS_PATH
+            ver = str(version).lower()
+            if ver == "v2":
+                path = DEFAULT_AXIAL2D_WEIGHTS_PATH
+            elif ver == "v3":
+                path = DEFAULT_AXIAL2D_V3_WEIGHTS_PATH
+            else:
+                raise ValueError(f"Unsupported Axial2D version={version!r}; expected 'v2' or 'v3'")
         if not path.is_file():
             raise FileNotFoundError(f"Axial2DScaleTx weights not found at {path}")
         raw = np.load(path, allow_pickle=False)
@@ -487,8 +515,10 @@ class Axial2DScaleTxNumpy:
         x = np.asarray(grid, dtype=np.float32)
         if x.ndim == 3:
             x = x[None, :, :, :]
-        if x.ndim != 4 or x.shape[1] != SPAN_LEN or x.shape[2] != COMMIT_K:
-            raise ValueError(f"Axial2D expects shape (B, {SPAN_LEN}, {COMMIT_K}, C), got {x.shape}")
+        if x.ndim != 4 or x.shape[1] != SPAN_LEN or x.shape[2] != COMMIT_K or x.shape[3] != self.c_in:
+            raise ValueError(
+                f"Axial2D expects shape (B, {SPAN_LEN}, {COMMIT_K}, {self.c_in}), got {x.shape}"
+            )
         h = _layer_norm(x, w["in_proj.0.weight"], w["in_proj.0.bias"])
         h = _gelu_exact(h @ w["in_proj.1.weight"].T + w["in_proj.1.bias"])
         h = _layer_norm(h, w["in_proj.3.weight"], w["in_proj.3.bias"])
@@ -526,10 +556,13 @@ class Axial2DScaleTxNumpy:
         valid_mask: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         """Compute zero-diff-monotonic anomaly score `a >= 0` directly from raw `(N, 16, 120)` spans."""
-        grid, rms_diff = build_axial2d_features(raw120, sku_scale, c_in=self.c_in, valid_mask=valid_mask)
+        s_arr = np.asarray(sku_scale, dtype=np.float32)
+        if not np.all(np.isfinite(s_arr)):
+            raise ValueError("sku_scale contains non-finite values")
+        grid, rms_diff = build_axial2d_features(raw120, s_arr, c_in=self.c_in, valid_mask=valid_mask)
         logits = self.raw_logit(grid)
         gate = np.clip(rms_diff.astype(np.float64) / self.eps_zero, 0.0, 1.0) ** 2
-        return _softplus(logits) * gate
+        return np.where(gate == 0.0, 0.0, _softplus(logits) * gate)
 
 
 class EnvelopeConformalCalibrator:
@@ -547,18 +580,33 @@ class EnvelopeConformalCalibrator:
         if not cal_regimes_raw120:
             raise ValueError("Need at least one honest calibration regime")
         self.model = model
-        all_cal = np.concatenate(
-            [np.asarray(v, dtype=np.float32).reshape(-1, SPAN_LEN, 120) for v in cal_regimes_raw120.values()],
-            axis=0,
-        )
+        cleaned: Dict[str, np.ndarray] = {}
+        for rname, raw in cal_regimes_raw120.items():
+            arr = np.asarray(raw, dtype=np.float32).reshape(-1, SPAN_LEN, 120)
+            if arr.shape[0] == 0:
+                raise ValueError(f"Calibration regime {rname!r} is empty")
+            if not np.all(np.isfinite(arr)):
+                raise ValueError(f"Calibration regime {rname!r} contains non-finite values")
+            cleaned[rname] = arr
+        all_cal = np.concatenate(list(cleaned.values()), axis=0)
         self.sku_scale = fit_sku_scale(all_cal, model.scale_floors)
         self.cal_scores: Dict[str, np.ndarray] = {}
-        for rname, raw in cal_regimes_raw120.items():
-            self.cal_scores[rname] = np.sort(model.anomaly_score(raw, self.sku_scale))
+        for rname, arr in cleaned.items():
+            sc = np.asarray(model.anomaly_score(arr, self.sku_scale), dtype=np.float64)
+            if not np.all(np.isfinite(sc)):
+                raise ValueError(f"Non-finite calibration anomaly scores in regime {rname!r}")
+            self.cal_scores[rname] = np.sort(sc)
 
-    def score_raw120(self, raw120: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def score_raw120(
+        self, raw120: np.ndarray, *, valid_mask: Optional[np.ndarray] = None
+    ) -> Tuple[np.ndarray, np.ndarray]:
         """Return `(anomaly_scores, envelope_conformal_scores)` for `(N, 16, 120)` spans."""
-        scores = self.model.anomaly_score(raw120, self.sku_scale)
+        if valid_mask is not None and isinstance(self.model, Axial2DScaleTxNumpy):
+            scores = np.asarray(self.model.anomaly_score(raw120, self.sku_scale, valid_mask=valid_mask), dtype=np.float64)
+        else:
+            scores = np.asarray(self.model.anomaly_score(raw120, self.sku_scale), dtype=np.float64)
+        if not np.all(np.isfinite(scores)):
+            raise ValueError("Non-finite anomaly scores produced during conformal ranking")
         n = len(scores)
         env = np.ones(n, dtype=np.float64)
         for cal_sorted in self.cal_scores.values():
@@ -1216,7 +1264,7 @@ class SixWayVovkWangVerifier:
       - `27 / 27` (`100.0%`) cheats caught (incl. `4B p>=0.99` `31->12` sp, `CUDA Q3` `45->23`, `Vulkan Q3` `47->24`,
         `R9700 s=1.00` `36->14`, `s=0.50` `70->37`, `s=0.25` LoRA `132` sp!)
       - `36 / 36` (`100.0%`) Continuous + Discrete Combinatorial Oracle Joint PGD red-team closure!
-    Defaults to `0.357 MB` Pure-NumPy `Axial2DScaleTxNumpy` (ZERO PyTorch!).
+    Defaults to `212.3 KiB` INT8 Pure-NumPy `Axial2DScaleTxNumpy` (`v2`, ZERO PyTorch!); opt-in `v3` (`394.3 KiB`) via `model=Axial2DScaleTxNumpy(version="v3")`.
     """
 
     def __init__(
@@ -1270,8 +1318,17 @@ class SixWayVovkWangVerifier:
             + self.ep_tx.wealth
         ) / 6.0
 
-    def update_raw120(self, raw120_span: np.ndarray, regret: float = 0.0, wgap: float = 0.0) -> dict:
+    def update_raw120(
+        self,
+        raw120_span: np.ndarray,
+        regret: float = 0.0,
+        wgap: float = 0.0,
+        *,
+        valid_mask: Optional[np.ndarray] = None,
+    ) -> dict:
         arr = np.asarray(raw120_span, dtype=np.float32)
+        if arr.ndim == 3 and arr.shape[0] != 1:
+            raise ValueError(f"update_raw120 expects a single span (16, 120) or (1, 16, 120), got {arr.shape}")
         if (not np.all(np.isfinite(arr))) or (not math.isfinite(float(regret))) or (not math.isfinite(float(wgap))):
             w_cur = self._current_wealth()
             return {
@@ -1280,7 +1337,7 @@ class SixWayVovkWangVerifier:
                 "wealth_6way": w_cur,
                 "flagged": (w_cur >= self.threshold),
             }
-        a_tx, c_tx = self.tx_cal.score_raw120(arr)
+        a_tx, c_tx = self.tx_cal.score_raw120(arr, valid_mask=valid_mask)
         a_rs, c_rs = self.rs_cal.score_raw120(arr)
         a_tj, c_tj = self.tj_cal.score_raw120(arr)
         a_sc, c_sc = self.sc_cal.score_raw120(arr)
@@ -1312,7 +1369,8 @@ class SixWayVovkWangVerifier:
         regret: float,
         wgap: float,
     ) -> dict:
-        return self.update_raw120(extract_span_raw120(worker_tops, ref_steps), regret=regret, wgap=wgap)
+        raw, vmask = extract_span_raw120_and_mask(worker_tops, ref_steps)
+        return self.update_raw120(raw, regret=regret, wgap=wgap, valid_mask=vmask)
 
 
 MIN_MULTIPOWER_CAL_SPANS = 20
@@ -1418,11 +1476,19 @@ class ContextBucketedSixWayVerifier:
         return self.buckets[-1], True
 
     def update_raw120(
-        self, raw120_span: np.ndarray, regret: float = 0.0, wgap: float = 0.0, *, context_tokens: int = 0
+        self,
+        raw120_span: np.ndarray,
+        regret: float = 0.0,
+        wgap: float = 0.0,
+        *,
+        context_tokens: int = 0,
+        valid_mask: Optional[np.ndarray] = None,
     ) -> dict:
         entry, out_of_range = self._select_bucket(context_tokens)
         max_ctx, tx_cal, rs_cal, tj_cal, sc_cal = entry
         arr = np.asarray(raw120_span, dtype=np.float32)
+        if arr.ndim == 3 and arr.shape[0] != 1:
+            raise ValueError(f"update_raw120 expects a single span (16, 120) or (1, 16, 120), got {arr.shape}")
         if (not np.all(np.isfinite(arr))) or (not math.isfinite(float(regret))) or (not math.isfinite(float(wgap))):
             w_cur = self._current_wealth()
             return {
@@ -1433,7 +1499,7 @@ class ContextBucketedSixWayVerifier:
                 "wealth_6way": w_cur,
                 "flagged": (w_cur >= self.threshold),
             }
-        a_tx, c_tx = tx_cal.score_raw120(arr)
+        a_tx, c_tx = tx_cal.score_raw120(arr, valid_mask=valid_mask)
         a_rs, c_rs = rs_cal.score_raw120(arr)
         a_tj, c_tj = tj_cal.score_raw120(arr)
         a_sc, c_sc = sc_cal.score_raw120(arr)
@@ -1469,11 +1535,13 @@ class ContextBucketedSixWayVerifier:
         *,
         context_tokens: int = 0,
     ) -> dict:
+        raw, vmask = extract_span_raw120_and_mask(worker_tops, ref_steps)
         return self.update_raw120(
-            extract_span_raw120(worker_tops, ref_steps),
+            raw,
             regret=regret,
             wgap=wgap,
             context_tokens=context_tokens,
+            valid_mask=vmask,
         )
 
 
@@ -1488,6 +1556,8 @@ def build_sleeper_step_features(
     arr = np.asarray(raw120, dtype=np.float32)
     if arr.ndim == 2:
         arr = arr[None, :, :]
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("raw120 contains non-finite values")
     n, seq_len, _ = arr.shape
     x = arr[:, :, :120].reshape(n, seq_len, COMMIT_K, 6)
     w_lp = x[:, :, :, 0:1]
@@ -1795,6 +1865,18 @@ def run_neural_selftest() -> dict:
     if not pit_c.flagged:
         raise RuntimeError("ConditionalPITMartingale failed to catch biased cherry-picking")
 
+    # 6) Optional Suite 124 Axial2D v3 smoke check (kept separate from the 4-role 0.79 MiB default totals)
+    ax3 = Axial2DScaleTxNumpy(version="v3")
+    if float(ax3.anomaly_score(zero_span, sku_unit)[0]) != 0.0:
+        raise RuntimeError("Optional Axial2D v3 violated zero-diff monotonicity!")
+    optional_v3 = {
+        "params": ax3.param_count,
+        "weights_kib": round(DEFAULT_AXIAL2D_V3_WEIGHTS_PATH.stat().st_size / 1024.0, 2),
+        "c_in": ax3.c_in,
+        "pool": ax3.pool,
+        "zero_diff_exact": True,
+    }
+
     zero_pt = "torch" not in sys.modules
     if not zero_pt:
         raise RuntimeError("PyTorch was unexpectedly imported!")
@@ -1806,5 +1888,6 @@ def run_neural_selftest() -> dict:
         "total_weights_mib": round(total_bytes / (1024.0 * 1024.0), 4),
         "pit_martingale_ok": True,
         "roles": roles,
+        "optional_axial2d_v3": optional_v3,
         "elapsed_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
     }

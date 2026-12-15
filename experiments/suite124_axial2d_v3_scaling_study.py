@@ -285,7 +285,10 @@ def make_augmented_batch(
                 eb[ci, st, 1] = max(0.05, min(10.0, r0 - rk_lp))
                 eb[ci, st, 2] = float(rk)
             yb[ci] = 1
-        elif u < 0.28:
+        elif 0.18 <= u < 0.28:
+            # Note: fixed from `elif u < 0.28:` so c_in=13 and c_in=16 receive the exact same 10%
+            # synthetic low-entropy markup-spike augmentation rate (the initial published Suite 124
+            # runs used `elif u < 0.28:`, giving c_in=13 28% vs c_in=16 10% as documented in soundness.md).
             x4 = xb[ci].reshape(SPAN_LEN, COMMIT_K, 6)
             x4[:, :, 2:5] *= 0.2
             n_sp = int(rng.integers(1, 3))
@@ -450,8 +453,9 @@ def benchmark_all(
         ep_m = MultiPowerConformalEProcess(tau_q1=0.62)
         for v in cs:
             ep_m.update(float(v))
-        lopo_max_w = max(lopo_max_w, ep_m.wealth)
-        if ep_m.wealth >= 1000.0:
+        # Anytime-valid stopping checks running maximum `history_max`, never terminal wealth alone.
+        lopo_max_w = max(lopo_max_w, ep_m.history_max)
+        if ep_m.history_max >= 1000.0:
             lopo_fa += 1
 
     all_clean_p = np.concatenate([_ep_prompt_scores(e, score_fn(em_npz[f"{e}__X"], sku_em, em_npz[f"{e}__E"] if use_tid else None)) for e in clean_eps])
@@ -472,7 +476,7 @@ def benchmark_all(
             ep_m = MultiPowerConformalEProcess(tau_q1=0.62)
             for v in cs:
                 ep_m.update(float(v))
-            if ep_m.wealth >= 1000.0:
+            if ep_m.history_max >= 1000.0:
                 hits += 1
         return {
             "prompt_auroc": round(auroc_np(np.concatenate(p_all), all_clean_p), 4),
@@ -567,6 +571,31 @@ def benchmark_all(
     return out
 
 
+def export_int8_npz(model: Axial2Dv3, out_path: Path, eps_zero: float = 0.002, tau_conf: float = 0.62) -> int:
+    """Export PyTorch Axial2Dv3 to compact per-channel symmetric INT8 pure-NumPy .npz
+    compatible with `llmverify.neural._load_weight_dict()`."""
+    sd = {k: v.detach().cpu().float().numpy() for k, v in model.state_dict().items()}
+    pack: Dict[str, np.ndarray] = {}
+    for k, arr in sd.items():
+        if arr.ndim == 2 and arr.size >= 256:
+            max_abs = np.max(np.abs(arr), axis=-1, keepdims=True)
+            scale = np.maximum(max_abs / 127.0, 1e-8).astype(np.float32)
+            q = np.clip(np.round(arr / scale), -127, 127).astype(np.int8)
+            pack[k] = q
+            pack[f"_qscale__{k}"] = scale.squeeze(-1).astype(np.float16)
+        else:
+            pack[k] = arr.astype(np.float16)
+    pack["_meta_eps_zero"] = np.array([eps_zero], dtype=np.float32)
+    pack["_meta_tau_conf"] = np.array([tau_conf], dtype=np.float32)
+    pack["_meta_scale_floors"] = np.array([0.05, 0.05, 0.005, 0.05], dtype=np.float32)
+    pack["_meta_n_layers"] = np.array([model.n_layers], dtype=np.int32)
+    pack["_meta_n_heads"] = np.array([model.n_heads], dtype=np.int32)
+    pack["_meta_c_in"] = np.array([model.c_in], dtype=np.int32)
+    pack["_meta_pool"] = np.array(["mean_rms_max"])
+    np.savez_compressed(out_path, **pack)
+    return out_path.stat().st_size
+
+
 def main() -> None:
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     print(f"=== Suite 124 Axial2D v3 Scaling & New-Data Study on {device} ===", flush=True)
@@ -604,17 +633,23 @@ def main() -> None:
         flush=True,
     )
 
+    # Round 1 (c_in=13 167K + c_in=16 unmasked ladder) + Round 2 (c_in=13 370K/851K/2.80M scaling ladder)
     ladder = [
-        ("M1_v3_tiny_raw120", {"c_in": 13, "d_model": 64,  "n_layers": 3, "n_heads": 4, "lr": 1.2e-3, "steps": 900, "batch_size": 128, "use_tid": False}),
-        ("M2_v3_tiny_full",   {"c_in": 16, "d_model": 64,  "n_layers": 3, "n_heads": 4, "lr": 1.2e-3, "steps": 900, "batch_size": 128, "use_tid": True}),
-        ("M3_v3_small_full",  {"c_in": 16, "d_model": 96,  "n_layers": 3, "n_heads": 4, "lr": 1.0e-3, "steps": 900, "batch_size": 128, "use_tid": True}),
-        ("M4_v3_medium_full", {"c_in": 16, "d_model": 128, "n_layers": 4, "n_heads": 4, "lr": 8.0e-4, "steps": 900, "batch_size": 128, "use_tid": True}),
-        ("M5_v3_large_full",  {"c_in": 16, "d_model": 192, "n_layers": 6, "n_heads": 6, "lr": 5.0e-4, "steps": 900, "batch_size": 96,  "use_tid": True}),
+        ("M1_v3_tiny_raw120",     {"c_in": 13, "d_model": 64,  "n_layers": 3, "n_heads": 4, "lr": 1.2e-3, "steps": 900, "batch_size": 128, "use_tid": False}),
+        ("R2_raw13_small_370K",   {"c_in": 13, "d_model": 96,  "n_layers": 3, "n_heads": 4, "lr": 1.0e-3, "steps": 900, "batch_size": 128, "use_tid": False}),
+        ("R2_raw13_medium_852K",  {"c_in": 13, "d_model": 128, "n_layers": 4, "n_heads": 4, "lr": 8.0e-4, "steps": 900, "batch_size": 128, "use_tid": False}),
+        ("R2_raw13_large_2800K",  {"c_in": 13, "d_model": 192, "n_layers": 6, "n_heads": 6, "lr": 5.0e-4, "steps": 900, "batch_size": 96,  "use_tid": False}),
+        ("M2_v3_tiny_full",       {"c_in": 16, "d_model": 64,  "n_layers": 3, "n_heads": 4, "lr": 1.2e-3, "steps": 900, "batch_size": 128, "use_tid": True}),
+        ("M3_v3_small_full",      {"c_in": 16, "d_model": 96,  "n_layers": 3, "n_heads": 4, "lr": 1.0e-3, "steps": 900, "batch_size": 128, "use_tid": True}),
+        ("M4_v3_medium_full",     {"c_in": 16, "d_model": 128, "n_layers": 4, "n_heads": 4, "lr": 8.0e-4, "steps": 900, "batch_size": 128, "use_tid": True}),
+        ("M5_v3_large_full",      {"c_in": 16, "d_model": 192, "n_layers": 6, "n_heads": 6, "lr": 5.0e-4, "steps": 900, "batch_size": 96,  "use_tid": True}),
     ]
 
+    trained_models: Dict[str, Axial2Dv3] = {}
     for mname, cfg in ladder:
         print(f"\n--- Training {mname} (c_in={cfg['c_in']} d={cfg['d_model']} L={cfg['n_layers']} H={cfg['n_heads']}) ---", flush=True)
         mdl, meta = train_one(mname, cfg, X_tr, E_tr, y_tr, gid_tr, scales_by_gid, device)
+        trained_models[mname] = mdl
         mdl_cpu = mdl.to(torch.device("cpu")).eval()
         g_bench, _ = build_v3_features_np(em_npz[f"{next(iter(em_meta))}__X"][:64], fit_sku_scale(em_npz[f"{next(iter(em_meta))}__X"]), None, c_in=cfg["c_in"])
         with torch.no_grad():
@@ -648,7 +683,15 @@ def main() -> None:
             flush=True,
         )
 
-    print("\n=== ALL 6 MODELS COMPLETE -> data/suite124/suite124_results.json ===", flush=True)
+    # Export winning R2_raw13_small_370K to per-channel INT8 pure-NumPy .npz & verify parity
+    win = trained_models["R2_raw13_small_370K"]
+    out_npz = DATA_DIR / "axial_2d_v3_scale_tx_int8.npz"
+    sz = export_int8_npz(win, out_npz)
+    ax_v3 = Axial2DScaleTxNumpy(weights_path=out_npz, version="v3")
+    ev_v3 = benchmark_all("SHIP_v3_int8_numpy", lambda r, s, _e: ax_v3.anomaly_score(r, s), em_npz, em_meta, ho_npz, ho_meta, use_tid=False)
+    results["shipped_v3_int8_numpy"] = {"weights_kib": round(sz / 1024.0, 2), "n_params": ax_v3.param_count, "eval": ev_v3}
+    (DATA_DIR / "suite124_results.json").write_text(json.dumps(results, indent=2))
+    print(f"\n=== ALL MODELS + INT8 EXPORT ({sz / 1024.0:.1f} KiB) COMPLETE -> data/suite124/suite124_results.json ===", flush=True)
 
 
 if __name__ == "__main__":

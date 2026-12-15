@@ -42829,7 +42829,51 @@
           "Google Gemma-4-26B-A4B-it (4k T=1.0 KV cache, 0 training spans)",
           "ThinkingMachines Inkling-2-Mini-Q8_0 (4k T=1.0 KV cache, 0 training spans)",
           "Alibaba Qwen3.5-35B-A3B (T=1.0 quantization, 0 training spans)"
-        ]
+        ],
+        "train_experiment_candidates": [
+          "exp_ae_spans_b200.json",
+          "exp_ao_spans_b200.json",
+          "exp_as_spans_b200.json",
+          "exp_aw_spans_b200.json",
+          "exp_bc_engram_spans_b200.json",
+          "exp_br_mhc_spans_b200.json",
+          "exp_bv_moe_router_spans_h200.json",
+          "exp_bx_component_faults_spans_b200.json",
+          "exp_cd_bitwidth_sleeper_spans_b200.json",
+          "exp_ce_sys_tamper_spans_h200.json",
+          "exp_cf_multitenant_batch_spans_b200.json",
+          "exp_ck_vlm_spans_h200.json",
+          "exp_cl_spans_b200.json",
+          "exp_cn_spans_h200.json",
+          "exp_co_spans_b200.json",
+          "exp_cp_spans_h200.json",
+          "exp_cq_spans_b200.json",
+          "exp_cr_spans_h200.json",
+          "exp_cs_spans_h200.json",
+          "exp_cx_spans_b200.json",
+          "exp_cy_spans_h200.json",
+          "exp_cz_spans_b200.json",
+          "exp_da_spans_b200.json",
+          "exp_db_spans_h200.json",
+          "exp_dc_spans_b200.json",
+          "exp_dd_spans_b200.json",
+          "exp_de_spans_b200.json",
+          "exp_df_spans_h200.json",
+          "exp_dg_spans_b200.json",
+          "exp_dk_spans_b200.json",
+          "exp_dl_spans_h200.json",
+          "exp_dm_spans_h200.json",
+          "exp_dn_spans_h200.json"
+        ],
+        "heldout_experiment_files": [
+          "exp_dh_spans_h200.json",
+          "exp_di_spans_b200.json",
+          "exp_dj_spans_h200.json",
+          "exp_do_spans_h200.json",
+          "exp_dp_spans_h200.json",
+          "exp_dr_spans_h200.json"
+        ],
+        "split_scope_notes": "All 7 held-out benchmarks are strictly experiment-disjoint from TRAIN_EXPS. Exp M (live OpenRouter), Exp DJ/DO (DSML), Exp DR (multilingual OOD), and all 3 small-lab datasets (Gemma-4, Inkling-2-Mini, Qwen3.5) are prompt- and/or model-disjoint (shipped v3 uses 0 small-lab training spans; +3% Qwen mix ablations use Qwen3.5 suite82a/90a while keeping Gemma-4 & Inkling-2 100% held out). Exp DH & Exp DI share the suite111_exp_cn prompt bank with several training experiments, and Exp DJ dense/lm_head INT3 share the per-row INT3 operator from Exp CP."
       },
       "shipped_v3_int8_numpy": {
         "weights_file": "llmverify/weights/axial_2d_v3_scale_tx_int8.npz",
@@ -42852,7 +42896,8 @@
               "prompt_auroc": 1.0,
               "span_auroc": 0.9802,
               "ep_cross_1k": "2/2"
-            }
+            },
+            "lopo_max_history_wealth": 1.239
           },
           "exp_dh": {
             "clean_honest": {
@@ -43288,6 +43333,17 @@
               }
             }
           }
+        },
+        "exp_m_anytime_history_max_verified": {
+          "v3_lopo_fa_history_max": "0/10",
+          "v3_lopo_max_history_wealth": 1.239,
+          "v3_relace_fp4_history_max_wealth": 53457.1,
+          "v3_relace_prime_history_max_wealth": 12495.4,
+          "v3_swap_1017_cross_1k_history_max": "2/3",
+          "v2_lopo_fa_history_max": "0/10",
+          "v2_lopo_max_history_wealth": 1.282,
+          "v2_relace_fp4_history_max_wealth": 25332.7,
+          "v2_relace_prime_history_max_wealth": 7163.7
         }
       },
       "models_comparison": [
@@ -43509,7 +43565,7 @@
         },
         {
           "model_id": "R2_raw13_370K_mix",
-          "label": "v3 c_in=13 \u00b7 370K + 3% small-lab mix",
+          "label": "v3 c_in=13 \u00b7 370K + 3% Qwen mix",
           "family": "mix_ablation",
           "n_params": 369723,
           "c_in": 13,
@@ -43545,7 +43601,7 @@
         },
         {
           "model_id": "R2_raw13_167K_mix",
-          "label": "v3 c_in=13 \u00b7 167K + 3% small-lab mix",
+          "label": "v3 c_in=13 \u00b7 167K + 3% Qwen mix",
           "family": "mix_ablation",
           "n_params": 166619,
           "c_in": 13,
@@ -43581,7 +43637,7 @@
         },
         {
           "model_id": "R2_full16_167K_cleanT0",
-          "label": "v3 c_in=16 \u00b7 167K (clean-T0 masked self_regret)",
+          "label": "v3 c_in=16 \u00b7 167K (clean-T0 masked + 3% Qwen mix)",
           "family": "c16_ablation",
           "n_params": 166817,
           "c_in": 16,
@@ -43617,7 +43673,7 @@
         },
         {
           "model_id": "R2_full16_852K_cleanT0",
-          "label": "v3 c_in=16 \u00b7 852K (clean-T0 masked self_regret)",
+          "label": "v3 c_in=16 \u00b7 852K (clean-T0 masked + 3% Qwen mix)",
           "family": "c16_ablation",
           "n_params": 851873,
           "c_in": 16,
@@ -43725,11 +43781,11 @@
         }
       ],
       "key_findings": [
-        "Inverted-U parameter scaling law on 39,176 real 510 GB spans (c_in=13): 370K params (d=96, L=3, 394.3 KiB INT8) is a sharp optimum across both 510 GB and unseen small-lab reverse zero-shot, whereas 851K and 2.80M overfit DeepSeek-specific quirks and actively degrade OOD transfer (DSML prose drop-schema 90.0% -> 31.2% -> 1.2%; Inkling-2 k4 AUROC 0.835 -> 0.679 -> 0.768).",
-        "Global prose-calibrated DSML blind spot largely closed by c_in=13 (adding step_entropy + rel_pw_spike) + Mean+RMS+Max triple pooling + 510 GB training: Exp DJ tool_drop_one_schema 0.0% -> 90.0% (100% matched), tool_dense_int3 0.0% -> 100.0%, tool_lmhead_int3 0.0% -> 100.0%, Exp DO type_coerce 0.0% -> 100.0%, drop_one_param 0.0% -> 100.0%, and Exp DI 4-layer FP3 60.0% (896t) -> 98.75% (480t).",
-        "Reverse zero-shot transfer holds downward across unseen architectures with zero small-model training spans: Google Gemma-4 k4 improves 0.7834 (88.8%, 752t) -> 0.9816 (100.0%, 176t), and ThinkingMachines Inkling-2-Mini k4/q4 improve 0.8000/0.8466 -> 0.8353/0.9050 (100.0% in 760t/336t).",
-        "Modular orthogonality beats monolithic c_in=16: adding chosen-token self_regret features into the Transformer allows catching Exp DH hidden_rep_pen_115 (100%) once clean T=1.0 spans are masked, but creates a shortcut that degrades Live OpenRouter Exp M (fp4 1.000 -> 0.924, 1017 1.000 -> 0.972) and collapses prose-calibrated DSML back to 0.0%. Keeping Axial2D v3 (c_in=13) orthogonal to zero-GPU verify_greedy_sampler_integrity() achieves 100% on both without interference.",
-        "Pure-NumPy per-channel INT8 quantization matches FP32 PyTorch to mean |delta logit| = 0.00484 (max 0.03388) at 2.73 ms/span CPU with 0/10 LOPO honest FA on live OpenRouter Exp M."
+        "Observed inverted-U optimum at 370K params (d=96, L=3, 394.3 KiB INT8) across our 4-size single-seed (seed=124) fixed-900-step sweep on 39,176 real 510 GB spans (varying LR 1.2e-3 -> 5e-4, batch 96 at 2.80M; model selected on these benchmarks; multi-seed per-size regularized tuning + untouched final test split remain future work before claiming a universal capacity law).",
+        "Anytime-valid Exp M verification (using running ep.history_max): shipped pure-NumPy INT8 Axial2D v3 holds 0/10 LOPO honest FA (max history_max wealth 1.239 vs v2 1.282; note modal has 3 prompts and others 12-16), lifts Relace fp4 to 1.0000 prompt / 0.9802 span (wealth 53,457 / 12,495 vs v2 25,333 / 7,164), and hits 1.0000/1.0000 on 1017 swaps (2/3 crossing; 3rd has 10 prompts).",
+        "DSML tool-calling gains & remaining boundaries (within-sample 80-stream replacement bootstrap, not a formal Ville bound): under prose_cal (pooled clean Live OpenRouter Exp M spans), shipped v3 lifts 7/15 non-clean DSML arms to 90%-100% (DJ drop_one_schema 90.0% [800t], dense_int3 100%, lmhead_int3 100%, router INT3 arms already 100% under v2; DO type_coerce & drop_one_param 100%; shared_int3 63.75%), while 7/15 remain 0.0% prose-cal (DO default_param, priority_steer, router_int4 require matched DSML calibration where all 3 hit 100%, plus 4 post-logit sampler/penalty arms; DR English-STEM cold-25% remains 1.25%, AUROC 0.7046).",
+        "Downward reverse zero-shot transfer (0 small-model training spans): improves unseen Google Gemma-4 k4 (0.7834 -> 0.9816, 100% in 176t) and ThinkingMachines Inkling-2-Mini k4 (0.8000 -> 0.8353, 100% in 760t) & q4 (0.8466 -> 0.9050, 100% in 336t), with one pooled-cal caveat (1.25% simulated FA on honest Inkling-2 q8 under pooled f16+q8 calibration, so f16 and q8 should be calibrated as separate envelope regimes).",
+        "Modular engineering choice (c_in=13 vs c_in=16): clean-T0 c_in=16 caught Exp DH rep_pen=115 (100%) while degrading live Exp M (fp4 1.000 -> 0.924) and prose DSML (0%), though that comparison was confounded by multi_scale_mix=True and a 28% vs 10% synthetic markup-spike branch in the initial runs (fixed in the committed script); keeping opt-in Axial2D v3 (c_in=13) modularly separated from zero-GPU verify_greedy_sampler_integrity() avoids cross-talk pending matched multi-seed ablations."
       ]
     }
   }
