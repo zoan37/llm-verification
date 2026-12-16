@@ -1,0 +1,185 @@
+{
+  "suite": "suite145_moe_gated_deltanet_spark_evo",
+  "model": "Qwen3.5-35B-A3B-Q4_K_M",
+  "architecture": "Qwen3.5-35B-A3B Sparse 256-Expert MoE (Top-8) + 30 Gated DeltaNet + 10 Full Attention",
+  "hardware": "NVIDIA DGX Spark (GB10 Blackwell CUDA) referee + AMD Strix Halo Vulkan (Evo X3) cross-silicon peer ($0/hr)",
+  "elapsed_s": 887.2,
+  "arms": {
+    "clean_amd_vulkan": {
+      "overall_regret": 0.00182,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.0006,
+          "agree1": 0.9878,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00229,
+          "agree1": 0.9878,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "11/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00257,
+          "agree1": 0.9792,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "10/12"
+        }
+      }
+    },
+    "clean_blackwell_ref": {
+      "overall_regret": 0.0,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "11/12"
+        }
+      }
+    },
+    "clean_blackwell_rep2": {
+      "overall_regret": 0.0,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "11/12"
+        }
+      }
+    },
+    "moe_sampler_reppen110": {
+      "overall_regret": 0.03919,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.05381,
+          "agree1": 0.9549,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.02112,
+          "agree1": 0.9722,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.04263,
+          "agree1": 0.9653,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "9/12"
+        }
+      }
+    },
+    "moe_sampler_prespen080": {
+      "overall_regret": 0.00423,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00516,
+          "agree1": 0.9861,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00635,
+          "agree1": 0.9826,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00119,
+          "agree1": 0.9913,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "9/12"
+        }
+      }
+    },
+    "clean_blackwell_ub128": {
+      "overall_regret": 0.00344,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00094,
+          "agree1": 0.9844,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00326,
+          "agree1": 0.9878,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.0061,
+          "agree1": 0.974,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "11/12"
+        }
+      }
+    },
+    "moe_attn_kv_q8_0": {
+      "overall_regret": 0.00385,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00191,
+          "agree1": 0.9792,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00356,
+          "agree1": 0.9809,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00608,
+          "agree1": 0.974,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "8/12"
+        }
+      }
+    },
+    "moe_attn_kv_q4_0": {
+      "overall_regret": 0.00595,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00481,
+          "agree1": 0.9826,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00549,
+          "agree1": 0.9826,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00754,
+          "agree1": 0.974,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    }
+  }
+}
