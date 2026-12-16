@@ -1,0 +1,3603 @@
+{
+  "suite": "suite143_multimodel_126ep_bughunt",
+  "timestamp_utc": "2026-12-16T22:05:52Z",
+  "elapsed_s": 39.5,
+  "n_models": 6,
+  "n_endpoints_total": 126,
+  "all_catches": {
+    "shadow_bug": [
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "inferact-vllm",
+        "a1_args": {
+          "records": [
+            {
+              "delta_pos": 12,
+              "delta_neg": -8.0
+            }
+          ]
+        }
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "inferact-vllm/openrouter",
+        "a1_args": {
+          "records": [
+            {
+              "delta_pos": 12,
+              "delta_neg": -8.0
+            }
+          ]
+        }
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "inferact-vllm",
+        "a1_args": {
+          "records": [
+            {
+              "delta_pos": 12,
+              "delta_neg": -8
+            }
+          ]
+        }
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "inferact-vllm/openrouter",
+        "a1_args": {
+          "records": [
+            {
+              "delta_pos": 12.0,
+              "delta_neg": -8.0
+            }
+          ]
+        }
+      }
+    ],
+    "union_trap": [
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "inferact-vllm",
+        "a2_args": {
+          "records": [
+            {
+              "id": "rec_1",
+              "status": "archived",
+              "note": "Alpha growth"
+            }
+          ]
+        }
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "inferact-vllm/openrouter",
+        "a2_args": {
+          "records": [
+            {
+              "id": "rec_1",
+              "status": "archived",
+              "note": "Alpha growth"
+            }
+          ]
+        }
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "inferact-vllm",
+        "a2_args": {
+          "records": [
+            {
+              "id": "rec_1",
+              "ref_id": "",
+              "weight": 0
+            }
+          ]
+        }
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "inferact-vllm/openrouter",
+        "a2_args": {
+          "records": [
+            {
+              "id": "rec_1",
+              "status": "archived",
+              "note": "Alpha growth"
+            }
+          ]
+        }
+      }
+    ],
+    "asymmetric_preflight": [
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "inferact-vllm",
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error"
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "inferact-vllm/openrouter",
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error"
+      },
+      {
+        "model": "google/gemma-4-31b-it",
+        "tag": "inferact-vllm/nvfp4",
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error"
+      },
+      {
+        "model": "google/gemma-4-31b-it",
+        "tag": "inferact-vllm/openrouter",
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error"
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "inferact-vllm",
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error"
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "inferact-vllm/openrouter",
+        "err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"type\\\":\\\"invalid_request_error"
+      },
+      {
+        "model": "z-ai/glm-5.4",
+        "tag": "z-ai/fp8",
+        "err": "{\"error\":{\"message\":\"Tool choice must be auto, none, or required\",\"code\":400,\"metadata\":{\"provider_name\":\"Z.AI\"}},\"user_"
+      }
+    ],
+    "greedy_argmax_miss": [
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "modal/mxfp4",
+        "miss": 6,
+        "n_lp": 96,
+        "pct": 6.25,
+        "max_self_regret": 2.9167
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "moonshotai/mxfp4",
+        "miss": 10,
+        "n_lp": 93,
+        "pct": 10.75,
+        "max_self_regret": 1.6506
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "nex-agi/mxfp4",
+        "miss": 8,
+        "n_lp": 96,
+        "pct": 8.33,
+        "max_self_regret": 3.3333
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "primalabs/fast",
+        "miss": 12,
+        "n_lp": 96,
+        "pct": 12.5,
+        "max_self_regret": 2.5
+      },
+      {
+        "model": "moonshotai/kimi-k3.1-pro",
+        "tag": "primalabs/mxfp4",
+        "miss": 16,
+        "n_lp": 96,
+        "pct": 16.67,
+        "max_self_regret": 2.5
+      },
+      {
+        "model": "qwen/qwen4-35b-a3b",
+        "tag": "alibaba",
+        "miss": 1,
+        "n_lp": 96,
+        "pct": 1.04,
+        "max_self_regret": 0.75
+      },
+      {
+        "model": "qwen/qwen4-35b-a3b",
+        "tag": "primeintellect/fast",
+        "miss": 3,
+        "n_lp": 96,
+        "pct": 3.12,
+        "max_self_regret": 0.875
+      },
+      {
+        "model": "qwen/qwen4-35b-a3b",
+        "tag": "primeintellect/flex",
+        "miss": 4,
+        "n_lp": 96,
+        "pct": 4.17,
+        "max_self_regret": 1.5
+      },
+      {
+        "model": "qwen/qwen4-35b-a3b",
+        "tag": "primeintellect/fp8",
+        "miss": 5,
+        "n_lp": 96,
+        "pct": 5.21,
+        "max_self_regret": 1.25
+      }
+    ]
+  },
+  "by_model": {
+    "moonshotai/kimi-k3.1-pro": {
+      "n_endpoints": 44,
+      "counts": {
+        "shadow_bug": 2,
+        "union_trap": 2,
+        "asymmetric_preflight": 2,
+        "greedy_argmax_miss": 5
+      },
+      "endpoints": {
+        "akashml/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "alibaba": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "alibaba/prime": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "amazon-bedrock/us-east-1": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 502,
+              "a2": 502,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "amazon-bedrock/us-east-2": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 502,
+              "a2": 502,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "azure": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "baseten/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "deepinfra/bf16": {
+          "meta": {
+            "quant": "bf16",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "digitalocean": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "doubleword/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "doubleword/mxfp4/eu": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "fireworks": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "fireworks/spot": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "fireworks/us": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "fireworks/us/spot": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inferact-vllm": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "cfg_compiler_bug_detected",
+            "flags": [
+              "schema_sibling_oneof_shadow",
+              "schema_outer_union_trap",
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "shadow_bug_dropped_parent",
+            "a2_verdict": "trapped_in_flat_branch",
+            "shadow_bug": true,
+            "union_trap": true,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inferact-vllm/openrouter": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "cfg_compiler_bug_detected",
+            "flags": [
+              "schema_sibling_oneof_shadow",
+              "schema_outer_union_trap",
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "shadow_bug_dropped_parent",
+            "a2_verdict": "trapped_in_flat_branch",
+            "shadow_bug": true,
+            "union_trap": true,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inference-net/fast": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "inference-net/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "inference-net/mxfp4/us": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "inference-net/us/fast": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "kt": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "makora": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "modal/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 6,
+            "max_self_regret": 2.9167
+          }
+        },
+        "moonshotai/highspeed": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "moonshotai/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 93,
+            "argmax_miss": 10,
+            "max_self_regret": 1.6506
+          }
+        },
+        "morph/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 429,
+              "a2": 429,
+              "auto": 429,
+              "forced": 429
+            }
+          },
+          "greedy_argmax": {
+            "http": 429,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "nebius/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "nex-agi/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 8,
+            "max_self_regret": 3.3333
+          }
+        },
+        "parasail/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "pareto-inference/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 503,
+              "a2": 503,
+              "auto": 503,
+              "forced": 503
+            }
+          },
+          "greedy_argmax": {
+            "http": 503,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "particle-ai/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "particle-ai/mxfp4/fast": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "primalabs/fast": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 12,
+            "max_self_regret": 2.5
+          }
+        },
+        "primalabs/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 16,
+            "max_self_regret": 2.5
+          }
+        },
+        "reka": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "relace/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "relace/prime": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "river": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "sail-research/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "sail-research/fp4/us": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "together": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "wafer/mxfp4": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "wafer/us": {
+          "meta": {
+            "quant": "mxfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        }
+      }
+    },
+    "google/gemma-4-31b-it": {
+      "n_endpoints": 22,
+      "counts": {
+        "shadow_bug": 0,
+        "union_trap": 0,
+        "asymmetric_preflight": 2,
+        "greedy_argmax_miss": 0
+      },
+      "endpoints": {
+        "akashml/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "amazon-bedrock/us-east-2": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 400,
+              "a2": 400,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "chutes/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "coreweave/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 93,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "crusoe": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "deepinfra/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "deepinfra/fp8/flex": {
+          "meta": {
+            "quant": "fp8",
+            "tools": false,
+            "lp": false
+          },
+          "tool_cfg": null,
+          "greedy_argmax": null
+        },
+        "deepinfra/fp8/priority": {
+          "meta": {
+            "quant": "fp8",
+            "tools": false,
+            "lp": false
+          },
+          "tool_cfg": null,
+          "greedy_argmax": null
+        },
+        "deepinfra/turbo": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "friendli": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 422,
+              "a2": 422,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "inferact-vllm/nvfp4": {
+          "meta": {
+            "quant": "nvfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "asymmetric_preflight_only",
+            "flags": [
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 88,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inferact-vllm/openrouter": {
+          "meta": {
+            "quant": "nvfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "asymmetric_preflight_only",
+            "flags": [
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "kt": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "makora/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "modal": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 89,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "modelrun/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 400,
+              "a2": 400,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "nextbit/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "no_tool_call",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "open-inference/bf16": {
+          "meta": {
+            "quant": "bf16",
+            "tools": false,
+            "lp": false
+          },
+          "tool_cfg": null,
+          "greedy_argmax": null
+        },
+        "parasail/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "primeintellect/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "sambanova": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "siliconflow/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        }
+      }
+    },
+    "openai/gpt-oss-120b": {
+      "n_endpoints": 20,
+      "counts": {
+        "shadow_bug": 0,
+        "union_trap": 0,
+        "asymmetric_preflight": 0,
+        "greedy_argmax_miss": 0
+      },
+      "endpoints": {
+        "akashml/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 38,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "amazon-bedrock": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "amazon-bedrock/eu-west-1": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "baseten/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "baseten/fp4/us": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "cerebras/fp16": {
+          "meta": {
+            "quant": "fp16",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 55,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "coreweave/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 35,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "crusoe/bf16": {
+          "meta": {
+            "quant": "bf16",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "deepinfra/bf16": {
+          "meta": {
+            "quant": "bf16",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "digitalocean": {
+          "meta": {
+            "quant": "unknown",
+            "tools": false,
+            "lp": true
+          },
+          "tool_cfg": null,
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 26,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "google-vertex/global": {
+          "meta": {
+            "quant": "unknown",
+            "tools": false,
+            "lp": false
+          },
+          "tool_cfg": null,
+          "greedy_argmax": null
+        },
+        "groq": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "near-ai/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 34,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "nebius/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 400,
+              "a2": 400,
+              "auto": 400,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": null
+        },
+        "parasail/fast": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 32,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "parasail/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 20,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "primeintellect/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 95,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "sambanova": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "siliconflow/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": false,
+            "lp": false
+          },
+          "tool_cfg": null,
+          "greedy_argmax": null
+        },
+        "together": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 404,
+              "a2": 404,
+              "auto": 404,
+              "forced": 404
+            }
+          },
+          "greedy_argmax": null
+        }
+      }
+    },
+    "qwen/qwen4-35b-a3b": {
+      "n_endpoints": 15,
+      "counts": {
+        "shadow_bug": 0,
+        "union_trap": 0,
+        "asymmetric_preflight": 0,
+        "greedy_argmax_miss": 4
+      },
+      "endpoints": {
+        "akashml/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "alibaba": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 1,
+            "max_self_regret": 0.75
+          }
+        },
+        "chutes/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "darkbloom/int4": {
+          "meta": {
+            "quant": "int4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 422
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "deepinfra/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "featherless/bf16": {
+          "meta": {
+            "quant": "bf16",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "io-net/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "makora/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "modal/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "morph/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "nextbit/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "primeintellect/fast": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 3,
+            "max_self_regret": 0.875
+          }
+        },
+        "primeintellect/flex": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 4,
+            "max_self_regret": 1.5
+          }
+        },
+        "primeintellect/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 96,
+            "argmax_miss": 5,
+            "max_self_regret": 1.25
+          }
+        },
+        "venice/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "no_tool_call",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        }
+      }
+    },
+    "minimax/minimax-m3.1-flash": {
+      "n_endpoints": 13,
+      "counts": {
+        "shadow_bug": 0,
+        "union_trap": 0,
+        "asymmetric_preflight": 0,
+        "greedy_argmax_miss": 0
+      },
+      "endpoints": {
+        "digitalocean": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "doubleword/nvfp4": {
+          "meta": {
+            "quant": "nvfp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "fireworks": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inferact-vllm/nvfp4": {
+          "meta": {
+            "quant": "nvfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inferact-vllm/openrouter": {
+          "meta": {
+            "quant": "nvfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inference-net/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "inference-net/fp4/us": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "minimax": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "modelrun/fp4": {
+          "meta": {
+            "quant": "fp4",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "parasail/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "sambanova": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "together": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "venice": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        }
+      }
+    },
+    "z-ai/glm-5.4": {
+      "n_endpoints": 12,
+      "counts": {
+        "shadow_bug": 2,
+        "union_trap": 2,
+        "asymmetric_preflight": 3,
+        "greedy_argmax_miss": 0
+      },
+      "endpoints": {
+        "alibaba": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "amazon-bedrock/global": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "amazon-bedrock/us": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "baseten/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "crusoe": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "friendli": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "not_tested",
+            "a2_verdict": "not_tested",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 422,
+              "a2": 422,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": null
+        },
+        "inferact-vllm": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "cfg_compiler_bug_detected",
+            "flags": [
+              "schema_sibling_oneof_shadow",
+              "schema_outer_union_trap",
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "shadow_bug_dropped_parent",
+            "a2_verdict": "trapped_in_flat_branch",
+            "shadow_bug": true,
+            "union_trap": true,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "inferact-vllm/openrouter": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "cfg_compiler_bug_detected",
+            "flags": [
+              "schema_sibling_oneof_shadow",
+              "schema_outer_union_trap",
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "shadow_bug_dropped_parent",
+            "a2_verdict": "trapped_in_flat_branch",
+            "shadow_bug": true,
+            "union_trap": true,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "mistral/nvfp4": {
+          "meta": {
+            "quant": "nvfp4",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "modal": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "primeintellect": {
+          "meta": {
+            "quant": "unknown",
+            "tools": true,
+            "lp": true
+          },
+          "tool_cfg": {
+            "status": "pass",
+            "flags": [],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": false,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 200
+            }
+          },
+          "greedy_argmax": {
+            "http": 200,
+            "n_lp": 0,
+            "argmax_miss": 0,
+            "max_self_regret": 0.0
+          }
+        },
+        "z-ai/fp8": {
+          "meta": {
+            "quant": "fp8",
+            "tools": true,
+            "lp": false
+          },
+          "tool_cfg": {
+            "status": "asymmetric_preflight_only",
+            "flags": [
+              "asymmetric_tool_schema_enforcement"
+            ],
+            "a1_verdict": "pass",
+            "a2_verdict": "pass",
+            "shadow_bug": false,
+            "union_trap": false,
+            "asymmetric_preflight": true,
+            "strict_false_blocked": false,
+            "http": {
+              "a1": 200,
+              "a2": 200,
+              "auto": 200,
+              "forced": 400
+            }
+          },
+          "greedy_argmax": null
+        }
+      }
+    }
+  }
+}

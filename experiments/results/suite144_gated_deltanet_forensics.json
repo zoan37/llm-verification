@@ -1,0 +1,243 @@
+{
+  "suite": "suite144_gated_deltanet_forensics",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "architecture": "Qwen3_5ForConditionalGeneration (48 Gated DeltaNet + 16 Full Attention = 64 layers)",
+  "hardware": "Apple M5 Max (128 GB unified memory, MLX Metal GPU, local $0/hr)",
+  "gdn_layers": 48,
+  "full_attn_layers": 16,
+  "gdn_Alog_scalars": 2304,
+  "gdn_conv1d_scalars": 1966080,
+  "elapsed_s": 1155.2,
+  "arms": {
+    "clean_fp32_ref": {
+      "overall_regret": 0.00036,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9913,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00022,
+          "agree1": 0.9948,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9965,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "clean_fp32_rep2": {
+      "overall_regret": 0.00036,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9913,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00022,
+          "agree1": 0.9948,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9965,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "clean_chunk128": {
+      "overall_regret": 0.00065,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9913,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.0013,
+          "agree1": 0.9809,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00022,
+          "agree1": 0.9965,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "gdn_state_bfloat16": {
+      "overall_regret": 0.00072,
+      "state_dtype_verified": "prefill=mlx.core.bfloat16,decode=mlx.core.bfloat16",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00109,
+          "agree1": 0.9861,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9931,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00065,
+          "agree1": 0.9913,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "gdn_state_float16": {
+      "overall_regret": 0.00072,
+      "state_dtype_verified": "prefill=mlx.core.float16,decode=mlx.core.float16",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9948,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00152,
+          "agree1": 0.9878,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00022,
+          "agree1": 0.9931,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "attn_kv_int8": {
+      "overall_regret": 0.00101,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9931,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00152,
+          "agree1": 0.9878,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00109,
+          "agree1": 0.9913,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "attn_kv_int4": {
+      "overall_regret": 0.00369,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00347,
+          "agree1": 0.9809,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00217,
+          "agree1": 0.9844,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00543,
+          "agree1": 0.9653,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "gdn_Alog_int4": {
+      "overall_regret": 0.00116,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9948,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00217,
+          "agree1": 0.9792,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00087,
+          "agree1": 0.9896,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "gdn_Alog_amnesia_008": {
+      "overall_regret": 0.00094,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00043,
+          "agree1": 0.9948,
+          "mean_gen_tokens": 96.0
+        },
+        "med_2k": {
+          "mean_regret": 0.00174,
+          "agree1": 0.9861,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.00065,
+          "agree1": 0.9896,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "12/12"
+        }
+      }
+    },
+    "gdn_conv1d_int4": {
+      "overall_regret": 0.73097,
+      "state_dtype_verified": "prefill=mlx.core.float32,decode=mlx.core.float32",
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 1.87738,
+          "agree1": 0.4136,
+          "mean_gen_tokens": 71.2
+        },
+        "med_2k": {
+          "mean_regret": 0.15289,
+          "agree1": 0.9583,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "0/12"
+        },
+        "long_5k": {
+          "mean_regret": 0.16265,
+          "agree1": 0.9583,
+          "mean_gen_tokens": 96.0,
+          "needle_hits": "0/12"
+        }
+      }
+    }
+  }
+}
