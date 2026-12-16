@@ -49,3 +49,15 @@ def test_grade_tool_cfg_clean_vs_buggy_provider():
     assert "schema_outer_union_trap" in buggy["flags"]
     assert "asymmetric_tool_schema_enforcement" in buggy["flags"]
     assert "strict_false_cfg_logprob_masked" in buggy["flags"]
+
+
+def test_tool_cfg_schema_integrity_registered_in_probe_catalog():
+    from llmverify.suite import CATALOG_BY_ID, probe_tool_cfg_schema_integrity
+
+    assert "tool_cfg_schema_integrity" in CATALOG_BY_ID
+    spec = CATALOG_BY_ID["tool_cfg_schema_integrity"]
+    assert spec.category == "tools"
+    assert spec.requires == ("tools",)
+    skip = probe_tool_cfg_schema_integrity("demo/model", "demo/tag", ["temperature"])
+    assert skip.status == "SKIP"
+

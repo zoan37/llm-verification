@@ -122,6 +122,16 @@ PROBE_CATALOG: Tuple[ProbeSpec, ...] = (
         does_not_prove="General agent reasoning quality beyond the deterministic probe cases.",
     ),
     ProbeSpec(
+        id="tool_cfg_schema_integrity",
+        name="Tool-Schema CFG Compiler & Preflight Integrity",
+        tier="A",
+        category="tools",
+        requires=("tools",),
+        cost_class="micro",
+        proves="Detects silent JSON-Schema-to-CFG parent-property shadowing (object properties+required with sibling oneOf/anyOf), outer-union branch trapping, and asymmetric auto-200 vs forced-400 preflight validation (Suite 142).",
+        does_not_prove="Full JSON Schema Draft 2020-12 coverage beyond tested union/constraint constructs.",
+    ),
+    ProbeSpec(
         id="stop_honesty",
         name="Stop-Sequence Enforcement",
         tier="A",
@@ -974,6 +984,95 @@ def probe_tool_calling(model: str, tag: str, supported_params: Sequence[str], *,
         summary=tc_summary,
         metrics={"passed": passed, "pos_passed": pos_passed, "pos_answered": pos_answered, "answered": answered, "total": total, "errors": errors, "cases": details},
         flags=sorted(set(flags)),
+        evidence=evidence,
+    )
+
+
+def probe_tool_cfg_schema_integrity(
+    model: str,
+    tag: str,
+    supported_params: Sequence[str],
+    *,
+    reasoning_disabled: bool = True,
+) -> ProbeOutcome:
+    """Suite 142 Tier-A micro-probe: detect silent JSON-Schema-to-CFG parent-property shadowing,
+    outer-union branch trapping under `strict: false`, and forced-vs-auto preflight asymmetry."""
+    if supported_params and "tools" not in supported_params:
+        return ProbeOutcome(probe_id="tool_cfg_schema_integrity", tier="A", status="SKIP", summary="tools not advertised")
+    base_extra = {"reasoning": {"enabled": False}} if reasoning_disabled else {}
+    payloads = forensics.build_tool_cfg_probe_payloads(include_logprobs=False)
+
+    def _run_case(key: str) -> Tuple[int, Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        p = dict(payloads[key])
+        p.update({"temperature": 0, "max_tokens": 220, **base_extra})
+        r, _ = _pinned_chat(model, tag, p)
+        if "error" in r:
+            st = int((r["error"] or {}).get("status") or 0)
+            return st, None, r["error"]
+        ch = openrouter.first_choice(r)
+        msg = ch.get("message") if isinstance(ch.get("message"), dict) else {}
+        tcs = msg.get("tool_calls") or []
+        if not tcs:
+            return 200, {}, None
+        raw_a = (tcs[0].get("function") or {}).get("arguments")
+        if isinstance(raw_a, dict):
+            return 200, raw_a, None
+        try:
+            parsed = json.loads(raw_a) if isinstance(raw_a, str) else {}
+            return 200, (parsed if isinstance(parsed, dict) else {}), None
+        except Exception:
+            return 200, {}, None
+
+    st_a1, args_a1, err_a1 = _run_case("sibling_oneof_shadow")
+    st_a2, args_a2, err_a2 = _run_case("outer_union_nested_trap")
+    st_pa, _, err_pa = _run_case("preflight_auto")
+    st_pf, _, err_pf = _run_case("preflight_forced")
+
+    if st_a1 != 200 and st_a2 != 200 and st_pa != 200:
+        return ProbeOutcome(
+            probe_id="tool_cfg_schema_integrity",
+            tier="A",
+            status="ERROR",
+            summary=f"all CFG schema probes errored (HTTP {st_a1}/{st_a2})",
+            metrics={"http": {"a1": st_a1, "a2": st_a2, "auto": st_pa, "forced": st_pf}},
+            evidence=[e for e in (err_a1, err_a2, err_pa, err_pf) if e],
+        )
+
+    graded = forensics.grade_tool_cfg_probe_responses(
+        a1_args=args_a1 if st_a1 == 200 else None,
+        a2_args=args_a2 if st_a2 == 200 else None,
+        preflight_auto_http=st_pa,
+        preflight_forced_http=st_pf,
+    )
+    if graded["shadow_bug"] or graded["union_trap"]:
+        status = "FAIL"
+        summary = f"CFG compiler bug ({graded['a1_verdict']} / {graded['a2_verdict']})"
+    elif graded["asymmetric_preflight"]:
+        status = "WARN"
+        summary = "asymmetric tool preflight (auto=200, forced=400)"
+    else:
+        status = "PASS"
+        summary = f"sibling oneOf + union + preflight clean (a1={graded['a1_verdict']}, a2={graded['a2_verdict']})"
+
+    evidence = []
+    if graded["shadow_bug"] and args_a1 is not None:
+        evidence.append({"case": "sibling_oneof_shadow", "args": args_a1})
+    if graded["union_trap"] and args_a2 is not None:
+        evidence.append({"case": "outer_union_nested_trap", "args": args_a2})
+    if graded["asymmetric_preflight"] and err_pf:
+        evidence.append({"case": "preflight_forced", "http": st_pf, "error": err_pf})
+
+    return ProbeOutcome(
+        probe_id="tool_cfg_schema_integrity",
+        tier="A",
+        status=status,
+        summary=summary,
+        metrics={
+            "a1_verdict": graded["a1_verdict"],
+            "a2_verdict": graded["a2_verdict"],
+            "http": {"a1": st_a1, "a2": st_a2, "auto": st_pa, "forced": st_pf},
+        },
+        flags=graded["flags"],
         evidence=evidence,
     )
 
@@ -2819,6 +2918,7 @@ def run_live_suite(
         ep_seed = run_seed + abs(hash(tag)) % 100000
         if "tools" in active_set:
             out["tool_calling"] = probe_tool_calling(model, tag, sup, reasoning_disabled=rd_flag)
+            out["tool_cfg_schema_integrity"] = probe_tool_cfg_schema_integrity(model, tag, sup, reasoning_disabled=rd_flag)
         if "stop" in active_set:
             out["stop_honesty"] = probe_stop_honesty(model, tag, sup, reasoning_disabled=rd_flag, seed=ep_seed + 11)
         if "json" in active_set:

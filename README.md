@@ -23,10 +23,11 @@ Two modes, the second with a stricter exact tier:
   committed number to the last digit in one scoring pass. Measured: 0 false alarms in over 300,000 honest tokens,
   every edited reply caught at the edited token. See [docs/exact-tier.md](docs/exact-tier.md) and [docs/vllm.md](docs/vllm.md).
 
-[What this can and cannot prove](docs/soundness.md) is the most important document here. Results so far:
+[What this can and cannot prove](docs/soundness.md) is the most important document here. **Agent / researcher master index:** [`docs/detective-playbook.md`](docs/detective-playbook.md) and [`zoan.space/llm-verification/llms.txt`](https://zoan.space/llm-verification/llms.txt). Results so far:
 [experiments/README.md](experiments/README.md), and as a website at
 [zoan.space/llm-verification](https://zoan.space/llm-verification/) — including our
-[**Suite 102: Day-0 `2× B200` + `4× H200 NVL` Datacenter Audit of All 26 Live `DeepSeek-V4.1-Flash-1214` Endpoints**](https://zoan.space/llm-verification/deepseek-v41-audit.html) ([Markdown report](docs/suite102-deepseek-v41-datacenter-audit.md), [canonical JSON](experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json)),
+[**510 GB `DeepSeek-V4.1-Flash-1214` Datacenter-GPU Audit (Day-0 26 → Wave 6 48 Live Endpoints + 49-Endpoint Tool-Schema CFG Audit)**](https://zoan.space/llm-verification/deepseek-v41-audit.html) ([Markdown report](docs/suite102-deepseek-v41-datacenter-audit.md), [canonical JSON](experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json)),
+[**Shipped Sub-1-MiB Zero-PyTorch Neural Verifiers (`Axial2D v2/v3` + `71 KiB` `BlackBox1D-Sample`) & 53 Lean 4 Theorems (14k Exact-`Q` Fuzz)**](https://zoan.space/llm-verification/neural-verifier.html) ([`lean/README.md`](lean/README.md)),
 [21-Provider + Big Tech (Apple PCC & Google Oak) Confidential AI Scorecard](https://zoan.space/llm-verification/confidential-ai.html),
 [4-Engine Silent Log-Leak Study](https://zoan.space/llm-verification/engine-leaks.html) (SGLang, vLLM, `llama.cpp`, Ollama),
 [Chart-Vision Token Ceilings & `max_images` Study](https://zoan.space/llm-verification/vision-charts.html), and
