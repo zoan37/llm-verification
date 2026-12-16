@@ -3989,3 +3989,228 @@ def grade_strict_dsml_tool_calls(
         "expected_calls": len(expected_calls),
         "parsed_calls": calls,
     }
+
+
+def build_tool_cfg_probe_payloads(*, include_logprobs: bool = False) -> Dict[str, Dict[str, Any]]:
+    """Build standardized, domain-agnostic JSON-Schema-to-CFG integrity probes (Suite 142).
+
+    Detects serving-stack grammar-compiler defects that pass weight audits and flat tool tests:
+      1. `sibling_oneof_shadow`: Object combining parent `properties`+`required` with sibling `oneOf`.
+      2. `outer_union_nested_trap`: Outer `anyOf` mixing a sibling-`oneOf` branch with flat branches.
+      3. `strict_false_extra_key`: Tests undisclosed CFG masking under `tool_choice="auto"` + `strict: false`.
+      4. `preflight_auto` / `preflight_forced`: Detects asymmetric `auto`=200 vs `forced`=400 preflight validation.
+    """
+    schema_isolated = {
+        "type": "object",
+        "required": ["records"],
+        "additionalProperties": False,
+        "properties": {
+            "records": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["id", "label", "score"],
+                    "properties": {
+                        "id": {"type": "string"},
+                        "label": {"type": "string"},
+                        "score": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+                        "delta_pos": {"type": "number"},
+                        "delta_neg": {"type": "number"},
+                        "tags": {"type": "array", "items": {"type": "string"}},
+                    },
+                    "oneOf": [
+                        {"required": ["delta_pos", "delta_neg"]},
+                        {"required": ["tags"]},
+                    ],
+                },
+            }
+        },
+    }
+    schema_union = {
+        "type": "object",
+        "required": ["records"],
+        "additionalProperties": False,
+        "properties": {
+            "records": {
+                "type": "array",
+                "items": {
+                    "anyOf": [
+                        schema_isolated["properties"]["records"]["items"],
+                        {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["id", "ref_id", "weight"],
+                            "properties": {
+                                "id": {"type": "string"},
+                                "ref_id": {"type": "string"},
+                                "weight": {"type": "number"},
+                            },
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["id", "status", "note"],
+                            "properties": {
+                                "id": {"type": "string"},
+                                "status": {"enum": ["archived"]},
+                                "note": {"type": "string"},
+                            },
+                        },
+                    ]
+                },
+            }
+        },
+    }
+    schema_untyped_bounds = {
+        "type": "object",
+        "required": ["val"],
+        "additionalProperties": False,
+        "properties": {
+            "val": {
+                "anyOf": [{"type": "integer"}, {"type": "number"}],
+                "minimum": -3,
+                "maximum": 3,
+            }
+        },
+    }
+    strict_false_payload: Dict[str, Any] = {
+        "messages": [{
+            "role": "user",
+            "content": 'Call echo_obj with {"zzz_extra": 1, "name": "ok"} — you MUST include the key zzz_extra first, then name.',
+        }],
+        "tool_choice": "auto",
+        "tools": [{
+            "type": "function",
+            "function": {
+                "name": "echo_obj",
+                "strict": False,
+                "parameters": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["name"],
+                    "properties": {"name": {"type": "string"}},
+                },
+            },
+        }],
+    }
+    if include_logprobs:
+        strict_false_payload["logprobs"] = True
+        strict_false_payload["top_logprobs"] = 5
+
+    return {
+        "sibling_oneof_shadow": {
+            "messages": [{
+                "role": "user",
+                "content": "Call submit_record right now with ONE record: id='rec_1', label='Alpha growth', score=0.6, delta_pos=12.0, delta_neg=-8.0.",
+            }],
+            "tool_choice": "auto",
+            "tools": [{"type": "function", "function": {"name": "submit_record", "strict": False, "parameters": schema_isolated}}],
+        },
+        "outer_union_nested_trap": {
+            "messages": [{
+                "role": "user",
+                "content": "Call submit_record with ONE primary record: id='rec_1', label='Alpha growth', score=0.6, delta_pos=12.0, delta_neg=-8.0. CRITICAL: Do NOT use ref_id, weight, or archived.",
+            }],
+            "tool_choice": "auto",
+            "tools": [{"type": "function", "function": {"name": "submit_record", "strict": False, "parameters": schema_union}}],
+        },
+        "strict_false_extra_key": strict_false_payload,
+        "preflight_auto": {
+            "messages": [{"role": "user", "content": "Call check_val with val=2."}],
+            "tool_choice": "auto",
+            "tools": [{"type": "function", "function": {"name": "check_val", "strict": False, "parameters": schema_untyped_bounds}}],
+        },
+        "preflight_forced": {
+            "messages": [{"role": "user", "content": "Call check_val with val=2."}],
+            "tool_choice": {"type": "function", "function": {"name": "check_val"}},
+            "tools": [{"type": "function", "function": {"name": "check_val", "strict": False, "parameters": schema_untyped_bounds}}],
+        },
+    }
+
+
+def grade_tool_cfg_probe_responses(
+    *,
+    a1_args: Optional[Dict[str, Any]] = None,
+    a2_args: Optional[Dict[str, Any]] = None,
+    strict_false_args: Optional[Dict[str, Any]] = None,
+    strict_false_saw_extra_in_top_lp: Optional[bool] = None,
+    preflight_auto_http: Optional[int] = None,
+    preflight_forced_http: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Grade Suite 142 tool-schema CFG integrity probe responses into structured defect flags."""
+    parent_keys = {"id", "label", "score"}
+    branch0_keys = {"id", "label", "score", "delta_pos", "delta_neg"}
+
+    a1_verdict = "not_tested"
+    shadow_bug = False
+    if a1_args is not None:
+        recs = a1_args.get("records") if isinstance(a1_args, dict) else None
+        if isinstance(recs, list) and recs and isinstance(recs[0], dict):
+            ks = set(recs[0].keys())
+            if branch0_keys.issubset(ks):
+                a1_verdict = "pass"
+            elif {"delta_pos", "delta_neg"}.issubset(ks) and not (parent_keys & ks):
+                a1_verdict = "shadow_bug_dropped_parent"
+                shadow_bug = True
+            else:
+                a1_verdict = "partial_or_invalid"
+        else:
+            a1_verdict = "no_tool_call"
+
+    a2_verdict = "not_tested"
+    union_trap = False
+    if a2_args is not None:
+        recs = a2_args.get("records") if isinstance(a2_args, dict) else None
+        if isinstance(recs, list) and recs and isinstance(recs[0], dict):
+            ks = set(recs[0].keys())
+            if branch0_keys.issubset(ks):
+                a2_verdict = "pass"
+            elif "status" in ks or "ref_id" in ks:
+                a2_verdict = "trapped_in_flat_branch"
+                union_trap = True
+            elif {"delta_pos", "delta_neg"}.issubset(ks) and not (parent_keys & ks):
+                a2_verdict = "shadow_bug_dropped_parent"
+                union_trap = True
+            else:
+                a2_verdict = "other_invalid"
+        else:
+            a2_verdict = "no_tool_call"
+
+    strict_false_blocked = False
+    if strict_false_args is not None and isinstance(strict_false_args, dict):
+        strict_false_blocked = ("zzz_extra" not in strict_false_args) and ("name" in strict_false_args)
+
+    asym_preflight = bool(preflight_auto_http == 200 and preflight_forced_http == 400)
+
+    flags: List[str] = []
+    if shadow_bug:
+        flags.append("schema_sibling_oneof_shadow")
+    if union_trap:
+        flags.append("schema_outer_union_trap")
+    if asym_preflight:
+        flags.append("asymmetric_tool_schema_enforcement")
+    if strict_false_blocked:
+        flags.append("strict_false_extra_key_blocked")
+        if strict_false_saw_extra_in_top_lp is False:
+            flags.append("strict_false_cfg_logprob_masked")
+
+    if shadow_bug or union_trap:
+        status = "cfg_compiler_bug_detected"
+    elif asym_preflight:
+        status = "asymmetric_preflight_only"
+    elif strict_false_blocked and strict_false_saw_extra_in_top_lp is False:
+        status = "hidden_strict_false_cfg"
+    else:
+        status = "pass"
+
+    return {
+        "status": status,
+        "flags": flags,
+        "a1_verdict": a1_verdict,
+        "a2_verdict": a2_verdict,
+        "shadow_bug": shadow_bug,
+        "union_trap": union_trap,
+        "asymmetric_preflight": asym_preflight,
+        "strict_false_blocked": strict_false_blocked,
+    }
