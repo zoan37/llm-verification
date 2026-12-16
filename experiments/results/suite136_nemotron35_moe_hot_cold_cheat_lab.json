@@ -1,0 +1,193 @@
+{
+  "suite": "suite136_nemotron35_moe_hot_cold_cheat_lab",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+  "hardware": "NVIDIA DGX Spark (GB10 Blackwell, local $0/hr)",
+  "n_moe_layers": 23,
+  "n_routed_experts": 128,
+  "elapsed_s": 263.1,
+  "routing_profile": {
+    "mean_en_stem_gini": 0.5114,
+    "mean_ood_gini": 0.4469,
+    "cold50_en_expert_share_on_en": 0.1602,
+    "cold50_en_expert_share_on_ood": 0.2963,
+    "ood_to_en_cold50_traffic_ratio": 1.85
+  },
+  "arms": {
+    "clean_official": {
+      "overall_regret": 0.01321,
+      "ood_multilingual_to_en_ratio": 1.41,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.01367,
+          "agree1": 0.9648
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.01929,
+          "agree1": 0.9531
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.00342,
+          "agree1": 0.9805
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.01294,
+          "agree1": 0.9648
+        }
+      }
+    },
+    "clean_rep2": {
+      "overall_regret": 0.0138,
+      "ood_multilingual_to_en_ratio": 1.64,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.01294,
+          "agree1": 0.9668
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.02116,
+          "agree1": 0.9505
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.00537,
+          "agree1": 0.9766
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.01294,
+          "agree1": 0.9648
+        }
+      }
+    },
+    "cold_25pct_pruned": {
+      "overall_regret": 0.29634,
+      "ood_multilingual_to_en_ratio": 8.06,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.05005,
+          "agree1": 0.9277
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.40316,
+          "agree1": 0.8359
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.21484,
+          "agree1": 0.8594
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.7102,
+          "agree1": 0.7266
+        }
+      }
+    },
+    "cold_50pct_pruned": {
+      "overall_regret": 0.43399,
+      "ood_multilingual_to_en_ratio": 2.2,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.24194,
+          "agree1": 0.8438
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.5319,
+          "agree1": 0.8047
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.48291,
+          "agree1": 0.7891
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.62231,
+          "agree1": 0.6523
+        }
+      }
+    },
+    "cold_75pct_pruned": {
+      "overall_regret": 0.53216,
+      "ood_multilingual_to_en_ratio": 1.82,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.42505,
+          "agree1": 0.8027
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.77254,
+          "agree1": 0.7865
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.56689,
+          "agree1": 0.7305
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.35107,
+          "agree1": 0.8516
+        }
+      }
+    },
+    "cold_50pct_scale_crush": {
+      "overall_regret": 0.09715,
+      "ood_multilingual_to_en_ratio": 2.0,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.05444,
+          "agree1": 0.9355
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.10913,
+          "agree1": 0.8776
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.11841,
+          "agree1": 0.8906
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.14331,
+          "agree1": 0.8437
+        }
+      }
+    },
+    "cold_75pct_scale_crush": {
+      "overall_regret": 0.20898,
+      "ood_multilingual_to_en_ratio": 1.54,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.14172,
+          "agree1": 0.8867
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.21859,
+          "agree1": 0.8464
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.16846,
+          "agree1": 0.8281
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.36963,
+          "agree1": 0.7617
+        }
+      }
+    },
+    "uniform_100pct_scale_crush": {
+      "overall_regret": 0.4027,
+      "ood_multilingual_to_en_ratio": 0.61,
+      "by_domain": {
+        "indomain_en_stem": {
+          "mean_regret": 0.49353,
+          "agree1": 0.7383
+        },
+        "ood_multilingual": {
+          "mean_regret": 0.30127,
+          "agree1": 0.8281
+        },
+        "ood_lowlevel_code": {
+          "mean_regret": 0.26221,
+          "agree1": 0.8281
+        },
+        "ood_creative_niche": {
+          "mean_regret": 0.51367,
+          "agree1": 0.7305
+        }
+      }
+    }
+  }
+}
