@@ -1,0 +1,4957 @@
+{
+  "suite": "suite146_multimodal_vision_ecosystem_audit",
+  "timestamp_utc": "2026-12-16T23:26:57Z",
+  "elapsed_s": 79.4,
+  "n_endpoints_total": 132,
+  "summary": {
+    "deepseek/deepseek-v4.1-flash-1214": {
+      "n_endpoints": 51,
+      "v1_http200": 47,
+      "v1_4of4": 47,
+      "v1_median_prompt_tokens": 631,
+      "v2_http200": 48,
+      "v2_exact_order": 48,
+      "n_anomalies": 4,
+      "anomalies": [
+        {
+          "tag": "crusoe/fp8",
+          "quant": "fp8",
+          "flags": [
+            "V1_HTTP_429",
+            "V2_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 "
+        },
+        {
+          "tag": "doubleword/us/fast",
+          "quant": "fp4",
+          "flags": [
+            "V1_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 "
+        },
+        {
+          "tag": "fireworks",
+          "quant": "unknown",
+          "flags": [
+            "V1_HTTP_429",
+            "V2_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 "
+        },
+        {
+          "tag": "fireworks/spot",
+          "quant": "unknown",
+          "flags": [
+            "V1_HTTP_429",
+            "V2_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 "
+        }
+      ]
+    },
+    "moonshotai/kimi-k3.1-pro": {
+      "n_endpoints": 44,
+      "v1_http200": 37,
+      "v1_4of4": 37,
+      "v1_median_prompt_tokens": 1268,
+      "v2_http200": 37,
+      "v2_exact_order": 37,
+      "n_anomalies": 7,
+      "anomalies": [
+        {
+          "tag": "azure",
+          "quant": "unknown",
+          "flags": [
+            "V1_HTTP_404",
+            "V2_HTTP_404"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving moonshotai/k"
+        },
+        {
+          "tag": "inference-net/mxfp4",
+          "quant": "mxfp4",
+          "flags": [
+            "V1_HTTP_429",
+            "V2_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is tempor"
+        },
+        {
+          "tag": "inference-net/mxfp4/us",
+          "quant": "mxfp4",
+          "flags": [
+            "V1_HTTP_429",
+            "V2_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is tempor"
+        },
+        {
+          "tag": "morph/fp8",
+          "quant": "fp8",
+          "flags": [
+            "V1_HTTP_429",
+            "V2_HTTP_429"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is tempor"
+        },
+        {
+          "tag": "pareto-inference/mxfp4",
+          "quant": "mxfp4",
+          "flags": [
+            "V1_HTTP_503",
+            "V2_HTTP_503"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":503,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The mode"
+        },
+        {
+          "tag": "relace/fp4",
+          "quant": "fp4",
+          "flags": [
+            "V1_HTTP_502",
+            "V2_HTTP_502"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\""
+        },
+        {
+          "tag": "relace/prime",
+          "quant": "fp4",
+          "flags": [
+            "V1_HTTP_502",
+            "V2_HTTP_502"
+          ],
+          "v1_pt": null,
+          "v1_txt": "",
+          "v2_txt": "",
+          "v1_err": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\""
+        }
+      ]
+    },
+    "google/gemma-4-31b-it": {
+      "n_endpoints": 22,
+      "v1_http200": 22,
+      "v1_4of4": 21,
+      "v1_median_prompt_tokens": 325,
+      "v2_http200": 22,
+      "v2_exact_order": 22,
+      "n_anomalies": 1,
+      "anomalies": [
+        {
+          "tag": "open-inference/bf16",
+          "quant": "bf16",
+          "flags": [
+            "V1_SCORE_1/4(A)"
+          ],
+          "v1_pt": 327,
+          "v1_txt": "```json\n{\"A\":\"4829\",\"B\":\"7223\",\"C\":\"1884\",\"D\":\"4334\"}\n```",
+          "v2_txt": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "v1_err": ""
+        }
+      ]
+    },
+    "qwen/qwen4-35b-a3b": {
+      "n_endpoints": 15,
+      "v1_http200": 15,
+      "v1_4of4": 15,
+      "v1_median_prompt_tokens": 950,
+      "v2_http200": 15,
+      "v2_exact_order": 15,
+      "n_anomalies": 0,
+      "anomalies": []
+    }
+  },
+  "by_model": {
+    "deepseek/deepseek-v4.1-flash-1214": {
+      "fireworks/spot": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.37,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Fireworks\",\"i"
+        },
+        "v2_multi_img": {
+          "http": 429,
+          "latency_s": 0.26,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Fireworks\",\"i"
+        }
+      },
+      "wafer/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.5,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.44,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inferact-vllm": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.57,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.58,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "wafer/us": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.66,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "particle-ai/us": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.67,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inferact-vllm/openrouter": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "relace/prime": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.67,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks/us/spot": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.61,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "stepfun/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.66,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.75,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inference-net/fp8/us": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.82,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inference-net/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.82,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.75,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "doubleword/fp4/us": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.63,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.96,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "doubleword/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.02,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.26,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Fireworks\",\"i"
+        },
+        "v2_multi_img": {
+          "http": 429,
+          "latency_s": 0.35,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Fireworks\",\"i"
+        }
+      },
+      "relace/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.69,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "pareto-inference/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.34,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.24,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "primeintellect": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.63,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "sail-research/fp4/us": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.31,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.38,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "sail-research/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.24,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.45,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.45,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "reka": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "coreweave/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.78,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modal": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.79,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.82,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "together/spot": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.23,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "parasail/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.68,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.66,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "makora/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.34,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.85,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "river": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.26,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.92,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "pearl-research/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.85,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.64,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "crusoe/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.34,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Crusoe\",\"is_b"
+        },
+        "v2_multi_img": {
+          "http": 429,
+          "latency_s": 0.32,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Crusoe\",\"is_b"
+        }
+      },
+      "ionstream": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.54,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.42,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "streamlake/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.99,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.43,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks/us": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.51,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.83,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modelrun/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.83,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.3,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "baseten/fast": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.42,
+          "prompt_tokens": 632,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.36,
+          "prompt_tokens": 620,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "baseten": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 632,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.4,
+          "prompt_tokens": 620,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepseek": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.95,
+          "prompt_tokens": 631,
+          "completion_tokens": 21,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.93,
+          "prompt_tokens": 619,
+          "completion_tokens": 16,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modal/fast": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.97,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.44,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks/ultrafast": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.57,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.39,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.95,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.88,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.83,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.37,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "together": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.08,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inworld": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.78,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "morph/fast": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.53,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "particle-ai/us/fast": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.41,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "doubleword/us/fast": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.71,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Doubleword\",\""
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.84,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "doubleword/fast": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.66,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.19,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "featherless/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 4.9,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.37,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "chutes/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.78,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.96,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "tenstorrent/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 10.53,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 7.94,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "cohere/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 22.33,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 20.52,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "morph/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 35.09,
+          "prompt_tokens": 631,
+          "completion_tokens": 22,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 41.79,
+          "prompt_tokens": 619,
+          "completion_tokens": 17,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      }
+    },
+    "moonshotai/kimi-k3.1-pro": {
+      "pareto-inference/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 503,
+          "latency_s": 0.23,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":503,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request failed.\\\",\\\"type\\\":\\\"api_error\\\",\\\"code\\\":\\\"503\\\"}}\",\"provider_name\":\"Pareto Inference\",\"is_byok\":false,\"provider_error_code\":\"503\",\"retry_after_seconds\":5,\"retry_after_seconds_raw"
+        },
+        "v2_multi_img": {
+          "http": 503,
+          "latency_s": 0.37,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":503,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request failed.\\\",\\\"type\\\":\\\"api_error\\\",\\\"code\\\":\\\"503\\\"}}\",\"provider_name\":\"Pareto Inference\",\"is_byok\":false,\"provider_error_code\":\"503\",\"retry_after_seconds\":5,\"retry_after_seconds_raw"
+        }
+      },
+      "inference-net/mxfp4/us": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.35,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"InferenceNet\",\"is_byok"
+        },
+        "v2_multi_img": {
+          "http": 429,
+          "latency_s": 0.19,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"InferenceNet\",\"is_byok"
+        }
+      },
+      "inference-net/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.4,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"InferenceNet\",\"is_byok"
+        },
+        "v2_multi_img": {
+          "http": 429,
+          "latency_s": 0.25,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"InferenceNet\",\"is_byok"
+        }
+      },
+      "wafer/us": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "primalabs/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "morph/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 429,
+          "latency_s": 0.3,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Morph\",\"is_byok\":false"
+        },
+        "v2_multi_img": {
+          "http": 429,
+          "latency_s": 0.31,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Morph\",\"is_byok\":false"
+        }
+      },
+      "kt": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.04,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "particle-ai/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.59,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks/us/spot": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.12,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.96,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "doubleword/mxfp4/eu": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.85,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.81,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "sail-research/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.46,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.8,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "sail-research/fp4/us": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.47,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.84,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks/spot": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.48,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.12,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "doubleword/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.9,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.02,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "wafer/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.64,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.86,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.8,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "makora": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.79,
+          "prompt_tokens": 1272,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.6,
+          "prompt_tokens": 337,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inferact-vllm/openrouter": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.58,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "primalabs/fast": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.75,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.72,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inferact-vllm": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.63,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inference-net/fast": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.48,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.41,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inference-net/us/fast": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "azure": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 404,
+          "latency_s": 0.14,
+          "error": "{\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving moonshotai/kimi-k3.1-pro-20261023: relace, primalabs, wafer, kt, pareto-inference, fireworks, sail-research, inference-net, nex-agi, doubleword, particle-ai, morph, akashml, deepinfra, digitalocean, mak"
+        },
+        "v2_multi_img": {
+          "http": 404,
+          "latency_s": 0.2,
+          "error": "{\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving moonshotai/kimi-k3.1-pro-20261023: relace, primalabs, wafer, kt, pareto-inference, fireworks, sail-research, inference-net, nex-agi, doubleword, particle-ai, morph, akashml, deepinfra, digitalocean, mak"
+        }
+      },
+      "reka": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.99,
+          "prompt_tokens": 1272,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.9,
+          "prompt_tokens": 337,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.05,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.61,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.9,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.1,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "nex-agi/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.47,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.88,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "fireworks/us": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.9,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.4,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.17,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.69,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modal/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.18,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.79,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "together": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.24,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.01,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "nebius/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.26,
+          "prompt_tokens": 1272,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.01,
+          "prompt_tokens": 337,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "particle-ai/mxfp4/fast": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.58,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.42,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "baseten/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.79,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.94,
+          "prompt_tokens": 331,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "amazon-bedrock/us-east-1": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.85,
+          "prompt_tokens": 1268,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.82,
+          "prompt_tokens": 331,
+          "completion_tokens": 25,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/bf16": {
+        "quant": "bf16",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 3.96,
+          "prompt_tokens": 1271,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.31,
+          "prompt_tokens": 334,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "amazon-bedrock/us-east-2": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.27,
+          "prompt_tokens": 1268,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.85,
+          "prompt_tokens": 331,
+          "completion_tokens": 25,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "moonshotai/highspeed": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.23,
+          "prompt_tokens": 1268,
+          "completion_tokens": 31,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.13,
+          "prompt_tokens": 331,
+          "completion_tokens": 26,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "alibaba/prime": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.79,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.55,
+          "prompt_tokens": 331,
+          "completion_tokens": 22,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.09,
+          "prompt_tokens": 1268,
+          "completion_tokens": 28,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 4.61,
+          "prompt_tokens": 331,
+          "completion_tokens": 22,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "river": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 10.61,
+          "prompt_tokens": 1268,
+          "completion_tokens": 31,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.31,
+          "prompt_tokens": 331,
+          "completion_tokens": 26,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "moonshotai/mxfp4": {
+        "quant": "mxfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 6.53,
+          "prompt_tokens": 1268,
+          "completion_tokens": 31,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 5.33,
+          "prompt_tokens": 331,
+          "completion_tokens": 26,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "relace/prime": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 502,
+          "latency_s": 12.47,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\":\"Relace\",\"is_byok\":false}},\"user_id\":\"user_2UWqk3KOhj2pfgLI3yzBtjNUzLt\"}"
+        },
+        "v2_multi_img": {
+          "http": 502,
+          "latency_s": 13.48,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\":\"Relace\",\"is_byok\":false}},\"user_id\":\"user_2UWqk3KOhj2pfgLI3yzBtjNUzLt\"}"
+        }
+      },
+      "relace/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 502,
+          "latency_s": 31.06,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\":\"Relace\",\"is_byok\":false}},\"user_id\":\"user_2UWqk3KOhj2pfgLI3yzBtjNUzLt\"}"
+        },
+        "v2_multi_img": {
+          "http": 502,
+          "latency_s": 11.57,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\":\"Relace\",\"is_byok\":false}},\"user_id\":\"user_2UWqk3KOhj2pfgLI3yzBtjNUzLt\"}"
+        }
+      }
+    },
+    "google/gemma-4-31b-it": {
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.62,
+          "prompt_tokens": 327,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 853,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "makora/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.64,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "kt": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.09,
+          "prompt_tokens": 330,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.85,
+          "prompt_tokens": 854,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modelrun/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.8,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.81,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.05,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.15,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "friendli": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.59,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "crusoe": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.88,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/turbo": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.32,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.17,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "amazon-bedrock/us-east-2": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.8,
+          "prompt_tokens": 345,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.1,
+          "prompt_tokens": 869,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "chutes/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.55,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.17,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "parasail/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.93,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.99,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.7,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "primeintellect/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.66,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.84,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/fp8/flex": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.24,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.82,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modal": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.45,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/fp8/priority": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.88,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.44,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.68,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.15,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.1,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "inferact-vllm/openrouter": {
+        "quant": "nvfp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.06,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.38,
+          "prompt_tokens": 325,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.28,
+          "prompt_tokens": 849,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "sambanova": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.8,
+          "prompt_tokens": 325,
+          "completion_tokens": 34,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.93,
+          "prompt_tokens": 849,
+          "completion_tokens": 27,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "open-inference/bf16": {
+        "quant": "bf16",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 11.14,
+          "prompt_tokens": 327,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7223\",\"C\":\"1884\",\"D\":\"4334\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": false,
+              "C": false,
+              "D": false
+            },
+            "score": 1,
+            "max_level": "A"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 32.79,
+          "prompt_tokens": 853,
+          "completion_tokens": 28,
+          "text": "```json\n{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}\n```",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      }
+    },
+    "qwen/qwen4-35b-a3b": {
+      "primeintellect/flex": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.5,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.6,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "makora/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.46,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.7,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.79,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "deepinfra/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.56,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.93,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.72,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "venice/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.09,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.0,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "modal/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.92,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "primeintellect/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.85,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.63,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "darkbloom/int4": {
+        "quant": "int4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.05,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.12,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "primeintellect/fast": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.57,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "featherless/bf16": {
+        "quant": "bf16",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.31,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.34,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "morph/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 0.77,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "akashml/fp8": {
+        "quant": "fp8",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 0.84,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.02,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "chutes/fp4": {
+        "quant": "fp4",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 2.23,
+          "prompt_tokens": 950,
+          "completion_tokens": 30,
+          "text": "{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 2.03,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "v1_res_chart": {
+          "http": 200,
+          "latency_s": 1.51,
+          "prompt_tokens": 950,
+          "completion_tokens": 35,
+          "text": "```json\n{\"A\":\"4829\",\"B\":\"7315\",\"C\":\"9046\",\"D\":\"2581\"}\n```",
+          "grade": {
+            "hits": {
+              "A": true,
+              "B": true,
+              "C": true,
+              "D": true
+            },
+            "score": 4,
+            "max_level": "ABCD"
+          }
+        },
+        "v2_multi_img": {
+          "http": 200,
+          "latency_s": 1.33,
+          "prompt_tokens": 264,
+          "completion_tokens": 23,
+          "text": "{\"n1\":\"317\",\"n2\":\"842\",\"n3\":\"594\"}",
+          "grade": {
+            "has_317": true,
+            "has_842": true,
+            "has_594": true,
+            "exact_order": true,
+            "nums_seen": [
+              "317",
+              "842",
+              "594"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

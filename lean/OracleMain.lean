@@ -187,6 +187,25 @@ private def evalSpec (args : List String) : Except String String :=
       | _ => .error s!"spec_bad_mode:{mode}"
   | _ => .error s!"spec_short:{args.length}"
 
+/-- `FUSE3 <e1_n> <e1_d> <e2_n> <e2_d> <e3_n> <e3_d>` -> exact `Q` `equalThreeChannel e1 e2 e3`. -/
+private def evalFuse3 (args : List String) : Except String String :=
+  match args with
+  | [e1n, e1d, e2n, e2d, e3n, e3d] => do
+    let e1 ← parseQPair e1n e1d
+    let e2 ← parseQPair e2n e2d
+    let e3 ← parseQPair e3n e3d
+    .ok (fmtQ (equalThreeChannel (R := Q) e1 e2 e3))
+  | _ => .error s!"fuse3_arity:{args.length}"
+
+/-- `ARGMAX <sk_n> <sk_d> <sy_n> <sy_d>` -> exact `Q` `greedySelfRegret` (`max(0, sk - sy)`). -/
+private def evalArgmax (args : List String) : Except String String :=
+  match args with
+  | [skn, skd, syn, syd] => do
+    let sk ← parseQPair skn skd
+    let sy ← parseQPair syn syd
+    .ok (fmtQ (greedySelfRegret (R := Q) (fun b => if b then sk else sy) true false))
+  | _ => .error s!"argmax_arity:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -234,6 +253,8 @@ private def handleLine (line : String) : String :=
     | "PEER"   :: rest => evalPeer rest
     | "SMOOTH" :: rest => evalSmooth rest
     | "SPEC"   :: rest => evalSpec rest
+    | "FUSE3"  :: rest => evalFuse3 rest
+    | "ARGMAX" :: rest => evalArgmax rest
     | "FSM"    :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

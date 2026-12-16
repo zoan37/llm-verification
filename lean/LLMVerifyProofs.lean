@@ -17,3 +17,4 @@ import LLMVerifyProofs.ExactReceipt
 import LLMVerifyProofs.BlackBoxBounds
 import LLMVerifyProofs.SmoothedConformalT1
 import LLMVerifyProofs.SpeculativeDecoding
+import LLMVerifyProofs.ThreeRegimeFusion

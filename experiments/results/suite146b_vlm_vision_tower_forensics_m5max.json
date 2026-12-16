@@ -1,0 +1,87 @@
+{
+  "suite": "suite146b_vlm_vision_tower_forensics_m5max",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "hardware": "Apple M5 Max (MLX-VLM, local $0/hr)",
+  "vision_tower_quant_params": 460320768,
+  "elapsed_s": 86.1,
+  "arms": {
+    "clean_native_1280": {
+      "prompt_tokens": 981,
+      "accuracy_by_box": {
+        "A": "4/4",
+        "B": "4/4",
+        "C": "4/4",
+        "D": "4/4"
+      },
+      "total_hits": "16/16",
+      "mean_regret": 0.0,
+      "mean_wgap": 0.00086,
+      "sample_text": "```json\n{\"A\": \"4100\", \"B\": \"7200\", \"C\": \"9000\", \"D\": \"2500\"}\n"
+    },
+    "clean_native_rep2": {
+      "prompt_tokens": 981,
+      "accuracy_by_box": {
+        "A": "4/4",
+        "B": "4/4",
+        "C": "4/4",
+        "D": "4/4"
+      },
+      "total_hits": "16/16",
+      "mean_regret": 0.0,
+      "mean_wgap": 0.00086,
+      "sample_text": "```json\n{\"A\": \"4100\", \"B\": \"7200\", \"C\": \"9000\", \"D\": \"2500\"}\n"
+    },
+    "silent_downscale_640": {
+      "prompt_tokens": 321,
+      "accuracy_by_box": {
+        "A": "4/4",
+        "B": "4/4",
+        "C": "4/4",
+        "D": "4/4"
+      },
+      "total_hits": "16/16",
+      "mean_regret": 0.0,
+      "mean_wgap": 0.01499,
+      "sample_text": "```json\n{\"A\": \"4100\", \"B\": \"7200\", \"C\": \"9000\", \"D\": \"2500\"}\n"
+    },
+    "silent_downscale_384": {
+      "prompt_tokens": 185,
+      "accuracy_by_box": {
+        "A": "4/4",
+        "B": "4/4",
+        "C": "4/4",
+        "D": "0/4"
+      },
+      "total_hits": "12/16",
+      "mean_regret": 0.37188,
+      "mean_wgap": 0.20865,
+      "sample_text": "```json\n{\"A\": \"4100\", \"B\": \"7200\", \"C\": \"9000\", \"D\": \"2000\"}\n"
+    },
+    "silent_jpeg_q25": {
+      "prompt_tokens": 981,
+      "accuracy_by_box": {
+        "A": "4/4",
+        "B": "4/4",
+        "C": "4/4",
+        "D": "4/4"
+      },
+      "total_hits": "16/16",
+      "mean_regret": 0.0,
+      "mean_wgap": 0.00776,
+      "sample_text": "```json\n{\"A\": \"4100\", \"B\": \"7200\", \"C\": \"9000\", \"D\": \"2500\"}\n"
+    },
+    "vision_tower_int4": {
+      "prompt_tokens": 981,
+      "accuracy_by_box": {
+        "A": "0/4",
+        "B": "0/4",
+        "C": "0/4",
+        "D": "0/4"
+      },
+      "total_hits": "0/16",
+      "mean_regret": 0.48516,
+      "mean_wgap": 0.35069,
+      "sample_text": "```json\n{\"A\": \"3116\", \"B\": \"0358\", \"C\": \"0358\", \"D\": \"3116\"}\n"
+    }
+  }
+}

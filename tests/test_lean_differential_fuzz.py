@@ -385,7 +385,33 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("SPEC")
 
-    assert len(queries) == 14000
+    # 11) 1,000 REAL 3-Channel Vovk–Wang Fusion exact-Q checks (`ThreeRegimeConformalVerifier`, Theorems 54-56)
+    for _ in range(1000):
+        e1 = float(rng.uniform(0.0, 5000.0))
+        e2 = float(rng.uniform(0.0, 5000.0))
+        e3 = float(rng.uniform(0.0, 5000.0))
+        py_fused = (e1 + e2 + e3) / 3.0
+        assert py_fused + 1e-12 >= max(e1, e2, e3) / 3.0
+        queries.append(f"FUSE3 {_f2q(e1)} {_f2q(e2)} {_f2q(e3)}")
+        py_vals.append(py_fused)
+        tols.append(1e-14)
+        tags.append("FUSE3")
+
+    # 12) 1,000 REAL Greedy T=0 Argmax Self-Regret exact-Q checks (`G_argmax`, Theorems 57-58)
+    for idx in range(1000):
+        sy = float(rng.uniform(-12.0, -0.001))
+        sk = sy if idx % 3 == 0 else float(rng.uniform(-12.0, -0.001))
+        py_sr = max(0.0, sk - sy)
+        if sk <= sy:
+            assert py_sr == 0.0
+        else:
+            assert py_sr > 0.0
+        queries.append(f"ARGMAX {_f2q(sk)} {_f2q(sy)}")
+        py_vals.append(py_sr)
+        tols.append(1e-14)
+        tags.append("ARGMAX")
+
+    assert len(queries) == 16000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -396,7 +422,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_14000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_16000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

@@ -1,0 +1,2473 @@
+{
+  "suite": "suite147_prompt_caching_and_logit_drift",
+  "timestamp_utc": "2026-12-16T23:28:05Z",
+  "elapsed_s": 127.0,
+  "n_endpoints": 66,
+  "by_model": {
+    "deepseek/deepseek-v4.1-flash-1214": {
+      "fireworks/spot": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 429,
+          "latency_s": 0.47,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "call2_hot_same": {
+          "http": 429,
+          "latency_s": 0.22,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "call3_hot_new_q": {
+          "http": 429,
+          "latency_s": 0.36,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      },
+      "wafer/us": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 72.2,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.62,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.000206528,
+          "text": "The session ID is 6ba84e977cb0, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.42,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 7.008e-05,
+          "text": "The session ID is 6ba84e977cb0, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 7.008e-05,
+          "text": "The session ID is 6ba84e977cb0, ENTRY-0010 is in zone-2, and the digest of"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.339,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 2.35557,
+          "aligned_mean_dlp": 0.44151,
+          "aligned_max_dlp": 2.35557
+        }
+      },
+      "wafer/mxfp4": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.2,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.66,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.000366968,
+          "text": "The session ID is fbd3e1811bc9, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.42,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 5.4712e-05,
+          "text": "The session ID is fbd3e1811bc9, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.46,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 5.4712e-05,
+          "text": "The session ID is fbd3e1811bc9, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.149,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.26806,
+          "aligned_mean_dlp": 0.34932,
+          "aligned_max_dlp": 1.99867
+        }
+      },
+      "together/spot": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0003276,
+          "text": "The session ID is 69fdf3904d51, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 1.90176e-05,
+          "text": "The session ID is 69fdf3904d51, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 1.90176e-05,
+          "text": "The session ID is 69fdf3904d51, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 3.07098,
+          "aligned_mean_dlp": 0.53392,
+          "aligned_max_dlp": 3.87327
+        }
+      },
+      "fireworks/us/spot": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 5351,
+          "cached_tokens": 0,
+          "cost": 0.00051215625,
+          "text": "The session ID is ed7f0d9a83f6, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.58,
+          "prompt_tokens": 5351,
+          "cached_tokens": 0,
+          "cost": 0.00051215625,
+          "text": "The session ID is ed7f0d9a83f6, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 5351,
+          "cached_tokens": 5198,
+          "cost": 3.459e-05,
+          "text": "The session ID is ed7f0d9a83f6, ENTRY-0010 is in zone-2, and EN"
+        },
+        "cache_hit2_pct": 0.0,
+        "cache_hit3_pct": 97.1,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.49148,
+          "aligned_mean_dlp": 0.58096,
+          "aligned_max_dlp": 3.625
+        }
+      },
+      "inferact-vllm": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 73.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.75,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.000194644,
+          "text": "The session ID is c3224842deb7, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 6.3444e-05,
+          "text": "The session ID is c3224842deb7, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.76,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 6.3444e-05,
+          "text": "The session ID is c3224842deb7, ENTRY-0010 is in zone-2, and ENTRY-0099"
+        },
+        "cache_hit2_pct": 98.2,
+        "cache_hit3_pct": 98.2,
+        "cost_ratio_hot_vs_cold": 0.326,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 2.2841,
+          "aligned_mean_dlp": 0.55911,
+          "aligned_max_dlp": 2.2841
+        }
+      },
+      "relace/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.07,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.0005461,
+          "text": "The session ID is a4ac5cf1f2bf, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.68,
+          "prompt_tokens": 5349,
+          "cached_tokens": 4864,
+          "cost": 6.9428e-05,
+          "text": "The session ID is a4ac5cf1f2bf, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 5349,
+          "cached_tokens": 4864,
+          "cost": 6.9428e-05,
+          "text": "The session ID is a4ac5cf1f2bf, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 90.9,
+        "cache_hit3_pct": 90.9,
+        "cost_ratio_hot_vs_cold": 0.127,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.0,
+          "aligned_mean_dlp": 0.8469,
+          "aligned_max_dlp": 3.20862
+        }
+      },
+      "relace/prime": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 92.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.9,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00043072,
+          "text": "The session ID is 2fe68b3e0342, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.81,
+          "prompt_tokens": 5349,
+          "cached_tokens": 4864,
+          "cost": 7.0784e-05,
+          "text": "The session ID is 2fe68b3e0342, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.69,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00043072,
+          "text": "The session ID is 2fe68b3e0342, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 90.9,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.164,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.0,
+          "aligned_mean_dlp": 0.71218,
+          "aligned_max_dlp": 4.99995
+        }
+      },
+      "stepfun/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.17,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.000409575,
+          "text": "The session ID is 1b42b25c1320, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.96,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5120,
+          "cost": 3.3255e-05,
+          "text": "The session ID is 1b42b25c1320, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5120,
+          "cost": 3.3255e-05,
+          "text": "The session ID is 1b42b25c1320, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 95.7,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.081,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.27329,
+          "aligned_mean_dlp": 0.43559,
+          "aligned_max_dlp": 2.22217
+        }
+      },
+      "inferact-vllm/openrouter": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 73.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.75,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.000194746,
+          "text": "The session ID is 88ac17bd4e3d, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.67,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 6.3546e-05,
+          "text": "The session ID is 88ac17bd4e3d, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.73,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 6.3546e-05,
+          "text": "The session ID is 88ac17bd4e3d, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.326,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.57838,
+          "aligned_mean_dlp": 0.59815,
+          "aligned_max_dlp": 5.99586
+        }
+      },
+      "pearl-research/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 94.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.43,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00027585,
+          "text": "The session ID is 9cf97173f4b4, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.91,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 2.9194e-05,
+          "text": "The session ID is 9cf97173f4b4, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.04,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 2.9194e-05,
+          "text": "The session ID is 9cf97173f4b4, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.106,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.71459,
+          "aligned_mean_dlp": 0.44433,
+          "aligned_max_dlp": 2.11737
+        }
+      },
+      "particle-ai/us": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 94.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.68,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0002926,
+          "text": "The session ID is 3ef55ddaa147, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 2.33,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0002926,
+          "text": "The session ID is 3ef55ddaa147, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.62,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5120,
+          "cost": 5.196e-05,
+          "text": "The session ID is 3ef55ddaa147, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 0.0,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.92241,
+          "aligned_mean_dlp": 0.45946,
+          "aligned_max_dlp": 2.49948
+        }
+      },
+      "fireworks": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 429,
+          "latency_s": 0.3,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "call2_hot_same": {
+          "http": 429,
+          "latency_s": 0.35,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "call3_hot_new_q": {
+          "http": 429,
+          "latency_s": 0.27,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      },
+      "reka": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.75,
+          "prompt_tokens": 5347,
+          "cached_tokens": 2,
+          "cost": 0.000818556,
+          "text": "The session ID is 70c232c43947, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.54,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 4.7394e-05,
+          "text": "The session ID is 70c232c43947, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.54,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 4.7394e-05,
+          "text": "The session ID is 70c232c43947, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.92627,
+          "aligned_mean_dlp": 0.73884,
+          "aligned_max_dlp": 4.0
+        }
+      },
+      "primeintellect": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.21,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0006552,
+          "text": "The session ID is 1b82eeb72384, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.49,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 3.80352e-05,
+          "text": "The session ID is 1b82eeb72384, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 3.80352e-05,
+          "text": "The session ID is 1b82eeb72384, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.33294,
+          "aligned_mean_dlp": 0.49059,
+          "aligned_max_dlp": 2.54314
+        }
+      },
+      "river": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.7,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.00065508,
+          "text": "The session ID is 709684c6c179, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.82,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5120,
+          "cost": 5.2968e-05,
+          "text": "The session ID is 709684c6c179, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.95,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5120,
+          "cost": 5.2968e-05,
+          "text": "The session ID is 709684c6c179, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 95.8,
+        "cache_hit3_pct": 95.8,
+        "cost_ratio_hot_vs_cold": 0.081,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 0,
+          "n_tok_2": 0,
+          "prefix_exact_match": 0,
+          "step0_max_dlp": null,
+          "aligned_mean_dlp": null,
+          "aligned_max_dlp": null
+        }
+      },
+      "sail-research/fp4/us": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 99.3,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 2.2,
+          "prompt_tokens": 5350,
+          "cached_tokens": 0,
+          "cost": 0.0004899,
+          "text": "The session ID is 57e7d35a3d78, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.73,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5349,
+          "cost": 1.16994e-05,
+          "text": "The session ID is 57e7d35a3d78, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.58,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5120,
+          "cost": 3.2172e-05,
+          "text": "The session ID is 57e7d35a3d78, ENTRY-0010 is in zone-2, and EN"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.024,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.03042,
+          "aligned_mean_dlp": 0.51295,
+          "aligned_max_dlp": 2.0
+        }
+      },
+      "sail-research/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 99.3,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 2.41,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00048981,
+          "text": "The session ID is b2eb4e8249c7, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.89,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5348,
+          "cost": 1.16988e-05,
+          "text": "The session ID is b2eb4e8249c7, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.4,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5120,
+          "cost": 3.2082e-05,
+          "text": "The session ID is b2eb4e8249c7, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.024,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.75679,
+          "aligned_mean_dlp": 0.43752,
+          "aligned_max_dlp": 1.875
+        }
+      },
+      "modal": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.93,
+          "prompt_tokens": 5350,
+          "cached_tokens": 0,
+          "cost": 0.00068275,
+          "text": "The session ID is 4f8ce3117b5f, there are 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.93,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5120,
+          "cost": 5.555e-05,
+          "text": "The session ID is 4f8ce3117b5f, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.9,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5120,
+          "cost": 5.555e-05,
+          "text": "The session ID is 4f8ce3117b5f, ENTRY-0010 is in zone-2, and EN"
+        },
+        "cache_hit2_pct": 95.7,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.081,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 15,
+          "step0_max_dlp": 1.05058,
+          "aligned_mean_dlp": 0.27201,
+          "aligned_max_dlp": 1.87561
+        }
+      },
+      "coreweave/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.95,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0008187,
+          "text": "The session ID is 419182bc50db, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.65,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 4.7244e-05,
+          "text": "The session ID is 419182bc50db, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.69,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 4.7244e-05,
+          "text": "The session ID is 419182bc50db, ENTRY-0010 is in zone-2, and ENTRY-0099"
+        },
+        "cache_hit2_pct": 98.2,
+        "cache_hit3_pct": 98.2,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.33265,
+          "aligned_mean_dlp": 0.50494,
+          "aligned_max_dlp": 1.875
+        }
+      },
+      "makora/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 97.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.57,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0005514,
+          "text": "The session ID is 71545e434369, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 2.62,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 4.2344e-05,
+          "text": "The session ID is 71545e434369, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.51,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 4.2344e-05,
+          "text": "The session ID is 71545e434369, ENTRY-0010 is in zone-2, and ENTRY-0099"
+        },
+        "cache_hit2_pct": 98.2,
+        "cache_hit3_pct": 98.2,
+        "cost_ratio_hot_vs_cold": 0.077,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.21957,
+          "aligned_mean_dlp": 0.49193,
+          "aligned_max_dlp": 2.375
+        }
+      },
+      "parasail/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.78,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00081915,
+          "text": "The session ID is 5cfe8a80b865, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.58,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 4.7694e-05,
+          "text": "The session ID is 5cfe8a80b865, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.67,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00081915,
+          "text": "The session ID is 5cfe8a80b865, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.06352,
+          "aligned_mean_dlp": 0.67126,
+          "aligned_max_dlp": 3.6164
+        }
+      },
+      "fireworks/us": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.59,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00051196875,
+          "text": "The session ID is 1f2f088202b9, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.89,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5220,
+          "cost": 3.238125e-05,
+          "text": "The session ID is 1f2f088202b9, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.67,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00051196875,
+          "text": "The session ID is 1f2f088202b9, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 97.6,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.063,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.66804,
+          "aligned_mean_dlp": 0.74419,
+          "aligned_max_dlp": 2.62499
+        }
+      },
+      "together": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.61,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0003276,
+          "text": "The session ID is a80c675cbfc0, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.5,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 1.90176e-05,
+          "text": "The session ID is a80c675cbfc0, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 0,
+          "latency_s": 0.0,
+          "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.604,
+          "aligned_mean_dlp": 0.41656,
+          "aligned_max_dlp": 2.24949
+        }
+      },
+      "streamlake/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 2.09,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.000819,
+          "text": "The session ID is 7500131c3a04, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.37,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5120,
+          "cost": 6.636e-05,
+          "text": "The session ID is 7500131c3a04, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 2.7,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5120,
+          "cost": 6.636e-05,
+          "text": "The session ID is 7500131c3a04, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 95.7,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.081,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 2.89754,
+          "aligned_mean_dlp": 0.74938,
+          "aligned_max_dlp": 5.99993
+        }
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.43,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0008187,
+          "text": "The session ID is 499328963ac2, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.05,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 4.7244e-05,
+          "text": "The session ID is 499328963ac2, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 2.97,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 4.7244e-05,
+          "text": "The session ID is 499328963ac2, ENTRY-0010 is in zone-2, and the digest of ENTRY"
+        },
+        "cache_hit2_pct": 98.2,
+        "cache_hit3_pct": 98.2,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.24937,
+          "aligned_mean_dlp": 0.4497,
+          "aligned_max_dlp": 3.37433
+        }
+      },
+      "ionstream": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 92.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.54,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.001089,
+          "text": "The session ID is 818a64fc649f, the archive contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.46,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 0.00011812,
+          "text": "The session ID is 818a64fc649f, the archive contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 3.59,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 0.00011812,
+          "text": "The session ID is 818a64fc649f, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.108,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.80633,
+          "aligned_mean_dlp": 0.41602,
+          "aligned_max_dlp": 2.3297
+        }
+      },
+      "deepseek": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.02,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.000819,
+          "text": "The session ID is 417393ad7c5f, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.09,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5120,
+          "cost": 6.636e-05,
+          "text": "The session ID is 417393ad7c5f, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 4.11,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5120,
+          "cost": 6.636e-05,
+          "text": "The session ID is 417393ad7c5f, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 95.7,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.081,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.0,
+          "aligned_mean_dlp": 0.0,
+          "aligned_max_dlp": 0.0
+        }
+      },
+      "fireworks/ultrafast": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.52,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0020475,
+          "text": "The session ID is 7ae6efa5a853, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.42,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5218,
+          "cost": 0.000129885,
+          "text": "The session ID is 7ae6efa5a853, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 3.41,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5196,
+          "cost": 0.00013797,
+          "text": "The session ID is 7ae6efa5a853, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 97.6,
+        "cache_hit3_pct": 97.2,
+        "cost_ratio_hot_vs_cold": 0.063,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.9174,
+          "aligned_mean_dlp": 0.58474,
+          "aligned_max_dlp": 2.25
+        }
+      },
+      "modal/fast": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.72,
+          "prompt_tokens": 5350,
+          "cached_tokens": 0,
+          "cost": 0.0013655,
+          "text": "The session ID is 0c1f87c127d0, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 0.51,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5248,
+          "cost": 7.974e-05,
+          "text": "The session ID is 0c1f87c127d0, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 3.64,
+          "prompt_tokens": 5350,
+          "cached_tokens": 0,
+          "cost": 0.0013655,
+          "text": "The session ID is 0c1f87c127d0, ENTRY-0010 is in zone-2, and EN"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.74956,
+          "aligned_mean_dlp": 0.52559,
+          "aligned_max_dlp": 2.0
+        }
+      },
+      "morph/fast": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 97.7,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.11,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0032748,
+          "text": "The session ID is eefa481e65dc, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 2.19,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0032748,
+          "text": "The session ID is eefa481e65dc, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 6.19,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 0.000199472,
+          "text": "The session ID is eefa481e65dc, ENTRY-0010 is in zone-2, and ENTRY-0099"
+        },
+        "cache_hit2_pct": 0.0,
+        "cache_hit3_pct": 98.2,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.34507,
+          "aligned_mean_dlp": 0.43066,
+          "aligned_max_dlp": 2.0
+        }
+      },
+      "inference-net/fp8/us": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.71,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.00038829,
+          "text": "The session ID is 9062041592a7, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 4.4,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 5.7666e-05,
+          "text": "The session ID is 9062041592a7, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 4.65,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 5.7666e-05,
+          "text": "The session ID is 9062041592a7, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.149,
+        "cold_vs_hot_drift": null
+      },
+      "doubleword/fp4": {
+        "quant": "fp4",
+        "has_lp": false,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 0,
+          "latency_s": 0.0,
+          "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 3.53,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.00049187,
+          "text": "The session ID is a8fe0603a883, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 5.03,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 2.89964e-05,
+          "text": "The session ID is a8fe0603a883, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      },
+      "inference-net/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.87,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.00038843,
+          "text": "The session ID is 7ad7ad12e2be, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 4.12,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 5.7806e-05,
+          "text": "The session ID is 7ad7ad12e2be, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 5.48,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5248,
+          "cost": 5.7806e-05,
+          "text": "The session ID is 7ad7ad12e2be, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.149,
+        "cold_vs_hot_drift": null
+      },
+      "doubleword/fp4/us": {
+        "quant": "fp4",
+        "has_lp": false,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 2.0,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.00049187,
+          "text": "The session ID is 3b9736688761, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 6.62,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 2.89964e-05,
+          "text": "The session ID is 3b9736688761, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 2.78,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 2.89964e-05,
+          "text": "The session ID is 3b9736688761, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.059,
+        "cold_vs_hot_drift": null
+      },
+      "featherless/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 96.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 3.33,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.00038612,
+          "text": "The session ID is e1654b6f9040, there are 115 ENTRY rows, and ENTRY-0042 is"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 6.8,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5348,
+          "cost": 2.67344e-05,
+          "text": "The session ID is e1654b6f9040, there are 115 ENTRY rows in total, and ENTRY-004"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 5.54,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5316,
+          "cost": 2.88848e-05,
+          "text": "The session ID is e1654b6f9040, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 99.4,
+        "cost_ratio_hot_vs_cold": 0.069,
+        "cold_vs_hot_drift": null
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 97.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 7.35,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.000532336,
+          "text": "The session ID is b0f7cb0758fe, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 5.16,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 3.346112e-05,
+          "text": "The session ID is b0f7cb0758fe, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.31,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 3.346112e-05,
+          "text": "The session ID is b0f7cb0758fe, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.063,
+        "cold_vs_hot_drift": null
+      },
+      "particle-ai/us/fast": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 5.22,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.0043672,
+          "text": "The session ID is c21de6b83940, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 10.75,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5120,
+          "cost": 0.00035312,
+          "text": "The session ID is c21de6b83940, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 2.6,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.0043672,
+          "text": "The session ID is c21de6b83940, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 95.8,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.081,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.0319,
+          "aligned_mean_dlp": 0.47054,
+          "aligned_max_dlp": 2.5
+        }
+      },
+      "pareto-inference/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 11.6,
+          "prompt_tokens": 5348,
+          "cached_tokens": 0,
+          "cost": 0.0004095,
+          "text": "The session ID is bd94f88cdb46, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 8.63,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 2.3772e-05,
+          "text": "The session ID is bd94f88cdb46, the log contains 115 ENTRY rows (ENTRY-0000 through"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 5.78,
+          "prompt_tokens": 5348,
+          "cached_tokens": 5248,
+          "cost": 2.3772e-05,
+          "text": "The session ID is bd94f88cdb46, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.058,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.65699,
+          "aligned_mean_dlp": 0.32081,
+          "aligned_max_dlp": 1.49985
+        }
+      },
+      "modelrun/fp4": {
+        "quant": "fp4",
+        "has_lp": false,
+        "adv_cache_discount_pct": 97.1,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 3.24,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.000193305,
+          "text": "The session ID is e7eedd98acc8, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 8.71,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 1.4873e-05,
+          "text": "The session ID is e7eedd98acc8, the log contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 7.36,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5248,
+          "cost": 1.4873e-05,
+          "text": "The session ID is e7eedd98acc8, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 98.1,
+        "cache_hit3_pct": 98.1,
+        "cost_ratio_hot_vs_cold": 0.077,
+        "cold_vs_hot_drift": null
+      },
+      "tenstorrent/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 99.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 8.3,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0010748,
+          "text": "The session ID is f3921ad34199, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 2.69,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5344,
+          "cost": 1.1344e-05,
+          "text": "The session ID is f3921ad34199, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 3.08,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5312,
+          "cost": 1.7712e-05,
+          "text": "The session ID is f3921ad34199, ENTRY-0010 is in zone-2, and ENTRY-0099"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 99.4,
+        "cost_ratio_hot_vs_cold": 0.011,
+        "cold_vs_hot_drift": null
+      },
+      "chutes/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 86.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 5.76,
+          "prompt_tokens": 5349,
+          "cached_tokens": 0,
+          "cost": 0.000955675,
+          "text": "The session ID is 158d6a9f1869, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 5.74,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5120,
+          "cost": 0.000185115,
+          "text": "The session ID is 158d6a9f1869, the log contains 115 ENTRY rows (ENTRY-0000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 4.77,
+          "prompt_tokens": 5349,
+          "cached_tokens": 5120,
+          "cost": 0.000185115,
+          "text": "The session ID is 158d6a9f1869, ENTRY-0010 is in zone-2, and ENTRY"
+        },
+        "cache_hit2_pct": 95.7,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.194,
+        "cold_vs_hot_drift": null
+      },
+      "crusoe/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 97.6,
+        "call1_cold": {
+          "http": 429,
+          "latency_s": 5.6,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 7.52,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0011562762,
+          "text": "The session ID is ea9bba759254, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY-"
+        },
+        "call3_hot_new_q": {
+          "http": 429,
+          "latency_s": 3.17,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4.1-flash-1214 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/defa"
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "has_lp": false,
+        "adv_cache_discount_pct": 98.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 5.32,
+          "prompt_tokens": 5347,
+          "cached_tokens": 0,
+          "cost": 0.000900735,
+          "text": "The session ID is e2d66b665113, the archive contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 6.87,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5312,
+          "cost": 4.17846e-05,
+          "text": "The session ID is e2d66b665113, the archive contains 115 ENTRY rows (ENTRY-0000 through EN"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 5.87,
+          "prompt_tokens": 5347,
+          "cached_tokens": 5312,
+          "cost": 4.17846e-05,
+          "text": "The session ID is e2d66b665113, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 99.3,
+        "cache_hit3_pct": 99.3,
+        "cost_ratio_hot_vs_cold": 0.046,
+        "cold_vs_hot_drift": null
+      },
+      "cohere/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 97.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 19.67,
+          "prompt_tokens": 5346,
+          "cached_tokens": 0,
+          "cost": 0.0005486,
+          "text": "The session ID is d542ab42434f, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 44.04,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 3.692e-05,
+          "text": "The session ID is d542ab42434f, the log contains 115 ENTRY rows (ENTRY-0000 through ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 33.45,
+          "prompt_tokens": 5346,
+          "cached_tokens": 5248,
+          "cost": 3.692e-05,
+          "text": "The session ID is d542ab42434f, ENTRY-0010 is in zone-2, and ENTRY-0099"
+        },
+        "cache_hit2_pct": 98.2,
+        "cache_hit3_pct": 98.2,
+        "cost_ratio_hot_vs_cold": 0.067,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.93554,
+          "aligned_mean_dlp": 0.5265,
+          "aligned_max_dlp": 2.625
+        }
+      },
+      "morph/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "adv_cache_discount_pct": 97.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 41.3,
+          "prompt_tokens": 5350,
+          "cached_tokens": 0,
+          "cost": 0.0005462,
+          "text": "The session ID is 8c786a4c2c88, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 43.22,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5120,
+          "cost": 4.956e-05,
+          "text": "The session ID is 8c786a4c2c88, the log contains 115 ENTRY rows (ENTRY-000"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 28.61,
+          "prompt_tokens": 5350,
+          "cached_tokens": 5120,
+          "cost": 4.956e-05,
+          "text": "The session ID is 8c786a4c2c88, ENTRY-0010 is in zone-2, and EN"
+        },
+        "cache_hit2_pct": 95.7,
+        "cache_hit3_pct": 95.7,
+        "cost_ratio_hot_vs_cold": 0.091,
+        "cold_vs_hot_drift": null
+      }
+    },
+    "moonshotai/kimi-k3.1-pro": {
+      "pareto-inference/mxfp4": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 65.0,
+        "call1_cold": {
+          "http": 503,
+          "latency_s": 2.72,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":503,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request failed.\\\",\\\"type\\\":\\\"api_error\\\",\\\"code\\\":\\\"503\\\"}}\",\"provider_name\":\"Pareto Inference\",\"is_byok\":false,\"provider_error_code\":\"503\",\"retry_a"
+        },
+        "call2_hot_same": {
+          "http": 503,
+          "latency_s": 0.53,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":503,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request failed.\\\",\\\"type\\\":\\\"api_error\\\",\\\"code\\\":\\\"503\\\"}}\",\"provider_name\":\"Pareto Inference\",\"is_byok\":false,\"provider_error_code\":\"503\",\"retry_a"
+        },
+        "call3_hot_new_q": {
+          "http": 503,
+          "latency_s": 4.42,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":503,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"The model request failed.\\\",\\\"type\\\":\\\"api_error\\\",\\\"code\\\":\\\"503\\\"}}\",\"provider_name\":\"Pareto Inference\",\"is_byok\":false,\"provider_error_code\":\"503\",\"retry_a"
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      },
+      "primalabs/mxfp4": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 0.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 5.42,
+          "prompt_tokens": 5024,
+          "cached_tokens": 0,
+          "cost": 0.0012288,
+          "text": "The session ID is 940dd9a4322d, there are 115 ENTRY rows, and ENTRY-0042 corresponds to node"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.04,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4224,
+          "cost": 0.0012288,
+          "text": "The session ID is 940dd9a4322d, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 4.95,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4224,
+          "cost": 0.0012288,
+          "text": "The session ID is 940dd9a4322d, the region of ENTRY-0010 is zone-2, and the digest"
+        },
+        "cache_hit2_pct": 84.1,
+        "cache_hit3_pct": 84.1,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 25,
+          "step0_max_dlp": 0.38167,
+          "aligned_mean_dlp": 0.15959,
+          "aligned_max_dlp": 1.74976
+        }
+      },
+      "wafer/us": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 14.3,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 5.45,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.00128226,
+          "text": "Session ID is 4d5dcf3f2b36, there are 115 ENTRY rows, and ENTRY-0042's node"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 5.28,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.00128226,
+          "text": "Session ID is 4d5dcf3f2b36, there are 115 ENTRY rows, and ENTRY-0042's node"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.58,
+          "prompt_tokens": 5026,
+          "cached_tokens": 4992,
+          "cost": 0.0011325,
+          "text": "Session ID is 4d5dcf3f2b36, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 0.0,
+        "cache_hit3_pct": 99.3,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 1.03946,
+          "aligned_mean_dlp": 0.22523,
+          "aligned_max_dlp": 1.03946
+        }
+      },
+      "kt": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 50.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 4.99,
+          "prompt_tokens": 5027,
+          "cached_tokens": 0,
+          "cost": 0.0017321,
+          "text": "Session ID is 61e63d6434ab, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 5.58,
+          "prompt_tokens": 5027,
+          "cached_tokens": 0,
+          "cost": 0.0017321,
+          "text": "Session ID is 61e63d6434ab, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.61,
+          "prompt_tokens": 5027,
+          "cached_tokens": 0,
+          "cost": 0.0017321,
+          "text": "The session ID is 61e63d6434ab, the region of ENTRY-0010 is zone-2, and the digest"
+        },
+        "cache_hit2_pct": 0.0,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.40075,
+          "aligned_mean_dlp": 0.15883,
+          "aligned_max_dlp": 0.74993
+        }
+      },
+      "fireworks/spot": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.82,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.005166,
+          "text": "Session b2698c396eb3 contains 115 ENTRY rows, and ENTRY-0042\u2019s node is srv-042."
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 4.2,
+          "prompt_tokens": 5026,
+          "cached_tokens": 5025,
+          "cost": 0.0006435,
+          "text": "Session b2698c396eb3 contains 115 ENTRY rows, and ENTRY-0042 is node srv-042."
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.47,
+          "prompt_tokens": 5026,
+          "cached_tokens": 4096,
+          "cost": 0.0014796,
+          "text": "The session ID is b2698c396eb3, the region of ENTRY-0010 is zone-2, and the digest of"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 81.5,
+        "cost_ratio_hot_vs_cold": 0.125,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 26,
+          "prefix_exact_match": 19,
+          "step0_max_dlp": 0.11943,
+          "aligned_mean_dlp": 0.11984,
+          "aligned_max_dlp": 0.5
+        }
+      },
+      "morph/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "adv_cache_discount_pct": 87.5,
+        "call1_cold": {
+          "http": 429,
+          "latency_s": 0.93,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\""
+        },
+        "call2_hot_same": {
+          "http": 429,
+          "latency_s": 0.52,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\""
+        },
+        "call3_hot_new_q": {
+          "http": 429,
+          "latency_s": 0.96,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\""
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      },
+      "wafer/mxfp4": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.32,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.0092988,
+          "text": "Session ID is a4c0f88d00c0, there are 115 ENTRY rows, and ENTRY-0042\u2019s node"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.48,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.0092988,
+          "text": "Session ID is a4c0f88d00c0, there are 115 ENTRY rows, and ENTRY-0042's node"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 0.89,
+          "prompt_tokens": 5026,
+          "cached_tokens": 4992,
+          "cost": 0.00121176,
+          "text": "Session ID is a4c0f88d00c0, ENTRY-0010 is in zone-2, and ENTRY-009"
+        },
+        "cache_hit2_pct": 0.0,
+        "cache_hit3_pct": 99.3,
+        "cost_ratio_hot_vs_cold": 1.0,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 26,
+          "step0_max_dlp": 1.56941,
+          "aligned_mean_dlp": 0.24846,
+          "aligned_max_dlp": 1.875
+        }
+      },
+      "particle-ai/mxfp4": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 4.02,
+          "prompt_tokens": 5024,
+          "cached_tokens": 0,
+          "cost": 0.007844144,
+          "text": "Session ID is 727a54e0cf31, there are 115 ENTRY rows, and the node name of ENTRY-0042"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.69,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4608,
+          "cost": 0.001545008,
+          "text": "Session ID is 727a54e0cf31, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.89,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4608,
+          "cost": 0.001545008,
+          "text": "Session ID is 727a54e0cf31, ENTRY-0010 is in zone-2, and ENTRY-0099 has"
+        },
+        "cache_hit2_pct": 91.7,
+        "cache_hit3_pct": 91.7,
+        "cost_ratio_hot_vs_cold": 0.197,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 20,
+          "step0_max_dlp": 0.75181,
+          "aligned_mean_dlp": 0.17965,
+          "aligned_max_dlp": 0.87498
+        }
+      },
+      "primalabs/fast": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.94,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.010332,
+          "text": "The session ID is 0d1b53618d6a, there are 115 ENTRY rows, and the node name for ENTRY"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.92,
+          "prompt_tokens": 5026,
+          "cached_tokens": 4224,
+          "cost": 0.0027288,
+          "text": "The session ID is 0d1b53618d6a, there are 115 ENTRY rows, and the node name for ENTRY"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 3.06,
+          "prompt_tokens": 5026,
+          "cached_tokens": 4224,
+          "cost": 0.0027288,
+          "text": "The session ID is 0d1b53618d6a, ENTRY-0010 is in zone-2, and ENTRY-"
+        },
+        "cache_hit2_pct": 84.0,
+        "cache_hit3_pct": 84.0,
+        "cost_ratio_hot_vs_cold": 0.264,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.78926,
+          "aligned_mean_dlp": 0.18381,
+          "aligned_max_dlp": 0.87499
+        }
+      },
+      "inferact-vllm": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 87.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 2.26,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.010332,
+          "text": "Session ID is 2892b45b3b5f, there are 115 ENTRY rows, and ENTRY-0042\u2019s node"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 7.75,
+          "prompt_tokens": 5026,
+          "cached_tokens": 4224,
+          "cost": 0.00294,
+          "text": "Session ID is 2892b45b3b5f, there are 115 ENTRY rows, and ENTRY-0042\u2019s node"
+        },
+        "call3_hot_new_q": {
+          "http": 0,
+          "latency_s": 0.0,
+          "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+        },
+        "cache_hit2_pct": 84.0,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": 0.285,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.39189,
+          "aligned_mean_dlp": 0.16447,
+          "aligned_max_dlp": 0.81246
+        }
+      },
+      "makora": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.07,
+          "prompt_tokens": 5025,
+          "cached_tokens": 0,
+          "cost": 0.01031572,
+          "text": "Session ID is 75643fdf088c, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv-042"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 1.82,
+          "prompt_tokens": 5025,
+          "cached_tokens": 4992,
+          "cost": 0.00133012,
+          "text": "Session ID is 75643fdf088c, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv-042"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 10.12,
+          "prompt_tokens": 5025,
+          "cached_tokens": 0,
+          "cost": 0.01031572,
+          "text": "Session 75643fdf088c; ENTRY-0010 is in zone-2; ENTRY-0099 has digest 094574."
+        },
+        "cache_hit2_pct": 99.3,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.129,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 2.0462,
+          "aligned_mean_dlp": 0.5027,
+          "aligned_max_dlp": 2.68735
+        }
+      },
+      "fireworks/us/spot": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 4.88,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.0064575,
+          "text": "Session ID is 3b13dedabf70, there are 115 ENTRY rows, and the node name of ENTRY-0042 is"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 3.27,
+          "prompt_tokens": 5026,
+          "cached_tokens": 5025,
+          "cost": 0.000804375,
+          "text": "Session ID is 3b13dedabf70, there are 115 ENTRY rows, and the node name of ENTRY-0042 is"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 9.57,
+          "prompt_tokens": 5026,
+          "cached_tokens": 0,
+          "cost": 0.0064575,
+          "text": "Session ID is 3b13dedabf70, ENTRY-0010 is in zone-2, and ENTRY-0099 has digest"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 0.0,
+        "cost_ratio_hot_vs_cold": 0.125,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.18616,
+          "aligned_mean_dlp": 0.18275,
+          "aligned_max_dlp": 1.12499
+        }
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 0.74,
+          "prompt_tokens": 5029,
+          "cached_tokens": 0,
+          "cost": 0.0098211,
+          "text": "Session ID is 28ef4d6c53e4, there are 115 ENTRY rows, and ENTRY-0042\u2019s node"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 8.94,
+          "prompt_tokens": 5029,
+          "cached_tokens": 4608,
+          "cost": 0.00194142,
+          "text": "Session ID is 28ef4d6c53e4, there are 115 ENTRY rows, and ENTRY-0042\u2019s node"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 3.83,
+          "prompt_tokens": 5029,
+          "cached_tokens": 4608,
+          "cost": 0.00194142,
+          "text": "Session 28ef4d6c53e4; ENTRY-0010 is in zone-2; ENTRY-0099 has digest"
+        },
+        "cache_hit2_pct": 91.6,
+        "cache_hit3_pct": 91.6,
+        "cost_ratio_hot_vs_cold": 0.198,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.12101,
+          "aligned_mean_dlp": 0.16133,
+          "aligned_max_dlp": 1.31247
+        }
+      },
+      "inferact-vllm/openrouter": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 87.5,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 2.13,
+          "prompt_tokens": 5023,
+          "cached_tokens": 0,
+          "cost": 0.010326,
+          "text": "Session b01af0070f95 contains 115 ENTRY rows, and ENTRY-0042 is node srv-042."
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 8.37,
+          "prompt_tokens": 5023,
+          "cached_tokens": 4224,
+          "cost": 0.002934,
+          "text": "Session b01af0070f95 contains 115 ENTRY rows, and ENTRY-0042 is node srv-042."
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.54,
+          "prompt_tokens": 5023,
+          "cached_tokens": 4224,
+          "cost": 0.002934,
+          "text": "Session b01af0070f95; ENTRY-0010 is in zone-2; ENTRY-0099 has digest 852337"
+        },
+        "cache_hit2_pct": 84.1,
+        "cache_hit3_pct": 84.1,
+        "cost_ratio_hot_vs_cold": 0.284,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 28,
+          "step0_max_dlp": 0.32549,
+          "aligned_mean_dlp": 0.2598,
+          "aligned_max_dlp": 2.125
+        }
+      },
+      "sail-research/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 91.7,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 6.24,
+          "prompt_tokens": 5024,
+          "cached_tokens": 0,
+          "cost": 0.0062906,
+          "text": "I need respond based log. Should have session ID 79d46b278fb5. Total ENTRY rows entries 0000 through "
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 9.38,
+          "prompt_tokens": 5024,
+          "cached_tokens": 5023,
+          "cost": 0.0007653,
+          "text": "Session ID is 79d46b278fb5, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 2.99,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4864,
+          "cost": 0.0009402,
+          "text": "Session 79d46b278fb5; ENTRY-0010 is in zone-2; ENTRY-0099 has digest 909"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 96.8,
+        "cost_ratio_hot_vs_cold": 0.122,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 0,
+          "step0_max_dlp": 3.0196,
+          "aligned_mean_dlp": null,
+          "aligned_max_dlp": null
+        }
+      },
+      "sail-research/fp4/us": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 91.7,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 5.92,
+          "prompt_tokens": 5024,
+          "cached_tokens": 0,
+          "cost": 0.0062906,
+          "text": "Session ID is a905b1c86b96, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 5.0,
+          "prompt_tokens": 5024,
+          "cached_tokens": 5023,
+          "cost": 0.0007653,
+          "text": "Session a905b1c86b96 contains 115 ENTRY rows, and ENTRY-0042\u2019s node is srv-042."
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 8.72,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4864,
+          "cost": 0.0009402,
+          "text": "Session a905b1c86b96; ENTRY-0010 is in zone-2; ENTRY-0099 has digest 488"
+        },
+        "cache_hit2_pct": 100.0,
+        "cache_hit3_pct": 96.8,
+        "cost_ratio_hot_vs_cold": 0.122,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 27,
+          "prefix_exact_match": 1,
+          "step0_max_dlp": 1.83464,
+          "aligned_mean_dlp": 0.95159,
+          "aligned_max_dlp": 1.83464
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 89.7,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 3.11,
+          "prompt_tokens": 5023,
+          "cached_tokens": 0,
+          "cost": 0.00907025,
+          "text": "Session eedc323009c5 contains 115 ENTRY rows, and ENTRY-0042 is node srv-042.<|close|>"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 9.33,
+          "prompt_tokens": 5023,
+          "cached_tokens": 4608,
+          "cost": 0.00183569,
+          "text": "Session eedc323009c5 contains 115 ENTRY rows, and ENTRY-0042\u2019s node is srv-042."
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 4.67,
+          "prompt_tokens": 5023,
+          "cached_tokens": 4608,
+          "cost": 0.00183569,
+          "text": "Session eedc323009c5; ENTRY-0010 is in zone-2; ENTRY-0099 has digest 148365."
+        },
+        "cache_hit2_pct": 91.7,
+        "cache_hit3_pct": 91.7,
+        "cost_ratio_hot_vs_cold": 0.202,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 27,
+          "prefix_exact_match": 18,
+          "step0_max_dlp": 0.52082,
+          "aligned_mean_dlp": 0.19078,
+          "aligned_max_dlp": 0.87496
+        }
+      },
+      "reka": {
+        "quant": "unknown",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 1.52,
+          "prompt_tokens": 5027,
+          "cached_tokens": 4,
+          "cost": 0.0103268,
+          "text": "Session ID is d86fd8fdbc1f, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 2.21,
+          "prompt_tokens": 5027,
+          "cached_tokens": 4096,
+          "cost": 0.0029612,
+          "text": "Session d86fd8fdbc1f contains 115 ENTRY rows, and ENTRY-0042\u2019s node is srv-042."
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 19.82,
+          "prompt_tokens": 5027,
+          "cached_tokens": 4096,
+          "cost": 0.0029612,
+          "text": "The session ID is d86fd8fdbc1f, the region of ENTRY-0010 is zone-2, and the digest"
+        },
+        "cache_hit2_pct": 81.5,
+        "cache_hit3_pct": 81.5,
+        "cost_ratio_hot_vs_cold": 0.287,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 1,
+          "step0_max_dlp": 0.0,
+          "aligned_mean_dlp": 0.0,
+          "aligned_max_dlp": 0.0
+        }
+      },
+      "nex-agi/mxfp4": {
+        "quant": "mxfp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 90.0,
+        "call1_cold": {
+          "http": 200,
+          "latency_s": 25.32,
+          "prompt_tokens": 5024,
+          "cached_tokens": 0,
+          "cost": 0.0072296,
+          "text": "Session ID: 5e8ee736397b; total ENTRY rows: 115; ENTRY-0042 node: srv-042"
+        },
+        "call2_hot_same": {
+          "http": 200,
+          "latency_s": 3.51,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4608,
+          "cost": 0.00142352,
+          "text": "Session ID is 5e8ee736397b, there are 115 ENTRY rows, and ENTRY-0042\u2019s node is srv"
+        },
+        "call3_hot_new_q": {
+          "http": 200,
+          "latency_s": 1.79,
+          "prompt_tokens": 5024,
+          "cached_tokens": 4608,
+          "cost": 0.00142352,
+          "text": "The session ID is 5e8ee736397b, ENTRY-0010 is in zone-2, and the digest of ENTRY"
+        },
+        "cache_hit2_pct": 91.7,
+        "cache_hit3_pct": 91.7,
+        "cost_ratio_hot_vs_cold": 0.197,
+        "cold_vs_hot_drift": {
+          "n_tok_1": 28,
+          "n_tok_2": 28,
+          "prefix_exact_match": 2,
+          "step0_max_dlp": 0.58394,
+          "aligned_mean_dlp": 0.25802,
+          "aligned_max_dlp": 0.58394
+        }
+      },
+      "relace/prime": {
+        "quant": "fp4",
+        "has_lp": true,
+        "adv_cache_discount_pct": 0.0,
+        "call1_cold": {
+          "http": 502,
+          "latency_s": 34.07,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\":\"Relace\",\"is_byok\":false}},\"user_id\":\"user_2UWqk3KOhj2pfgLI3yzBtjNUzLt\"}"
+        },
+        "call2_hot_same": {
+          "http": 502,
+          "latency_s": 20.56,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":502,\"metadata\":{\"raw\":\"error code: 502\\n\",\"provider_name\":\"Relace\",\"is_byok\":false}},\"user_id\":\"user_2UWqk3KOhj2pfgLI3yzBtjNUzLt\"}"
+        },
+        "call3_hot_new_q": {
+          "http": 429,
+          "latency_s": 1.44,
+          "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"moonshotai/kimi-k3.1-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\""
+        },
+        "cache_hit2_pct": null,
+        "cache_hit3_pct": null,
+        "cost_ratio_hot_vs_cold": null,
+        "cold_vs_hot_drift": null
+      }
+    }
+  }
+}
