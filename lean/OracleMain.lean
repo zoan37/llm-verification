@@ -145,6 +145,17 @@ private def evalPeer (args : List String) : Except String String := do
     let xs ← parseQList args
     .ok (fmtQ (avgMedian (R := Q) xs))
 
+/-- `SMOOTH <n_gt> <n_eq> <m> <u_n> <u_d>` -> exact `LLMVerifyProofs.smoothedConformalP` over `Q`. -/
+private def evalSmooth (args : List String) : Except String String :=
+  match args with
+  | [gtS, eqS, mS, un, ud] => do
+    let nGt ← parseNatStrict gtS
+    let nEq ← parseNatStrict eqS
+    let m ← parseNatStrict mS
+    let u ← parseQPair un ud
+    .ok (fmtQ (smoothedConformalP (R := Q) (ofNatR nGt) (ofNatR nEq) (ofNatR m) u))
+  | _ => .error s!"smooth_arity:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -188,9 +199,10 @@ private def handleLine (line : String) : String :=
     | "ENV"  :: rest => evalEnv rest
     | "PIT"  :: rest => evalPIT rest
     | "GATE" :: rest => evalGate rest
-    | "HOLM" :: rest => evalHolm rest
-    | "PEER" :: rest => evalPeer rest
-    | "FSM"  :: rest => evalFSM rest
+    | "HOLM"   :: rest => evalHolm rest
+    | "PEER"   :: rest => evalPeer rest
+    | "SMOOTH" :: rest => evalSmooth rest
+    | "FSM"    :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
   match res with

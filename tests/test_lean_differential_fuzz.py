@@ -323,7 +323,29 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-14)
         tags.append("PEER")
 
-    assert len(queries) == 10000
+    # 9) 2,000 REAL `smoothed_conformal_p` exact-Q checks (heavy ties at 0.0 + mid-rank u=0.5 & conservative u=1.0!)
+    from llmverify.neural import smoothed_conformal_p
+    for idx in range(2000):
+        m = int(rng.integers(5, 80))
+        if idx % 2 == 0:
+            cal = np.sort(rng.choice(np.array([0.0, 0.0, 0.0, 0.02, 0.05, 0.1], dtype=np.float64), size=m))
+            x = float(rng.choice([0.0, 0.02, 0.05, 0.1, 0.5]))
+        else:
+            cal = np.sort(rng.uniform(0.0, 2.0, size=m))
+            x = float(cal[int(rng.integers(0, m))]) if (idx % 3 == 0) else float(rng.uniform(0.0, 2.2))
+        smooth = (idx % 3 != 0)
+        py_p = smoothed_conformal_p(x, cal, smooth_ties=smooth, rng=None)  # deterministic u=0.5 if smooth else u=1.0
+        idx_l = int(np.searchsorted(cal, x, side="left"))
+        idx_r = int(np.searchsorted(cal, x, side="right"))
+        n_gt = m - idx_r
+        n_eq = idx_r - idx_l
+        u_val = 0.5 if smooth else 1.0
+        queries.append(f"SMOOTH {n_gt} {n_eq} {m} {_f2q(u_val)}")
+        py_vals.append(py_p)
+        tols.append(1e-14)
+        tags.append("SMOOTH")
+
+    assert len(queries) == 12000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -334,7 +356,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_10000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_12000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

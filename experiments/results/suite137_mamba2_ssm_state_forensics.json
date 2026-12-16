@@ -1,0 +1,180 @@
+{
+  "suite": "suite137_mamba2_ssm_state_forensics",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+  "hardware": "NVIDIA DGX Spark (GB10 Blackwell, local $0/hr)",
+  "elapsed_s": 635.0,
+  "dtype_errors": {},
+  "arms": {
+    "ssm_state_bfloat16": {
+      "overall_regret": 0.00559,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00868,
+          "agree1": 0.9653
+        },
+        "med_2k": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.00655,
+          "agree1": 0.9802,
+          "needle_hits": "4/4"
+        }
+      }
+    },
+    "ssm_state_float16": {
+      "overall_regret": 0.0521,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00391,
+          "agree1": 0.9792
+        },
+        "med_2k": {
+          "mean_regret": 0.01898,
+          "agree1": 0.9603,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.1575,
+          "agree1": 0.74,
+          "needle_hits": "3/4"
+        }
+      }
+    },
+    "clean_fp32_ssm": {
+      "overall_regret": 0.00492,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00391,
+          "agree1": 0.9722
+        },
+        "med_2k": {
+          "mean_regret": 0.00568,
+          "agree1": 0.9886,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.00568,
+          "agree1": 0.9773,
+          "needle_hits": "4/4"
+        }
+      }
+    },
+    "clean_fp32_rep2": {
+      "overall_regret": 0.00566,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00608,
+          "agree1": 0.9618
+        },
+        "med_2k": {
+          "mean_regret": 0.00568,
+          "agree1": 0.9886,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.005,
+          "agree1": 0.99,
+          "needle_hits": "4/4"
+        }
+      }
+    },
+    "mamba_Alog_dt_bf16": {
+      "overall_regret": 0.00468,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00304,
+          "agree1": 0.9792
+        },
+        "med_2k": {
+          "mean_regret": 0.01015,
+          "agree1": 0.9797,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.00167,
+          "agree1": 0.9911,
+          "needle_hits": "4/4"
+        }
+      }
+    },
+    "mamba_Alog_int6": {
+      "overall_regret": 0.0033,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00391,
+          "agree1": 0.9722
+        },
+        "med_2k": {
+          "mean_regret": 0.00568,
+          "agree1": 0.9886,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.0,
+          "agree1": 1.0,
+          "needle_hits": "4/4"
+        }
+      }
+    },
+    "mamba_Alog_int4": {
+      "overall_regret": 0.00383,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 0.00347,
+          "agree1": 0.9757
+        },
+        "med_2k": {
+          "mean_regret": 0.00568,
+          "agree1": 0.9886,
+          "needle_hits": "4/4"
+        },
+        "long_5k": {
+          "mean_regret": 0.0025,
+          "agree1": 0.99,
+          "needle_hits": "4/4"
+        }
+      }
+    },
+    "mamba_conv1d_int4": {
+      "overall_regret": 2.40351,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 2.54221,
+          "agree1": 0.2118
+        },
+        "med_2k": {
+          "mean_regret": 2.36491,
+          "agree1": 0.2917,
+          "needle_hits": "0/4"
+        },
+        "long_5k": {
+          "mean_regret": 2.23405,
+          "agree1": 0.3854,
+          "needle_hits": "0/4"
+        }
+      }
+    },
+    "mamba_Alog_dt_conv_int4": {
+      "overall_regret": 2.34082,
+      "by_bucket": {
+        "short_50": {
+          "mean_regret": 2.61437,
+          "agree1": 0.1979
+        },
+        "med_2k": {
+          "mean_regret": 2.48454,
+          "agree1": 0.2083,
+          "needle_hits": "0/4"
+        },
+        "long_5k": {
+          "mean_regret": 1.78678,
+          "agree1": 0.4062,
+          "needle_hits": "0/4"
+        }
+      }
+    }
+  }
+}
