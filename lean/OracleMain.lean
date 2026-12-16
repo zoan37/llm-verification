@@ -156,6 +156,37 @@ private def evalSmooth (args : List String) : Except String String :=
     .ok (fmtQ (smoothedConformalP (R := Q) (ofNatR nGt) (ofNatR nEq) (ofNatR m) u))
   | _ => .error s!"smooth_arity:{args.length}"
 
+/-- `SPEC <mode> <k> <p1..pk> <q1..qk> <b1..bk> <r1..rk>` over exact `Q`:
+    mode=0 -> `distL1 vocab (exactSpecProb vocab p q) p` (Theorem 49: always `0/1`!),
+    mode=1 -> `distL1 vocab (lossySpecProb vocab q b r) p` (exact lossy L1 = `2*TV`),
+    mode=2 -> `(1 + 1) * overdraftExcess vocab p q b` (Theorem 53 lower bound). -/
+private def evalSpec (args : List String) : Except String String :=
+  match args with
+  | modeS :: kS :: rest => do
+    let mode ← parseNatStrict modeS
+    let k ← parseNatStrict kS
+    if k == 0 then .error "spec_zero_k"
+    else if rest.length != 8 * k then .error s!"spec_arity:need={8 * k},got={rest.length}"
+    else
+      let ps ← parseQList (rest.take (2 * k))
+      let rem1 := rest.drop (2 * k)
+      let qs ← parseQList (rem1.take (2 * k))
+      let rem2 := rem1.drop (2 * k)
+      let bs ← parseQList (rem2.take (2 * k))
+      let rs ← parseQList (rem2.drop (2 * k))
+      let vocab := List.range k
+      let atIdx (xs : List Q) (i : Nat) : Q := xs.getD i (0 : Q)
+      let pFn := atIdx ps
+      let qFn := atIdx qs
+      let bFn := atIdx bs
+      let rFn := atIdx rs
+      match mode with
+      | 0 => .ok (fmtQ (distL1 (R := Q) vocab (exactSpecProb (R := Q) vocab pFn qFn) pFn))
+      | 1 => .ok (fmtQ (distL1 (R := Q) vocab (lossySpecProb (R := Q) vocab qFn bFn rFn) pFn))
+      | 2 => .ok (fmtQ (((1 : Q) + 1) * overdraftExcess (R := Q) vocab pFn qFn bFn))
+      | _ => .error s!"spec_bad_mode:{mode}"
+  | _ => .error s!"spec_short:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -202,6 +233,7 @@ private def handleLine (line : String) : String :=
     | "HOLM"   :: rest => evalHolm rest
     | "PEER"   :: rest => evalPeer rest
     | "SMOOTH" :: rest => evalSmooth rest
+    | "SPEC"   :: rest => evalSpec rest
     | "FSM"    :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

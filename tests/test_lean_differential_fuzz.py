@@ -345,7 +345,47 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-14)
         tags.append("SMOOTH")
 
-    assert len(queries) == 12000
+    # 10) 2,000 REAL Speculative Decoding exact-Q checks (Theorem 49 exact=0, Theorem 53 L1 >= 2*overdraft)
+    for idx in range(2000):
+        k = int(rng.integers(2, 9))
+        # Exact rational probability simplex vectors (sum == 1 identically over Q!)
+        pw = rng.integers(0, 20, size=k)
+        if int(pw.sum()) == 0:
+            pw[0] = 1
+        qw = rng.integers(0, 20, size=k)
+        if int(qw.sum()) == 0:
+            qw[0] = 1
+        rw = rng.integers(0, 20, size=k)
+        if int(rw.sum()) == 0:
+            rw[0] = 1
+        p_den, q_den, r_den = int(pw.sum()), int(qw.sum()), int(rw.sum())
+        p_f = [int(v) / p_den for v in pw]
+        q_f = [int(v) / q_den for v in qw]
+        r_f = [int(v) / r_den for v in rw]
+        # Relaxed acceptance beta_i in [0, 1] on a clean grid of 1/100
+        b_num = rng.integers(0, 101, size=k)
+        b_f = [int(v) / 100.0 for v in b_num]
+        mode = idx % 3
+        p_tok = " ".join(f"{int(v)} {p_den}" for v in pw)
+        q_tok = " ".join(f"{int(v)} {q_den}" for v in qw)
+        b_tok = " ".join(f"{int(v)} 100" for v in b_num)
+        r_tok = " ".join(f"{int(v)} {r_den}" for v in rw)
+        queries.append(f"SPEC {mode} {k} {p_tok} {q_tok} {b_tok} {r_tok}")
+        alpha_b = sum(q_f[i] * b_f[i] for i in range(k))
+        lossy = [q_f[i] * b_f[i] + (1.0 - alpha_b) * r_f[i] for i in range(k)]
+        lossy_l1 = sum(abs(lossy[i] - p_f[i]) for i in range(k))
+        two_excess = 2.0 * sum(max(0.0, q_f[i] * b_f[i] - p_f[i]) for i in range(k))
+        assert lossy_l1 + 1e-12 >= two_excess
+        if mode == 0:
+            py_vals.append(0.0)
+        elif mode == 1:
+            py_vals.append(lossy_l1)
+        else:
+            py_vals.append(two_excess)
+        tols.append(1e-13)
+        tags.append("SPEC")
+
+    assert len(queries) == 14000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -356,7 +396,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_12000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_14000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

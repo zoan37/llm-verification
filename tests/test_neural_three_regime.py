@@ -114,3 +114,17 @@ def test_three_regime_conformal_verifier_honest_and_cheat():
             flagged_sa = step
             break
     assert flagged_sa is not None and flagged_sa <= 25
+
+    # 4. Suite 139 red-team regression: CE-cancelled PIT-shifted stream (`ce_dev == 0`!) still flags via ComboZ!
+    v_adv = ThreeRegimeConformalVerifier(cal_sample_raw6=cal_sample, smooth_ties=True, seed=44)
+    adv_stream = _realistic_honest_t1_windows(40, np.random.default_rng(77))
+    adv_stream[:, :, 1] = 0.0  # Exact zero CE shift (`|ce_z| == 0`!)
+    adv_stream[:, :, 3] = np.clip(adv_stream[:, :, 3] * 0.45, 0.0, 1.0)  # Sharpened PIT bias
+    flagged_adv = None
+    for step in range(1, 41):
+        st = v_adv.update_sample_blackbox(adv_stream[step - 1])
+        if st["flagged"]:
+            flagged_adv = step
+            break
+    assert flagged_adv is not None and flagged_adv <= 20
+    assert "p_sample_bb_lo" in st and "p_sample_combo" in st

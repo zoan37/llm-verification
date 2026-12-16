@@ -1,0 +1,458 @@
+{
+  "suite": "suite138_neural_zero_shot_hybrid_ssm_kv",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+  "buckets": {
+    "all": {
+      "n_cal_spans": 138,
+      "arms": {
+        "ssm_state_bfloat16": {
+          "n_spans": 141,
+          "axial2d_v2": {
+            "auroc": 0.5156,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5184,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4934,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "ssm_state_float16": {
+          "n_spans": 138,
+          "axial2d_v2": {
+            "auroc": 0.4889,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5066,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4864,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "attn_kv_fp8": {
+          "n_spans": 144,
+          "axial2d_v2": {
+            "auroc": 0.4995,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5099,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4802,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "clean_fp32_rep2": {
+          "n_spans": 138,
+          "axial2d_v2": {
+            "auroc": 0.485,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.4862,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4519,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "mamba_A_logspace_int4": {
+          "n_spans": 144,
+          "axial2d_v2": {
+            "auroc": 0.9662,
+            "catch_pct": 100.0,
+            "med_tok": 192
+          },
+          "axial2d_v3": {
+            "auroc": 0.9794,
+            "catch_pct": 100.0,
+            "med_tok": 176
+          },
+          "smoothed_regret": {
+            "auroc": 0.6797,
+            "catch_pct": 5.0,
+            "med_tok": 712
+          }
+        },
+        "mamba_A_amnesia_108": {
+          "n_spans": 137,
+          "axial2d_v2": {
+            "auroc": 0.6144,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.6302,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.5212,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        }
+      }
+    },
+    "short_50": {
+      "n_cal_spans": 48,
+      "arms": {
+        "ssm_state_bfloat16": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.5286,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5187,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.525,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "ssm_state_float16": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.4657,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5312,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.5026,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "attn_kv_fp8": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.4683,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5187,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4757,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "clean_fp32_rep2": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.4796,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.4952,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.462,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "mamba_A_logspace_int4": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.9792,
+            "catch_pct": 100.0,
+            "med_tok": 192
+          },
+          "axial2d_v3": {
+            "auroc": 0.9657,
+            "catch_pct": 100.0,
+            "med_tok": 216
+          },
+          "smoothed_regret": {
+            "auroc": 0.681,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "mamba_A_amnesia_108": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.6285,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.704,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.5004,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        }
+      }
+    },
+    "med_2k": {
+      "n_cal_spans": 48,
+      "arms": {
+        "ssm_state_bfloat16": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.4844,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5282,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.449,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "ssm_state_float16": {
+          "n_spans": 45,
+          "axial2d_v2": {
+            "auroc": 0.5213,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5056,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.419,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "attn_kv_fp8": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.5252,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5022,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4694,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "clean_fp32_rep2": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.4952,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5217,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4013,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "mamba_A_logspace_int4": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.9774,
+            "catch_pct": 100.0,
+            "med_tok": 192
+          },
+          "axial2d_v3": {
+            "auroc": 0.9922,
+            "catch_pct": 100.0,
+            "med_tok": 176
+          },
+          "smoothed_regret": {
+            "auroc": 0.6519,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "mamba_A_amnesia_108": {
+          "n_spans": 41,
+          "axial2d_v2": {
+            "auroc": 0.7236,
+            "catch_pct": 1.25,
+            "med_tok": 1280
+          },
+          "axial2d_v3": {
+            "auroc": 0.6641,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4817,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        }
+      }
+    },
+    "long_6k": {
+      "n_cal_spans": 42,
+      "arms": {
+        "ssm_state_bfloat16": {
+          "n_spans": 45,
+          "axial2d_v2": {
+            "auroc": 0.5466,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5132,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.5048,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "ssm_state_float16": {
+          "n_spans": 45,
+          "axial2d_v2": {
+            "auroc": 0.4651,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.4852,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.5341,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "attn_kv_fp8": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.4603,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5392,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4888,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "clean_fp32_rep2": {
+          "n_spans": 42,
+          "axial2d_v2": {
+            "auroc": 0.458,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.4632,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.4966,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        },
+        "mamba_A_logspace_int4": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.9692,
+            "catch_pct": 100.0,
+            "med_tok": 208
+          },
+          "axial2d_v3": {
+            "auroc": 0.999,
+            "catch_pct": 100.0,
+            "med_tok": 176
+          },
+          "smoothed_regret": {
+            "auroc": 0.7185,
+            "catch_pct": 2.5,
+            "med_tok": 1056
+          }
+        },
+        "mamba_A_amnesia_108": {
+          "n_spans": 48,
+          "axial2d_v2": {
+            "auroc": 0.5377,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "axial2d_v3": {
+            "auroc": 0.5288,
+            "catch_pct": 0.0,
+            "med_tok": null
+          },
+          "smoothed_regret": {
+            "auroc": 0.5776,
+            "catch_pct": 0.0,
+            "med_tok": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -2092,8 +2092,11 @@ class BlackBox1DSampleTxNumpy:
 class ThreeRegimeConformalVerifier:
     """Unified 3-Regime Convex Vovk-Wang Verifier certified by Lean 4 Theorems 39 & 47:
       1. Greedy `T = 0` zero-logprob tier: 0-parameter smoothed-tie conformal `mean_regret`.
-      2. Sampled `T = 1.0` zero-logprob tier: `BlackBox1DSampleTxNumpy` (71.3 KiB INT8) fused 50/50
-         with 0-parameter `|ce_z|` (catches both live CE-cancelled cheats and `1017` swaps / junk bugs).
+      2. Sampled `T = 1.0` zero-logprob tier: 3-channel Vovk-Wang fusion
+         `1/3 W(BB_hi) + 1/3 W(BB_lo) + 1/3 W(ComboZ)` pairing `BlackBox1DSampleTxNumpy`
+         (71.3 KiB INT8, both upper tail for sharpening/top-k/min-p and lower tail for
+         noisy/high-entropy substitutes discovered in Suite 139) with 0-parameter
+         `ComboZ = |ce_z| + |pit_z| + |tail_z|` (closing adversarial T_adv CE-cancellation).
       3. Cooperative top-20 logprob tier (optional): `ContextBucketedSixWayVerifier` (`Axial2D v2/v3`).
 
     Any subset of active tiers is combined by exact convex Vovk-Wang averaging (`E[W] <= 1` preserved
@@ -2125,16 +2128,21 @@ class ThreeRegimeConformalVerifier:
 
         self.sample_model: Optional[BlackBox1DSampleTxNumpy] = None
         self._cal_sample_bb: Optional[np.ndarray] = None
-        self._cal_sample_cez: Optional[np.ndarray] = None
+        self._cal_sample_bb_lo: Optional[np.ndarray] = None
+        self._cal_sample_combo: Optional[np.ndarray] = None
         self.ep_sample_bb: Optional[MultiPowerConformalEProcess] = None
-        self.ep_sample_cez: Optional[MultiPowerConformalEProcess] = None
+        self.ep_sample_bb_lo: Optional[MultiPowerConformalEProcess] = None
+        self.ep_sample_combo: Optional[MultiPowerConformalEProcess] = None
         if cal_sample_raw6 is not None and len(cal_sample_raw6) > 0:
             cal_s = np.asarray(cal_sample_raw6, dtype=np.float32)
             self.sample_model = sample_model if sample_model is not None else BlackBox1DSampleTxNumpy()
-            self._cal_sample_bb = np.sort(self.sample_model.score_raw6(cal_s).astype(np.float64))
-            self._cal_sample_cez = np.sort(self._abs_ce_z(cal_s).astype(np.float64))
+            cal_scores = self.sample_model.score_raw6(cal_s).astype(np.float64)
+            self._cal_sample_bb = np.sort(cal_scores)
+            self._cal_sample_bb_lo = np.sort(-cal_scores)
+            self._cal_sample_combo = np.sort(self._combo_z(cal_s).astype(np.float64))
             self.ep_sample_bb = MultiPowerConformalEProcess()
-            self.ep_sample_cez = MultiPowerConformalEProcess()
+            self.ep_sample_bb_lo = MultiPowerConformalEProcess()
+            self.ep_sample_combo = MultiPowerConformalEProcess()
 
     @staticmethod
     def _abs_ce_z(raw6: np.ndarray) -> np.ndarray:
@@ -2145,12 +2153,38 @@ class ThreeRegimeConformalVerifier:
         vl = np.clip(arr[:, :, 2], 0.0, 25.0)
         return np.abs(ce.sum(axis=1) / np.sqrt(np.maximum(vl.sum(axis=1), 1.0)))
 
+    @staticmethod
+    def _combo_z(raw6: np.ndarray) -> np.ndarray:
+        """0-parameter `|ce_z| + |pit_z| + |tail_z|` catching both CE shifts and PIT/tail distortions."""
+        arr = np.asarray(raw6, dtype=np.float64)
+        if arr.ndim == 2:
+            arr = arr[None, :, :]
+        ce = np.clip(arr[:, :, 1], -15.0, 15.0)
+        vl = np.clip(arr[:, :, 2], 0.0, 25.0)
+        pit = np.clip(arr[:, :, 3], 0.0, 1.0)
+        th = np.clip(arr[:, :, 4], 0.0, 1.0)
+        tm = np.clip(arr[:, :, 5], 0.0, 1.0)
+        w_len = max(1, arr.shape[1])
+        ce_z = np.abs(ce.sum(axis=1) / np.sqrt(np.maximum(vl.sum(axis=1), 1.0)))
+        pit_z = np.abs((pit - 0.5).sum(axis=1) / math.sqrt(w_len / 12.0))
+        tail_var = np.maximum((tm * (1.0 - tm)).sum(axis=1), 0.25)
+        tail_z = np.abs((th - tm).sum(axis=1) / np.sqrt(tail_var))
+        return ce_z + pit_z + tail_z
+
     def _active_tier_wealths(self) -> Dict[str, float]:
         out: Dict[str, float] = {}
         if self.ep_greedy is not None:
             out["greedy_blackbox"] = float(self.ep_greedy.wealth)
-        if self.ep_sample_bb is not None and self.ep_sample_cez is not None:
-            out["sample_blackbox"] = 0.5 * (float(self.ep_sample_bb.wealth) + float(self.ep_sample_cez.wealth))
+        if (
+            self.ep_sample_bb is not None
+            and self.ep_sample_bb_lo is not None
+            and self.ep_sample_combo is not None
+        ):
+            out["sample_blackbox"] = (
+                float(self.ep_sample_bb.wealth)
+                + float(self.ep_sample_bb_lo.wealth)
+                + float(self.ep_sample_combo.wealth)
+            ) / 3.0
         if self.coop_verifier is not None:
             out["cooperative_axial2d"] = float(self.coop_verifier._current_wealth())
         return out
@@ -2183,20 +2217,25 @@ class ThreeRegimeConformalVerifier:
         if (
             self.sample_model is None
             or self._cal_sample_bb is None
-            or self._cal_sample_cez is None
+            or self._cal_sample_bb_lo is None
+            or self._cal_sample_combo is None
             or self.ep_sample_bb is None
-            or self.ep_sample_cez is None
+            or self.ep_sample_bb_lo is None
+            or self.ep_sample_combo is None
         ):
             raise RuntimeError("Sample T=1.0 black-box tier not calibrated (pass cal_sample_raw6)")
         s_bb = float(self.sample_model.score_raw6(raw6_window)[0])
-        s_cez = float(self._abs_ce_z(raw6_window)[0])
+        s_combo = float(self._combo_z(raw6_window)[0])
         p_bb = smoothed_conformal_p(s_bb, self._cal_sample_bb, smooth_ties=self.smooth_ties, rng=self._rng)
-        p_cez = smoothed_conformal_p(s_cez, self._cal_sample_cez, smooth_ties=self.smooth_ties, rng=self._rng)
+        p_bb_lo = smoothed_conformal_p(-s_bb, self._cal_sample_bb_lo, smooth_ties=self.smooth_ties, rng=self._rng)
+        p_combo = smoothed_conformal_p(s_combo, self._cal_sample_combo, smooth_ties=self.smooth_ties, rng=self._rng)
         self.ep_sample_bb.update(1.0 - p_bb)
-        self.ep_sample_cez.update(1.0 - p_cez)
+        self.ep_sample_bb_lo.update(1.0 - p_bb_lo)
+        self.ep_sample_combo.update(1.0 - p_combo)
         res = self.status()
         res["p_sample_bb"] = p_bb
-        res["p_sample_cez"] = p_cez
+        res["p_sample_bb_lo"] = p_bb_lo
+        res["p_sample_combo"] = p_combo
         return res
 
     def update_cooperative_raw120(
