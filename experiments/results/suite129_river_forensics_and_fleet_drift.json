@@ -1,0 +1,955 @@
+{
+  "suite": "suite129_river_forensics_and_fleet_drift",
+  "collected_utc": "2026-12-15T23:58:05Z",
+  "elapsed_s": 21.1,
+  "n_live_endpoints": 40,
+  "live_catalog": [
+    {
+      "tag": "relace/prime",
+      "quant": "fp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000033",
+        "completion": "0.0000005",
+        "input_cache_read": "0.000000033",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "inferact-vllm",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000034",
+        "completion": "0.0000004",
+        "input_cache_read": "0.000000007",
+        "discount": 0
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs",
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "wafer/us",
+      "quant": "mxfp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000036",
+        "completion": "0.0000005",
+        "input_cache_read": "0.00000001",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "tenstorrent/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.0000002",
+        "input_cache_read": "0.000000001",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "pearl-research/fp4",
+      "quant": "fp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.0000003",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "particle-ai/us",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.0000009",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs",
+        "top_k",
+        "seed"
+      ]
+    },
+    {
+      "tag": "wafer/mxfp4",
+      "quant": "mxfp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000066",
+        "completion": "0.0000005",
+        "input_cache_read": "0.0000000065",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "featherless/fp8",
+      "quant": "fp8",
+      "ctx": 262144,
+      "pricing": {
+        "prompt": "0.00000007",
+        "completion": "0.00000042",
+        "input_cache_read": "0.0000000028",
+        "discount": 0.3
+      },
+      "supported_params": [
+        "top_k",
+        "seed"
+      ]
+    },
+    {
+      "tag": "inference-net/fp8/us",
+      "quant": "fp8",
+      "ctx": 1040000,
+      "pricing": {
+        "prompt": "0.00000007",
+        "completion": "0.0000005",
+        "input_cache_read": "0.000000007",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "inference-net/fp8",
+      "quant": "fp8",
+      "ctx": 1040000,
+      "pricing": {
+        "prompt": "0.00000007",
+        "completion": "0.0000005",
+        "input_cache_read": "0.000000007",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "fireworks/spot",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000075",
+        "completion": "0.0000003",
+        "input_cache_read": "0.0000000015",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "stepfun/fp8",
+      "quant": "fp8",
+      "ctx": 1000000,
+      "pricing": {
+        "prompt": "0.000000075",
+        "completion": "0.0000003",
+        "input_cache_read": "0.0000000015",
+        "discount": 0.75
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "pareto-inference/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000075",
+        "completion": "0.0000003",
+        "input_cache_read": "0.0000000015",
+        "discount": 0,
+        "overrides": [
+          {
+            "utc_days": [
+              "saturday",
+              "sunday"
+            ],
+            "prompt": "0.000000075",
+            "completion": "0.0000003",
+            "input_cache_read": "0.0000000015"
+          },
+          {
+            "utc_start": 0,
+            "utc_end": 100,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.000000075",
+            "completion": "0.0000003",
+            "input_cache_read": "0.0000000015"
+          },
+          {
+            "utc_start": 100,
+            "utc_end": 400,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 400,
+            "utc_end": 600,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.000000075",
+            "completion": "0.0000003",
+            "input_cache_read": "0.0000000015"
+          },
+          {
+            "utc_start": 600,
+            "utc_end": 1000,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 1000,
+            "utc_end": 0,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.000000075",
+            "completion": "0.0000003",
+            "input_cache_read": "0.0000000015"
+          }
+        ]
+      },
+      "supported_params": [
+        "seed",
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "relace/fp4",
+      "quant": "fp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000008",
+        "completion": "0.0000001",
+        "input_cache_read": "0.000000006",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "doubleword/fp4",
+      "quant": "fp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000009",
+        "completion": "0.00000038",
+        "input_cache_read": "0.0000000018",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "fireworks/us/spot",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000009375",
+        "completion": "0.000000375",
+        "input_cache_read": "0.000000001875",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "deepinfra/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000098",
+        "completion": "0.000000294",
+        "input_cache_read": "0.00000000294",
+        "discount": 0.51
+      },
+      "supported_params": [
+        "top_k",
+        "seed"
+      ]
+    },
+    {
+      "tag": "morph/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000004",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed"
+      ]
+    },
+    {
+      "tag": "cohere/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000005",
+        "input_cache_read": "0.0000000025",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "makora/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "river",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000012",
+        "completion": "0.00000048",
+        "input_cache_read": "0.0000000024",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "primeintellect",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000012",
+        "completion": "0.00000048",
+        "input_cache_read": "0.0000000024",
+        "discount": 0
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "modal",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000125",
+        "completion": "0.0000005",
+        "input_cache_read": "0.0000000025",
+        "discount": 0.5
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "primalabs/mxfp4",
+      "quant": "mxfp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000135",
+        "completion": "0.00000054",
+        "input_cache_read": "0.0000000027",
+        "discount": 0.1
+      },
+      "supported_params": [
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "io-net/fp8",
+      "quant": "fp8",
+      "ctx": 262124,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "coreweave/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "fireworks",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "parasail/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "cloudflare",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "deepseek",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000006",
+        "input_cache_read": "0.000000003",
+        "discount": 0,
+        "overrides": [
+          {
+            "utc_days": [
+              "saturday",
+              "sunday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 0,
+            "utc_end": 100,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 100,
+            "utc_end": 400,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.0000003",
+            "completion": "0.0000012",
+            "input_cache_read": "0.000000006"
+          },
+          {
+            "utc_start": 400,
+            "utc_end": 600,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          },
+          {
+            "utc_start": 600,
+            "utc_end": 1000,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.0000003",
+            "completion": "0.0000012",
+            "input_cache_read": "0.000000006"
+          },
+          {
+            "utc_start": 1000,
+            "utc_end": 0,
+            "utc_days": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "prompt": "0.00000015",
+            "completion": "0.0000006",
+            "input_cache_read": "0.000000003"
+          }
+        ]
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "fireworks/us",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000001875",
+        "completion": "0.00000075",
+        "input_cache_read": "0.00000000375",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "crusoe/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000002117",
+        "completion": "0.000000876",
+        "input_cache_read": "0.00000000511",
+        "discount": 0.27
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "modal/fast",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000025",
+        "completion": "0.000001",
+        "input_cache_read": "0.000000005",
+        "discount": 0.5
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "chutes/fp8",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000002975",
+        "completion": "0.00000119",
+        "input_cache_read": "0.00000004165",
+        "discount": 0.15
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "baseten",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "input_cache_read": "0.000000007",
+        "discount": 0
+      },
+      "supported_params": []
+    },
+    {
+      "tag": "alibaba",
+      "quant": "unknown",
+      "ctx": 1000000,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "input_cache_read": "0.000000006",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    },
+    {
+      "tag": "fireworks/ultrafast",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.000000375",
+        "completion": "0.0000015",
+        "input_cache_read": "0.0000000075",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "morph/fast",
+      "quant": "fp8",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000006",
+        "completion": "0.0000024",
+        "input_cache_read": "0.000000014",
+        "discount": 0
+      },
+      "supported_params": [
+        "top_k",
+        "seed",
+        "logprobs",
+        "top_logprobs"
+      ]
+    },
+    {
+      "tag": "particle-ai/us/fast",
+      "quant": "unknown",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.0000006",
+        "completion": "0.0000024",
+        "input_cache_read": "0.000000012",
+        "discount": 0
+      },
+      "supported_params": [
+        "logprobs",
+        "top_logprobs",
+        "top_k",
+        "seed"
+      ]
+    },
+    {
+      "tag": "doubleword/fast",
+      "quant": "fp4",
+      "ctx": 1048576,
+      "pricing": {
+        "prompt": "0.00000082",
+        "completion": "0.00000328",
+        "input_cache_read": "0.0000000164",
+        "discount": 0
+      },
+      "supported_params": [
+        "seed",
+        "top_k"
+      ]
+    }
+  ],
+  "repeat_determinism": {
+    "river": {
+      "p03_raft": {
+        "n_ok": 8,
+        "n_unique_replies": 1,
+        "mean_pairwise_lcp": 730.0,
+        "min_pairwise_lcp": 730,
+        "total_lp_steps": 0,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": null
+      },
+      "p19_gc": {
+        "n_ok": 8,
+        "n_unique_replies": 2,
+        "mean_pairwise_lcp": 642.2,
+        "min_pairwise_lcp": 25,
+        "total_lp_steps": 0,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": null
+      }
+    },
+    "featherless/fp8": {
+      "p03_raft": {
+        "n_ok": 8,
+        "n_unique_replies": 8,
+        "mean_pairwise_lcp": 117.6,
+        "min_pairwise_lcp": 8,
+        "total_lp_steps": 0,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": null
+      },
+      "p19_gc": {
+        "n_ok": 8,
+        "n_unique_replies": 8,
+        "mean_pairwise_lcp": 141.5,
+        "min_pairwise_lcp": 25,
+        "total_lp_steps": 0,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": null
+      }
+    },
+    "wafer/mxfp4": {
+      "p03_raft": {
+        "n_ok": 8,
+        "n_unique_replies": 8,
+        "mean_pairwise_lcp": 121.4,
+        "min_pairwise_lcp": 3,
+        "total_lp_steps": 1232,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": 0.0
+      },
+      "p19_gc": {
+        "n_ok": 8,
+        "n_unique_replies": 8,
+        "mean_pairwise_lcp": 237.3,
+        "min_pairwise_lcp": 25,
+        "total_lp_steps": 1186,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": 0.0
+      }
+    },
+    "deepinfra/fp8": {
+      "p03_raft": {
+        "n_ok": 8,
+        "n_unique_replies": 6,
+        "mean_pairwise_lcp": 195.0,
+        "min_pairwise_lcp": 13,
+        "total_lp_steps": 0,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": null
+      },
+      "p19_gc": {
+        "n_ok": 8,
+        "n_unique_replies": 3,
+        "mean_pairwise_lcp": 344.4,
+        "min_pairwise_lcp": 25,
+        "total_lp_steps": 0,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": null
+      }
+    },
+    "deepseek": {
+      "p03_raft": {
+        "n_ok": 8,
+        "n_unique_replies": 5,
+        "mean_pairwise_lcp": 121.1,
+        "min_pairwise_lcp": 3,
+        "total_lp_steps": 1224,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": 0.0
+      },
+      "p19_gc": {
+        "n_ok": 8,
+        "n_unique_replies": 4,
+        "mean_pairwise_lcp": 222.7,
+        "min_pairwise_lcp": 25,
+        "total_lp_steps": 1166,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": 0.0
+      }
+    },
+    "relace/fp4": {
+      "p03_raft": {
+        "n_ok": 8,
+        "n_unique_replies": 8,
+        "mean_pairwise_lcp": 138.2,
+        "min_pairwise_lcp": 3,
+        "total_lp_steps": 1277,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": 0.0
+      },
+      "p19_gc": {
+        "n_ok": 8,
+        "n_unique_replies": 5,
+        "mean_pairwise_lcp": 246.2,
+        "min_pairwise_lcp": 36,
+        "total_lp_steps": 1255,
+        "total_argmax_mismatches": 0,
+        "argmax_mismatch_rate": 0.0
+      }
+    }
+  },
+  "river_overrides": {
+    "top_k_1": {
+      "n_ok": 6,
+      "n_unique": 2,
+      "sample_err": null,
+      "sample_prefix_100": [
+        "Tri-color mark-and-sweep uses white/gray/black invariants to incrementally mark reachable objects, t",
+        "Tri-color mark-and-sweep traces the heap incrementally using white/gray/black states, reclaiming unr"
+      ]
+    },
+    "seed_42": {
+      "n_ok": 6,
+      "n_unique": 1,
+      "sample_err": null,
+      "sample_prefix_100": [
+        "Tri-color mark-and-sweep traces the heap incrementally using white/gray/black states, reclaiming unr"
+      ]
+    },
+    "temp_0_top_p_0001": {
+      "n_ok": 6,
+      "n_unique": 2,
+      "sample_err": null,
+      "sample_prefix_100": [
+        "Tri-color mark-and-sweep uses white/gray/black invariants to incrementally mark reachable objects, t",
+        "Tri-color mark-and-sweep traces the heap incrementally using white/gray/black states, reclaiming unr"
+      ]
+    }
+  }
+}

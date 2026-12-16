@@ -2,12 +2,12 @@
 
 Zero-dependency Lean 4 (`v4.36.0`) formal verification suite certifying the core mathematical, martingale, conformal, PIT, FSM-invariance, Holm–Bonferroni FWER, context-bucketed routing, peer-consensus, and exact-receipt laws used across `llmverify/stats.py`, `llmverify/neural.py`, `llmverify/metrics.py`, `llmverify/forensics.py`, and `llmverify/receipt.py`.
 
-- **36 machine-checked theorems across 9 modules**, **zero `sorry`**, **zero custom `axiom`**, **zero `native_decide`**, **zero `unsafe`**, **zero external dependencies** (compiles from scratch in ~3 seconds).
+- **42 machine-checked theorems across 10 modules**, **zero `sorry`**, **zero custom `axiom`**, **zero `native_decide`**, **zero `unsafe`**, **zero external dependencies** (compiles from scratch in ~3 seconds).
 - Verified with `lake build`, `#print axioms`, and Lean's independent kernel checker `lake env leanchecker --fresh LLMVerifyProofs`.
 - All algebraic theorems are proved over an arbitrary linearly ordered field `OrderedField R` (with decidable order `leDec`, holding over both `ℝ` and `ℚ`), **and** we prove a constructive zero-`sorry` witness `instance : OrderedField Q` (exact rationals over `Int × {d : Nat // 0 < d}` modulo cross-multiplication, with canonical `gcd`-reduced extraction `qToPair`) proving the axioms are consistent and non-vacuous.
 - **Compiled Exact-`Q` Lean 4 ↔ Python Differential Fuzz Bridge (`OracleMain.lean` → `llmverify_oracle`):** For all 7 rational-algebraic subsystems (`BET`, `CP`, `ENV`, `PIT`, `GATE`, `HOLM`, `PEER`), `OracleMain.lean` directly executes the **exact proven `LLMVerifyProofs` definitions instantiated at `OrderedField Q`** (zero duplicate formulas!) and emits canonical reduced fractions `num/den` verified against the production Python runtime across **10,000 randomized differential cases** in `tests/test_lean_differential_fuzz.py` (`0.00e+00` to `1.85e-15` max relative error; `FSM` uses exact IEEE-754 `Float` bit-patterns because `exp`/`log` are transcendental).
 
-## Theorem Inventory (36 Theorems Across 9 Modules)
+## Theorem Inventory (42 Theorems Across 10 Modules)
 
 | Module | Theorems | Production Code Certified |
 |---|---|---|
@@ -20,6 +20,7 @@ Zero-dependency Lean 4 (`v4.36.0`) formal verification suite certifying the core
 | `ContextRouting.lean` | `predictable_bucket_supermartingale`, `context_bucketed_4way_fair` | `ContextBucketedSixWayVerifier` (`llmverify/neural.py:1379-1546`): predictable context-bucketed supermartingale step (`E[W_prev * e(selectBucket ctx)] ≤ W_prev`) and 4-channel `conformal_only` Vovk–Wang fairness `E[W_4way] ≤ 1` |
 | `PeerConsensus.lean` | `prompt_centering_cancels_difficulty`, `prompt_centering_complete_grid_invariance`, `byzantine_median_bounded_by_honest`, `avg_median_shift_equivariant`, `median_centering_cancels_difficulty`, `byzantine_avg_median_bounded_by_honest` | `detect_peer_consensus_outliers` (`llmverify/forensics.py:3667-3820`): exact prompt-difficulty shift cancellation for both mean- and median-centering, complete-grid pairwise invariance, and exact `< 50%` Byzantine breakdown point for **Python's exact odd/even averaged median `_median`** (`lo ≤ avgMedian xs ≤ hi`) |
 | `ExactReceipt.lean` | `nodup_token_lookup_unique`, `canonical_unit_exact_diff`, `zero_diff_gate_bounds_and_mono` | `llmverify/receipt.py` & `Axial2DScaleTxNumpy` (`llmverify/neural.py:564`): duplicate-token laundering prevention on `Nodup` top-K maps, exact signed-integer canonical difference, and `Axial2D` zero-diff gate `g(r) = (clip(r / eps, 0, 1))^2` bounds (`[0, 1]`), `g(0) = 0`, and monotonicity |
+| `BlackBoxBounds.lean` | `bounded_regret_betting_bounds`, `intermittent_fleet_mix_drift`, `two_tier_fusion_fair_and_dominates`, `blackbox_zero_gate_exact`, `anytime_cs_simultaneous_coverage`, `empirical_bernstein_cubic_identity` | `Suite 130–132` black-box regret & two-tier fusion: bounded per-step regret betting wealth `[0, 1 + λ(B - τ)]`, strictly positive drift under intermittent degraded fleet routing, two-tier convex fusion (`(1-γ)W_bb + γW_coop`) fairness + pointwise dominance, `BlackBox1D` two-argument zero-diff gate exactness, anytime-valid confidence-sequence simultaneous coverage `P(∃ t ≤ T, μ* ∉ C_t) ≤ α`, and exact rational Empirical-Bernstein cubic identity `(1+u)(1-u+u²) = 1+u³` |
 
 ## Scope & Epistemic Boundary
 
