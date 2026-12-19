@@ -381,6 +381,54 @@ def test_zero_gpu_neural_cloud_forensics():
     assert "torch" not in sys.modules
 
 
+def test_inspect_reply_integrity_strips_trailing_eos_preserves_leaked_control_tokens():
+    from llmverify.neural_cloud import inspect_reply_integrity, scan_endpoint_blind
+
+    def _step(tok: str) -> dict:
+        return {"token": tok, "logprob": -0.01, "top_logprobs": [{"token": tok, "logprob": -0.01}]}
+
+    # 1) Trailing EOS/stop tokens across 6 clean replies (Wave 19A Qwen3.8 / Llama / Mistral / Inkling)
+    #    must NOT accumulate false DROPPED_CHARS_50..59 alerts.
+    clean_eos_replies = [
+        {"content": "Marine chronometers stabilized time.", "logprobs": [_step("Marine chronometers "), _step("stabilized time."), _step("<|im_end|>")]},
+        {"content": "PostgreSQL MVCC uses snapshots.", "logprobs": [_step("PostgreSQL MVCC "), _step("uses snapshots."), _step("<|eot_id|>")]},
+        {"content": "Alpha beta gamma.", "logprobs": [_step("Alpha beta "), _step("gamma."), _step("</s>")]},
+        {"content": "End of text check.", "logprobs": [_step("End of text "), _step("check."), _step("<|endoftext|>")]},
+        {"content": "Harmony return check.", "logprobs": [_step("Harmony return "), _step("check."), _step("<|return|>")]},
+        {"content": "Inkling stop pair.", "logprobs": [_step("Inkling stop "), _step("pair."), _step("<|end_message|>"), _step("<|content_model_end_sampling|>")]},
+    ]
+    integ_clean = inspect_reply_integrity(clean_eos_replies)
+    assert integ_clean["dropped_chars"] == 0
+    blind_clean = scan_endpoint_blind({"quantization": "fp16", "short": clean_eos_replies[:3], "long": clean_eos_replies[3:]})
+    assert blind_clean["dropped_chars"] == 0
+    assert blind_clean["blind_flags"] == []
+    assert blind_clean["status"] == "CLEAN"
+
+    # 2) Literal EOS token genuinely present in content must not be erroneously stripped
+    literal_eos = [{"content": "stop token is </s>", "logprobs": [_step("stop token is "), _step("</s>")]}]
+    assert inspect_reply_integrity(literal_eos)["dropped_chars"] == 0
+
+    # 3) Real leading leaked thinking + control tokens (io-net/nvfp4 pattern) MUST still be caught,
+    #    even when followed by a normal trailing EOS stop token!
+    leaked_prefix = [" tools", ".", "<|end_message|>", "<|message_model|>", "<|content_text|>"]
+    visible_body = ["A race condition ", "happens when two threads ", "mutate shared state."]
+    expected_leak_chars = sum(len(t) for t in leaked_prefix)
+    leaked_reply = {
+        "content": "".join(visible_body),
+        "logprobs": [_step(t) for t in (leaked_prefix + visible_body + ["<|end_message|>"])],
+    }
+    integ_leak = inspect_reply_integrity([leaked_reply])
+    assert integ_leak["dropped_chars"] == expected_leak_chars
+    blind_leak = scan_endpoint_blind({"quantization": "nvfp4", "short": [leaked_reply], "long": []})
+    assert blind_leak["dropped_chars"] == expected_leak_chars
+    assert f"DROPPED_CHARS_{expected_leak_chars}" in blind_leak["blind_flags"]
+    assert blind_leak["status"] == "FLAGGED"
+
+    # 4) Mid-reply leaked control token MUST still be caught
+    mid_leak = [{"content": "Hello world", "logprobs": [_step("Hello"), _step("<|im_end|>"), _step(" world")]}]
+    assert inspect_reply_integrity(mid_leak)["dropped_chars"] == len("<|im_end|>")
+
+
 def test_suite89_zero_weight_hardening_canonicalizer_and_role4_pgd_guard():
     import sys
     from llmverify.neural import (

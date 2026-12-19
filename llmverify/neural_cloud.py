@@ -126,6 +126,46 @@ def detect_stale_mtp_logprobs(replies: Sequence[dict]) -> Dict[str, int]:
     return {"max_streak": max_streak, "stale_steps": stale_steps, "total_steps": tot_steps}
 
 
+TRAILING_EOS_TOKENS = frozenset({
+    "<|im_end|>",
+    "<|endoftext|>",
+    "<|end_of_text|>",
+    "<|eot_id|>",
+    "<|eom_id|>",
+    "</s>",
+    "<eos>",
+    "<end_of_turn>",
+    "<|end_of_turn|>",
+    "<|return|>",
+    "<|end|>",
+    "<|end_message|>",
+    "<|content_model_end_sampling|>",
+    "<｜end▁of▁sentence｜>",
+})
+
+
+def _strip_trailing_eos_tokens(tokens: Sequence[str], content: str) -> List[str]:
+    """Strip trailing EOS/stop control tokens from logprob tokens when excluded from `content`.
+
+    Leaves leading or mid-reply leaked thinking/control tokens untouched so real
+    output-path leakage (e.g. `<|end_message|><|message_model|><|content_text|>` before
+    reply text) is still caught by `dropped_chars`.
+    """
+    eff = list(tokens)
+    total_len = sum(len(t) for t in eff)
+    while eff:
+        last = eff[-1]
+        if last == "":
+            eff.pop()
+            continue
+        if last in TRAILING_EOS_TOKENS and (not content.endswith(last) or total_len > len(content)):
+            eff.pop()
+            total_len -= len(last)
+            continue
+        break
+    return eff
+
+
 def inspect_reply_integrity(replies: Sequence[dict]) -> Dict[str, object]:
     """Check dropped-token length mismatch, greedy own-logprob consistency, sentinel tails, and top-k depth."""
     dropped_chars = 0
@@ -138,8 +178,10 @@ def inspect_reply_integrity(replies: Sequence[dict]) -> Dict[str, object]:
         lps = rec.get("logprobs") or []
         if not lps:
             continue
-        joined = "".join(str(x.get("token", "")) for x in lps)
-        dropped_chars += abs(len(rec["content"]) - len(joined))
+        content = rec["content"]
+        eff_tokens = _strip_trailing_eos_tokens([str(x.get("token", "")) for x in lps], content)
+        joined = "".join(eff_tokens)
+        dropped_chars += abs(len(content) - len(joined))
         mm = 0
         for step in lps:
             tops, sent = clean_top_logprobs(step)
