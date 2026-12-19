@@ -1,0 +1,129 @@
+---
+name: llm-verification
+description: Audit whether OpenRouter or OpenAI-compatible LLM endpoints serve authentic weights, honest sampling, valid tool-call/CFG grammars, accurate vision resolution, and sound TEE/privacy posture. Use when investigating provider variance, silent quantization, broken reasoning_effort, tool-calling failures, hidden system prompts, KV-cache bleed, or when verifying a newly launched open-weight model across providers.
+---
+
+# LLM Verification Skill
+
+Structured workflow for auditing cloud LLM endpoints — from **$0.00 / zero-GPU API forensics** up to **teacher-forced local-GPU referee replay**, **sub-1-MiB neural verifiers**, and **cooperative cryptographic receipts**.
+
+> Repo: `https://github.com/zoan37/llm-verification` (`pip install git+https://github.com/zoan37/llm-verification`)  
+> Public site & index: `https://zoan.space/llm-verification/` · `https://zoan.space/llm-verification/llms.txt`
+
+---
+
+## 1. Choose Your Verification Tier First
+
+Pick the lowest-cost tier that answers the question, then escalate only when needed:
+
+| Tier | What You Have | What It Can Prove | Primary Entry Point |
+|---|---|---|---|
+| **Tier A — Reference-Free Invariants** | API key only (`$0` GPU) | Broken logprobs, non-greedy `T=0`, hidden `presence_penalty`, silent `top_k` clamping, `reasoning_effort` ignored/truncated, `json_schema` prompt-stuffing, tool-CFG bugs, vision downscaling, prompt-token offsets | `llmverify suite` / `curl` + `echo_upstream_body` |
+| **Tier B — Peer / Anchor Consensus** | API key + multiple providers of same model | Outliers vs. cohort or 1P anchor, split checkpoints under one slug, shared upstream backends (byte-identical greedy twins, matching parameter cliffs) | `llmverify eval-model` + `llmverify detective` |
+| **Tier C — Teacher-Forced Referee** | Local GPU running true weights (`lv-engine`, `vLLM`, `llama-server`) | Silent quantization, model substitution, abliterated fine-tunes, skipped MoE experts, KV-cache quantization, context truncation, subtle sampler skew | `llmverify suite --referee ...` / `llmverify audit-trace` |
+| **Tier D — Cooperative / Exact / TEE** | Opt-in provider or TEE attestation bundle | Non-repudiable per-request proof (signed tokens + top-20 logprobs + seeded Gumbel-max), bit-exact batch-invariant vLLM verification, offline 4-root silicon TEE checks | `llmverify replay`, `llmverify proxy`, `llmverify xray`, `llmverify privacy` |
+
+---
+
+## 2. Standard 5-Minute Triage Workflow
+
+### Step 0: Inspect Metadata & Upstream Translation First (Before Blaming Weights)
+On OpenRouter, separate **gateway translation bugs** from **upstream provider bugs** first:
+```bash
+# 1. Check model-level reasoning config & supported_parameters
+curl -s https://openrouter.ai/api/v1/models \
+  | jq --arg m "$MODEL" '.data[] | select(.id==$m) | {id, reasoning, default_parameters, supported_parameters}'
+
+# 2. Compare all provider endpoints (quant label, ctx, tool_choice, uptime, params)
+curl -s "https://openrouter.ai/api/v1/models/$MODEL/endpoints" \
+  | jq '.data.endpoints[] | {provider_name, tag, quantization, context_length, supports_tool_choice, status}'
+
+# 3. Inspect exact upstream request body sent to ONE pinned provider (requires stream: true)
+curl -sN https://openrouter.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" -H "Content-Type: application/json" \
+  -d "{\"model\":\"$MODEL\",\"stream\":true,\"debug\":{\"echo_upstream_body\":true},\"provider\":{\"only\":[\"$PROV\"],\"allow_fallbacks\":false},\"messages\":[{\"role\":\"user\",\"content\":\"Reply OK.\"}]}"
+```
+- **Upstream body wrong?** Gateway translation/config bug (e.g., `reasoning.effort` not mapped into `chat_template_kwargs`, invalid enum passed upstream).
+- **Upstream body right, output wrong?** Proceed to Step 1.
+
+### Step 1: Run Automated Radar (Tier A + B, Optional Tier C)
+```bash
+# Verify environment (Python deps, GPU, lv-engine, TEE verifiers, API key)
+llmverify doctor
+
+# List available probes by tier
+llmverify catalog
+
+# Zero-GPU multi-provider audit battery (with hard USD spend cap)
+llmverify suite --model "$MODEL" --budget-usd 2.0 --rotate-prompts \
+  --raw-out data/live --out report.json --html report.html
+
+# With local Tier C referee GPU:
+llmverify suite --model "$MODEL" --budget-usd 2.0 --rotate-prompts \
+  --referee "http://127.0.0.1:8080" --raw-out data/live --out report.json
+
+# Generate Layer 2 Detective Triage Brief ($0.00 — surfaces subtle leads & bimodal fleets)
+llmverify detective report.json --raw-dir data/live/<date>/<model_slug>
+```
+Other targeted zero-GPU / offline commands:
+- **Referee-free consensus & drift diff:** `llmverify eval-model --model "$MODEL" --out cur.json` and `llmverify diff prev.json cur.json --fail-on-regression`
+- **Vision downscaling & undocumented `max_images` cap:** `llmverify vision-canary --base-url https://openrouter.ai/api/v1 --model "$MODEL" --probe-max-images`
+- **Shadow-audit real production multi-turn logs (un-fingerprintable):** `llmverify audit-trace prod_turns.jsonl --referee "http://127.0.0.1:8080"`
+- **Offline 4-root TEE attestation check (SEV-SNP, TDX, Hopper/Blackwell, Nitro):** `llmverify xray <bundle_or_url>`
+- **Self-hosted engine silent log-leak / KV-bleed flag audit:** `llmverify privacy`
+
+### Step 2: Read Raw Captures & Run Targeted Follow-Up Probes
+Never stop at aggregate PASS/FAIL. Inspect the raw `.jsonl.gz` turns for the top 3–5 weird endpoints and match against the diagnostic table below.
+
+---
+
+## 3. Symptom → Likely Root Cause → Confirming Probe
+
+| Observed Symptom | Most Likely Root Cause | Confirming Probe |
+|---|---|---|
+| **Raw `<tool_call>` XML or `<think>` leaks into `content`** | Wrong `--tool-call-parser` or `--reasoning-parser` on vLLM/SGLang/TRT-LLM (e.g., Nemotron needs `qwen3_coder` tool parser + `nemotron_v3`/`nemotron_3`/`nano-v3` reasoning parser) | Inspect `chat_template.jinja` on HF; compare pinned provider A vs B with `echo_upstream_body` |
+| **`reasoning_effort` changes nothing or cuts mid-word at fixed % of `max_tokens`** | Provider ignores effort flag or hard-truncates reasoning budget instead of setting template kwargs / system string | Sweep `effort: none / low / medium / high` across `max_tokens: 512, 1024, 2048`; score tokens under candidate prompts with referee |
+| **`T=1, top_p=1` has 0 draws past rank 20** | Serving stack inherits `top_k=20` from `generation_config.json` | Test explicit `top_k: 0` vs `top_k: 1000`; check whether tail recovers |
+| **`T=0` misses own `top_logprobs[0]` on *seen* tokens only (`max_gap ≈ 1.5 nats`)** | Unrequested silent `presence_penalty` injected by server | Run reference-free self-argmax check (`detect_greedy_self_violations`): 100% seen vs 0% novel misses |
+| **`T=0` misses own `top_logprobs[0]` on *novel* tokens (`>80%` novel)** | Hidden `T > 0` sampling despite `temperature: 0`, OR stale/shifted MTP logprob buffer | Check whether chosen token's own `logprob` contradicts its entry in `top_logprobs` (buffer shift vs real `T>0`) |
+| **Constant `+N` `prompt_tokens` vs official template / peers** | Hidden system prompt, altered chat template, or `json_schema` prompt-stuffing | Compare `prompt_tokens` with/without `system` msg and with/without `response_format: json_schema`; put canary instruction inside a schema field `description` |
+| **Low `regret` (`≈0`), high `wgap` (`>0.10`)** | Subtle quantization (`Q8 → Q6`), "confident draft" (cheap model on easy tokens), MoE 1-expert pruning, OR honest MTP omitting draft `top_logprobs` | First check if `top_logprobs` is missing on burst steps (honest MTP); otherwise test high-entropy prose prompts + `wgap` / `Axial2D v3` |
+| **`regret` flat across token positions vs front-loaded vs back-loaded** | Flat (`late/early ≈ 1`): weight quant. Front-loaded (`<0.5×`): hidden system prompt / template shift. Back-loaded (`>2×`): KV-cache / recurrent-state drift | Split greedy regret into opening tokens (0–29) vs late tokens (80+) |
+| **Two providers return byte-identical greedy replies across 10+ prompts** | Shared upstream deployment / proxy wrapping another host | Cross-check parameter validation cliffs (e.g. `top_k` max), `prompt_tokens` offsets, and vision token counts |
+| **Bimodal latency & ULP lattice split on one endpoint** | Heterogeneous load-balanced GPU fleet (e.g., FP16 + FP32 backends behind one slug) | Run `llmverify detective --raw-dir ...` per-request Bragg ULP-lattice check |
+| **Vision endpoint bills 40–60% fewer image tokens & misses small text** | Silent image downscaling (e.g., 1536px → ~1000px) | Run `llmverify vision-canary` (multi-band Snellen / 1px candlestick acuity) |
+| **Tool call works with `tool_choice: auto` (200) but errors on forced tool (400)** | Broken CFG schema compiler (`oneOf`/`anyOf` sibling property shadowing or strictness mismatch) | Run `tool_cfg_schema_integrity` probe comparing `auto` vs forced `tool_choice` |
+
+---
+
+## 4. Metric Selection (The 3-Regime Rule)
+
+1. **Greedy `T=0`, No Provider Logprobs:** Mean `regret` (`logprob(ref_argmax) - logprob(chosen)`) + sliding 16-token `max_16_regret` for localized splices/tool hijacks.
+2. **Sampled `T=1.0`, No Provider Logprobs:** Bounded `PIT` (not raw cross-entropy alone — long-tail tokens make CE heavy-tailed) + shipped `71.3 KiB` INT8 `BlackBox1D-Sample` (`ThreeRegimeConformalVerifier`), which resists lossy-weight + silent `top_k` scalar cancellation.
+3. **Cooperative / Provider Logprobs Available:** `regret` + `wgap` (probability-weighted top-k logprob gap) + shipped `Axial2D v2/v3` (`212–394 KiB` zero-PyTorch NumPy INT8). Even `top_k=5` retains ~100% of `wgap` SNR if rounded to `≥ 3` decimal places (`float16`).
+
+---
+
+## 5. False-Positive Guardrails & Epistemic Boundaries
+
+**Never flag a provider for bad weights until you rule out:**
+- **Honest cross-silicon & batch jitter:** Different GPUs (CUDA/ROCm/Metal/Vulkan) and continuous batching shift logprobs slightly. Dense `Q8` `conc=8` is tight (`regret ≈ 0.0002`), while block-scaled MXFP4 MoE under dynamic batching (`conc=8`) can hit `regret ≈ 0.018` honestly — match micro-batch size (`-ub`) and architecture-specific baselines.
+- **Honest MTP / speculative decoding:** Lossless speculative decoding matches target tokens (`regret ≈ 0`), but stock engines like `llama-server` sometimes omit `top_logprobs` on accepted draft tokens, inflating naive `topk` distance.
+- **Referee-side bugs:** Stock `llama-server /completion` has SWA/Shared-KV self-drift on Gemma-4 (`cache_prompt=True`); disable `cache_prompt` or use single-pass `lv-engine`. Never pass `ignore_eos=True` in verifiable audits.
+- **Chat template mismatch:** A single stray newline, missing `<think>`, or wrong `chat_template_kwargs` causes massive front-loaded regret that looks like a wrong model. Always verify rendered prompt tokens first.
+
+**Hard epistemic limits (state plainly in every report):**
+- **Integrity ≠ Privacy:** A provider running exact weights honestly while silently logging prompts emits `0.0000` regret. Passive logging cannot be detected from outputs — only via attested TEE + E2EE (`llmverify xray`, `llmverify privacy`) or contractual ZDR.
+- **Lossless optimizations are indistinguishable:** FP8 vs BF16 (often within honest noise) and lossless speculative decoding preserve the target distribution.
+- **Static probes can be fingerprinted:** Use `--rotate-prompts` for radar, and `llmverify audit-trace` on real production traffic (or cooperative commit-then-challenge receipts) for adversarial assurance.
+- **Report distance, not speculation:** Black-box distance shows *that* an endpoint diverges and *how* (front-loaded, back-loaded, sampler-clamped), not definitively *why* — share minimal repros collaboratively with providers to confirm root cause.
+
+---
+
+## 6. Deep Reference Pointers (Load Only When Needed)
+
+- Full field recipes, real-silicon noise floors (B200/H200/MI325X/R9700/M5 Max/GB10), and architecture caveats: `docs/detective-playbook.md`
+- Complete attack matrix, soundness proofs, and tie-steering bounds: `docs/soundness.md`
+- Cooperative signed receipt & Merkle SpanProof wire spec: `docs/receipt-spec.md`
+- Exact batch-invariant vLLM tier: `docs/exact-tier.md`
+- Probe catalog implementation: `llmverify/suite.py` & `llmverify/forensics.py`
