@@ -200,6 +200,31 @@ class HttpLlamaReferee:
     def _get(self, path: str) -> dict:
         return self._http_req("GET", path)
 
+    def _infer_add_bos(self, bos_id: int) -> bool:
+        """Infer whether llama-server auto-prepends BOS when `/props` omits `add_bos_token`."""
+        if bos_id < 0:
+            return False
+        try:
+            r_sp = self._post("/tokenize", {
+                "content": "hello",
+                "add_special": True,
+                "parse_special": False,
+            })
+            r_raw = self._post("/tokenize", {
+                "content": "hello",
+                "add_special": False,
+                "parse_special": False,
+            })
+            toks_sp = [int(t) for t in (r_sp.get("tokens") or [])]
+            toks_raw = [int(t) for t in (r_raw.get("tokens") or [])]
+            return bool(
+                toks_sp
+                and toks_sp[0] == bos_id
+                and (not toks_raw or toks_raw[0] != bos_id or len(toks_sp) > len(toks_raw))
+            )
+        except Exception:
+            return False
+
     @property
     def meta(self) -> dict:
         if self._meta is None:
@@ -216,7 +241,10 @@ class HttpLlamaReferee:
                 toks = self.tokenize(str(props["eos_token"]), special=True)
                 if len(toks) == 1:
                     eos_ids = toks
-            add_bos = bool(props["add_bos_token"]) if "add_bos_token" in props else (bos_id >= 0)
+            if props.get("add_bos_token") is not None:
+                add_bos = bool(props["add_bos_token"])
+            else:
+                add_bos = self._infer_add_bos(bos_id)
             self._meta = {
                 "chat_template": props.get("chat_template") or "",
                 "add_bos": add_bos,
@@ -277,7 +305,7 @@ class HttpLlamaReferee:
         steps: List[RefStep] = []
         prefix = list(ctx)
         for tok in toks:
-            r = self._post("/completion", {
+            payload = {
                 "prompt": prefix,
                 "n_predict": 1,
                 "temperature": 0.0,
@@ -289,8 +317,22 @@ class HttpLlamaReferee:
                 "frequency_penalty": 0.0,
                 "cache_prompt": use_cache_prompt,
                 "id_slot": 0,
-            })
+            }
+            r = self._post("/completion", payload)
             probs = r.get("completion_probabilities") or r.get("prompt_probabilities") or []
+            if not probs:
+                # Stock llama-server can buffer/drop completion_probabilities when greedy n_predict=1
+                # lands on an incomplete multi-byte UTF-8 token (e.g. leading bytes of an emoji).
+                # Retry once with a 1-char ASCII grammar + ignore_eos=False so valid UTF-8 is emitted
+                # while post_sampling_probs=False preserves exact raw pre-sampling top_logprobs.
+                retry_payload = dict(
+                    payload,
+                    grammar='root ::= "a"',
+                    ignore_eos=False,
+                    post_sampling_probs=False,
+                )
+                r = self._post("/completion", retry_payload)
+                probs = r.get("completion_probabilities") or r.get("prompt_probabilities") or []
             if not probs:
                 raise RuntimeError("llama-server returned no completion_probabilities")
             entry = probs[0]

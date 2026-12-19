@@ -1044,3 +1044,156 @@ def test_verify_before_act_guard_defaults_and_blocks():
     assert g.max_action_wgap == 0.15
     assert g.is_high_stakes('<tool_call>{"name":"run_shell","arguments":{"cmd":"pytest"}}</tool_call>')
     assert not g.is_high_stakes("Just explaining how hash tables work.")
+
+
+def test_http_llama_referee_infer_add_bos_from_tokenize(monkeypatch):
+    """When llama-server /props omits add_bos_token (or sets it to None), HttpLlamaReferee.meta
+    must probe /tokenize with add_special=True vs False instead of blindly defaulting to bos_id >= 0."""
+    from llmverify.engine import HttpLlamaReferee
+
+    # 1. Qwen3.8-style model: bos_token present (<|endoftext|> -> 248044) but add_bos_token is False
+    ref_qwen = HttpLlamaReferee("http://127.0.0.1:18089")
+    monkeypatch.setattr(ref_qwen, "_get", lambda path: {
+        "chat_template": "<|im_start|>user\n",
+        "bos_token": "<|endoftext|>",
+        "eos_token": "<|im_end|>",
+        "model_alias": "Qwen3.8-27B-Q8_0",
+    })
+    qwen_calls = []
+
+    def fake_qwen_post(path, payload):
+        qwen_calls.append((path, dict(payload)))
+        assert path == "/tokenize"
+        if payload.get("parse_special"):
+            return {"tokens": [248044] if payload["content"] == "<|endoftext|>" else [248045]}
+        # Neither add_special=True nor add_special=False prepends BOS 248044
+        return {"tokens": [14990]}
+
+    monkeypatch.setattr(ref_qwen, "_post", fake_qwen_post)
+    m_qwen = ref_qwen.meta
+    assert m_qwen["bos"] == 248044
+    assert m_qwen["eos"] == [248045]
+    assert m_qwen["add_bos"] is False
+    assert any(p.get("add_special") is True for _, p in qwen_calls)
+    assert any(p.get("add_special") is False and p.get("parse_special") is False for _, p in qwen_calls)
+
+    # 2. Llama/Gemma-style model: add_bos_token=None in /props, /tokenize add_special=True prepends bos_id
+    ref_llama = HttpLlamaReferee("http://127.0.0.1:18089")
+    monkeypatch.setattr(ref_llama, "_get", lambda path: {
+        "chat_template": "",
+        "add_bos_token": None,
+        "bos_token_id": 2,
+        "eos_token_id": 1,
+        "model_alias": "gemma-3-27b",
+    })
+
+    def fake_llama_post(path, payload):
+        assert path == "/tokenize"
+        return {"tokens": [2, 14990] if payload.get("add_special") else [14990]}
+
+    monkeypatch.setattr(ref_llama, "_post", fake_llama_post)
+    m_llama = ref_llama.meta
+    assert m_llama["bos"] == 2
+    assert m_llama["add_bos"] is True
+
+    # 3. Explicit add_bos_token in /props is respected directly without extra /tokenize probes
+    ref_explicit = HttpLlamaReferee("http://127.0.0.1:18089")
+    monkeypatch.setattr(ref_explicit, "_get", lambda path: {
+        "chat_template": "",
+        "add_bos_token": False,
+        "bos_token_id": 2,
+        "eos_token_id": 1,
+        "model_alias": "explicit-false",
+    })
+    monkeypatch.setattr(ref_explicit, "_post", lambda path, payload: (_ for _ in ()).throw(AssertionError("unexpected POST")))
+    assert ref_explicit.meta["add_bos"] is False
+
+    # 4. Graceful fallback when /tokenize probe fails
+    ref_err = HttpLlamaReferee("http://127.0.0.1:18089")
+    monkeypatch.setattr(ref_err, "_get", lambda path: {
+        "chat_template": "",
+        "bos_token_id": 248044,
+        "eos_token_id": 248045,
+        "model_alias": "broken-tokenize",
+    })
+    monkeypatch.setattr(ref_err, "_post", lambda path, payload: (_ for _ in ()).throw(RuntimeError("HTTP 500")))
+    m_err = ref_err.meta
+    assert m_err["bos"] == 248044
+    assert m_err["add_bos"] is False
+
+
+def test_http_llama_referee_retries_empty_completion_probs_with_grammar(monkeypatch):
+    """When llama-server /completion returns empty completion_probabilities (e.g. greedy next-token
+    lands on partial UTF-8 emoji bytes), HttpLlamaReferee.score retries once with grammar='root ::= \"a\"',
+    ignore_eos=False, and post_sampling_probs=False to recover exact pre-sampling logprobs."""
+    import pytest
+    from llmverify.engine import HttpLlamaReferee
+
+    ref = HttpLlamaReferee("http://127.0.0.1:18089")
+    ref._meta = {"desc": "Qwen3.8-27B", "chat_template": "<|im_start|>", "add_bos": False, "bos": 248044, "eos": [248045], "n_vocab": 248320}
+    seen = []
+
+    def fake_post(path, payload):
+        assert path == "/completion"
+        seen.append({**payload, "prompt": list(payload["prompt"])})
+        # Step 0 (emoji lead token 99999): initial unconstrained call drops completion_probabilities
+        if len(payload["prompt"]) == 2 and "grammar" not in payload:
+            return {"content": "", "completion_probabilities": []}
+        # Step 0 retry with ASCII grammar recovers exact raw pre-sampling top_logprobs
+        if len(payload["prompt"]) == 2 and payload.get("grammar") == 'root ::= "a"':
+            return {
+                "content": "a",
+                "completion_probabilities": [{
+                    "id": 64,
+                    "logprob": -11.2,
+                    "top_logprobs": [
+                        {"id": 99999, "logprob": -0.04},
+                        {"id": 12345, "logprob": -3.25},
+                    ],
+                }],
+            }
+        # Step 1 (normal follow-up token 12345): succeeds on first try without grammar
+        if len(payload["prompt"]) == 3 and "grammar" not in payload:
+            return {
+                "content": "!",
+                "completion_probabilities": [{
+                    "id": 12345,
+                    "logprob": -0.15,
+                    "top_logprobs": [
+                        {"id": 12345, "logprob": -0.15},
+                        {"id": 64, "logprob": -2.10},
+                    ],
+                }],
+            }
+        raise AssertionError(f"Unexpected payload: {payload}")
+
+    monkeypatch.setattr(ref, "_post", fake_post)
+    steps = ref.score([10, 20], [99999, 12345], k=2)
+    assert len(steps) == 2
+    assert steps[0].top == [(99999, -0.04), (12345, -3.25)]
+    assert steps[0].lp == -0.04
+    assert steps[1].top == [(12345, -0.15), (64, -2.10)]
+    assert steps[1].lp == -0.15
+
+    # Verify exact sequence of 3 POST calls: initial step 0, grammar retry step 0, initial step 1
+    assert len(seen) == 3
+    assert "grammar" not in seen[0] and seen[0]["ignore_eos"] is True and seen[0]["post_sampling_probs"] is False
+    assert seen[1]["grammar"] == 'root ::= "a"'
+    assert seen[1]["ignore_eos"] is False
+    assert seen[1]["post_sampling_probs"] is False
+    assert seen[1]["prompt"] == [10, 20]
+    assert seen[2]["prompt"] == [10, 20, 99999]
+    assert "grammar" not in seen[2] and seen[2]["ignore_eos"] is True
+
+    # If the grammar retry STILL returns empty completion_probabilities, fail after 1 retry (2 calls total)
+    ref_fail = HttpLlamaReferee("http://127.0.0.1:18089")
+    ref_fail._meta = dict(ref._meta)
+    fail_calls = []
+    monkeypatch.setattr(ref_fail, "_post", lambda path, payload: (fail_calls.append(dict(payload)) or {"completion_probabilities": []}))
+    with pytest.raises(RuntimeError, match="no completion_probabilities"):
+        ref_fail.score([10, 20], [99999], k=2)
+    assert len(fail_calls) == 2
+    assert "grammar" not in fail_calls[0]
+    assert fail_calls[1]["grammar"] == 'root ::= "a"'
+    assert fail_calls[1]["ignore_eos"] is False
+    assert fail_calls[1]["post_sampling_probs"] is False
