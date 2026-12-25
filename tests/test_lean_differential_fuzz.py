@@ -642,7 +642,27 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("ANTI_CARTEL")
 
-    assert len(queries) == 25000
+    # 19) 1,000 REAL Module 20 (`PublicAppealAndPrefixCache.lean` — MILESTONE 100!) exact-Q checks (Theorems 95-100)
+    for idx in range(1000):
+        if idx % 2 == 0:
+            p_w = float(rng.uniform(0.05, 0.95))
+            m = int(rng.integers(1, 10))
+            py_v = 1.0 - (1.0 - p_w) ** m
+            assert p_w - 1e-12 <= py_v <= 1.0 + 1e-12  # Theorem 98
+            queries.append(f"APPEAL_CACHE 0 {_f2q(p_w)} {m}")
+        else:
+            p_app = float(rng.uniform(0.2, 0.99))
+            s_dis = float(rng.uniform(5.0, 100.0))
+            k = int(rng.integers(2, 6))
+            gain = p_app * (k * s_dis) * float(rng.uniform(0.05, 0.95))
+            py_v = gain - p_app * (k * s_dis)
+            assert py_v < 0.0  # Theorems 99 & 100
+            queries.append(f"APPEAL_CACHE 1 {_f2q(gain)} {_f2q(p_app)} {_f2q(s_dis)} {k}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("APPEAL_CACHE")
+
+    assert len(queries) == 26000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -653,7 +673,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_25000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_26000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

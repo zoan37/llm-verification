@@ -395,6 +395,23 @@ private def evalAntiCartel (args : List String) : Except String String :=
     .ok (fmtQ (vlmDownscaleError (R := Q) dBase dDown))
   | _ => .error s!"anti_cartel_args:{args.length}"
 
+/-- `APPEAL_CACHE <mode> ...` -> exact `Q` evaluation of Module 20 (`PublicAppealAndPrefixCache.lean`):
+      mode 0: `<pW> <m>` -> `publicAppealCatchProb`
+      mode 1: `<gain> <pAppeal> <sDissent> <k>` -> `cartelKColluderEV` -/
+private def evalAppealCache (args : List String) : Except String String :=
+  match args with
+  | ["0", pN, pD, mS] => do
+    let pW ← parseQPair pN pD
+    let m ← parseNatStrict mS
+    .ok (fmtQ (publicAppealCatchProb (R := Q) pW m))
+  | ["1", gN, gD, pN, pD, sN, sD, kS] => do
+    let gain ← parseQPair gN gD
+    let pApp ← parseQPair pN pD
+    let sDis ← parseQPair sN sD
+    let k ← parseNatStrict kS
+    .ok (fmtQ (cartelKColluderEV (R := Q) gain pApp sDis k))
+  | _ => .error s!"appeal_cache_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -450,6 +467,7 @@ private def handleLine (line : String) : String :=
     | "CROSS_SILICON" :: rest => evalCrossSilicon rest
     | "STREAM_VLM"    :: rest => evalStreamVLM rest
     | "ANTI_CARTEL"   :: rest => evalAntiCartel rest
+    | "APPEAL_CACHE"  :: rest => evalAppealCache rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

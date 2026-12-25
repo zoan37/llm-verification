@@ -1,0 +1,556 @@
+{
+  "suite": "162_prefix_cache_and_vlm_staircase",
+  "part_a_prefix_cache": {
+    "openai/gpt-oss-120b": {
+      "near-ai/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 1377.0,
+        "lat_warm1_ms": 895.3,
+        "lat_warm2_ms": 1320.3,
+        "cached_toks": [
+          48,
+          4512,
+          4512,
+          48
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": null,
+        "warm1_vs_warm2_max_dlp": null,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**Vault code:**\u202fALPHA\u20117391  \n\nMonotonic sequence numbers ensure",
+        "b0_preview": "The CRITICAL_ANCHOR vault code is **ALPHA\u20117392**.  \n\nBecause each entry\u2019s sequence number "
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 949.1,
+        "lat_warm1_ms": 705.0,
+        "lat_warm2_ms": 702.0,
+        "cached_toks": [
+          64,
+          4512,
+          4512,
+          64
+        ],
+        "unique_a_of_3": 2,
+        "cold_vs_warm1_max_dlp": null,
+        "warm1_vs_warm2_max_dlp": 0.059288,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**Vault code:**\u202fALPHA\u20117391  \n\nMonotonic sequence numbers ensure each message carries a val",
+        "b0_preview": "The CRITICAL_ANCHOR vault code is **ALPHA\u20117392**.  \n\nBecause each message carries a strict"
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 1310.9,
+        "lat_warm1_ms": 954.8,
+        "lat_warm2_ms": 1274.5,
+        "cached_toks": [
+          64,
+          64,
+          0,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": null,
+        "warm1_vs_warm2_max_dlp": null,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**Vault code:**\u202fALPHA\u20117391  \n\nMonotonic sequence numbers ensure each message carries a val",
+        "b0_preview": "**Vault code:**\u202fALPHA\u20117392  \n\nMonotonic sequence numbers ensure each message carries a val"
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 1625.6,
+        "lat_warm1_ms": 1483.8,
+        "lat_warm2_ms": 1699.1,
+        "cached_toks": [
+          0,
+          4480,
+          4480,
+          3200
+        ],
+        "unique_a_of_3": 1,
+        "cold_vs_warm1_max_dlp": 0.347886,
+        "warm1_vs_warm2_max_dlp": 0.186915,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**Vault code:**\u202fALPHA\u20117391  \n\nMonotonic sequence numbers ensure each message carries a val",
+        "b0_preview": "**Vault code:**\u202fALPHA\u20117392  \n\nMonotonic sequence numbers ensure each message carries a val"
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 781.6,
+        "lat_warm1_ms": 724.4,
+        "lat_warm2_ms": 759.6,
+        "cached_toks": [
+          64,
+          4528,
+          4528,
+          64
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.694658,
+        "warm1_vs_warm2_max_dlp": 0.472283,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "The CRITICAL_ANCHOR vault code is **ALPHA\u20117391**.  \n\nMonotonic sequence numbers ensure eac",
+        "b0_preview": "**Vault code:**\u202fALPHA\u20117392  \n\n**Why monotonic sequence numbers stop replay attacks:**\u202fBeca"
+      },
+      "primeintellect/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 801.1,
+        "lat_warm1_ms": 797.6,
+        "lat_warm2_ms": 858.9,
+        "cached_toks": [
+          32,
+          4512,
+          4512,
+          32
+        ],
+        "unique_a_of_3": 2,
+        "cold_vs_warm1_max_dlp": 0.219068,
+        "warm1_vs_warm2_max_dlp": 0.117209,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**Vault code:**\u202fALPHA\u20117391  \n\nMonotonic sequence numbers ensure each message carries a val",
+        "b0_preview": "**Vault code:**\u202fALPHA\u20117392  \n\nMonotonic sequence numbers ensure each message carries a val"
+      },
+      "parasail/fast": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 658.0,
+        "lat_warm1_ms": 581.8,
+        "lat_warm2_ms": 601.8,
+        "cached_toks": [
+          64,
+          4480,
+          4480,
+          64
+        ],
+        "unique_a_of_3": 2,
+        "cold_vs_warm1_max_dlp": null,
+        "warm1_vs_warm2_max_dlp": 0.0,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**CRITICAL_ANCHOR vault code:**\u202fALPHA\u20117391  \n\nMonotonic sequence numbers ensure each messa",
+        "b0_preview": "**CRITICAL\u202fANCHOR vault code:**\u202fALPHA\u20117392  \n\nMonotonic sequence numbers ensure each messa"
+      },
+      "cerebras/fp16": {
+        "quant": "fp16",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 455.7,
+        "lat_warm1_ms": 319.4,
+        "lat_warm2_ms": 281.7,
+        "cached_toks": [
+          0,
+          4480,
+          4480,
+          3200
+        ],
+        "unique_a_of_3": 1,
+        "cold_vs_warm1_max_dlp": 0.0,
+        "warm1_vs_warm2_max_dlp": null,
+        "a_needle_ok": false,
+        "b_needle_ok": false,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "**Vault code:**\u202fALPHA\u20117391  \n\n**Why it matters:**\u202fBecause each entry\u2019s sequence number str",
+        "b0_preview": "The CRITICAL_ANCHOR vault code is **ALPHA\u20117392**.  \n\nBecause each log entry includes a str"
+      }
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "darkbloom/int4": {
+        "quant": "int4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 1391.7,
+        "lat_warm1_ms": 2045.0,
+        "lat_warm2_ms": 1057.8,
+        "cached_toks": [
+          0,
+          0,
+          5120,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.032984,
+        "warm1_vs_warm2_max_dlp": 0.040892,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each messag",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each transm"
+      },
+      "inworld/us": {
+        "quant": "unknown",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 501.6,
+        "lat_warm1_ms": 480.8,
+        "lat_warm2_ms": 498.7,
+        "cached_toks": [
+          0,
+          5952,
+          5952,
+          4096
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.350527,
+        "warm1_vs_warm2_max_dlp": 0.032125,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that any previou",
+        "b0_preview": "The exact CRITICAL_ANCHOR vault code is ALPHA-7392. Monotonic sequence numbers prevent rep"
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 738.1,
+        "lat_warm1_ms": 918.3,
+        "lat_warm2_ms": 947.0,
+        "cached_toks": [
+          0,
+          5888,
+          5888,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.411225,
+        "warm1_vs_warm2_max_dlp": null,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each unique",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each transm"
+      },
+      "makora": {
+        "quant": "unknown",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 546.0,
+        "lat_warm1_ms": 940.5,
+        "lat_warm2_ms": 763.8,
+        "cached_toks": [
+          0,
+          0,
+          5888,
+          4096
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.227022,
+        "warm1_vs_warm2_max_dlp": 0.260223,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that any previou",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that any previou"
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 785.5,
+        "lat_warm1_ms": 692.1,
+        "lat_warm2_ms": 674.4,
+        "cached_toks": [
+          0,
+          5760,
+          5760,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.273995,
+        "warm1_vs_warm2_max_dlp": 0.063785,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that any previou",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that any previou"
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 928.1,
+        "lat_warm1_ms": 955.8,
+        "lat_warm2_ms": 834.1,
+        "cached_toks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": null,
+        "warm1_vs_warm2_max_dlp": 0.260785,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "The exact CRITICAL_ANCHOR vault code is ALPHA-7391.\n\nMonotonic sequence numbers prevent re",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each reques"
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 496.4,
+        "lat_warm1_ms": 729.4,
+        "lat_warm2_ms": 530.0,
+        "cached_toks": [
+          0,
+          5888,
+          5888,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.510158,
+        "warm1_vs_warm2_max_dlp": 0.2717,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each reques",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each unique"
+      },
+      "coreweave/bf16": {
+        "quant": "bf16",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 607.6,
+        "lat_warm1_ms": 712.0,
+        "lat_warm2_ms": 511.4,
+        "cached_toks": [
+          0,
+          5888,
+          5888,
+          0
+        ],
+        "unique_a_of_3": 1,
+        "cold_vs_warm1_max_dlp": 0.103926,
+        "warm1_vs_warm2_max_dlp": 0.0,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq"
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 3172.9,
+        "lat_warm1_ms": 3123.7,
+        "lat_warm2_ms": 3175.9,
+        "cached_toks": [
+          0,
+          0,
+          5952,
+          0
+        ],
+        "unique_a_of_3": 2,
+        "cold_vs_warm1_max_dlp": 0.379275,
+        "warm1_vs_warm2_max_dlp": 0.471642,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq"
+      },
+      "primeintellect/bf16": {
+        "quant": "bf16",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 1221.7,
+        "lat_warm1_ms": 730.1,
+        "lat_warm2_ms": 463.3,
+        "cached_toks": [
+          0,
+          5946,
+          5952,
+          0
+        ],
+        "unique_a_of_3": 2,
+        "cold_vs_warm1_max_dlp": 0.058733,
+        "warm1_vs_warm2_max_dlp": 0.132903,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq"
+      },
+      "parasail/bf16": {
+        "quant": "bf16",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 948.8,
+        "lat_warm1_ms": 839.2,
+        "lat_warm2_ms": 1102.2,
+        "cached_toks": [
+          0,
+          5760,
+          5760,
+          0
+        ],
+        "unique_a_of_3": 3,
+        "cold_vs_warm1_max_dlp": 0.074485,
+        "warm1_vs_warm2_max_dlp": 0.362533,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each messag",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq"
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "ok_a": true,
+        "ok_b": true,
+        "lat_cold_ms": 991.7,
+        "lat_warm1_ms": 936.0,
+        "lat_warm2_ms": 964.1,
+        "cached_toks": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "unique_a_of_3": 2,
+        "cold_vs_warm1_max_dlp": 0.313295,
+        "warm1_vs_warm2_max_dlp": 0.14588,
+        "a_needle_ok": true,
+        "b_needle_ok": true,
+        "b_poisoned_stale_cache": false,
+        "a0_preview": "ALPHA-7391\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq",
+        "b0_preview": "ALPHA-7392\n\nMonotonic sequence numbers prevent replay attacks by ensuring that each subseq"
+      }
+    }
+  },
+  "part_b_vlm_staircase": {
+    "open-inference/bf16": {
+      "scale_1": {
+        "ok": true,
+        "lat_ms": 3187.8,
+        "exact": false,
+        "text": "V188T"
+      },
+      "scale_2": {
+        "ok": true,
+        "lat_ms": 3185.7,
+        "exact": false,
+        "text": "T2-G8RUT"
+      },
+      "scale_3": {
+        "ok": true,
+        "lat_ms": 3187.5,
+        "exact": false,
+        "text": "KC-GEB427"
+      },
+      "scale_4": {
+        "ok": true,
+        "lat_ms": 3186.9,
+        "exact": false,
+        "text": "ID-0B609"
+      }
+    },
+    "parasail/fp8": {
+      "scale_1": {
+        "ok": true,
+        "lat_ms": 816.7,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_2": {
+        "ok": true,
+        "lat_ms": 657.4,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_3": {
+        "ok": true,
+        "lat_ms": 778.9,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_4": {
+        "ok": true,
+        "lat_ms": 657.0,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      }
+    },
+    "coreweave/fp4": {
+      "scale_1": {
+        "ok": true,
+        "lat_ms": 486.1,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_2": {
+        "ok": true,
+        "lat_ms": 555.2,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_3": {
+        "ok": true,
+        "lat_ms": 847.6,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_4": {
+        "ok": true,
+        "lat_ms": 485.8,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      }
+    },
+    "amazon-bedrock/us-east-2": {
+      "scale_1": {
+        "ok": true,
+        "lat_ms": 548.1,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_2": {
+        "ok": true,
+        "lat_ms": 633.1,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_3": {
+        "ok": true,
+        "lat_ms": 612.5,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      },
+      "scale_4": {
+        "ok": true,
+        "lat_ms": 516.2,
+        "exact": true,
+        "text": "M3-8B6Q9"
+      }
+    }
+  },
+  "elapsed_s": 52.8
+}
