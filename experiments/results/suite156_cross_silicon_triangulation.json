@@ -1,0 +1,422 @@
+{
+  "suite": 156,
+  "title": "Suite 156: 3-Vendor Cross-Silicon Triangulation (Apple M5 Max Metal vs NVIDIA DGX Spark GB10 CUDA vs AMD Evo X3 Radeon 8060S Vulkan) & Official-Harmony Cerebras WSE Verification",
+  "exp_156a_official_harmony_oss120_m5max": {
+    "date": "2026-12-25",
+    "ref_ptoks_official": {
+      "rsa_primes": 86,
+      "tcp_udp": 83,
+      "mergesort": 89
+    },
+    "ref_ptoks_bare": {
+      "rsa_primes": 33,
+      "tcp_udp": 30,
+      "mergesort": 36
+    },
+    "providers": {
+      "cerebras/fp16": {
+        "prompt_tokens": {
+          "rsa_primes": 83,
+          "tcp_udp": 80,
+          "mergesort": 86
+        },
+        "official_harmony": {
+          "aligned_tokens": 142,
+          "ans_regret": 1.06175,
+          "disagree_rate": 0.1549,
+          "wgap": 1.22802,
+          "early_wgap": 3.32436,
+          "late_wgap": 0.80164,
+          "tail_rank_coherence": 2.26215,
+          "axial2d_v3": 8.2632,
+          "top20_jaccard": 0.684,
+          "beta": 1.1253,
+          "r2": 0.5715,
+          "rank_bias": {
+            "k0": -0.4471,
+            "k1_4": -1.5832,
+            "k5_9": -1.6021,
+            "k10_19": -1.1585
+          }
+        }
+      },
+      "coreweave/fp4": {
+        "prompt_tokens": {
+          "rsa_primes": 83,
+          "tcp_udp": 80,
+          "mergesort": 86
+        },
+        "official_harmony": {
+          "aligned_tokens": 144,
+          "ans_regret": 0.03845,
+          "disagree_rate": 0.0278,
+          "wgap": 0.10633,
+          "early_wgap": 0.09787,
+          "late_wgap": 0.10802,
+          "tail_rank_coherence": 0.50447,
+          "axial2d_v3": 4.6653,
+          "top20_jaccard": 0.8802,
+          "beta": 0.9948,
+          "r2": 0.9568,
+          "rank_bias": {
+            "k0": -0.0171,
+            "k1_4": -0.043,
+            "k5_9": -0.0264,
+            "k10_19": 0.0571
+          }
+        }
+      },
+      "near-ai/fp4": {
+        "prompt_tokens": {
+          "rsa_primes": 83,
+          "tcp_udp": 80,
+          "mergesort": 86
+        },
+        "official_harmony": {
+          "aligned_tokens": 144,
+          "ans_regret": 0.44282,
+          "disagree_rate": 0.0833,
+          "wgap": 0.73596,
+          "early_wgap": 3.64631,
+          "late_wgap": 0.1539,
+          "tail_rank_coherence": 0.63284,
+          "axial2d_v3": 5.8547,
+          "top20_jaccard": 0.8549,
+          "beta": 0.9739,
+          "r2": 0.9058,
+          "rank_bias": {
+            "k0": -0.0256,
+            "k1_4": 0.0635,
+            "k5_9": 0.136,
+            "k10_19": 0.227
+          }
+        }
+      },
+      "primeintellect/fp4": {
+        "prompt_tokens": {
+          "rsa_primes": null,
+          "tcp_udp": null,
+          "mergesort": null
+        },
+        "official_harmony": {
+          "aligned_tokens": 0,
+          "ans_regret": null,
+          "disagree_rate": null,
+          "wgap": null,
+          "early_wgap": null,
+          "late_wgap": null,
+          "tail_rank_coherence": null,
+          "axial2d_v3": null,
+          "top20_jaccard": null,
+          "beta": null,
+          "r2": null,
+          "rank_bias": {
+            "k0": null,
+            "k1_4": null,
+            "k5_9": null,
+            "k10_19": null
+          }
+        }
+      },
+      "akashml/fp4": {
+        "prompt_tokens": {
+          "rsa_primes": 83,
+          "tcp_udp": 80,
+          "mergesort": 86
+        },
+        "official_harmony": {
+          "aligned_tokens": 144,
+          "ans_regret": 0.26121,
+          "disagree_rate": 0.1111,
+          "wgap": 0.61214,
+          "early_wgap": 2.81773,
+          "late_wgap": 0.17102,
+          "tail_rank_coherence": 0.64288,
+          "axial2d_v3": 4.7232,
+          "top20_jaccard": 0.8746,
+          "beta": 1.0079,
+          "r2": 0.8791,
+          "rank_bias": {
+            "k0": -0.0556,
+            "k1_4": -0.1705,
+            "k5_9": -0.1382,
+            "k10_19": 0.0661
+          }
+        }
+      },
+      "parasail/fp4": {
+        "prompt_tokens": {
+          "rsa_primes": 83,
+          "tcp_udp": 80,
+          "mergesort": 86
+        },
+        "official_harmony": {
+          "aligned_tokens": 144,
+          "ans_regret": 0.01967,
+          "disagree_rate": 0.0625,
+          "wgap": 0.12228,
+          "early_wgap": 0.0899,
+          "late_wgap": 0.12876,
+          "tail_rank_coherence": 0.45002,
+          "axial2d_v3": 5.031,
+          "top20_jaccard": 0.8704,
+          "beta": 0.9843,
+          "r2": 0.9473,
+          "rank_bias": {
+            "k0": -0.0306,
+            "k1_4": 0.038,
+            "k5_9": 0.0506,
+            "k10_19": 0.1614
+          }
+        }
+      },
+      "digitalocean": {
+        "prompt_tokens": {
+          "rsa_primes": 83,
+          "tcp_udp": 80,
+          "mergesort": 86
+        },
+        "official_harmony": {
+          "aligned_tokens": 113,
+          "ans_regret": 0.4107,
+          "disagree_rate": 0.0885,
+          "wgap": 0.33109,
+          "early_wgap": 0.1166,
+          "late_wgap": 0.38894,
+          "tail_rank_coherence": 0.87277,
+          "axial2d_v3": 5.6065,
+          "top20_jaccard": 0.8628,
+          "beta": 1.0244,
+          "r2": 0.7889,
+          "rank_bias": {
+            "k0": -0.1853,
+            "k1_4": -0.4038,
+            "k5_9": -0.4791,
+            "k10_19": -0.3575
+          }
+        }
+      }
+    },
+    "elapsed_s": 226.6
+  },
+  "exp_156b_nvidia_dgx_spark_cuda_oss20b": {
+    "elapsed_s": 55.3,
+    "providers": {
+      "coreweave/fp4": {
+        "prompt_tokens": [
+          83,
+          80,
+          86
+        ],
+        "aligned_tokens": 144,
+        "ans_regret": 0.45056,
+        "disagree_rate": 0.1042,
+        "wgap": 0.46568,
+        "tail_rank_coherence": 0.62053,
+        "axial2d_v3": 5.713,
+        "top20_jaccard": 0.8416,
+        "beta": 1.0053,
+        "r2": 0.9504
+      },
+      "parasail/fp4": {
+        "prompt_tokens": [
+          null,
+          null,
+          null
+        ],
+        "aligned_tokens": 0,
+        "ans_regret": null,
+        "disagree_rate": null,
+        "wgap": null,
+        "tail_rank_coherence": null,
+        "axial2d_v3": null,
+        "top20_jaccard": null,
+        "beta": null,
+        "r2": null
+      },
+      "akashml/fp4": {
+        "prompt_tokens": [
+          83,
+          80,
+          86
+        ],
+        "aligned_tokens": 144,
+        "ans_regret": 0.00471,
+        "disagree_rate": 0.0417,
+        "wgap": 0.10687,
+        "tail_rank_coherence": 0.38063,
+        "axial2d_v3": 3.7508,
+        "top20_jaccard": 0.8922,
+        "beta": 1.0134,
+        "r2": 0.9795
+      },
+      "darkbloom/fp4": {
+        "prompt_tokens": [
+          83,
+          80,
+          86
+        ],
+        "aligned_tokens": 144,
+        "ans_regret": 0.38459,
+        "disagree_rate": 0.1181,
+        "wgap": 1.43054,
+        "tail_rank_coherence": 1.88453,
+        "axial2d_v3": 7.2272,
+        "top20_jaccard": 0.7086,
+        "beta": 1.0038,
+        "r2": 0.7892
+      }
+    }
+  },
+  "exp_156c_3vendor_cross_silicon_matrix": {
+    "same_gguf_nvidia_cuda_vs_amd_vulkan": [
+      {
+        "pair": "NVIDIA GB10 CUDA -> AMD 8060S Vulkan (Qwen3.5-35B-Q4)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.001769,
+        "disagree_rate": 0.0139,
+        "mean_wgap": 0.034763,
+        "tail_rank_coherence": 0.16529,
+        "tail_rank_coherence_max": 0.201616,
+        "axial2d_v3": 0.4677,
+        "axial2d_v3_max": 1.3553,
+        "top20_jaccard": 0.9423
+      },
+      {
+        "pair": "AMD 8060S Vulkan -> NVIDIA GB10 CUDA (Qwen3.5-35B-Q4)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.000892,
+        "disagree_rate": 0.0139,
+        "mean_wgap": 0.030655,
+        "tail_rank_coherence": 0.151472,
+        "tail_rank_coherence_max": 0.208935,
+        "axial2d_v3": 0.3658,
+        "axial2d_v3_max": 1.2272,
+        "top20_jaccard": 0.9487
+      },
+      {
+        "pair": "NVIDIA GB10 CUDA -> AMD 8060S Vulkan (Inkling-2-Mini)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.002443,
+        "disagree_rate": 0.0208,
+        "mean_wgap": 0.058214,
+        "tail_rank_coherence": 0.291303,
+        "tail_rank_coherence_max": 0.517884,
+        "axial2d_v3": 1.9684,
+        "axial2d_v3_max": 5.0119,
+        "top20_jaccard": 0.9023
+      },
+      {
+        "pair": "AMD 8060S Vulkan -> NVIDIA GB10 CUDA (Inkling-2-Mini)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.003573,
+        "disagree_rate": 0.0417,
+        "mean_wgap": 0.057544,
+        "tail_rank_coherence": 0.280274,
+        "tail_rank_coherence_max": 0.419071,
+        "axial2d_v3": 2.1398,
+        "axial2d_v3_max": 5.5661,
+        "top20_jaccard": 0.9011
+      }
+    ],
+    "quant_recipe_unsloth_vs_lmstudio_q4km": [
+      {
+        "pair": "Apple M5 Max Metal -> NVIDIA GB10 CUDA (Qwen3.5-35B-Q4)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.027491,
+        "disagree_rate": 0.0625,
+        "mean_wgap": 0.111359,
+        "tail_rank_coherence": 0.508749,
+        "tail_rank_coherence_max": 0.626192,
+        "axial2d_v3": 6.154,
+        "axial2d_v3_max": 6.5694,
+        "top20_jaccard": 0.8541
+      },
+      {
+        "pair": "Apple M5 Max Metal -> AMD 8060S Vulkan (Qwen3.5-35B-Q4)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.024244,
+        "disagree_rate": 0.0486,
+        "mean_wgap": 0.110073,
+        "tail_rank_coherence": 0.520775,
+        "tail_rank_coherence_max": 0.677877,
+        "axial2d_v3": 6.0697,
+        "axial2d_v3_max": 7.1676,
+        "top20_jaccard": 0.8564
+      },
+      {
+        "pair": "NVIDIA GB10 CUDA -> Apple M5 Max Metal (Qwen3.5-35B-Q4)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.024997,
+        "disagree_rate": 0.0694,
+        "mean_wgap": 0.107375,
+        "tail_rank_coherence": 0.49182,
+        "tail_rank_coherence_max": 0.615709,
+        "axial2d_v3": 5.8159,
+        "axial2d_v3_max": 7.3955,
+        "top20_jaccard": 0.8496
+      },
+      {
+        "pair": "AMD 8060S Vulkan -> Apple M5 Max Metal (Qwen3.5-35B-Q4)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.018897,
+        "disagree_rate": 0.0417,
+        "mean_wgap": 0.098932,
+        "tail_rank_coherence": 0.464512,
+        "tail_rank_coherence_max": 0.532407,
+        "axial2d_v3": 5.4889,
+        "axial2d_v3_max": 6.4152,
+        "top20_jaccard": 0.8536
+      }
+    ],
+    "apple_m5max_q8_referee_vs_nvidia_cuda_and_amd_vulkan_q4km": [
+      {
+        "pair": "Apple M5 Max Q8_0 -> Apple M5 Max Q8_0 (Self Control)",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.0,
+        "disagree_rate": 0.0,
+        "mean_wgap": 0.0,
+        "tail_rank_coherence": 0.0,
+        "tail_rank_coherence_max": 0.0,
+        "axial2d_v3": 0.0,
+        "axial2d_v3_max": 0.0,
+        "top20_jaccard": 1.0
+      },
+      {
+        "pair": "NVIDIA Spark GB10 CUDA Q4_K_M -> Apple M5 Max Q8_0",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.026155,
+        "disagree_rate": 0.0625,
+        "mean_wgap": 0.111912,
+        "tail_rank_coherence": 0.485771,
+        "tail_rank_coherence_max": 0.682314,
+        "axial2d_v3": 5.8251,
+        "axial2d_v3_max": 7.1149,
+        "top20_jaccard": 0.8505
+      },
+      {
+        "pair": "AMD Evo X3 8060S Vulkan Q4_K_M -> Apple M5 Max Q8_0",
+        "n_tokens": 144,
+        "n_spans": 9,
+        "mean_regret": 0.02807,
+        "disagree_rate": 0.0625,
+        "mean_wgap": 0.106093,
+        "tail_rank_coherence": 0.477038,
+        "tail_rank_coherence_max": 0.625348,
+        "axial2d_v3": 5.3887,
+        "axial2d_v3_max": 6.8166,
+        "top20_jaccard": 0.8546
+      }
+    ]
+  }
+}
