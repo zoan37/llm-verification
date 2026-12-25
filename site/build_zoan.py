@@ -334,8 +334,10 @@ struct_html = f"""<section class="coop" aria-label="Strict JSON schema and param
     <h2>Strict JSON schemas &amp; parameter honesty (27 November 2026)</h2>
     <p class="lede" style="font-size:14px;max-width:80ch">Comparing billed prompt tokens under
       <code>response_format: json_schema</code> (<code>strict: true</code>) against a plain request separates true
-      grammar-only constrained decoding (+0 tokens) from stacks that silently stuff the JSON schema into the prompt
-      (+168 to +279 tokens). A canary instruction placed only inside a schema <code>description</code> field
+      grammar-only constrained decoding (+0 tokens) from stacks that inject the JSON schema into the prompt
+      (+168 to +279 tokens—an intentional quality tradeoff so models and <code>&lt;think&gt;</code> chains see field
+      semantics up front, but one that silently adds prompt billing and executes schema <code>description</code> text).
+      A canary instruction placed only inside a schema <code>description</code> field
       (<code>ZEBRA9472</code>) was executed by every stuffing stack and ignored by grammar-only <code>deepinfra/fp8</code>.
       Also tested: <code>stop</code> sequences and <code>frequency_penalty: 2.0</code>.
       <a href="case-studies.html#schema-canary">Schema Canary case study →</a> ·

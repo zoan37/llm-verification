@@ -119,6 +119,7 @@ Never stop at aggregate PASS/FAIL. Inspect the raw `.jsonl.gz` turns for the top
 - **Chat template mismatch:** A single stray newline, missing `<think>`, or wrong `chat_template_kwargs` causes massive front-loaded regret that looks like a wrong model. Always verify rendered prompt tokens first.
 
 **Hard epistemic limits (state plainly in every report):**
+- **Tier B peer consensus breaks if $\ge 50\%$ of providers share the same bug:** Median/peer-consensus outlier detection has a 50% breakdown point — on a Day-0 launch with a correlated vLLM/SGLang template bug, a small cohort, or a split checkpoint where most hosts are wrong, Tier B can fail to fire or even flag the lone honest endpoint as an outlier. Escalate early to a **Tier C ground-truth GPU referee** (or verified 1P anchor) whenever a cohort is small, newly launched, or bimodal.
 - **Integrity ≠ Privacy:** A provider running exact weights honestly while silently logging prompts emits `0.0000` regret. Passive logging cannot be detected from outputs — only via attested TEE + E2EE (`llmverify xray`, `llmverify privacy`) or contractual ZDR.
 - **Lossless optimizations are indistinguishable:** FP8 vs BF16 (often within honest noise) and lossless speculative decoding preserve the target distribution.
 - **Static probes can be fingerprinted:** Use `--rotate-prompts` for radar, and `llmverify audit-trace` on real production traffic (or cooperative commit-then-challenge receipts) for adversarial assurance.
