@@ -4214,3 +4214,84 @@ def grade_tool_cfg_probe_responses(
         "asymmetric_preflight": asym_preflight,
         "strict_false_blocked": strict_false_blocked,
     }
+
+
+def mine_bifurcation_canaries(
+    prompt_ids: Sequence[int],
+    tokens: Sequence[int],
+    tops: Sequence[Sequence[Tuple[int, float]]],
+    *,
+    margin_threshold: float = 0.25,
+    min_spacing: int = 3,
+    max_canaries: int = 8,
+    source_tag: str = "natural",
+) -> List[Dict[str, Any]]:
+    """Mine natural Knife-Edge Bifurcation Canary prefixes from a target model's trace (Suite 150).
+
+    Selects natural prefixes whose next-token top-2 logit margin `lp_0 - lp_1 <= margin_threshold`,
+    deduplicated by `min_spacing` tokens and sorted by razor-thinnest margin. On live Apple M5 Max
+    `Qwen3.5-35B-A3B` (`Q8_0` vs `Q4_K_M`, ZERO provider logprobs), knife-edge canaries boosted
+    zero-logprob disagreement `10.0x` and black-box regret `76.7x` with `0.00%` honest false flips.
+    """
+    n = min(len(tokens), len(tops))
+    cands: List[Tuple[float, int, int, int]] = []
+    for i in range(n):
+        step_top = tops[i]
+        if len(step_top) < 2:
+            continue
+        t0, lp0 = int(step_top[0][0]), float(step_top[0][1])
+        t1, lp1 = int(step_top[1][0]), float(step_top[1][1])
+        margin = lp0 - lp1
+        if 0.0 <= margin <= float(margin_threshold):
+            cands.append((margin, i, t0, t1))
+    cands.sort(key=lambda x: x[0])
+
+    picked: List[Dict[str, Any]] = []
+    base = [int(x) for x in prompt_ids]
+    tok_list = [int(x) for x in tokens]
+    for margin, step_idx, t0, t1 in cands:
+        if any(abs(step_idx - p["step_index"]) < int(min_spacing) for p in picked):
+            continue
+        picked.append({
+            "kind": "bifurcation_canary",
+            "source": f"{source_tag}@{step_idx}",
+            "step_index": step_idx,
+            "margin_nats": round(margin, 6),
+            "honest_top1_id": t0,
+            "runner_up_id": t1,
+            "prefix_ids": base + tok_list[:step_idx],
+        })
+        if len(picked) >= int(max_canaries):
+            break
+    return picked
+
+
+def score_blackbox_bifurcation(
+    worker_tokens: Sequence[int],
+    ref_tops: Sequence[Sequence[Tuple[int, float]]],
+) -> Dict[str, Any]:
+    """Zero-provider-logprob black-box scorer for Bifurcation Canary continuations (Suite 150)."""
+    n = min(len(worker_tokens), len(ref_tops))
+    regrets: List[float] = []
+    flips = 0
+    for t in range(n):
+        tok = int(worker_tokens[t])
+        rtop = ref_tops[t]
+        if not rtop:
+            continue
+        r_best_tok, r_best_lp = int(rtop[0][0]), float(rtop[0][1])
+        rmap = {int(tid): float(lp) for tid, lp in rtop}
+        r_floor = float(rtop[-1][1]) - 0.5
+        reg = max(0.0, r_best_lp - rmap.get(tok, r_floor))
+        regrets.append(reg)
+        if tok != r_best_tok:
+            flips += 1
+    step0_flip = bool(n > 0 and ref_tops[0] and int(worker_tokens[0]) != int(ref_tops[0][0][0]))
+    return {
+        "n_tokens": n,
+        "step0_flip": step0_flip,
+        "flips": flips,
+        "disagree_rate": round(flips / max(1, n), 5),
+        "mean_regret": round(sum(regrets) / max(1, len(regrets)), 6),
+        "peak_regret": round(max(regrets) if regrets else 0.0, 6),
+    }

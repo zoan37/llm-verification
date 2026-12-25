@@ -411,7 +411,94 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-14)
         tags.append("ARGMAX")
 
-    assert len(queries) == 16000
+    # 13) 2,000 REAL Module 14 (`SlashingEconomics`) exact-Q checks (Theorems 60-64)
+    for idx in range(2000):
+        mode = idx % 4
+        if mode == 0:
+            b = float(rng.uniform(0.05, 0.95))
+            S = float(rng.uniform(1.0, 500.0))
+            py_v = b * S - S
+            assert py_v < 0.0
+            queries.append(f"ECON 0 {_f2q(b)} {_f2q(S)}")
+        elif mode == 1:
+            rev = float(rng.uniform(0.1, 50.0))
+            c = float(rng.uniform(1.5, 5.0))
+            S = c * rev * float(rng.uniform(1.0, 2.0))
+            p = float(rng.uniform(1.05 / c, min(1.0, 2.0 / c)))
+            py_v = rev - p * S
+            assert py_v < 0.0
+            queries.append(f"ECON 1 {_f2q(rev)} {_f2q(p)} {_f2q(S)}")
+        elif mode == 2:
+            p0 = float(rng.uniform(0.01, 0.25))
+            span = 16.0
+            l_out = float(rng.integers(1, 17))
+            cap = 0.50
+            py_v = min(cap, p0 * (span / l_out))
+            assert p0 - 1e-15 <= py_v <= cap + 1e-15
+            queries.append(f"ECON 2 {_f2q(p0)} {_f2q(span)} {_f2q(l_out)} {_f2q(cap)}")
+        else:
+            k = int(rng.integers(2, 12))
+            ns = [float(rng.integers(1, 16)) for _ in range(k)]
+            ms = [float(rng.uniform(0.0, 5.0)) for _ in range(k)]
+            py_v = sum(n_i * m_i for n_i, m_i in zip(ns, ms)) / sum(ns)
+            assert min(ms) - 1e-12 <= py_v <= max(ms) + 1e-12
+            parts = " ".join(f"{_f2q(n_i)} {_f2q(m_i)}" for n_i, m_i in zip(ns, ms))
+            queries.append(f"ECON 3 {k} {parts}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("ECON")
+
+    # 14) 2,000 REAL Module 15 (`PeerReferee.lean`) exact-Q checks (Theorems 65-70)
+    for idx in range(2000):
+        mode = idx % 6
+        if mode == 0:
+            rv = float(rng.uniform(0.01, 5.0))
+            cv = float(rng.uniform(0.001, 2.0))
+            py_v = rv - cv
+            queries.append(f"PEER_REF 0 {_f2q(rv)} {_f2q(cv)}")
+        elif mode == 1:
+            rv = float(rng.uniform(0.01, 5.0))
+            cv = float(rng.uniform(0.001, 0.2))
+            q = float(rng.uniform(0.05, 0.40))
+            sl = (cv / q) * float(rng.uniform(1.1, 5.0))
+            py_v = rv - q * sl
+            assert py_v < rv - cv  # Theorem 65
+            queries.append(f"PEER_REF 1 {_f2q(rv)} {_f2q(q)} {_f2q(sl)}")
+        elif mode == 2:
+            rv = float(rng.uniform(0.01, 5.0))
+            cv = float(rng.uniform(0.001, 0.2))
+            ph = float(rng.uniform(0.05, 0.50))
+            sf = (cv / ph) * float(rng.uniform(1.1, 5.0))
+            py_v = rv - ph * sf
+            assert py_v < rv - cv  # Theorem 66
+            queries.append(f"PEER_REF 2 {_f2q(rv)} {_f2q(ph)} {_f2q(sf)}")
+        elif mode == 3:
+            rb = float(rng.uniform(1.0, 5.0))
+            rc = float(rng.uniform(1.0, 4.0))
+            cg = float(rng.uniform(0.05, 0.5))
+            S = (rb + rc + cg) * float(rng.uniform(1.05, 4.0))
+            py_v = S - (rb + rc + cg)
+            assert py_v >= 0.0  # Theorem 67
+            queries.append(f"PEER_REF 3 {_f2q(S)} {_f2q(rb)} {_f2q(rc)} {_f2q(cg)}")
+        elif mode == 4:
+            p_true = float(rng.uniform(0.5, 10.0))
+            p_high = p_true + float(rng.uniform(0.5, 10.0))
+            p_aud = float(rng.uniform(0.05, 0.50))
+            s_lie = ((p_high - p_true) / p_aud) * float(rng.uniform(1.1, 5.0))
+            py_v = p_high - p_aud * s_lie
+            assert py_v < p_true  # Theorem 69
+            queries.append(f"PEER_REF 4 {_f2q(p_high)} {_f2q(p_aud)} {_f2q(s_lie)}")
+        else:
+            q = float(rng.uniform(0.02, 0.45))
+            k = int(rng.integers(0, 12))
+            py_v = (1.0 - q) ** k
+            assert 0.0 < py_v <= 1.0  # Theorem 70
+            queries.append(f"PEER_REF 5 {_f2q(q)} {k}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("PEER_REF")
+
+    assert len(queries) == 20000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -422,7 +509,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_16000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_20000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

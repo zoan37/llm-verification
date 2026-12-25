@@ -18,3 +18,5 @@ import LLMVerifyProofs.BlackBoxBounds
 import LLMVerifyProofs.SmoothedConformalT1
 import LLMVerifyProofs.SpeculativeDecoding
 import LLMVerifyProofs.ThreeRegimeFusion
+import LLMVerifyProofs.SlashingEconomics
+import LLMVerifyProofs.PeerReferee

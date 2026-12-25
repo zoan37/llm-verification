@@ -206,6 +206,87 @@ private def evalArgmax (args : List String) : Except String String :=
     .ok (fmtQ (greedySelfRegret (R := Q) (fun b => if b then sk else sy) true false))
   | _ => .error s!"argmax_arity:{args.length}"
 
+/-- `ECON <mode> ...` -> exact `Q` Module 14 (`SlashingEconomics`) definitions:
+      - `ECON 0 <b_n> <b_d> <S_n> <S_d>` -> `selfReportPayoff b S`
+      - `ECON 1 <rev_n> <rev_d> <p_n> <p_d> <S_n> <S_d>` -> `expectedCheatProfit rev p S`
+      - `ECON 2 <p0_n> <p0_d> <span_n> <span_d> <lOut_n> <lOut_d> <cap_n> <cap_d>` -> `lengthInverseAuditProb`
+      - `ECON 3 <k> <n1_n n1_d m1_n m1_d ...>` -> `batchWeightedSum / batchTotalTokens` -/
+private def parseQPairs4 : Nat → List String → Except String (List (Q × Q))
+  | 0, [] => .ok []
+  | 0, _ => .error "econ_batch_trailing"
+  | k + 1, nn :: nd :: mn :: md :: rest => do
+    let nq ← parseQPair nn nd
+    let mq ← parseQPair mn md
+    let tail ← parseQPairs4 k rest
+    .ok ((nq, mq) :: tail)
+  | _, _ => .error "econ_batch_short"
+
+private def evalEcon (args : List String) : Except String String :=
+  match args with
+  | "0" :: bn :: bd :: sn :: sd :: [] => do
+    let b ← parseQPair bn bd
+    let s ← parseQPair sn sd
+    .ok (fmtQ (selfReportPayoff (R := Q) b s))
+  | "1" :: rn :: rd :: pn :: pd :: sn :: sd :: [] => do
+    let rev ← parseQPair rn rd
+    let p ← parseQPair pn pd
+    let s ← parseQPair sn sd
+    .ok (fmtQ (expectedCheatProfit (R := Q) rev p s))
+  | "2" :: p0n :: p0d :: spn :: spd :: ln :: ld :: cn :: cd :: [] => do
+    let p0 ← parseQPair p0n p0d
+    let sp ← parseQPair spn spd
+    let lOut ← parseQPair ln ld
+    let cap ← parseQPair cn cd
+    .ok (fmtQ (lengthInverseAuditProb (R := Q) p0 sp lOut cap))
+  | "3" :: kS :: rest => do
+    let k ← parseNatStrict kS
+    if k == 0 then .error "econ_batch_zero"
+    else
+      let items ← parseQPairs4 k rest
+      let tot := batchTotalTokens (R := Q) items
+      .ok (fmtQ (batchWeightedSum (R := Q) items / tot))
+  | _ => .error s!"econ_args:{args.length}"
+
+/-- `PEER_REF <mode> ...` -> exact `Q` evaluation of Module 15 (`PeerReferee.lean`):
+      mode 0: `<rVer> <cVer>` -> `honestVerifierEV`
+      mode 1: `<rVer> <q> <sLazy>` -> `lazyVerifierEV`
+      mode 2: `<rVer> <pH> <sFalse>` -> `griefVerifierEV`
+      mode 3: `<S> <rB> <rC> <cGas>` -> `arbitrationProtocolSurplus`
+      mode 4: `<pHigh> <pAudit> <sLie>` -> `masqueradeTierEV`
+      mode 5: `<q> <k>` -> `lazySurvivalProb` -/
+private def evalPeerRef (args : List String) : Except String String :=
+  match args with
+  | ["0", rN, rD, cN, cD] => do
+    let rVer ← parseQPair rN rD
+    let cVer ← parseQPair cN cD
+    .ok (fmtQ (honestVerifierEV (R := Q) rVer cVer))
+  | ["1", rN, rD, qN, qD, sN, sD] => do
+    let rVer ← parseQPair rN rD
+    let q ← parseQPair qN qD
+    let sLazy ← parseQPair sN sD
+    .ok (fmtQ (lazyVerifierEV (R := Q) rVer q sLazy))
+  | ["2", rN, rD, pN, pD, sN, sD] => do
+    let rVer ← parseQPair rN rD
+    let pH ← parseQPair pN pD
+    let sFalse ← parseQPair sN sD
+    .ok (fmtQ (griefVerifierEV (R := Q) rVer pH sFalse))
+  | ["3", sN, sD, bN, bD, cN, cD, gN, gD] => do
+    let S ← parseQPair sN sD
+    let rB ← parseQPair bN bD
+    let rC ← parseQPair cN cD
+    let cGas ← parseQPair gN gD
+    .ok (fmtQ (arbitrationProtocolSurplus (R := Q) S rB rC cGas))
+  | ["4", hN, hD, pN, pD, sN, sD] => do
+    let pHigh ← parseQPair hN hD
+    let pAudit ← parseQPair pN pD
+    let sLie ← parseQPair sN sD
+    .ok (fmtQ (masqueradeTierEV (R := Q) pHigh pAudit sLie))
+  | ["5", qN, qD, kS] => do
+    let q ← parseQPair qN qD
+    let k ← parseNatStrict kS
+    .ok (fmtQ (lazySurvivalProb (R := Q) q k))
+  | _ => .error s!"peer_ref_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -255,7 +336,9 @@ private def handleLine (line : String) : String :=
     | "SPEC"   :: rest => evalSpec rest
     | "FUSE3"  :: rest => evalFuse3 rest
     | "ARGMAX" :: rest => evalArgmax rest
-    | "FSM"    :: rest => evalFSM rest
+    | "ECON"     :: rest => evalEcon rest
+    | "PEER_REF" :: rest => evalPeerRef rest
+    | "FSM"      :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
   match res with

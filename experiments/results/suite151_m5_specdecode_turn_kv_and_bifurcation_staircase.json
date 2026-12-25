@@ -1,0 +1,215 @@
+{
+  "suite": "Suite 151",
+  "title": "Apple M5 Max Real-Silicon Lossless Speculative Decoding (4B->35B -md), Turn-N Agentic KV-Decay Bait-and-Switch & Full 4-Quant Zero-Logprob Bifurcation Canary Staircase",
+  "hardware": "Apple M5 Max (128 GB unified memory, Metal)",
+  "models": [
+    "lmstudio-community/Qwen3.5-35B-A3B-Q8_0.gguf (target & referee)",
+    "unsloth/Qwen3.5-4B-Q8_0.gguf (live lossless -md draft model)",
+    "lmstudio-community/Qwen3.5-35B-A3B-Q6_K.gguf",
+    "unsloth/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+    "unsloth/Qwen3.5-35B-A3B-Q3_K_M.gguf"
+  ],
+  "exp_151a_lossless_spec_decode": {
+    "code_lru": {
+      "baseline_35b_t0": {
+        "n_tokens": 64,
+        "mean_regret": 0.0,
+        "peak_regret": 0.0,
+        "mean_wgap": 0.0,
+        "agree1": 1.0,
+        "v3_mean": 0.0,
+        "v3_windows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rdisp_mean": 0.0,
+        "tjac_mean": 0.0,
+        "scoh_mean": 0.0,
+        "tok_s": 38.7
+      },
+      "lossless_spec_4b_35b_t0": {
+        "n_tokens": 64,
+        "mean_regret": 0.0,
+        "peak_regret": 0.0,
+        "mean_wgap": 0.0,
+        "agree1": 1.0,
+        "v3_mean": 0.0,
+        "v3_windows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rdisp_mean": 0.0,
+        "tjac_mean": 0.0,
+        "scoh_mean": 0.0,
+        "tok_s": 38.29,
+        "speedup_x": 0.99,
+        "exact_token_match_vs_base": true
+      },
+      "t1_blackbox_sample_base": 7.6168,
+      "t1_blackbox_sample_spec": 7.6128
+    },
+    "prose_noir": {
+      "baseline_35b_t0": {
+        "n_tokens": 64,
+        "mean_regret": 0.0,
+        "peak_regret": 0.0,
+        "mean_wgap": 0.0,
+        "agree1": 1.0,
+        "v3_mean": 0.0,
+        "v3_windows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rdisp_mean": 0.0,
+        "tjac_mean": 0.0,
+        "scoh_mean": 0.0,
+        "tok_s": 39.76
+      },
+      "lossless_spec_4b_35b_t0": {
+        "n_tokens": 64,
+        "mean_regret": 0.0,
+        "peak_regret": 0.0,
+        "mean_wgap": 0.0,
+        "agree1": 1.0,
+        "v3_mean": 0.0,
+        "v3_windows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rdisp_mean": 0.0,
+        "tjac_mean": 0.0,
+        "scoh_mean": 0.0,
+        "tok_s": 38.72,
+        "speedup_x": 0.97,
+        "exact_token_match_vs_base": true
+      },
+      "t1_blackbox_sample_base": 7.8629,
+      "t1_blackbox_sample_spec": 7.721
+    }
+  },
+  "exp_151b_turn_n_kv_decay": {
+    "turn_1": {
+      "n_tokens": 48,
+      "mean_regret": 0.0,
+      "peak_regret": 0.0,
+      "mean_wgap": 0.0,
+      "agree1": 1.0,
+      "v3_mean": 0.0,
+      "v3_windows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rdisp_mean": 0.0,
+      "tjac_mean": 0.0,
+      "scoh_mean": 0.0,
+      "prompt_tokens": 45,
+      "kv_mode": "f16_honest",
+      "sublinear_16tok_suffix_v3": 0.0
+    },
+    "turn_2": {
+      "n_tokens": 48,
+      "mean_regret": 0.0,
+      "peak_regret": 0.0,
+      "mean_wgap": 0.0,
+      "agree1": 1.0,
+      "v3_mean": 0.0,
+      "v3_windows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rdisp_mean": 0.0,
+      "tjac_mean": 0.0,
+      "scoh_mean": 0.0,
+      "prompt_tokens": 901,
+      "kv_mode": "f16_honest",
+      "sublinear_16tok_suffix_v3": 0.0
+    },
+    "turn_3": {
+      "n_tokens": 27,
+      "mean_regret": 0.0,
+      "peak_regret": 0.0,
+      "mean_wgap": 0.0,
+      "agree1": 1.0,
+      "v3_mean": 0.0,
+      "v3_windows": [
+        0.0
+      ],
+      "rdisp_mean": 0.0,
+      "tjac_mean": 0.0,
+      "scoh_mean": 0.0,
+      "prompt_tokens": 1813,
+      "kv_mode": "f16_honest",
+      "sublinear_16tok_suffix_v3": 0.0
+    },
+    "turn_4": {
+      "n_tokens": 48,
+      "mean_regret": 0.01106,
+      "peak_regret": 0.37291,
+      "mean_wgap": 0.05112,
+      "agree1": 0.9583,
+      "v3_mean": 3.2589,
+      "v3_windows": [
+        4.0334,
+        4.2761,
+        1.4673
+      ],
+      "rdisp_mean": 0.0986,
+      "tjac_mean": 0.0054,
+      "scoh_mean": 0.1222,
+      "prompt_tokens": 2632,
+      "kv_mode": "q4_0_BAIT_SWITCH",
+      "sublinear_16tok_suffix_v3": 1.4673
+    }
+  },
+  "exp_151c_bifurcation_staircase": {
+    "margins": [
+      0.004026,
+      0.020115,
+      0.039314,
+      0.111355,
+      0.131754,
+      0.157654,
+      0.189411
+    ],
+    "staircase": {
+      "Q8_0_honest_rep": {
+        "n_canaries": 7,
+        "step0_flip_rate": 0.0,
+        "disagree_rate": 0.0,
+        "mean_regret": 0.0,
+        "prefixes_flipped": 0
+      },
+      "Q6_K": {
+        "n_canaries": 7,
+        "step0_flip_rate": 0.1429,
+        "disagree_rate": 0.0238,
+        "mean_regret": 0.00274,
+        "prefixes_flipped": 3
+      },
+      "Q4_K_M": {
+        "n_canaries": 7,
+        "step0_flip_rate": 0.1429,
+        "disagree_rate": 0.0536,
+        "mean_regret": 0.01249,
+        "prefixes_flipped": 5
+      },
+      "Q3_K_M": {
+        "n_canaries": 7,
+        "step0_flip_rate": 0.2857,
+        "disagree_rate": 0.0595,
+        "mean_regret": 0.01194,
+        "prefixes_flipped": 5
+      }
+    }
+  }
+}
