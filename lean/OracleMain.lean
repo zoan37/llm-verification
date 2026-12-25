@@ -337,6 +337,39 @@ private def evalCrossSilicon (args : List String) : Except String String :=
     .ok (fmtQ (kvContextDivergence (R := Q) c0 gamma ctxLen))
   | _ => .error s!"cross_silicon_args:{args.length}"
 
+private def parseQPairList : List String → Except String (List Q)
+  | [] => .ok []
+  | nS :: dS :: rest => do
+    let q ← parseQPair nS dS
+    let qs ← parseQPairList rest
+    .ok (q :: qs)
+  | _ => .error "qpair_odd"
+
+/-- `STREAM_VLM <mode> ...` -> exact `Q` evaluation of Module 18 (`StreamAndVisionIntegrity.lean`):
+      mode 0: `<d1N> <d1D> ...` -> `streamL1Diff`
+      mode 1: `<dVisN> <dVisD> <dTxtN> <dTxtD>` -> `vlmTotalDivergence`
+      mode 2: `<wN> <wD> <eVisN> <eVisD> <eTxtN> <eTxtD>` -> `vlmFusedEValue`
+      mode 3: `<n> <epsN> <epsD>` -> `receiptCumulativeBound` -/
+private def evalStreamVLM (args : List String) : Except String String :=
+  match args with
+  | "0" :: rest => do
+    let ds ← parseQPairList rest
+    .ok (fmtQ (streamL1Diff (R := Q) ds))
+  | ["1", vN, vD, tN, tD] => do
+    let dVis ← parseQPair vN vD
+    let dTxt ← parseQPair tN tD
+    .ok (fmtQ (vlmTotalDivergence (R := Q) dVis dTxt))
+  | ["2", wN, wD, vN, vD, tN, tD] => do
+    let w ← parseQPair wN wD
+    let eVis ← parseQPair vN vD
+    let eTxt ← parseQPair tN tD
+    .ok (fmtQ (vlmFusedEValue (R := Q) w eVis eTxt))
+  | ["3", nS, eN, eD] => do
+    let n ← parseNatStrict nS
+    let epsTok ← parseQPair eN eD
+    .ok (fmtQ (receiptCumulativeBound (R := Q) n epsTok))
+  | _ => .error s!"stream_vlm_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -390,6 +423,7 @@ private def handleLine (line : String) : String :=
     | "PEER_REF"      :: rest => evalPeerRef rest
     | "ANALYTIC"      :: rest => evalAnalytic rest
     | "CROSS_SILICON" :: rest => evalCrossSilicon rest
+    | "STREAM_VLM"    :: rest => evalStreamVLM rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

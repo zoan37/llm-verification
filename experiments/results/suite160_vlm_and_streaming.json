@@ -1,0 +1,958 @@
+{
+  "suite": "160_vlm_multimodal_and_streaming_parity",
+  "part_a_vlm": {
+    "google/gemma-4-26b-a4b-it": {
+      "darkbloom/int4": {
+        "quant": "int4",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 969.1,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 834.4,
+            "exact": true,
+            "text": "The 3 numbers inside the RED squares are:\n47\n91\n74\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "chutes/fp4": {
+        "quant": "fp4",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 1127.7,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 955.5,
+            "exact": true,
+            "text": "The numbers inside the red squares are:\n47\n91\n74\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "inworld/us": {
+        "quant": "unknown",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 646.6,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 928.2,
+            "exact": true,
+            "text": "The 3 numbers inside the RED squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 674.5,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 1080.6,
+            "exact": true,
+            "text": "The 3 numbers inside the red squares are:\n47, 91, 74\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "makora": {
+        "quant": "unknown",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 651.4,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 737.3,
+            "exact": true,
+            "text": "The numbers inside the red squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 686.8,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 1002.3,
+            "exact": true,
+            "text": "The 3 numbers inside the red squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 697.7,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 803.8,
+            "exact": true,
+            "text": "The numbers inside the red squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": false,
+            "lat_ms": 206.2,
+            "err": "HTTP 404: {\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving google/gemma-4-26b-a4b-it-20260403: darkbloom, chutes, inworld, nextbit, makora, io-net, akashml, infe"
+          },
+          "color_red_sum": {
+            "ok": false,
+            "lat_ms": 220.9,
+            "err": "HTTP 404: {\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving google/gemma-4-26b-a4b-it-20260403: darkbloom, chutes, inworld, nextbit, makora, io-net, akashml, infe"
+          }
+        },
+        "summary": {
+          "n_ok": 0,
+          "n_exact": 0
+        }
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 747.7,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 784.4,
+            "exact": true,
+            "text": "The numbers inside the red squares are 47, 91, and 74.\n\n47 + 91 + 74 = 212\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "coreweave/bf16": {
+        "quant": "bf16",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 510.8,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 611.4,
+            "exact": true,
+            "text": "The 3 numbers inside the red squares are:\n47\n91\n74\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": false,
+            "lat_ms": 164.4,
+            "err": "HTTP 404: {\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving google/gemma-4-26b-a4b-it-20260403: darkbloom, chutes, inworld, nextbit, makora, io-net, akashml, infe"
+          },
+          "color_red_sum": {
+            "ok": false,
+            "lat_ms": 177.7,
+            "err": "HTTP 404: {\"error\":{\"message\":\"No allowed providers are available for the selected model. Providers serving google/gemma-4-26b-a4b-it-20260403: darkbloom, chutes, inworld, nextbit, makora, io-net, akashml, infe"
+          }
+        },
+        "summary": {
+          "n_ok": 0,
+          "n_exact": 0
+        }
+      },
+      "primeintellect/bf16": {
+        "quant": "bf16",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 575.6,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 409.6,
+            "exact": true,
+            "text": "The 3 numbers inside the RED squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "amazon-bedrock/us-east-2": {
+        "quant": "unknown",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 552.4,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 559.3,
+            "exact": true,
+            "text": "The numbers inside the red squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "parasail/bf16": {
+        "quant": "bf16",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 580.5,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 734.5,
+            "exact": true,
+            "text": "The 3 numbers inside the red squares are:\n47\n91\n74\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 969.4,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 1086.3,
+            "exact": true,
+            "text": "The numbers inside the red squares are 47, 91, and 74.\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 750.0,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 1199.3,
+            "exact": true,
+            "text": "The 3 numbers inside the RED squares are:\n47, 91, 74\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      }
+    },
+    "qwen/qwen3.5-35b-a3b": {
+      "darkbloom/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 523.8,
+            "exact": false,
+            "text": "K7-9F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 985.6,
+            "exact": true,
+            "text": "The red squares contain the numbers:  \n- 47 (top-left)  \n- 91 (middle-right)  \n- 74 (bottom-middle)  \n\nSum = 47 + 91 + 74 = **212**\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 1
+        }
+      },
+      "deepinfra/fp8/flex": {
+        "quant": "fp8",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 4430.9,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 6243.2,
+            "exact": true,
+            "text": "Let\u2019s identify the red squares in the 3x3 grid:\n\n- Top-left: **47** (red)\n- Middle-right: **91** (red)\n- Bottom-middle: **74** (red)\n\nNow, sum them:\n\n47 + 91 = 138  \n138 + 74 = **212**\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 4678.9,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 6220.0,
+            "exact": true,
+            "text": "Let\u2019s identify the red squares in the 3x3 grid:\n\n- Top-left: **47** (red)\n- Middle-right: **91** (red)\n- Bottom-middle: **74** (red)\n\nNow, sum them:\n\n47 + 91 = 138  \n138 + 74 = **212**\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "parasail/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 601.0,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 1214.1,
+            "exact": true,
+            "text": "Let\u2019s identify the red squares in the 3x3 grid:\n\n- Top-left: **47** (red)\n- Middle-right: **91** (red)\n- Bottom-middle: **74** (red)\n\nNow, sum them:\n\n47 + 91 = 138  \n138 + 74 = **212**\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "has_lp": true,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 798.5,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 1182.4,
+            "exact": false,
+            "text": "Looking at the 3x3 grid:\n\n- Top row:  \n  - Red square: **47**  \n  - Blue square: 19  \n  - Green square: 82  \n\n- Middle row:  \n  - Yellow square: 63  \n  - White square: 25  \n  - Red square: **91**  \n\n-"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 1
+        }
+      },
+      "deepinfra/fp8/priority": {
+        "quant": "fp8",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 4397.1,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 6146.9,
+            "exact": true,
+            "text": "Let\u2019s identify the red squares in the 3x3 grid:\n\n- Top-left: **47** (red)\n- Middle-right: **91** (red)\n- Bottom-middle: **74** (red)\n\nNow, sum them:\n\n47 + 91 = 138  \n138 + 74 = **212**\n\nSUM=212"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 2
+        }
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "cases": {
+          "ocr_hex_badge": {
+            "ok": true,
+            "lat_ms": 1201.0,
+            "exact": true,
+            "text": "K7-94F2X"
+          },
+          "color_red_sum": {
+            "ok": true,
+            "lat_ms": 2240.6,
+            "exact": false,
+            "text": "Let\u2019s identify the red squares in the 3x3 grid:\n\n- Top-left: **47** (red)\n- Middle-right: **91** (red)\n- Bottom-middle: **74** (red)\n\nNow, list them:  \n**47, 91, 74**\n\nSum = 47 + 91 + 74  \n= (47 + 91)"
+          }
+        },
+        "summary": {
+          "n_ok": 2,
+          "n_exact": 1
+        }
+      }
+    }
+  },
+  "part_b_streaming": {
+    "openai/gpt-oss-120b": {
+      "near-ai/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 1304.6,
+        "lat_st_ms": 1198.6,
+        "exact_text_match": false,
+        "lcp_chars": 45,
+        "ns_len": 245,
+        "st_len": 254,
+        "ns_lp_steps": 53,
+        "st_lp_steps": 53,
+        "st_chunks": 30,
+        "max_lp_diff": 0.430438,
+        "mean_lp_diff": 0.114397,
+        "aligned_lp_toks": 11,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 1097.6,
+        "lat_st_ms": 871.8,
+        "exact_text_match": false,
+        "lcp_chars": 39,
+        "ns_len": 265,
+        "st_len": 246,
+        "ns_lp_steps": 51,
+        "st_lp_steps": 51,
+        "st_chunks": 55,
+        "max_lp_diff": 0.476438,
+        "mean_lp_diff": 0.086709,
+        "aligned_lp_toks": 9,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 1004.9,
+        "lat_st_ms": 867.3,
+        "exact_text_match": false,
+        "lcp_chars": 34,
+        "ns_len": 248,
+        "st_len": 277,
+        "ns_lp_steps": 51,
+        "st_lp_steps": 51,
+        "st_chunks": 38,
+        "max_lp_diff": 0.153248,
+        "mean_lp_diff": 0.038946,
+        "aligned_lp_toks": 8,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 1427.2,
+        "lat_st_ms": 1328.4,
+        "exact_text_match": false,
+        "lcp_chars": 34,
+        "ns_len": 243,
+        "st_len": 277,
+        "ns_lp_steps": 51,
+        "st_lp_steps": 51,
+        "st_chunks": 57,
+        "max_lp_diff": 0.045065,
+        "mean_lp_diff": 0.010235,
+        "aligned_lp_toks": 8,
+        "stream_tool_ok": false,
+        "stream_tool_to": null,
+        "stream_tool_err": "json_parse:Unterminated string starting at: line 4 column 3 (char 80)",
+        "err_ns": null,
+        "err_st": null
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 815.5,
+        "lat_st_ms": 718.4,
+        "exact_text_match": false,
+        "lcp_chars": 0,
+        "ns_len": 223,
+        "st_len": 248,
+        "ns_lp_steps": 51,
+        "st_lp_steps": 51,
+        "st_chunks": 57,
+        "max_lp_diff": null,
+        "mean_lp_diff": null,
+        "aligned_lp_toks": 0,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "primeintellect/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 861.8,
+        "lat_st_ms": 676.3,
+        "exact_text_match": false,
+        "lcp_chars": 31,
+        "ns_len": 277,
+        "st_len": 220,
+        "ns_lp_steps": 63,
+        "st_lp_steps": 63,
+        "st_chunks": 7,
+        "max_lp_diff": 0.104225,
+        "mean_lp_diff": 0.010154,
+        "aligned_lp_toks": 19,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "parasail/fast": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 695.1,
+        "lat_st_ms": 857.9,
+        "exact_text_match": true,
+        "lcp_chars": 252,
+        "ns_len": 252,
+        "st_len": 252,
+        "ns_lp_steps": 51,
+        "st_lp_steps": 51,
+        "st_chunks": 57,
+        "max_lp_diff": 0.0,
+        "mean_lp_diff": 0.0,
+        "aligned_lp_toks": 51,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "cerebras/fp16": {
+        "quant": "fp16",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 451.9,
+        "lat_st_ms": 240.4,
+        "exact_text_match": true,
+        "lcp_chars": 283,
+        "ns_len": 283,
+        "st_len": 283,
+        "ns_lp_steps": 54,
+        "st_lp_steps": 54,
+        "st_chunks": 11,
+        "max_lp_diff": 0.0,
+        "mean_lp_diff": 0.0,
+        "aligned_lp_toks": 54,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      }
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "darkbloom/int4": {
+        "quant": "int4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 841.3,
+        "lat_st_ms": 1017.2,
+        "exact_text_match": true,
+        "lcp_chars": 258,
+        "ns_len": 258,
+        "st_len": 258,
+        "ns_lp_steps": 43,
+        "st_lp_steps": 43,
+        "st_chunks": 45,
+        "max_lp_diff": 0.152227,
+        "mean_lp_diff": 0.013724,
+        "aligned_lp_toks": 43,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "inworld/us": {
+        "quant": "unknown",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 706.7,
+        "lat_st_ms": 570.6,
+        "exact_text_match": false,
+        "lcp_chars": 48,
+        "ns_len": 238,
+        "st_len": 275,
+        "ns_lp_steps": 38,
+        "st_lp_steps": 44,
+        "st_chunks": 21,
+        "max_lp_diff": 0.100538,
+        "mean_lp_diff": 0.022815,
+        "aligned_lp_toks": 10,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 1159.8,
+        "lat_st_ms": 836.8,
+        "exact_text_match": false,
+        "lcp_chars": 27,
+        "ns_len": 267,
+        "st_len": 247,
+        "ns_lp_steps": 44,
+        "st_lp_steps": 43,
+        "st_chunks": 20,
+        "max_lp_diff": 0.296658,
+        "mean_lp_diff": 0.060728,
+        "aligned_lp_toks": 6,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "makora": {
+        "quant": "unknown",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 691.5,
+        "lat_st_ms": 614.5,
+        "exact_text_match": false,
+        "lcp_chars": 100,
+        "ns_len": 214,
+        "st_len": 264,
+        "ns_lp_steps": 36,
+        "st_lp_steps": 45,
+        "st_chunks": 25,
+        "max_lp_diff": 0.182566,
+        "mean_lp_diff": 0.039713,
+        "aligned_lp_toks": 17,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 876.5,
+        "lat_st_ms": 703.9,
+        "exact_text_match": true,
+        "lcp_chars": 253,
+        "ns_len": 253,
+        "st_len": 253,
+        "ns_lp_steps": 44,
+        "st_lp_steps": 44,
+        "st_chunks": 19,
+        "max_lp_diff": 0.0,
+        "mean_lp_diff": 0.0,
+        "aligned_lp_toks": 44,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 755.8,
+        "lat_st_ms": 651.2,
+        "exact_text_match": false,
+        "lcp_chars": 190,
+        "ns_len": 229,
+        "st_len": 233,
+        "ns_lp_steps": 40,
+        "st_lp_steps": 39,
+        "st_chunks": 41,
+        "max_lp_diff": 0.652974,
+        "mean_lp_diff": 0.141013,
+        "aligned_lp_toks": 33,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 570.4,
+        "lat_st_ms": 576.2,
+        "exact_text_match": false,
+        "lcp_chars": 35,
+        "ns_len": 255,
+        "st_len": 252,
+        "ns_lp_steps": 41,
+        "st_lp_steps": 40,
+        "st_chunks": 21,
+        "max_lp_diff": 0.086232,
+        "mean_lp_diff": 0.035701,
+        "aligned_lp_toks": 7,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "coreweave/bf16": {
+        "quant": "bf16",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 526.4,
+        "lat_st_ms": 468.3,
+        "exact_text_match": true,
+        "lcp_chars": 222,
+        "ns_len": 222,
+        "st_len": 222,
+        "ns_lp_steps": 38,
+        "st_lp_steps": 38,
+        "st_chunks": 40,
+        "max_lp_diff": 0.0,
+        "mean_lp_diff": 0.0,
+        "aligned_lp_toks": 38,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 6584.4,
+        "lat_st_ms": 1189.0,
+        "exact_text_match": true,
+        "lcp_chars": 222,
+        "ns_len": 222,
+        "st_len": 222,
+        "ns_lp_steps": 38,
+        "st_lp_steps": 38,
+        "st_chunks": 40,
+        "max_lp_diff": 0.304869,
+        "mean_lp_diff": 0.040959,
+        "aligned_lp_toks": 38,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "primeintellect/bf16": {
+        "quant": "bf16",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 600.6,
+        "lat_st_ms": 506.3,
+        "exact_text_match": false,
+        "lcp_chars": 180,
+        "ns_len": 226,
+        "st_len": 220,
+        "ns_lp_steps": 39,
+        "st_lp_steps": 38,
+        "st_chunks": 40,
+        "max_lp_diff": 0.182923,
+        "mean_lp_diff": 0.027331,
+        "aligned_lp_toks": 31,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "parasail/bf16": {
+        "quant": "bf16",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 805.4,
+        "lat_st_ms": 804.3,
+        "exact_text_match": true,
+        "lcp_chars": 269,
+        "ns_len": 269,
+        "st_len": 269,
+        "ns_lp_steps": 45,
+        "st_lp_steps": 45,
+        "st_chunks": 23,
+        "max_lp_diff": 0.0,
+        "mean_lp_diff": 0.0,
+        "aligned_lp_toks": 45,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "ok_nonstream": true,
+        "ok_stream": true,
+        "lat_ns_ms": 697.4,
+        "lat_st_ms": 1039.0,
+        "exact_text_match": true,
+        "lcp_chars": 222,
+        "ns_len": 222,
+        "st_len": 222,
+        "ns_lp_steps": 38,
+        "st_lp_steps": 38,
+        "st_chunks": 40,
+        "max_lp_diff": 0.338593,
+        "mean_lp_diff": 0.023177,
+        "aligned_lp_toks": 38,
+        "stream_tool_ok": true,
+        "stream_tool_to": "0xAbC1230000000000000000000000000000000042",
+        "stream_tool_err": null,
+        "err_ns": null,
+        "err_st": null
+      }
+    }
+  },
+  "elapsed_s": 25.3
+}

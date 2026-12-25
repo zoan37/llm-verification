@@ -578,7 +578,40 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("CROSS_SILICON")
 
-    assert len(queries) == 23000
+    # 17) 1,000 REAL Module 18 (`StreamAndVisionIntegrity.lean` — Streaming L1, VLM Fusion & Receipt Bounds) exact-Q checks (Theorems 83-88)
+    for idx in range(1000):
+        mode = idx % 4
+        if mode == 0:
+            ds = [float(rng.uniform(0.0, 0.8)) for _ in range(int(rng.integers(1, 9)))]
+            if idx % 8 == 0:
+                ds = [0.0] * len(ds)  # Theorem 84 exact parity
+            py_v = float(sum(ds))
+            assert py_v >= max(ds) - 1e-12  # Theorem 83
+            args_str = " ".join(_f2q(x) for x in ds)
+            queries.append(f"STREAM_VLM 0 {args_str}")
+        elif mode == 1:
+            d_vis = float(rng.uniform(0.0, 2.0))
+            d_txt = float(rng.uniform(0.0, 2.0))
+            py_v = d_vis + d_txt
+            assert py_v >= d_vis and py_v >= d_txt  # Theorem 85
+            queries.append(f"STREAM_VLM 1 {_f2q(d_vis)} {_f2q(d_txt)}")
+        elif mode == 2:
+            w = float(rng.uniform(0.0, 1.0))
+            e_vis = float(rng.uniform(0.0, 1.0))
+            e_txt = float(rng.uniform(0.0, 1.0))
+            py_v = w * e_vis + (1.0 - w) * e_txt
+            assert py_v <= 1.0 + 1e-12  # Theorem 86
+            queries.append(f"STREAM_VLM 2 {_f2q(w)} {_f2q(e_vis)} {_f2q(e_txt)}")
+        else:
+            n_tok = int(rng.integers(1, 65))
+            eps_tok = float(rng.uniform(1e-4, 0.25))
+            py_v = float(n_tok) * eps_tok  # Theorem 87/88
+            queries.append(f"STREAM_VLM 3 {n_tok} {_f2q(eps_tok)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("STREAM_VLM")
+
+    assert len(queries) == 24000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -589,7 +622,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_23000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_24000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():
