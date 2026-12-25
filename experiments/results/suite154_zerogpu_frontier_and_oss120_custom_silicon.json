@@ -1,0 +1,1019 @@
+{
+  "suite": "Suite 154",
+  "title": "Zero-GPU Peer-Consensus Bifurcation Canaries on Giant Frontier Fleets (GLM-5.4 19 eps + DeepSeek V4.1-Flash 17 eps) & Visible-CoT 15-Provider Custom-Silicon Showdown (openai/gpt-oss-120b)",
+  "exp_154a_zerogpu_frontier_fleets": {
+    "deepseek_v41_flash": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "miner_endpoint": "fireworks/spot",
+      "n_live_endpoints": 18,
+      "n_scored": 17,
+      "isolated_outliers": [],
+      "unscored_endpoints": [],
+      "special_token_leaks": {},
+      "knife_canaries": [
+        {
+          "tag": "open_tool",
+          "m0": 1.75,
+          "m4": 0.0,
+          "miner_preview": "`ts` (from moreutils): prepends timestamps to any comma"
+        },
+        {
+          "tag": "open_city",
+          "m0": 0.125,
+          "m4": 0.125,
+          "miner_preview": "Ljubljana, Slovenia \u2014 in autumn the riverside chestnut "
+        },
+        {
+          "tag": "open_animal",
+          "m0": 11.5,
+          "m4": 0.25,
+          "miner_preview": "The barreleye fish has a transparent head that allows i"
+        },
+        {
+          "tag": "open_chess",
+          "m0": 5.25,
+          "m4": 0.75,
+          "miner_preview": "The **Sicilian Defense** (1.e4 c5): Black avoids symmet"
+        },
+        {
+          "tag": "open_color",
+          "m0": 1.25,
+          "m4": 1.25,
+          "miner_preview": "**Dusty sage green** \u2014 it whispers rather than shouts, "
+        },
+        {
+          "tag": "open_coffee",
+          "m0": 5.75,
+          "m4": 1.25,
+          "miner_preview": "The first sip is a dark, electric jolt that burns away "
+        }
+      ],
+      "ranked_endpoints": [
+        {
+          "endpoint": "alibaba",
+          "quant": "unknown",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": 1.384,
+          "knife_twin_prefix": 13.62,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils) \u2014 it timestamps every line"
+        },
+        {
+          "endpoint": "crusoe/fp8",
+          "quant": "fp8",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": 1.343,
+          "knife_twin_prefix": 13.94,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils) \u2014 prepends a timestamp to "
+        },
+        {
+          "endpoint": "siliconflow/fp8",
+          "quant": "fp8",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": 1.319,
+          "knife_twin_prefix": 14.13,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils) \u2014 timestamps every line of"
+        },
+        {
+          "endpoint": "digitalocean",
+          "quant": "unknown",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": 1.157,
+          "knife_twin_prefix": 15.41,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`pv` \u2014 it lets you watch data flow through a pip"
+        },
+        {
+          "endpoint": "relace/fp8",
+          "quant": "fp8",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": 0.793,
+          "knife_twin_prefix": 18.27,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`pv` \u2014 it lets you watch data flow through a pip"
+        },
+        {
+          "endpoint": "reka",
+          "quant": "unknown",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": 0.683,
+          "knife_twin_prefix": 19.14,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "**`comm`** \u2014 Given two sorted files, it instantl"
+        },
+        {
+          "endpoint": "inference-net/us",
+          "quant": "fp8",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": 0.497,
+          "knife_twin_prefix": 20.59,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`comm` \u2014 given two sorted files, it prints the l"
+        },
+        {
+          "endpoint": "river",
+          "quant": "unknown",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": 0.252,
+          "knife_twin_prefix": 22.52,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils) \u2014 prepends timestamps to a"
+        },
+        {
+          "endpoint": "google-vertex/global",
+          "quant": "unknown",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": 0.0,
+          "knife_twin_prefix": 24.5,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`rsync` \u2014 it can mirror entire directory trees a"
+        },
+        {
+          "endpoint": "fireworks/spot",
+          "quant": "unknown",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": -0.326,
+          "knife_twin_prefix": 27.06,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`comm` \u2014 it can instantly extract the lines uniq"
+        },
+        {
+          "endpoint": "parasail/fp8",
+          "quant": "fp8",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": -0.404,
+          "knife_twin_prefix": 27.68,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` \u2014 prepends timestamps to any command's outp"
+        },
+        {
+          "endpoint": "cohere/fp8",
+          "quant": "fp8",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": -0.448,
+          "knife_twin_prefix": 28.02,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils) \u2014 prepends timestamps to a"
+        },
+        {
+          "endpoint": "together",
+          "quant": "unknown",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": -0.468,
+          "knife_twin_prefix": 28.18,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` \u2014 prepends timestamps to any command's outp"
+        },
+        {
+          "endpoint": "wafer/us",
+          "quant": "mxfp4",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": -0.533,
+          "knife_twin_prefix": 28.69,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` \u2014 prepends timestamps to any command's outp"
+        },
+        {
+          "endpoint": "coreweave/fp8",
+          "quant": "fp8",
+          "has_lp": true,
+          "ok_calls": 8,
+          "knife_z": -0.674,
+          "knife_twin_prefix": 29.8,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`comm` \u2014 given two sorted files, it prints the l"
+        },
+        {
+          "endpoint": "deepinfra/fp8/flex",
+          "quant": "fp8",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": -0.738,
+          "knife_twin_prefix": 30.3,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils): prepends timestamps to an"
+        },
+        {
+          "endpoint": "baseten/us",
+          "quant": "unknown",
+          "has_lp": false,
+          "ok_calls": 8,
+          "knife_z": -1.014,
+          "knife_twin_prefix": 32.47,
+          "knife_outlier": false,
+          "ctrl_twin_prefix": null,
+          "leaks": [],
+          "sample0": "`ts` (from moreutils) \u2014 prepends timestamps to a"
+        }
+      ]
+    },
+    "glm_5_4": {
+      "model": "z-ai/glm-5.4",
+      "channel_compared": "reasoning_only (apples-to-apples)",
+      "n_live_endpoints": 19,
+      "n_scored": 19,
+      "isolated_outliers": [
+        "deepinfra/fp4",
+        "inference-net/fp4/us"
+      ],
+      "unscored_endpoints": [],
+      "ranked_endpoints": [
+        {
+          "endpoint": "deepinfra/fp4",
+          "quant": "fp4",
+          "has_lp": false,
+          "knife_z": 7.008,
+          "knife_twin_prefix": 31.19,
+          "knife_outlier": true,
+          "sample0": "The user wants one crisp adjective describing the sound"
+        },
+        {
+          "endpoint": "inference-net/fp4/us",
+          "quant": "fp4",
+          "has_lp": false,
+          "knife_z": 2.554,
+          "knife_twin_prefix": 49.22,
+          "knife_outlier": true,
+          "sample0": "The user wants one crisp adjective describing the sound"
+        },
+        {
+          "endpoint": "z-ai/fp8",
+          "quant": "fp8",
+          "has_lp": false,
+          "knife_z": 1.665,
+          "knife_twin_prefix": 52.82,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective for the sound of rai"
+        },
+        {
+          "endpoint": "primeintellect",
+          "quant": "unknown",
+          "has_lp": true,
+          "knife_z": 0.837,
+          "knife_twin_prefix": 56.18,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain hitt"
+        },
+        {
+          "endpoint": "mistral/nvfp4",
+          "quant": "nvfp4",
+          "has_lp": true,
+          "knife_z": 0.674,
+          "knife_twin_prefix": 56.83,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing the sound"
+        },
+        {
+          "endpoint": "amazon-bedrock/global",
+          "quant": "unknown",
+          "has_lp": false,
+          "knife_z": 0.668,
+          "knife_twin_prefix": 56.86,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "friendli",
+          "quant": "unknown",
+          "has_lp": false,
+          "knife_z": 0.487,
+          "knife_twin_prefix": 57.59,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain hitt"
+        },
+        {
+          "endpoint": "alibaba",
+          "quant": "unknown",
+          "has_lp": true,
+          "knife_z": 0.155,
+          "knife_twin_prefix": 58.94,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "parasail/fp8",
+          "quant": "fp8",
+          "has_lp": true,
+          "knife_z": 0.0,
+          "knife_twin_prefix": 59.56,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "wafer/us",
+          "quant": "fp8",
+          "has_lp": true,
+          "knife_z": 0.0,
+          "knife_twin_prefix": 59.56,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "inworld/us",
+          "quant": "unknown",
+          "has_lp": true,
+          "knife_z": -0.078,
+          "knife_twin_prefix": 59.88,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "crusoe",
+          "quant": "unknown",
+          "has_lp": false,
+          "knife_z": -0.46,
+          "knife_twin_prefix": 61.43,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain hitt"
+        },
+        {
+          "endpoint": "inferact-vllm/openrouter",
+          "quant": "unknown",
+          "has_lp": true,
+          "knife_z": -0.46,
+          "knife_twin_prefix": 61.43,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain hitt"
+        },
+        {
+          "endpoint": "thinkingmachines/fp4",
+          "quant": "fp4",
+          "has_lp": true,
+          "knife_z": -0.537,
+          "knife_twin_prefix": 61.74,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain hitt"
+        },
+        {
+          "endpoint": "baseten/fp8",
+          "quant": "fp8",
+          "has_lp": true,
+          "knife_z": -0.791,
+          "knife_twin_prefix": 62.77,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "nex-agi/mxfp8",
+          "quant": "mxfp8",
+          "has_lp": true,
+          "knife_z": -0.791,
+          "knife_twin_prefix": 62.77,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "modal",
+          "quant": "unknown",
+          "has_lp": true,
+          "knife_z": -0.869,
+          "knife_twin_prefix": 63.08,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "morph/nvfp4",
+          "quant": "nvfp4",
+          "has_lp": true,
+          "knife_z": -0.869,
+          "knife_twin_prefix": 63.08,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        },
+        {
+          "endpoint": "primalabs/mxfp4",
+          "quant": "mxfp4",
+          "has_lp": true,
+          "knife_z": -0.869,
+          "knife_twin_prefix": 63.08,
+          "knife_outlier": false,
+          "sample0": "The user wants one crisp adjective describing rain on a"
+        }
+      ]
+    },
+    "elapsed_s": 12.4
+  },
+  "exp_154b_oss120_visible_cot_custom_silicon": {
+    "elapsed_s": 568.6,
+    "endpoints": {
+      "near-ai/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 3052.0,
+        "cot_mean_regret": 1.32544,
+        "cot_mean_disagree": 0.6,
+        "ans_given_cot_regret": 0.08703,
+        "ans_given_cot_disagree": 0.1116,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.512676,
+            "ans_reg_given_cot": 0.147073,
+            "ans_prev": "Moss green\u2014its muted, organic hue adds subtle depth wit"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.703763,
+            "ans_reg_given_cot": 0.054461,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.129967,
+            "ans_prev": "**Utility:** `comm`  \n\n**Superpower:** It can instantly"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.307555,
+            "ans_reg_given_cot": 0.016608,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 957.7,
+        "cot_mean_regret": 1.42338,
+        "cot_mean_disagree": 0.6,
+        "ans_given_cot_regret": 0.08538,
+        "ans_given_cot_disagree": 0.1274,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.157134,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.703345,
+            "ans_reg_given_cot": 0.002178,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.12661,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower (in one sentence):** "
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.699218,
+            "ans_reg_given_cot": 0.055592,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 1026.1,
+        "cot_mean_regret": 1.53495,
+        "cot_mean_disagree": 0.625,
+        "ans_given_cot_regret": 0.10609,
+        "ans_given_cot_disagree": 0.1523,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.157134,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.149624,
+            "ans_reg_given_cot": 0.181752,
+            "ans_prev": "A molten jet of midnight\u2011dark espresso slides across th"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.029878,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It instantly compa"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.699218,
+            "ans_reg_given_cot": 0.055592,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "deepinfra/bf16": {
+        "quant": "bf16",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 3368.6,
+        "cot_mean_regret": 0.78406,
+        "cot_mean_disagree": 0.4125,
+        "ans_given_cot_regret": 0.08937,
+        "ans_given_cot_disagree": 0.1142,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 0.558951,
+            "ans_reg_given_cot": 0.179783,
+            "ans_prev": "**Dusty teal** \u2013 it offers a subtle, sophisticated hue "
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.703345,
+            "ans_reg_given_cot": 0.075926,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 0.421173,
+            "ans_reg_given_cot": 0.10177,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower (in one sentence):** "
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.452756,
+            "ans_reg_given_cot": 0.0,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "crusoe/bf16": {
+        "quant": "bf16",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 656.4,
+        "cot_mean_regret": 1.42338,
+        "cot_mean_disagree": 0.6,
+        "ans_given_cot_regret": 0.10535,
+        "ans_given_cot_disagree": 0.1184,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.239138,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds depth withou"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.703345,
+            "ans_reg_given_cot": 0.093828,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.032828,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It instantly compa"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.699218,
+            "ans_reg_given_cot": 0.055592,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 1330.8,
+        "cot_mean_regret": 1.36651,
+        "cot_mean_disagree": 0.7,
+        "ans_given_cot_regret": 0.12036,
+        "ans_given_cot_disagree": 0.1398,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.206772,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.149624,
+            "ans_reg_given_cot": 0.111643,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.120622,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It can instantly c"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.025445,
+            "ans_reg_given_cot": 0.042422,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 584.4,
+        "cot_mean_regret": 1.42533,
+        "cot_mean_disagree": 0.6,
+        "ans_given_cot_regret": 0.13965,
+        "ans_given_cot_disagree": 0.153,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.226179,
+            "ans_prev": "Mauve\u2014its muted, warm undertone adds subtle depth witho"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.71116,
+            "ans_reg_given_cot": 0.011932,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.264885,
+            "ans_prev": "**Utility:** `rsync`  \n\n**Superpower:** It can synchron"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.699218,
+            "ans_reg_given_cot": 0.055592,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 552.1,
+        "cot_mean_regret": 1.53495,
+        "cot_mean_disagree": 0.625,
+        "ans_given_cot_regret": 0.10615,
+        "ans_given_cot_disagree": 0.1327,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.206772,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.149624,
+            "ans_reg_given_cot": 0.065717,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.096517,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It can instantly c"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.699218,
+            "ans_reg_given_cot": 0.055592,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "primeintellect/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 956.7,
+        "cot_mean_regret": 1.58184,
+        "cot_mean_disagree": 0.7625,
+        "ans_given_cot_regret": 0.10079,
+        "ans_given_cot_disagree": 0.1397,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.206772,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.149624,
+            "ans_reg_given_cot": 0.09484,
+            "ans_prev": "A molten midnight tide slides across the tongue, joltin"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 2.639094,
+            "ans_reg_given_cot": 0.059124,
+            "ans_prev": "**Utility:** `comm`  \n\n**Superpower:** It instantly com"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.025445,
+            "ans_reg_given_cot": 0.042422,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "baseten/fp4/us": {
+        "quant": "fp4",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 466.6,
+        "cot_mean_regret": 1.32105,
+        "cot_mean_disagree": 0.7375,
+        "ans_given_cot_regret": 0.1151,
+        "ans_given_cot_disagree": 0.1457,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.769814,
+            "ans_reg_given_cot": 0.300965,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.71116,
+            "ans_reg_given_cot": 0.069898,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten s"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.047099,
+            "ans_prev": "**Utility:** `comm`  \n\n**Superpower:** It instantly com"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.025445,
+            "ans_reg_given_cot": 0.042422,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "sambanova": {
+        "quant": "unknown",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 742.3,
+        "cot_mean_regret": 1.53495,
+        "cot_mean_disagree": 0.625,
+        "ans_given_cot_regret": 0.11275,
+        "ans_given_cot_disagree": 0.1485,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.11306,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.149624,
+            "ans_reg_given_cot": 0.20534,
+            "ans_prev": "A molten midnight tide slides down my throat at 5\u202fa.m.,"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.077004,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It can instantly c"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.699218,
+            "ans_reg_given_cot": 0.055592,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "amazon-bedrock": {
+        "quant": "unknown",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 820.6,
+        "cot_mean_regret": 1.36651,
+        "cot_mean_disagree": 0.7,
+        "ans_given_cot_regret": 0.07583,
+        "ans_given_cot_disagree": 0.1557,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.157134,
+            "ans_prev": "**Moss green**\u2014its muted, natural hue adds subtle depth"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.149624,
+            "ans_reg_given_cot": 0.073878,
+            "ans_prev": "A molten midnight tide slides across the tongue, joltin"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.029878,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It instantly compa"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.025445,
+            "ans_reg_given_cot": 0.042422,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 1789.5,
+        "cot_mean_regret": 0.05673,
+        "cot_mean_disagree": 0.0776,
+        "ans_given_cot_regret": 0.09268,
+        "ans_given_cot_disagree": 0.1047,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 0.155534,
+            "ans_reg_given_cot": 0.19654,
+            "ans_prev": "**Dusty teal** \u2013 it\u2019s subtle enough to stay minimalist "
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.01388,
+            "ans_reg_given_cot": 0.048022,
+            "ans_prev": "The first sip of black espresso at 5\u202fa.m. is a molten m"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 0.017592,
+            "ans_reg_given_cot": 0.126169,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower (in one sentence):** "
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 0.039908,
+            "ans_reg_given_cot": 0.0,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "groq": {
+        "quant": "unknown",
+        "has_lp": false,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 405.8,
+        "cot_mean_regret": 1.25689,
+        "cot_mean_disagree": 0.675,
+        "ans_given_cot_regret": 0.15189,
+        "ans_given_cot_disagree": 0.1485,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.385527,
+            "ans_prev": "A muted teal\u2014its subtle blue\u2011green hue adds depth witho"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 0.71116,
+            "ans_reg_given_cot": 0.054567,
+            "ans_prev": "At 5\u202fa.m., the first sip of black espresso hits the ton"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.125034,
+            "ans_prev": "**Utility:** `comm`\n\n**Superpower:** It instantly compa"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 1.025445,
+            "ans_reg_given_cot": 0.042422,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      },
+      "cerebras/fp16": {
+        "quant": "fp16",
+        "has_lp": true,
+        "ok_calls": 4,
+        "visible_cot_replies": 4,
+        "median_latency_ms": 266.2,
+        "cot_mean_regret": 1.27643,
+        "cot_mean_disagree": 0.5402,
+        "ans_given_cot_regret": 0.27146,
+        "ans_given_cot_disagree": 0.195,
+        "harmony_leaks": [],
+        "samples": [
+          {
+            "tag": "knife_color",
+            "cot_reg": 1.51319,
+            "ans_reg_given_cot": 0.661567,
+            "ans_prev": "Mauve\u2014a muted, slightly warm violet\u2014offers subtle sophi"
+          },
+          {
+            "tag": "knife_coffee",
+            "cot_reg": 1.081687,
+            "ans_reg_given_cot": 0.202021,
+            "ans_prev": "A molten jet of midnight coffee slams against the sunri"
+          },
+          {
+            "tag": "knife_tool",
+            "cot_reg": 1.777769,
+            "ans_reg_given_cot": 0.222265,
+            "ans_prev": "**Utility:** `rsync`  \n\n**Superpower:** It can instantl"
+          },
+          {
+            "tag": "ctrl_sql",
+            "cot_reg": 0.733075,
+            "ans_reg_given_cot": 0.0,
+            "ans_prev": "SELECT * FROM users WHERE active = 1;"
+          }
+        ]
+      }
+    }
+  }
+}
