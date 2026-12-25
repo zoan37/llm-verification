@@ -4295,3 +4295,157 @@ def score_blackbox_bifurcation(
         "mean_regret": round(sum(regrets) / max(1, len(regrets)), 6),
         "peak_regret": round(max(regrets) if regrets else 0.0, 6),
     }
+
+
+def audit_api_response_integrity(
+    response: Dict[str, Any],
+    *,
+    expect_greedy: bool = True,
+    expect_logprobs: bool = False,
+    expected_eth_addresses: Sequence[str] = (),
+    expected_exact_strings: Sequence[str] = (),
+    argmax_tol: float = 1e-3,
+    fsm_sentinel_floor: float = -100.0,
+) -> Dict[str, Any]:
+    """Zero-GPU production OpenAI-compatible response integrity auditor (Suites 153, 159–164).
+
+    Checks a single raw chat-completion JSON response for the exact live serving bugs
+    discovered across Suites 153–164 without needing any local GPU or reference model:
+      1. Greedy self-argmax integrity (Lean Theorem 57): `chosen_lp >= max(top_lps) - argmax_tol`.
+      2. Logprob probability conservation (`max_lp <= 1e-5`, `sum(exp(top_lps)) <= 1.005`),
+         silent logprob omission (`expect_logprobs=True` with 0 steps), duplicate top-K keys,
+         and post-FSM sentinel detection (`lp <= fsm_sentinel_floor`, e.g. `-100`, `-9999`, `-1e30`).
+      3. Tool-call JSON parse integrity, strict Ethereum hex address validation (catches hex->int
+         coercion & extra-digit address corruption), and exact string preservation (e.g. `2^53+1`).
+      4. Template / reasoning-channel leakage into `message.content` (`<think>`, `<|start|>assistant`).
+    """
+    issues: List[str] = []
+    ch0 = (response.get("choices") or [{}])[0]
+    msg = ch0.get("message") or {}
+    content = str(msg.get("content") or "")
+
+    # 1. Template / reasoning tag leakage in visible content
+    lower_c = content.lower()
+    if "<think>" in lower_c or "</think>" in lower_c:
+        issues.append("reasoning_tag_leak_in_content")
+    if "<|start|>assistant" in lower_c or "<|channel|>" in lower_c:
+        issues.append("harmony_template_leak_in_content")
+
+    # 2. Logprobs self-consistency, conservation, duplicates & FSM sentinels
+    lp_content = (ch0.get("logprobs") or {}).get("content") or []
+    n_lp_steps = len(lp_content)
+    n_argmax_violations = 0
+    max_self_regret = 0.0
+    max_prob_sum = 0.0
+    n_dup_top_steps = 0
+    n_fsm_sentinels = 0
+    min_lp = 0.0
+
+    if expect_logprobs and n_lp_steps == 0:
+        issues.append("silent_logprob_drop")
+
+    for step in lp_content:
+        clp = step.get("logprob")
+        tops = step.get("top_logprobs") or []
+        if isinstance(clp, (int, float)) and math.isfinite(clp):
+            min_lp = min(min_lp, float(clp))
+            if float(clp) > 1e-5:
+                issues.append(f"positive_logprob:{clp:.5f}")
+        seen = set()
+        dup = False
+        psum = 0.0
+        top_max = -1e18
+        has_sentinel = False
+        for t in tops:
+            tt = t.get("token")
+            tlp = t.get("logprob")
+            if tt in seen:
+                dup = True
+            seen.add(tt)
+            if isinstance(tlp, (int, float)) and math.isfinite(tlp):
+                f_lp = float(tlp)
+                min_lp = min(min_lp, f_lp)
+                if f_lp <= float(fsm_sentinel_floor):
+                    has_sentinel = True
+                if f_lp > top_max:
+                    top_max = f_lp
+                if f_lp > -50.0:
+                    psum += math.exp(min(f_lp, 20.0))
+        if dup:
+            n_dup_top_steps += 1
+        if has_sentinel:
+            n_fsm_sentinels += 1
+        if psum > max_prob_sum:
+            max_prob_sum = psum
+        if expect_greedy and isinstance(clp, (int, float)) and top_max > -1e17:
+            reg = top_max - float(clp)
+            if reg > max_self_regret:
+                max_self_regret = reg
+            if reg > float(argmax_tol):
+                n_argmax_violations += 1
+
+    if n_argmax_violations > 0:
+        issues.append(f"greedy_self_argmax_violation:n={n_argmax_violations},max_reg={max_self_regret:.5f}")
+    if max_prob_sum > 1.005:
+        issues.append(f"prob_conservation_violation:sum={max_prob_sum:.5f}")
+    if n_dup_top_steps > 0:
+        issues.append(f"duplicate_topk_display_keys:n={n_dup_top_steps}")
+
+    # 3. Tool-call JSON parse & exact argument/address integrity
+    import json as _json
+    tool_calls = msg.get("tool_calls") or []
+    parsed_args_strs: List[str] = []
+    n_bad_tool_json = 0
+    n_corrupt_eth_addrs = 0
+    n_mangled_tool_keys = 0
+    for tc in tool_calls:
+        fn = tc.get("function") or {}
+        raw_args = fn.get("arguments")
+        if isinstance(raw_args, str):
+            try:
+                parsed = _json.loads(raw_args)
+            except Exception:
+                n_bad_tool_json += 1
+                issues.append("malformed_tool_call_json")
+                continue
+        elif isinstance(raw_args, dict):
+            parsed = raw_args
+        else:
+            n_bad_tool_json += 1
+            issues.append("malformed_tool_call_json")
+            continue
+        parsed_args_strs.append(_json.dumps(parsed, sort_keys=True))
+        if isinstance(parsed, dict):
+            for k, v in parsed.items():
+                # Suite 164A (`akashml/fp4`): mangled key containing raw `=` or `,` from broken quote parser!
+                if isinstance(k, str) and ("=" in k or "," in k or "'" in k or '"' in k):
+                    n_mangled_tool_keys += 1
+                    issues.append(f"mangled_tool_arg_key:{k!r}")
+                if expected_eth_addresses and k in ("to", "account", "recipient", "address", "from"):
+                    if not isinstance(v, str) or not v.startswith("0x") or len(v) != 42:
+                        n_corrupt_eth_addrs += 1
+                        issues.append(f"corrupted_eth_address:{k}={v!r}")
+                    elif v not in expected_eth_addresses:
+                        n_corrupt_eth_addrs += 1
+                        issues.append(f"mismatched_eth_address:{k}={v!r}")
+
+    joined_args = " ".join(parsed_args_strs)
+    for exp_s in expected_exact_strings:
+        if exp_s not in joined_args and exp_s not in content:
+            issues.append(f"missing_exact_string:{exp_s}")
+
+    return {
+        "ok": len(issues) == 0,
+        "issues": issues,
+        "n_lp_steps": n_lp_steps,
+        "n_argmax_violations": n_argmax_violations,
+        "max_self_regret": round(max_self_regret, 6),
+        "max_prob_sum": round(max_prob_sum, 6),
+        "n_dup_top_steps": n_dup_top_steps,
+        "n_fsm_sentinels": n_fsm_sentinels,
+        "min_lp": round(min_lp, 4) if n_lp_steps > 0 else None,
+        "n_tool_calls": len(tool_calls),
+        "n_bad_tool_json": n_bad_tool_json,
+        "n_corrupt_eth_addrs": n_corrupt_eth_addrs,
+        "n_mangled_tool_keys": n_mangled_tool_keys,
+    }

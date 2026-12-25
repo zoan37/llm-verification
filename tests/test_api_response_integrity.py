@@ -1,0 +1,156 @@
+"""Unit tests for zero-GPU `audit_api_response_integrity` (Suites 153, 159-164 live failure modes)."""
+from __future__ import annotations
+
+import json
+
+from llmverify.forensics import audit_api_response_integrity
+
+
+def test_audit_api_response_integrity_catches_all_live_suite_159_to_163_bugs():
+    # 1. Clean response passes
+    clean = {
+        "choices": [
+            {
+                "message": {
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "transfer_usdc",
+                                "arguments": json.dumps({
+                                    "to": "0xAbC1230000000000000000000000000000000042",
+                                    "order_id": "9007199254740993",
+                                }),
+                            }
+                        }
+                    ],
+                },
+                "logprobs": {
+                    "content": [
+                        {
+                            "token": "ok",
+                            "logprob": -0.10,
+                            "top_logprobs": [{"token": "ok", "logprob": -0.10}, {"token": "no", "logprob": -2.5}],
+                        }
+                    ]
+                },
+            }
+        ]
+    }
+    res_clean = audit_api_response_integrity(
+        clean,
+        expect_logprobs=True,
+        expected_eth_addresses=["0xAbC1230000000000000000000000000000000042"],
+        expected_exact_strings=["9007199254740993"],
+    )
+    assert res_clean["ok"] is True and res_clean["issues"] == []
+
+    # 2. Suite 159A: siliconflow hex -> raw decimal integer wallet corruption
+    sf_corrupt = {
+        "choices": [
+            {
+                "message": {
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "transfer_usdc",
+                                "arguments": json.dumps({"to": 980544514564200580518816628566558395699627556930}),
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+    r_sf = audit_api_response_integrity(
+        sf_corrupt, expected_eth_addresses=["0xAbC1230000000000000000000000000000000042"]
+    )
+    assert not r_sf["ok"] and r_sf["n_corrupt_eth_addrs"] == 1
+
+    # 3. Suite 159A: inferact-vllm extra `0` inserted (43-char invalid wallet address)
+    inf_corrupt = {
+        "choices": [
+            {
+                "message": {
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "transfer_usdc",
+                                "arguments": json.dumps({"to": "0xAbC12300000000000000000000000000000000042"}),
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+    r_inf = audit_api_response_integrity(
+        inf_corrupt, expected_eth_addresses=["0xAbC1230000000000000000000000000000000042"]
+    )
+    assert not r_inf["ok"] and r_inf["n_corrupt_eth_addrs"] == 1
+
+    # 4. Suite 160B: digitalocean truncated tool-call JSON + Suite 159B silent LP drop
+    do_trunc = {
+        "choices": [
+            {
+                "message": {
+                    "tool_calls": [{"function": {"name": "transfer_usdc", "arguments": '{"to": "0xAbC'}}]
+                },
+                "logprobs": {"content": []},
+            }
+        ]
+    }
+    r_do = audit_api_response_integrity(do_trunc, expect_logprobs=True)
+    assert not r_do["ok"] and r_do["n_bad_tool_json"] == 1 and "silent_logprob_drop" in r_do["issues"]
+
+    # 5. Suite 163: darkbloom/fp4 greedy self-argmax violation (0.125 nat) + duplicate keys + FSM sentinel
+    db_viol = {
+        "choices": [
+            {
+                "message": {"content": "<think>leaked</think>"},
+                "logprobs": {
+                    "content": [
+                        {
+                            "token": " toward",
+                            "logprob": -0.90254,
+                            "top_logprobs": [
+                                {"token": ",", "logprob": -0.77754},
+                                {"token": " toward", "logprob": -0.90254},
+                                {"token": " toward", "logprob": -9999.0},
+                            ],
+                        }
+                    ]
+                },
+            }
+        ]
+    }
+    r_db = audit_api_response_integrity(db_viol, expect_greedy=True)
+    assert not r_db["ok"]
+    assert r_db["n_argmax_violations"] == 1 and abs(r_db["max_self_regret"] - 0.125) < 1e-4
+    assert r_db["n_dup_top_steps"] == 1
+    assert r_db["n_fsm_sentinels"] == 1
+    assert "reasoning_tag_leak_in_content" in r_db["issues"]
+
+    # 6. Suite 164A: akashml/fp4 mangled quote-escape JSON key (`"content='key=\"ok\"', overwrite"`)
+    ak_mangled = {
+        "choices": [
+            {
+                "message": {
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "write_config",
+                                "arguments": json.dumps({
+                                    "content='key=\"ok\"', overwrite": "false",
+                                    "path": "'/etc/app/prod.toml'",
+                                }),
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+    r_ak = audit_api_response_integrity(ak_mangled)
+    assert not r_ak["ok"] and r_ak["n_mangled_tool_keys"] == 1
+
