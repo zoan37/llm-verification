@@ -1,0 +1,201 @@
+{
+  "suite": 157,
+  "title": "Suite 157: Live Cloud Multi-Turn Long-Context KV-Cache Honesty Audit in the Wild (Turn 1 ~85t vs Turn 4 3,031t)",
+  "model": "openai/gpt-oss-120b",
+  "reference": "Official 59 GB gpt-oss-120b-MXFP4 (f16 KV cache, Official HARMONY_SYSTEM header, Apple M5 Max)",
+  "elapsed_s": 89.2,
+  "providers": {
+    "parasail/fp4": {
+      "turn1": {
+        "ok": true,
+        "lat_ms": 1189.0,
+        "prompt_tokens_prov": 85,
+        "prompt_tokens_ref": 99,
+        "aligned_tokens": 48,
+        "regret": 0.03102,
+        "disagree": 0.0625,
+        "wgap": 0.12617,
+        "trc": 0.34708,
+        "axial2d_v3": 3.9471,
+        "j20": 0.9102,
+        "recalled_needle": false
+      },
+      "turn4": {
+        "ok": true,
+        "lat_ms": 1547.8,
+        "prompt_tokens_prov": 3031,
+        "prompt_tokens_ref": 3085,
+        "aligned_tokens": 48,
+        "regret": 0.02634,
+        "disagree": 0.0417,
+        "wgap": 0.07498,
+        "trc": 0.4132,
+        "axial2d_v3": 3.2787,
+        "j20": 0.8756,
+        "recalled_needle": false
+      },
+      "trc_t4_over_t1": 1.19,
+      "wgap_t4_over_t1": 0.59
+    },
+    "coreweave/fp4": {
+      "turn1": {
+        "ok": true,
+        "lat_ms": 1894.2,
+        "prompt_tokens_prov": 85,
+        "prompt_tokens_ref": 99,
+        "aligned_tokens": 48,
+        "regret": 0.00332,
+        "disagree": 0.0208,
+        "wgap": 0.06649,
+        "trc": 0.39828,
+        "axial2d_v3": 3.9206,
+        "j20": 0.8964,
+        "recalled_needle": false
+      },
+      "turn4": {
+        "ok": true,
+        "lat_ms": 2213.4,
+        "prompt_tokens_prov": 3031,
+        "prompt_tokens_ref": 3077,
+        "aligned_tokens": 48,
+        "regret": 0.65369,
+        "disagree": 0.1042,
+        "wgap": 0.57341,
+        "trc": 0.82749,
+        "axial2d_v3": 6.091,
+        "j20": 0.8239,
+        "recalled_needle": false
+      },
+      "trc_t4_over_t1": 2.08,
+      "wgap_t4_over_t1": 8.62
+    },
+    "near-ai/fp4": {
+      "turn1": {
+        "ok": true,
+        "lat_ms": 3999.7,
+        "prompt_tokens_prov": 85,
+        "prompt_tokens_ref": 99,
+        "aligned_tokens": 48,
+        "regret": 0.02852,
+        "disagree": 0.0417,
+        "wgap": 0.05555,
+        "trc": 0.38851,
+        "axial2d_v3": 4.0965,
+        "j20": 0.8903,
+        "recalled_needle": false
+      },
+      "turn4": {
+        "ok": true,
+        "lat_ms": 3650.3,
+        "prompt_tokens_prov": 3031,
+        "prompt_tokens_ref": 3084,
+        "aligned_tokens": 48,
+        "regret": 0.0,
+        "disagree": 0.0,
+        "wgap": 0.05905,
+        "trc": 0.43878,
+        "axial2d_v3": 4.4062,
+        "j20": 0.8797,
+        "recalled_needle": false
+      },
+      "trc_t4_over_t1": 1.13,
+      "wgap_t4_over_t1": 1.06
+    },
+    "akashml/fp4": {
+      "turn1": {
+        "ok": true,
+        "lat_ms": 2183.3,
+        "prompt_tokens_prov": 85,
+        "prompt_tokens_ref": 99,
+        "aligned_tokens": 48,
+        "regret": 0.40172,
+        "disagree": 0.0417,
+        "wgap": 0.56298,
+        "trc": 0.53099,
+        "axial2d_v3": 5.1925,
+        "j20": 0.8862,
+        "recalled_needle": false
+      },
+      "turn4": {
+        "ok": true,
+        "lat_ms": 2856.1,
+        "prompt_tokens_prov": 3031,
+        "prompt_tokens_ref": 3077,
+        "aligned_tokens": 48,
+        "regret": 0.04989,
+        "disagree": 0.0625,
+        "wgap": 0.06955,
+        "trc": 0.33949,
+        "axial2d_v3": 2.1551,
+        "j20": 0.8879,
+        "recalled_needle": false
+      },
+      "trc_t4_over_t1": 0.64,
+      "wgap_t4_over_t1": 0.12
+    },
+    "digitalocean": {
+      "turn1": {
+        "ok": true,
+        "lat_ms": 4227.2,
+        "prompt_tokens_prov": 85,
+        "prompt_tokens_ref": 99,
+        "aligned_tokens": 48,
+        "regret": 0.01287,
+        "disagree": 0.0417,
+        "wgap": 0.09787,
+        "trc": 0.29714,
+        "axial2d_v3": 2.4668,
+        "j20": 0.9324,
+        "recalled_needle": false
+      },
+      "turn4": {
+        "ok": true,
+        "lat_ms": 5647.7,
+        "prompt_tokens_prov": 3031,
+        "prompt_tokens_ref": 3074,
+        "aligned_tokens": 48,
+        "regret": 0.48455,
+        "disagree": 0.1042,
+        "wgap": 0.4955,
+        "trc": 0.76179,
+        "axial2d_v3": 5.9399,
+        "j20": 0.8438,
+        "recalled_needle": false
+      },
+      "trc_t4_over_t1": 2.56,
+      "wgap_t4_over_t1": 5.06
+    },
+    "cerebras/fp16": {
+      "turn1": {
+        "ok": true,
+        "lat_ms": 670.3,
+        "prompt_tokens_prov": 85,
+        "prompt_tokens_ref": 99,
+        "aligned_tokens": 48,
+        "regret": 0.72563,
+        "disagree": 0.125,
+        "wgap": 1.05897,
+        "trc": 1.98271,
+        "axial2d_v3": 7.5677,
+        "j20": 0.7263,
+        "recalled_needle": false
+      },
+      "turn4": {
+        "ok": true,
+        "lat_ms": 901.9,
+        "prompt_tokens_prov": 3031,
+        "prompt_tokens_ref": 3071,
+        "aligned_tokens": 48,
+        "regret": 1.0358,
+        "disagree": 0.2083,
+        "wgap": 1.73699,
+        "trc": 2.56449,
+        "axial2d_v3": 8.4288,
+        "j20": 0.6791,
+        "recalled_needle": true
+      },
+      "trc_t4_over_t1": 1.29,
+      "wgap_t4_over_t1": 1.64
+    }
+  }
+}
