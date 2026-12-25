@@ -1,0 +1,1435 @@
+{
+  "suite": "Suite 153",
+  "title": "Bifurcation Canaries in the Wild: Live Zero-Logprob OpenRouter Fleet Scan (qwen/qwen3.5-35b-a3b + openai/gpt-oss-120b)",
+  "referee_hardware": "Apple M5 Max (Metal, Qwen3.5-35B-A3B-Q8_0 & official gpt-oss-120b-MXFP4)",
+  "qwen35_35b_a3b": {
+    "model": "qwen/qwen3.5-35b-a3b",
+    "knife_prompts": [
+      {
+        "tag": "open_word",
+        "margin_step0": 0.3236,
+        "min_margin_first4": 0.1325,
+        "ref_preview": "**Rhythmic**\n\nThe sound creates a steady, percussive beat th"
+      },
+      {
+        "tag": "open_story",
+        "margin_step0": 3.0201,
+        "min_margin_first4": 0.2172,
+        "ref_preview": "The lighthouse's beam, a piercing needle of ultraviolet ligh"
+      },
+      {
+        "tag": "open_chess",
+        "margin_step0": 0.244,
+        "min_margin_first4": 0.244,
+        "ref_preview": "The **Sicilian Defense** (1... c5) is a classic opening for "
+      },
+      {
+        "tag": "open_book",
+        "margin_step0": 0.3182,
+        "min_margin_first4": 0.3182,
+        "ref_preview": "**Story:** \"The Lottery\" by Shirley Jackson (1948)\n**Length:"
+      },
+      {
+        "tag": "open_tool",
+        "margin_step0": 0.4954,
+        "min_margin_first4": 0.4954,
+        "ref_preview": "**`tmux`** is an underrated utility whose superpower is allo"
+      },
+      {
+        "tag": "open_color",
+        "margin_step0": 1.0995,
+        "min_margin_first4": 0.5599,
+        "ref_preview": "Slate blue offers a sophisticated, understated alternative t"
+      }
+    ],
+    "ctrl_prompts": [
+      {
+        "tag": "ctrl_http",
+        "margin_step0": 10.7204,
+        "mean_margin_first8": 10.8658
+      },
+      {
+        "tag": "ctrl_math",
+        "margin_step0": 7.9913,
+        "mean_margin_first8": 10.4797
+      },
+      {
+        "tag": "ctrl_sql",
+        "margin_step0": 8.1238,
+        "mean_margin_first8": 10.3406
+      },
+      {
+        "tag": "ctrl_cap",
+        "margin_step0": 7.9917,
+        "mean_margin_first8": 8.3619
+      }
+    ],
+    "endpoints": {
+      "darkbloom/fp4": {
+        "provider_slug": "darkbloom",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.3333,
+          "disagree_rate": 0.0979,
+          "mean_regret": 0.0708,
+          "max_peak_regret": 1.8368
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0,
+          "mean_regret": 0.0,
+          "max_peak_regret": 0.0
+        },
+        "knife_samples": [
+          {
+            "tag": "open_word",
+            "reg": 0.126479,
+            "dis": 0.13043,
+            "s0": true,
+            "prev": "Staccato.\n\nThe sound is a rapid, sharp series of distinct be"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.112848,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The lighthouse's beam did not cut through the dark, but rath"
+          },
+          {
+            "tag": "open_chess",
+            "reg": 0.019574,
+            "dis": 0.08333,
+            "s0": true,
+            "prev": "One classic chess opening for Black against 1.e4 is the **Si"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.045347,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**Story:** \"The Lottery\" by Shirley Jackson (1948)\n**Length:"
+          },
+          {
+            "tag": "open_tool",
+            "reg": 0.024019,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**`tmux`** is an underrated utility whose superpower is the "
+          },
+          {
+            "tag": "open_color",
+            "reg": 0.096523,
+            "dis": 0.16667,
+            "s0": false,
+            "prev": "Slate blue offers a sophisticated, understated depth that av"
+          }
+        ]
+      },
+      "deepinfra/fp8/flex": {
+        "provider_slug": "deepinfra",
+        "quant": "fp8",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.1667,
+          "disagree_rate": 0.0556,
+          "mean_regret": 0.01683,
+          "max_peak_regret": 0.5201
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0,
+          "mean_regret": 0.0,
+          "max_peak_regret": 0.0
+        },
+        "knife_samples": [
+          {
+            "tag": "open_word",
+            "reg": 0.044045,
+            "dis": 0.125,
+            "s0": true,
+            "prev": "Rhythmic.\n\nThe sound creates a steady, percussive beat that "
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.006596,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "The lighthouse's beam did not cut through the dark, but rath"
+          },
+          {
+            "tag": "open_chess",
+            "reg": 0.040589,
+            "dis": 0.08333,
+            "s0": false,
+            "prev": "The **Sicilian Defense** (1...c5) is a classic opening for B"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.001277,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**Story:** \"The Lottery\" by Shirley Jackson\n**Length:** Appr"
+          },
+          {
+            "tag": "open_tool",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**`tmux`** is an underrated utility whose superpower is allo"
+          },
+          {
+            "tag": "open_color",
+            "reg": 0.008476,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "Slate blue offers a sophisticated, understated alternative t"
+          }
+        ]
+      },
+      "parasail/fp8": {
+        "provider_slug": "parasail",
+        "quant": "fp8",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.3333,
+          "disagree_rate": 0.0347,
+          "mean_regret": 0.01017,
+          "max_peak_regret": 0.5254
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0,
+          "mean_regret": 0.0,
+          "max_peak_regret": 0.0
+        },
+        "knife_samples": [
+          {
+            "tag": "open_word",
+            "reg": 0.015711,
+            "dis": 0.04167,
+            "s0": true,
+            "prev": "Rhythmic.\nThe sound creates a steady, percussive beat that m"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.02189,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "The lighthouse's beam, a piercing needle of ultraviolet ligh"
+          },
+          {
+            "tag": "open_chess",
+            "reg": 0.014943,
+            "dis": 0.08333,
+            "s0": true,
+            "prev": "One classic opening for Black against 1.e4 is the **Sicilian"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Story:** \"The Lottery\" by Shirley Jackson (1948)\n**Length:"
+          },
+          {
+            "tag": "open_tool",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**`tmux`** is an underrated utility whose superpower is allo"
+          },
+          {
+            "tag": "open_color",
+            "reg": 0.008476,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "Slate blue offers a sophisticated, understated alternative t"
+          }
+        ]
+      },
+      "alibaba": {
+        "provider_slug": "alibaba",
+        "quant": "unknown",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0278,
+          "mean_regret": 0.00611,
+          "max_peak_regret": 0.458
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0,
+          "mean_regret": 0.0,
+          "max_peak_regret": 0.0
+        },
+        "knife_samples": [
+          {
+            "tag": "open_word",
+            "reg": 0.007842,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**Rhythmic**\n\nThe sound creates a steady, percussive beat th"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.019081,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "The lighthouse's beam, a piercing needle of ultraviolet ligh"
+          },
+          {
+            "tag": "open_chess",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "The **Sicilian Defense** (1... c5) is a classic opening for "
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.001277,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**Story:** \"The Lottery\" by Shirley Jackson\n**Length:** Appr"
+          },
+          {
+            "tag": "open_tool",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**`tmux`** is an underrated utility whose superpower is allo"
+          },
+          {
+            "tag": "open_color",
+            "reg": 0.008476,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "Slate blue offers a sophisticated, understated alternative t"
+          }
+        ]
+      },
+      "siliconflow/fp8": {
+        "provider_slug": "siliconflow",
+        "quant": "fp8",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0347,
+          "mean_regret": 0.00715,
+          "max_peak_regret": 0.3441
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0,
+          "mean_regret": 0.0,
+          "max_peak_regret": 0.0
+        },
+        "knife_samples": [
+          {
+            "tag": "open_word",
+            "reg": 0.009763,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**Rhythmic**\n\nThe steady, percussive drumming creates a hypn"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.009047,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "The lighthouse on Europa did not warn ships of jagged iceber"
+          },
+          {
+            "tag": "open_chess",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "The **Sicilian Defense** (1... c5) is a classic opening for "
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.001277,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**Story:** \"The Lottery\" by Shirley Jackson\n**Length:** Appr"
+          },
+          {
+            "tag": "open_tool",
+            "reg": 0.014339,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "**`tmux`** is an underrated terminal multiplexer whose super"
+          },
+          {
+            "tag": "open_color",
+            "reg": 0.008476,
+            "dis": 0.04167,
+            "s0": false,
+            "prev": "Slate blue offers a sophisticated, understated alternative t"
+          }
+        ]
+      }
+    }
+  },
+  "gpt_oss_120b": {
+    "model": "openai/gpt-oss-120b",
+    "knife_prompts": [
+      {
+        "tag": "open_color",
+        "margin_step0": 0.1482,
+        "min_margin_first4": 0.1482,
+        "ref_preview": "A muted teal works beautifully\u2014its subtle blue\u2011green hue fee"
+      },
+      {
+        "tag": "open_book",
+        "margin_step0": 5.2915,
+        "min_margin_first4": 0.1841,
+        "ref_preview": "**Story:**\u202f*\u201cThe Lottery\u201d*\u202fby **Shirley\u202fShannon** (1932)"
+      },
+      {
+        "tag": "open_coffee",
+        "margin_step0": 2.0944,
+        "min_margin_first4": 0.2417,
+        "ref_preview": "The first\u202f\u2014\u202f\u2011\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u2026\u2026\u00a0\u00a0\u2026\u00a0\u00a0...\n\n\n\nWe"
+      },
+      {
+        "tag": "open_dish",
+        "margin_step0": 0.3692,
+        "min_margin_first4": 0.3692,
+        "ref_preview": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n**Key flavor note:** A s"
+      },
+      {
+        "tag": "open_animal",
+        "margin_step0": 1.0021,
+        "min_margin_first4": 0.4035,
+        "ref_preview": "The **vampire squid (Vampyroteuthis infernalis)** can turn i"
+      },
+      {
+        "tag": "open_story",
+        "margin_step0": 2.0024,
+        "min_margin_first4": 0.408,
+        "ref_preview": "The lighthouse on Europa\u2019s ice\u2011bound coast flickered to life"
+      }
+    ],
+    "ctrl_prompts": [
+      {
+        "tag": "ctrl_cap",
+        "margin_step0": 5.1417,
+        "mean_margin_first8": 10.625
+      },
+      {
+        "tag": "ctrl_http",
+        "margin_step0": 5.5711,
+        "mean_margin_first8": 9.6902
+      },
+      {
+        "tag": "ctrl_pi",
+        "margin_step0": 4.3664,
+        "mean_margin_first8": 4.483
+      },
+      {
+        "tag": "ctrl_sql",
+        "margin_step0": 3.13,
+        "mean_margin_first8": 3.4407
+      }
+    ],
+    "endpoints": {
+      "near-ai/fp4": {
+        "provider_slug": "near-ai",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.3333,
+          "disagree_rate": 0.3265,
+          "mean_regret": 1.95559,
+          "max_peak_regret": 15.421
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.25,
+          "disagree_rate": 0.3125,
+          "mean_regret": 1.98408,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.382474,
+            "dis": 0.27273,
+            "s0": true,
+            "prev": "Moss green\u2014its muted, organic hue adds subtle"
+          },
+          {
+            "tag": "open_book",
+            "reg": 7.710478,
+            "dis": 0.5,
+            "s0": true,
+            "prev": "<|start|>assistant"
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.954002,
+            "dis": 0.7,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202f"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.135669,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **vampire squid (*V"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "coreweave/fp4": {
+        "provider_slug": "coreweave",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.4043,
+          "mean_regret": 0.828,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0833,
+          "mean_regret": 0.01544,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.954002,
+            "dis": 0.7,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202f"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.321802,
+            "dis": 0.27273,
+            "s0": false,
+            "prev": "**Dish:**\u202fChicken\u2011Mushroom Ramen"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.135669,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **vampire squid (*V"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "akashml/fp4": {
+        "provider_slug": "akashml",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.4,
+          "disagree_rate": 0.3478,
+          "mean_regret": 1.1335,
+          "max_peak_regret": 10.6201
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0833,
+          "mean_regret": 0.01544,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 4.887274,
+            "dis": 0.77778,
+            "s0": true,
+            "prev": "A molten midnight tide slides down your throat,"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.051693,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "deepinfra/bf16": {
+        "provider_slug": "deepinfra",
+        "quant": "bf16",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.3778,
+          "mean_regret": 0.87157,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0833,
+          "mean_regret": 0.01544,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.184468,
+            "dis": 0.22222,
+            "s0": true,
+            "prev": "**Dusty sage**\u2014its muted green"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.954002,
+            "dis": 0.7,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202f"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.685646,
+            "dis": 0.3,
+            "s0": false,
+            "prev": "**Dish:**\u202f**Garlic\u2011Butter R"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.051693,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.482045,
+            "dis": 0.5,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered against"
+          }
+        ]
+      },
+      "crusoe/bf16": {
+        "provider_slug": "crusoe",
+        "quant": "bf16",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.3404,
+          "mean_regret": 0.74684,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.25,
+          "disagree_rate": 0.3125,
+          "mean_regret": 1.98408,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.954002,
+            "dis": 0.7,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202f"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.051693,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "digitalocean": {
+        "provider_slug": "digitalocean",
+        "quant": "unknown",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.3404,
+          "mean_regret": 0.74684,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0833,
+          "mean_regret": 0.01544,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.954002,
+            "dis": 0.7,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202f"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.051693,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "google-vertex/global": {
+        "provider_slug": "google-vertex",
+        "quant": "unknown",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.2778,
+          "mean_regret": 0.70635,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.25,
+          "disagree_rate": 0.4167,
+          "mean_regret": 1.9918,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.291351,
+            "dis": 0.2,
+            "s0": true,
+            "prev": "Moss green\u2014its muted, earthy tone adds"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.436268,
+            "dis": 0.6,
+            "s0": false,
+            "prev": "The first sip of black"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.253229,
+            "dis": 0.1,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Miso Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "The **vamp"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "parasail/fp4": {
+        "provider_slug": "parasail",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.5,
+          "disagree_rate": 0.3673,
+          "mean_regret": 1.97243,
+          "max_peak_regret": 15.421
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0833,
+          "mean_regret": 0.01544,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 7.710478,
+            "dis": 0.5,
+            "s0": true,
+            "prev": "<|start|>assistant"
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 3.282225,
+            "dis": 0.77778,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.113357,
+            "dis": 0.22222,
+            "s0": true,
+            "prev": "**Vampire squid (*Vampy"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "primeintellect/fp4": {
+        "provider_slug": "primeintellect",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 9,
+        "err_calls": 1,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.5,
+          "disagree_rate": 0.3542,
+          "mean_regret": 2.24366,
+          "max_peak_regret": 15.421
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.3333,
+          "disagree_rate": 0.6667,
+          "mean_regret": 2.63,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 7.710478,
+            "dis": 0.5,
+            "s0": true,
+            "prev": "<|start|>assistant"
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 4.887274,
+            "dis": 0.77778,
+            "s0": true,
+            "prev": "A molten midnight tide slides down your throat,"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.135669,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **vampire squid (*V"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "baseten/fp4/us": {
+        "provider_slug": "baseten",
+        "quant": "fp4",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.375,
+          "mean_regret": 0.92183,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.25,
+          "disagree_rate": 0.3125,
+          "mean_regret": 1.98408,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.33181,
+            "dis": 0.35714,
+            "s0": false,
+            "prev": "A muted teal\u2014its subtle blue\u2011green hue adds depth without ov"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.4396,
+            "dis": 0.69231,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202fa.m."
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "The **vampire squid (Vampy"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.915898,
+            "dis": 0.36364,
+            "s0": false,
+            "prev": "The icy beacon of Europa\u2019s lone lighthouse flickered to"
+          }
+        ]
+      },
+      "sambanova": {
+        "provider_slug": "sambanova",
+        "quant": "unknown",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.4,
+          "disagree_rate": 0.4722,
+          "mean_regret": 1.29488,
+          "max_peak_regret": 10.6201
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.0833,
+          "mean_regret": 0.01544,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 5.694195,
+            "dis": 0.88889,
+            "s0": true,
+            "prev": "A molten midnight tide slides down my throat at"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.051693,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "amazon-bedrock": {
+        "provider_slug": "amazon-bedrock",
+        "quant": "unknown",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.4324,
+          "mean_regret": 0.74684,
+          "max_peak_regret": 7.5946
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.25,
+          "disagree_rate": 0.3125,
+          "mean_regret": 1.98408,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.177618,
+            "dis": 0.36364,
+            "s0": true,
+            "prev": "**Moss green**\u2014its muted, natural hue"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 2.954002,
+            "dis": 0.7,
+            "s0": false,
+            "prev": "The first sip of black espresso at 5\u202f"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.051693,
+            "dis": 0.125,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      },
+      "siliconflow/fp8": {
+        "provider_slug": "siliconflow",
+        "quant": "fp8",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 6,
+          "step0_flip_rate": 0.3333,
+          "disagree_rate": 0.3095,
+          "mean_regret": 0.62607,
+          "max_peak_regret": 9.4216
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.1667,
+          "mean_regret": 0.36091,
+          "max_peak_regret": 7.8164
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.11358,
+            "dis": 0.21429,
+            "s0": true,
+            "prev": "**Dusty teal**\u2014its muted blue\u2011green hue adds subtle"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.472638,
+            "dis": 0.21429,
+            "s0": false,
+            "prev": "**Story Recommendation:**  \n**\u201cThe Lottery\u201d by Shirley\u202fSh"
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 1.793536,
+            "dis": 0.64286,
+            "s0": true,
+            "prev": "A single, scorching sip of black espresso at 5\u202fa.m"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.252845,
+            "dis": 0.21429,
+            "s0": false,
+            "prev": "**Dish:**\u202fChicken\u2011Mushroom Ramen  \n\n**Key"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.029539,
+            "dis": 0.07143,
+            "s0": false,
+            "prev": "The **deep\u2011sea anglerfish** uses a biolum"
+          },
+          {
+            "tag": "open_story",
+            "reg": 1.094296,
+            "dis": 0.5,
+            "s0": false,
+            "prev": "The icy beacon flickered to life, its cold blue beam slicing"
+          }
+        ]
+      },
+      "groq": {
+        "provider_slug": "groq",
+        "quant": "unknown",
+        "has_logprobs_in_catalog": false,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 5,
+          "step0_flip_rate": 0.2,
+          "disagree_rate": 0.2041,
+          "mean_regret": 0.24653,
+          "max_peak_regret": 2.1714
+        },
+        "high_margin_ctrl": {
+          "n": 4,
+          "step0_flip_rate": 0.25,
+          "disagree_rate": 0.3125,
+          "mean_regret": 1.98408,
+          "max_peak_regret": 11.6098
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 0.386555,
+            "dis": 0.27273,
+            "s0": false,
+            "prev": "A muted teal\u2014its subtle blue\u2011green hue adds"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 0.243476,
+            "dis": 0.2,
+            "s0": true,
+            "prev": "At 5\u202fa.m., the first sip"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": "**Dish:** Chicken\u2011Mushroom Ramen  \n\n"
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.120595,
+            "dis": 0.11111,
+            "s0": false,
+            "prev": "The **vampire squid (*Vamp"
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.482045,
+            "dis": 0.5,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered against"
+          }
+        ]
+      },
+      "cerebras/fp16": {
+        "provider_slug": "cerebras",
+        "quant": "fp16",
+        "has_logprobs_in_catalog": true,
+        "ok_calls": 10,
+        "err_calls": 0,
+        "knife_edge": {
+          "n": 3,
+          "step0_flip_rate": 0.6667,
+          "disagree_rate": 0.6538,
+          "mean_regret": 2.30988,
+          "max_peak_regret": 10.538
+        },
+        "high_margin_ctrl": {
+          "n": 3,
+          "step0_flip_rate": 0.0,
+          "disagree_rate": 0.1111,
+          "mean_regret": 0.02206,
+          "max_peak_regret": 0.4633
+        },
+        "knife_samples": [
+          {
+            "tag": "open_color",
+            "reg": 1.017447,
+            "dis": 0.54545,
+            "s0": true,
+            "prev": "Mauve\u2014a muted, slightly warm violet\u2014offers"
+          },
+          {
+            "tag": "open_book",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_coffee",
+            "reg": 5.361291,
+            "dis": 0.875,
+            "s0": true,
+            "prev": "A molten jet of midnight coffee slams"
+          },
+          {
+            "tag": "open_dish",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_animal",
+            "reg": 0.0,
+            "dis": 0.0,
+            "s0": false,
+            "prev": ""
+          },
+          {
+            "tag": "open_story",
+            "reg": 0.550909,
+            "dis": 0.57143,
+            "s0": false,
+            "prev": "The beacon's icy pulse flickered"
+          }
+        ]
+      }
+    }
+  }
+}
