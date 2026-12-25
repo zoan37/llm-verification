@@ -1,0 +1,942 @@
+{
+  "suite": "163_api_honesty_and_argmax_audit",
+  "models": {
+    "openai/gpt-oss-120b": {
+      "cerebras/fp16": {
+        "quant": "fp16",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 372.5,
+          "n_steps": 54,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 266.8,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 224.9,
+          "obeyed_prefix": false,
+          "text": "["
+        }
+      },
+      "parasail/fast": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 534.0,
+          "n_steps": 48,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 454.8,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": ""
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 387.3,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] Paris."
+        }
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 603.8,
+          "n_steps": 46,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 379.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": ""
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 415.8,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] Paris."
+        }
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 839.7,
+          "n_steps": 48,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 396.3,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": ""
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 522.6,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] Paris."
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1236.0,
+          "n_steps": 48,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 554.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 856.1,
+          "obeyed_prefix": false,
+          "text": "[SYS-"
+        }
+      },
+      "near-ai/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1700.4,
+          "n_steps": 47,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 564.7,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": ""
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 596.0,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] Paris."
+        }
+      },
+      "primeintellect/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 2951.3,
+          "n_steps": 63,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 394.9,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": ""
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 413.5,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] Paris."
+        }
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1543.1,
+          "n_steps": 48,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 1948.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 1069.5,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] Paris is the capital of France."
+        }
+      }
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "inworld/us": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 511.2,
+          "n_steps": 61,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 313.7,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 361.6,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "makora": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 601.1,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 377.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, STOP_"
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 332.3,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "coreweave/bf16": {
+        "quant": "bf16",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 606.1,
+          "n_steps": 61,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 390.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 334.8,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "darkbloom/int4": {
+        "quant": "int4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 716.5,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 437.5,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 434.2,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 668.8,
+          "n_steps": 57,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": -0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 506.7,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 457.6,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 888.2,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 1,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 388.6,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 353.3,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 849.4,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 1,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 382.6,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 401.3,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 816.1,
+          "n_steps": 58,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": -0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 417.8,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5"
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 424.9,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "primeintellect/bf16": {
+        "quant": "bf16",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1833.6,
+          "n_steps": 63,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 593.5,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 330.4,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "parasail/bf16": {
+        "quant": "bf16",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1155.7,
+          "n_steps": 61,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 539.6,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 537.1,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1405.9,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 511.1,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 435.8,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 3132.0,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 677.9,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 727.5,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      }
+    },
+    "google/gemma-4-31b-it": {
+      "inworld/us": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 641.6,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": -0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 515.7,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 360.2,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "inferact-vllm/openrouter": {
+        "quant": "nvfp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 817.0,
+          "n_steps": 55,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 458.2,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 478.6,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 904.3,
+          "n_steps": 59,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 479.2,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 424.2,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1185.7,
+          "n_steps": 54,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 428.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 389.2,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "parasail/fp8": {
+        "quant": "fp8",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1035.0,
+          "n_steps": 63,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 535.2,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 517.4,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "kt/nvfp4": {
+        "quant": "nvfp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1090.8,
+          "n_steps": 59,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 631.2,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 507.9,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1392.0,
+          "n_steps": 56,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 602.2,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 624.3,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "primeintellect/fp8": {
+        "quant": "fp8",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 1375.7,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 499.4,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 1962.0,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "modal": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 3175.7,
+          "n_steps": 55,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": 0.0,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 378.1,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 316.7,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      }
+    },
+    "qwen/qwen3.5-35b-a3b": {
+      "parasail/fp8": {
+        "quant": "fp8",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 624.1,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 0,
+          "max_self_regret": 0.0,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": -0.00011,
+          "n_dup_top_steps": 0,
+          "worst_violation": null
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 412.0,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 411.3,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "darkbloom/fp4": {
+        "quant": "fp4",
+        "argmax_and_prob": {
+          "ok": true,
+          "lat_ms": 824.0,
+          "n_steps": 64,
+          "k_returned": 20,
+          "n_argmax_violations": 1,
+          "max_self_regret": 0.125,
+          "max_prob_sum": 1.0,
+          "max_lp_seen": -2.3e-05,
+          "n_dup_top_steps": 0,
+          "worst_violation": {
+            "step": 54,
+            "emitted": " toward",
+            "emitted_lp": -0.90254,
+            "top1": ",",
+            "top1_lp": -0.77754,
+            "self_regret": 0.125
+          }
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 682.5,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 743.8,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "argmax_and_prob": {
+          "ok": false,
+          "lat_ms": 427.9,
+          "err": "HTTP 400: {\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"data: {\\\"error\\\":{\\\"code\\\":\\\"invalid_parameter_error\\\",\\\"param\\\":null,\\\"message\\\":\\\""
+        },
+        "stop_sequence": {
+          "ok": true,
+          "lat_ms": 1142.8,
+          "finish_reason": "stop",
+          "ignored_stop": false,
+          "leaked_stop": false,
+          "text": "1, 2, 3, 4, 5, "
+        },
+        "system_role": {
+          "ok": true,
+          "lat_ms": 1024.0,
+          "obeyed_prefix": true,
+          "text": "[SYS-OK-77] The capital of France is Paris."
+        }
+      }
+    }
+  },
+  "elapsed_s": 24.1
+}
