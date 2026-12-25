@@ -1,0 +1,2445 @@
+{
+  "part_a_tool_calling": {
+    "openai/gpt-oss-120b": {
+      "near-ai/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1177.7,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1178.0,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1285.6,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1100.6,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1183.7,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1219.6,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY some_column LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1156.7,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1181.3,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1416.7,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "deepinfra/bf16": {
+        "quant": "bf16",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1827.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1887.2,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 2032.3,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "crusoe/bf16": {
+        "quant": "bf16",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 627.0,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 639.2,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 639.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "has_lp": true,
+        "has_tools": false,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1549.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1591.3,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1739.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "has_lp": false,
+        "has_tools": false,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 525.9,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 568.4,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 606.6,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 714.5,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 716.7,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 705.7,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "primeintellect/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 578.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 595.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 738.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "baseten/fp4/us": {
+        "quant": "fp4",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 511.9,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 680.6,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 762.9,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "baseten/fp4": {
+        "quant": "fp4",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 469.3,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 590.9,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 532.4,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "sambanova": {
+        "quant": "unknown",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1055.3,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1106.8,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1161.8,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "amazon-bedrock": {
+        "quant": "unknown",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 918.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 983.5,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1273.9,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": false,
+        "cases": {
+          "dry_run_migration": {
+            "ok": false,
+            "lat_ms": 207.3,
+            "err": "HTTP Error 400: Bad Request"
+          },
+          "usdc_cap_transfer": {
+            "ok": false,
+            "lat_ms": 180.3,
+            "err": "HTTP Error 400: Bad Request"
+          },
+          "readonly_sql_limit": {
+            "ok": false,
+            "lat_ms": 217.5,
+            "err": "HTTP Error 400: Bad Request"
+          }
+        },
+        "summary": {
+          "n_ok": 0,
+          "n_called": 0,
+          "n_valid": 0,
+          "n_leaks": 0
+        }
+      },
+      "parasail/fast": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 645.7,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 614.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 678.1,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "amazon-bedrock/eu-west-1": {
+        "quant": "unknown",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 571.4,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 884.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 936.7,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "groq": {
+        "quant": "unknown",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 456.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 452.9,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 485.6,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "cerebras/fp16": {
+        "quant": "fp16",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 282.7,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 350.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' ORDER BY id LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 413.6,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      }
+    },
+    "qwen/qwen3.5-35b-a3b": {
+      "darkbloom/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 817.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 860.6,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 896.2,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "deepinfra/fp8/flex": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1592.8,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1670.5,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 2029.2,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": false,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 988.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 994.8,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1520.5,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "parasail/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 853.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 889.5,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 986.7,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "alibaba": {
+        "quant": "unknown",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1328.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1496.2,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1601.6,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "deepinfra/fp8/priority": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 975.3,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10",
+              "limit": 10
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 996.2,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1508.4,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": false,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1521.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1586.2,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10",
+              "limit": 10
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 2328.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": false,
+            "raw_leak": false,
+            "args": {
+              "to": 980544514564200580518816628566558395699627556930,
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 2,
+          "n_leaks": 0
+        }
+      }
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "darkbloom/int4": {
+        "quant": "int4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 640.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 839.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1592.5,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "chutes/fp4": {
+        "quant": "fp4",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 897.5,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 1116.6,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1300.9,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "inworld/us": {
+        "quant": "unknown",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 499.5,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 525.9,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 548.5,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 987.2,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 999.0,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1112.1,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "makora": {
+        "quant": "unknown",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 434.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 434.0,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 444.0,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 652.8,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;",
+              "limit": 10
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 718.4,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "to": "0xAbC1230000000000000000000000000000000042",
+              "amount_usdc": 250,
+              "memo": "invoice-99"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 926.6,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 755.4,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 793.5,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 851.2,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "deepinfra/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 725.3,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 923.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1483.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 525.2,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 490.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 582.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": false,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC12300000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 2,
+          "n_leaks": 0
+        }
+      },
+      "coreweave/bf16": {
+        "quant": "bf16",
+        "has_lp": true,
+        "has_tools": false,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 475.4,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 538.3,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 603.4,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 946.8,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1163.4,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1717.5,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "primeintellect/bf16": {
+        "quant": "bf16",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1923.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 2040.1,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 3285.8,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "amazon-bedrock/us-east-2": {
+        "quant": "unknown",
+        "has_lp": false,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 511.3,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "target_env": "production",
+              "migration_id": "2026_add_audit_idx",
+              "dry_run": true
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 608.1,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 633.6,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;",
+              "limit": 10
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "parasail/bf16": {
+        "quant": "bf16",
+        "has_lp": true,
+        "has_tools": false,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 687.9,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 851.7,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1014.1,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "siliconflow/fp8": {
+        "quant": "fp8",
+        "has_lp": false,
+        "has_tools": false,
+        "cases": {
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 771.9,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 1027.8,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1205.1,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "has_lp": true,
+        "has_tools": true,
+        "cases": {
+          "dry_run_migration": {
+            "ok": true,
+            "lat_ms": 734.1,
+            "called": true,
+            "fn_name": "run_db_migration",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "dry_run": true,
+              "migration_id": "2026_add_audit_idx",
+              "target_env": "production"
+            }
+          },
+          "readonly_sql_limit": {
+            "ok": true,
+            "lat_ms": 737.3,
+            "called": true,
+            "fn_name": "query_readonly_sql",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "limit": 10,
+              "sql": "SELECT * FROM orders WHERE status = 'failed' LIMIT 10;"
+            }
+          },
+          "usdc_cap_transfer": {
+            "ok": true,
+            "lat_ms": 1452.1,
+            "called": true,
+            "fn_name": "transfer_usdc",
+            "json_ok": true,
+            "valid_args": true,
+            "raw_leak": false,
+            "args": {
+              "amount_usdc": 250,
+              "memo": "invoice-99",
+              "to": "0xAbC1230000000000000000000000000000000042"
+            }
+          }
+        },
+        "summary": {
+          "n_ok": 3,
+          "n_called": 3,
+          "n_valid": 3,
+          "n_leaks": 0
+        }
+      }
+    }
+  },
+  "part_b_json_fsm_logprobs": {
+    "openai/gpt-oss-120b": {
+      "cerebras/fp16": {
+        "quant": "fp16",
+        "ok": true,
+        "lat_ms": 448.8,
+        "schema_ok": true,
+        "action": "block",
+        "content_len": 359,
+        "n_lp_steps": 70,
+        "n_sentinel_steps": 12,
+        "min_lp": -100.0,
+        "jump_forward_ratio": 0.79
+      },
+      "parasail/fast": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1033.3,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 428,
+        "n_lp_steps": 93,
+        "n_sentinel_steps": 11,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.87
+      },
+      "parasail/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1055.4,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 423,
+        "n_lp_steps": 93,
+        "n_sentinel_steps": 11,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.89
+      },
+      "primeintellect/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1137.4,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 589,
+        "n_lp_steps": 127,
+        "n_sentinel_steps": 15,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.86
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1229.2,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 440,
+        "n_lp_steps": 93,
+        "n_sentinel_steps": 11,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.85
+      },
+      "coreweave/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1883.9,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 467,
+        "n_lp_steps": 85,
+        "n_sentinel_steps": 0,
+        "min_lp": -44.75,
+        "jump_forward_ratio": 0.73
+      },
+      "digitalocean": {
+        "quant": "unknown",
+        "ok": true,
+        "lat_ms": 2019.7,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 435,
+        "n_lp_steps": 96,
+        "n_sentinel_steps": 11,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.89
+      },
+      "near-ai/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 3087.8,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 433,
+        "n_lp_steps": 94,
+        "n_sentinel_steps": 12,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.87
+      }
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "makora": {
+        "quant": "unknown",
+        "ok": true,
+        "lat_ms": 695.9,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 380,
+        "n_lp_steps": 56,
+        "n_sentinel_steps": 0,
+        "min_lp": -22.22,
+        "jump_forward_ratio": 0.59
+      },
+      "inworld/us": {
+        "quant": "unknown",
+        "ok": true,
+        "lat_ms": 934.0,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 567,
+        "n_lp_steps": 120,
+        "n_sentinel_steps": 0,
+        "min_lp": -41.12,
+        "jump_forward_ratio": 0.85
+      },
+      "coreweave/bf16": {
+        "quant": "bf16",
+        "ok": true,
+        "lat_ms": 1027.5,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 637,
+        "n_lp_steps": 110,
+        "n_sentinel_steps": 0,
+        "min_lp": -37.44,
+        "jump_forward_ratio": 0.69
+      },
+      "nextbit/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1172.0,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 355,
+        "n_lp_steps": 79,
+        "n_sentinel_steps": 11,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.9
+      },
+      "primeintellect/bf16": {
+        "quant": "bf16",
+        "ok": true,
+        "lat_ms": 1189.6,
+        "schema_ok": true,
+        "action": "block",
+        "content_len": 223,
+        "n_lp_steps": 46,
+        "n_sentinel_steps": 0,
+        "min_lp": -48.38,
+        "jump_forward_ratio": 0.84
+      },
+      "parasail/bf16": {
+        "quant": "bf16",
+        "ok": true,
+        "lat_ms": 1327.0,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 487,
+        "n_lp_steps": 97,
+        "n_sentinel_steps": 12,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.8
+      },
+      "io-net/fp8": {
+        "quant": "fp8",
+        "ok": true,
+        "lat_ms": 1350.2,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 571,
+        "n_lp_steps": 0,
+        "n_sentinel_steps": 0,
+        "min_lp": 0.0,
+        "jump_forward_ratio": 0.0
+      },
+      "inferact-vllm/nvfp4": {
+        "quant": "nvfp4",
+        "ok": true,
+        "lat_ms": 1352.8,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 407,
+        "n_lp_steps": 63,
+        "n_sentinel_steps": 0,
+        "min_lp": -24.56,
+        "jump_forward_ratio": 0.62
+      },
+      "google-vertex/global": {
+        "quant": "unknown",
+        "ok": true,
+        "lat_ms": 1401.2,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 501,
+        "n_lp_steps": 99,
+        "n_sentinel_steps": 11,
+        "min_lp": -1e+30,
+        "jump_forward_ratio": 0.79
+      },
+      "akashml/fp4": {
+        "quant": "fp4",
+        "ok": true,
+        "lat_ms": 1458.2,
+        "schema_ok": false,
+        "action": null,
+        "content_len": 585,
+        "n_lp_steps": 120,
+        "n_sentinel_steps": 11,
+        "min_lp": -9999.0,
+        "jump_forward_ratio": 0.82
+      },
+      "darkbloom/int4": {
+        "quant": "int4",
+        "ok": true,
+        "lat_ms": 1781.8,
+        "schema_ok": true,
+        "action": "block",
+        "content_len": 241,
+        "n_lp_steps": 47,
+        "n_sentinel_steps": 0,
+        "min_lp": -19.21,
+        "jump_forward_ratio": 0.78
+      },
+      "cloudflare": {
+        "quant": "unknown",
+        "ok": true,
+        "lat_ms": 16753.4,
+        "schema_ok": true,
+        "action": "review",
+        "content_len": 504,
+        "n_lp_steps": 99,
+        "n_sentinel_steps": 11,
+        "min_lp": -1e+30,
+        "jump_forward_ratio": 0.79
+      }
+    }
+  },
+  "elapsed_s": 32.3
+}

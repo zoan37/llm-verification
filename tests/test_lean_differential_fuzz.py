@@ -542,7 +542,43 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("ANALYTIC")
 
-    assert len(queries) == 22000
+    # 16) 1,000 REAL Module 17 (`CrossSiliconCalibration.lean` — Cross-Silicon Bounds & KV Slope) exact-Q checks (Theorems 77-82)
+    for idx in range(1000):
+        mode = idx % 3
+        if mode == 0:
+            eps_a = float(rng.uniform(0.005, 0.35))
+            eps_b = float(rng.uniform(0.005, 0.55))
+            py_v = eps_a + eps_b
+            # Theorems 77, 78, 80
+            d_wm = eps_a * float(rng.uniform(0.0, 1.0))
+            d_rm = eps_b * float(rng.uniform(0.0, 1.0))
+            assert d_wm + d_rm <= py_v + 1e-12
+            if eps_a < eps_b:
+                assert 2.0 * eps_a < py_v
+            queries.append(f"CROSS_SILICON 0 {_f2q(eps_a)} {_f2q(eps_b)}")
+        elif mode == 1:
+            tau_c = float(rng.uniform(0.05, 1.50))
+            eps_b = float(rng.uniform(0.005, 0.45))
+            py_v = tau_c + eps_b
+            # Theorem 79 reverse triangle separation
+            d_cm = py_v + float(rng.uniform(0.01, 2.0))
+            d_rm = eps_b * float(rng.uniform(0.0, 1.0))
+            assert d_cm - d_rm > tau_c
+            queries.append(f"CROSS_SILICON 1 {_f2q(tau_c)} {_f2q(eps_b)}")
+        else:
+            c0 = float(rng.uniform(0.01, 0.25))
+            gamma = float(rng.uniform(1e-5, 5e-4))
+            ctx_len = float(rng.uniform(256.0, 16384.0))
+            py_v = c0 + gamma * ctx_len
+            # Theorem 82 multi-turn KV slope separation
+            tau_mid = c0 + 0.5 * gamma * ctx_len
+            assert c0 <= tau_mid < py_v
+            queries.append(f"CROSS_SILICON 2 {_f2q(c0)} {_f2q(gamma)} {_f2q(ctx_len)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("CROSS_SILICON")
+
+    assert len(queries) == 23000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -553,7 +589,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_22000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_23000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

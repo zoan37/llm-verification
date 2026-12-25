@@ -316,6 +316,27 @@ private def evalAnalytic (args : List String) : Except String String :=
     .ok (fmtQ (gatedAnalyticScore (R := Q) gate raw))
   | _ => .error s!"analytic_args:{args.length}"
 
+/-- `CROSS_SILICON <mode> ...` -> exact `Q` evaluation of Module 17 (`CrossSiliconCalibration.lean`):
+      mode 0: `<epsA> <epsB>` -> `crossSiliconFloor`
+      mode 1: `<tauCross> <epsB>` -> `crossSiliconCatchThreshold`
+      mode 2: `<c0> <gamma> <ctxLen>` -> `kvContextDivergence` -/
+private def evalCrossSilicon (args : List String) : Except String String :=
+  match args with
+  | ["0", aN, aD, bN, bD] => do
+    let epsA ← parseQPair aN aD
+    let epsB ← parseQPair bN bD
+    .ok (fmtQ (crossSiliconFloor (R := Q) epsA epsB))
+  | ["1", tN, tD, bN, bD] => do
+    let tauCross ← parseQPair tN tD
+    let epsB ← parseQPair bN bD
+    .ok (fmtQ (crossSiliconCatchThreshold (R := Q) tauCross epsB))
+  | ["2", cN, cD, gN, gD, lN, lD] => do
+    let c0 ← parseQPair cN cD
+    let gamma ← parseQPair gN gD
+    let ctxLen ← parseQPair lN lD
+    .ok (fmtQ (kvContextDivergence (R := Q) c0 gamma ctxLen))
+  | _ => .error s!"cross_silicon_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -366,9 +387,10 @@ private def handleLine (line : String) : String :=
     | "FUSE3"  :: rest => evalFuse3 rest
     | "ARGMAX" :: rest => evalArgmax rest
     | "ECON"     :: rest => evalEcon rest
-    | "PEER_REF" :: rest => evalPeerRef rest
-    | "ANALYTIC" :: rest => evalAnalytic rest
-    | "FSM"      :: rest => evalFSM rest
+    | "PEER_REF"      :: rest => evalPeerRef rest
+    | "ANALYTIC"      :: rest => evalAnalytic rest
+    | "CROSS_SILICON" :: rest => evalCrossSilicon rest
+    | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
   match res with
