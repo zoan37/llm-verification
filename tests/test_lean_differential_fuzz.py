@@ -611,7 +611,38 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("STREAM_VLM")
 
-    assert len(queries) == 24000
+    # 18) 1,000 REAL Module 19 (`AntiCartelDiversity.lean` — Stake-Cap & Cartel Deterrence) exact-Q checks (Theorems 89-94)
+    for idx in range(1000):
+        mode = idx % 4
+        if mode == 0:
+            raw_s = float(rng.uniform(1.0, 500.0))
+            cap = float(rng.uniform(5.0, 100.0))
+            py_v = min(raw_s, cap)
+            assert py_v <= cap and py_v <= raw_s  # Theorem 90
+            queries.append(f"ANTI_CARTEL 0 {_f2q(raw_s)} {_f2q(cap)}")
+        elif mode == 1:
+            p = float(rng.uniform(0.0, 1.0 / 3.0))
+            py_v = p * p
+            assert py_v <= (1.0 / 9.0) + 1e-12  # Theorem 91
+            queries.append(f"ANTI_CARTEL 1 {_f2q(p)}")
+        elif mode == 2:
+            p_watch = float(rng.uniform(0.1, 0.95))
+            s_cartel = float(rng.uniform(10.0, 200.0))
+            gain = p_watch * s_cartel * float(rng.uniform(0.05, 0.95))
+            py_v = gain - p_watch * s_cartel
+            assert py_v < 0.0  # Theorem 93
+            queries.append(f"ANTI_CARTEL 2 {_f2q(gain)} {_f2q(p_watch)} {_f2q(s_cartel)}")
+        else:
+            d_base = float(rng.uniform(0.0, 1.0))
+            d_down = float(rng.uniform(0.0, 2.0))
+            py_v = d_base + d_down
+            assert py_v >= d_base  # Theorem 94
+            queries.append(f"ANTI_CARTEL 3 {_f2q(d_base)} {_f2q(d_down)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("ANTI_CARTEL")
+
+    assert len(queries) == 25000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -622,7 +653,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_24000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_25000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

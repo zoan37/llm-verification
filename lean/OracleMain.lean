@@ -370,6 +370,31 @@ private def evalStreamVLM (args : List String) : Except String String :=
     .ok (fmtQ (receiptCumulativeBound (R := Q) n epsTok))
   | _ => .error s!"stream_vlm_args:{args.length}"
 
+/-- `ANTI_CARTEL <mode> ...` -> exact `Q` evaluation of Module 19 (`AntiCartelDiversity.lean`):
+      mode 0: `<rawStake> <cap>` -> `cappedStakeWeight`
+      mode 1: `<p>` -> `twoRoundCartelCaptureProb`
+      mode 2: `<gain> <pWatch> <sCartel>` -> `cartelFraudEV`
+      mode 3: `<dBase> <dDown>` -> `vlmDownscaleError` -/
+private def evalAntiCartel (args : List String) : Except String String :=
+  match args with
+  | ["0", rN, rD, cN, cD] => do
+    let rawS ← parseQPair rN rD
+    let cap ← parseQPair cN cD
+    .ok (fmtQ (cappedStakeWeight (R := Q) rawS cap))
+  | ["1", pN, pD] => do
+    let p ← parseQPair pN pD
+    .ok (fmtQ (twoRoundCartelCaptureProb (R := Q) p))
+  | ["2", gN, gD, wN, wD, sN, sD] => do
+    let gain ← parseQPair gN gD
+    let pWatch ← parseQPair wN wD
+    let sCartel ← parseQPair sN sD
+    .ok (fmtQ (cartelFraudEV (R := Q) gain pWatch sCartel))
+  | ["3", bN, bD, dN, dD] => do
+    let dBase ← parseQPair bN bD
+    let dDown ← parseQPair dN dD
+    .ok (fmtQ (vlmDownscaleError (R := Q) dBase dDown))
+  | _ => .error s!"anti_cartel_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -424,6 +449,7 @@ private def handleLine (line : String) : String :=
     | "ANALYTIC"      :: rest => evalAnalytic rest
     | "CROSS_SILICON" :: rest => evalCrossSilicon rest
     | "STREAM_VLM"    :: rest => evalStreamVLM rest
+    | "ANTI_CARTEL"   :: rest => evalAntiCartel rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
