@@ -287,6 +287,35 @@ private def evalPeerRef (args : List String) : Except String String :=
     .ok (fmtQ (lazySurvivalProb (R := Q) q k))
   | _ => .error s!"peer_ref_args:{args.length}"
 
+/-- `ANALYTIC <mode> ...` -> exact `Q` evaluation of Module 16 (`AnalyticVerifier.lean`):
+      mode 0: `<wD> <wRs> <wOob> <wCoh> <dTail> <rsTail> <oobTail> <cohD>` -> `tailRankCoherence`
+      mode 1: `<gate> <wD> <wRs> <wOob> <wCoh> <dTail> <rsTail> <oobTail> <cohD>` -> `gatedAnalyticScore` -/
+private def evalAnalytic (args : List String) : Except String String :=
+  match args with
+  | ["0", wdN, wdD, wrN, wrD, woN, woD, wcN, wcD, dtN, dtD, rtN, rtD, otN, otD, ctN, ctD] => do
+    let wD ← parseQPair wdN wdD
+    let wRs ← parseQPair wrN wrD
+    let wOob ← parseQPair woN woD
+    let wCoh ← parseQPair wcN wcD
+    let dTail ← parseQPair dtN dtD
+    let rsTail ← parseQPair rtN rtD
+    let oobTail ← parseQPair otN otD
+    let cohD ← parseQPair ctN ctD
+    .ok (fmtQ (tailRankCoherence (R := Q) wD wRs wOob wCoh dTail rsTail oobTail cohD))
+  | ["1", gN, gD, wdN, wdD, wrN, wrD, woN, woD, wcN, wcD, dtN, dtD, rtN, rtD, otN, otD, ctN, ctD] => do
+    let gate ← parseQPair gN gD
+    let wD ← parseQPair wdN wdD
+    let wRs ← parseQPair wrN wrD
+    let wOob ← parseQPair woN woD
+    let wCoh ← parseQPair wcN wcD
+    let dTail ← parseQPair dtN dtD
+    let rsTail ← parseQPair rtN rtD
+    let oobTail ← parseQPair otN otD
+    let cohD ← parseQPair ctN ctD
+    let raw := tailRankCoherence (R := Q) wD wRs wOob wCoh dTail rsTail oobTail cohD
+    .ok (fmtQ (gatedAnalyticScore (R := Q) gate raw))
+  | _ => .error s!"analytic_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -338,6 +367,7 @@ private def handleLine (line : String) : String :=
     | "ARGMAX" :: rest => evalArgmax rest
     | "ECON"     :: rest => evalEcon rest
     | "PEER_REF" :: rest => evalPeerRef rest
+    | "ANALYTIC" :: rest => evalAnalytic rest
     | "FSM"      :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

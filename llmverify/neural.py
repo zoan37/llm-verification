@@ -2258,3 +2258,41 @@ class ThreeRegimeConformalVerifier:
 
 
 TwoTierVerifier = ThreeRegimeConformalVerifier
+
+
+def tail_rank_coherence(
+    raw120: np.ndarray,
+    *,
+    eps_zero: float = DEFAULT_EPS_ZERO,
+    weights: Tuple[float, float, float, float] = (0.35, 1.25, 2.50, 0.50),
+    tail_start: int = 5,
+) -> np.ndarray:
+    """Zero-Weight White-Box Analytic Verifier (`TailRankCoherence`, Suite 150/152 & Lean 4 Module 16).
+
+    Distilled directly from 13-channel mechanistic dissection of `Axial2D v3`: combines deep-tail
+    (`k = tail_start..19`) mean |diff|, rank-displacement RMS, out-of-top-K eviction rate, and
+    span-coherent signed diff under the quadratic zero-diff gate. Formally proved in
+    `lean/LLMVerifyProofs/AnalyticVerifier.lean` (Theorems 71-76) to be non-negative, exact-0 on
+    bit-exact traces, monotone, and strictly immune to head-mass vanishing (`p_0 -> 1`) on God-Mode
+    Confident-Draft routers where probability-weighted `wgap -> 0`.
+    """
+    arr = np.asarray(raw120, dtype=np.float64)
+    if arr.ndim == 2:
+        arr = arr[None, :, :]
+    x = arr[:, :, :120].reshape(arr.shape[0], arr.shape[1], COMMIT_K, 6)
+    diff = x[:, :, :, 2]
+    adiff = x[:, :, :, 3]
+    r_shift = x[:, :, :, 5]
+    rms_diff = np.sqrt(np.mean(diff * diff, axis=(1, 2)))
+    gate = np.clip(rms_diff / float(eps_zero), 0.0, 1.0) ** 2
+
+    ts = int(tail_start)
+    d_tail = np.mean(adiff[:, :, ts:], axis=(1, 2))
+    rs_tail = np.sqrt(np.mean(r_shift[:, :, ts:] ** 2, axis=(1, 2)))
+    k_grid = np.arange(COMMIT_K, dtype=np.float64)[None, None, :]
+    ref_rank = np.clip(k_grid + 20.0 * r_shift, 0.0, 50.0)
+    oob_tail = np.mean(np.maximum(0.0, ref_rank[:, :, ts:] - 19.0) / 31.0, axis=(1, 2))
+    coh_d = np.sqrt(np.mean(np.mean(diff[:, :, ts:], axis=1) ** 2, axis=1))
+    w_d, w_rs, w_oob, w_coh = (float(v) for v in weights)
+    raw = w_d * d_tail + w_rs * rs_tail + w_oob * oob_tail + w_coh * coh_d
+    return np.where(gate == 0.0, 0.0, gate * raw)

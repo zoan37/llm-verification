@@ -20,3 +20,4 @@ import LLMVerifyProofs.SpeculativeDecoding
 import LLMVerifyProofs.ThreeRegimeFusion
 import LLMVerifyProofs.SlashingEconomics
 import LLMVerifyProofs.PeerReferee
+import LLMVerifyProofs.AnalyticVerifier

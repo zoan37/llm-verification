@@ -498,7 +498,51 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("PEER_REF")
 
-    assert len(queries) == 20000
+    # 15) 2,000 REAL Module 16 (`AnalyticVerifier.lean` — White-Box `tail_rank_coherence`) exact-Q checks (Theorems 71-76)
+    from llmverify.neural import tail_rank_coherence
+    w_d, w_rs, w_oob, w_coh = 0.35, 1.25, 2.50, 0.50
+    for idx in range(2000):
+        raw = np.zeros((1, 16, 120), dtype=np.float32)
+        if idx % 5 != 0:
+            # Synthesize realistic span tensor (including God-Mode head-exact / tail-shifted spans!)
+            r_lp = -np.linspace(0.05, 8.0, 20, dtype=np.float32)[None, :]
+            diff = rng.normal(0.0, float(rng.uniform(0.001, 0.8)), size=(16, 20)).astype(np.float32)
+            if idx % 2 == 0:
+                diff[:, 0] = 0.0  # God-mode exact rank 0!
+            rs = rng.uniform(-0.4, 0.8, size=(16, 20)).astype(np.float32)
+            if idx % 2 == 0:
+                rs[:, 0] = 0.0
+            x = raw[0].reshape(16, 20, 6)
+            x[:, :, 0] = (r_lp + diff) / 10.0
+            x[:, :, 1] = r_lp / 10.0
+            x[:, :, 2] = diff
+            x[:, :, 3] = np.abs(diff)
+            x[:, :, 4] = np.exp(r_lp) * diff
+            x[:, :, 5] = rs
+        py_v = float(tail_rank_coherence(raw, eps_zero=0.002)[0])
+        x64 = raw.astype(np.float64).reshape(1, 16, 20, 6)
+        d_all = x64[:, :, :, 2]
+        ad = x64[:, :, :, 3]
+        rs64 = x64[:, :, :, 5]
+        rms_d = float(np.sqrt(np.mean(d_all * d_all)))
+        gate = min(1.0, rms_d / 0.002) ** 2
+        d_tail = float(np.mean(ad[:, :, 5:]))
+        rs_tail = float(np.sqrt(np.mean(rs64[:, :, 5:] ** 2)))
+        k_grid = np.arange(20, dtype=np.float64)[None, None, :]
+        ref_rank = np.clip(k_grid + 20.0 * rs64, 0.0, 50.0)
+        oob_tail = float(np.mean(np.maximum(0.0, ref_rank[:, :, 5:] - 19.0) / 31.0))
+        coh_d = float(np.sqrt(np.mean(np.mean(d_all[:, :, 5:], axis=1) ** 2)))
+        if idx % 5 == 0:
+            assert py_v == 0.0  # Theorem 72 exact zero
+        queries.append(
+            f"ANALYTIC 1 {_f2q(gate)} {_f2q(w_d)} {_f2q(w_rs)} {_f2q(w_oob)} {_f2q(w_coh)} "
+            f"{_f2q(d_tail)} {_f2q(rs_tail)} {_f2q(oob_tail)} {_f2q(coh_d)}"
+        )
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("ANALYTIC")
+
+    assert len(queries) == 22000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -509,7 +553,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_20000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_22000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():
