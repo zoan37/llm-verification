@@ -4522,3 +4522,124 @@ def check_strict_json_schema_compliance(
         if k in parsed and (isinstance(parsed[k], bool) or not isinstance(parsed[k], int)):
             issues.append(f"type_not_int:{k}={parsed[k]!r}")
     return {"ok": len(issues) == 0, "json_ok": True, "issues": issues, "parsed": parsed}
+
+
+def compute_regret_spatial_moments(
+    regrets: Sequence[float],
+    *,
+    eps_clean: float = 0.25,
+    surgical_loc_thresh: float = 0.15,
+    surgical_peak_frac: float = 0.50,
+    front_com_thresh: float = 0.40,
+    back_com_thresh: float = 0.65,
+) -> Dict[str, Any]:
+    """Zero-weight Spatial-Moment Regret Torque forensic classifier (Suite 179, Lean Module 25).
+
+    Treats per-token greedy regret `r_t = max(0, max_v log p(v) - log p(y_t))` as a discrete
+    spatial mass distribution over token indices `t ∈ {0, ..., L-1}` and computes exact
+    discrete moments `(M_0, M_1, M_2)`:
+      - `M_0 = ∑ r_t`           (total regret mass)
+      - `M_1 = ∑ t · r_t`       (1st spatial moment / "regret torque")
+      - `M_2 = ∑ t² · r_t`      (2nd spatial moment)
+      - `com_tok = M_1 / M_0`   (center-of-mass token index; exact edit location for 1-tok spike!)
+      - `norm_com = com_tok / (L - 1) ∈ [0, 1]`
+      - `spatial_var = M_2 / M_0 - com_tok² >= 0` (Cauchy–Schwarz, Lean Theorem 116)
+      - `loc_ratio = 12 · spatial_var / (L² - 1)` (ratio vs. uniform discrete variance `(L²-1)/12`;
+        equals `0.0` for an exact 1-token Dirac impulse [Lean Thm 115], `> 0` for any ≥2-token
+        tampering [Lean Thm 117], and `≈ 1.0` for uniform chronic drift!).
+
+    Zero neural weights, O(L) arithmetic, fail-closed on non-finite inputs.
+    """
+    n = len(regrets)
+    if n == 0:
+        return {
+            "m0_sum": 0.0,
+            "m1_torque": 0.0,
+            "m2_second": 0.0,
+            "spatial_var_num": 0.0,
+            "peak_regret": 0.0,
+            "peak_idx": None,
+            "com_tok": None,
+            "norm_com": None,
+            "spatial_var": 0.0,
+            "loc_ratio": 0.0,
+            "regime": "clean",
+        }
+
+    m0 = 0.0
+    m1 = 0.0
+    m2 = 0.0
+    peak_regret = 0.0
+    peak_idx = 0
+    for t, raw in enumerate(regrets):
+        v = float(raw)
+        if not math.isfinite(v):
+            return {
+                "m0_sum": float("inf"),
+                "m1_torque": float("inf"),
+                "m2_second": float("inf"),
+                "spatial_var_num": float("inf"),
+                "peak_regret": float("inf"),
+                "peak_idx": t,
+                "com_tok": float(t),
+                "norm_com": round(float(t) / (n - 1), 4) if n > 1 else 0.0,
+                "spatial_var": float("inf"),
+                "loc_ratio": float("inf"),
+                "regime": "nonfinite_error",
+            }
+        r = v if v > 0.0 else 0.0
+        m0 += r
+        m1 += t * r
+        m2 += (t * t) * r
+        if r > peak_regret:
+            peak_regret = r
+            peak_idx = t
+
+    var_num = max(0.0, m0 * m2 - m1 * m1)
+    if m0 <= eps_clean:
+        return {
+            "m0_sum": round(m0, 6),
+            "m1_torque": round(m1, 6),
+            "m2_second": round(m2, 6),
+            "spatial_var_num": round(var_num, 6),
+            "peak_regret": round(peak_regret, 6),
+            "peak_idx": peak_idx if peak_regret > 0.0 else None,
+            "com_tok": None,
+            "norm_com": None,
+            "spatial_var": 0.0,
+            "loc_ratio": 0.0,
+            "regime": "clean",
+        }
+
+    com_tok = m1 / m0
+    norm_com = (com_tok / (n - 1)) if n > 1 else 0.0
+    # Cancellation-free centered second moment (avoids float64 catastrophic cancellation in M2/M0 - com^2)
+    centered_sq = sum(max(0.0, float(raw)) * ((t - com_tok) ** 2) for t, raw in enumerate(regrets))
+    spatial_var = max(0.0, centered_sq / m0)
+    var_num = max(0.0, m0 * centered_sq)
+    loc_ratio = (12.0 * spatial_var / (n * n - 1)) if n > 1 else 0.0
+    peak_frac = peak_regret / m0
+
+    if loc_ratio < surgical_loc_thresh and peak_frac >= surgical_peak_frac:
+        regime = "surgical_1tok_spike"
+    elif norm_com < front_com_thresh:
+        regime = "front_loaded_gaslighting"
+    elif norm_com > back_com_thresh:
+        regime = "back_loaded_payload_shift"
+    else:
+        regime = "uniform_chronic_drift"
+
+    return {
+        "m0_sum": round(m0, 6),
+        "m1_torque": round(m1, 6),
+        "m2_second": round(m2, 6),
+        "spatial_var_num": round(var_num, 6),
+        "peak_regret": round(peak_regret, 6),
+        "peak_frac": round(peak_frac, 4),
+        "peak_idx": peak_idx,
+        "com_tok": round(com_tok, 4),
+        "norm_com": round(norm_com, 4),
+        "spatial_var": round(spatial_var, 4),
+        "loc_ratio": round(loc_ratio, 4),
+        "regime": regime,
+    }

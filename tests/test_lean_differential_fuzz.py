@@ -787,7 +787,40 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("COMMIT_DELAY")
 
-    assert len(queries) == 30000
+    # 23) 1,000 REAL Module 25 (`SpatialMomentForensics.lean` — Theorems 115-117) exact-Q checks
+    for idx in range(1000):
+        mode = idx % 4
+        if idx % 5 == 0:
+            # Theorem 115: 1-token Dirac impulse -> exact com = k and spatialVarNum = 0
+            k = 1
+            pts = [(float(rng.integers(0, 64)), float(rng.uniform(0.1, 15.0)))]
+        elif idx % 5 == 1:
+            # Theorem 117: 2-spike distinct positions -> strictly positive variance
+            k = 2
+            t1 = float(rng.integers(0, 30))
+            t2 = t1 + float(rng.integers(1, 30))
+            pts = [(t1, float(rng.uniform(0.1, 10.0))), (t2, float(rng.uniform(0.1, 10.0)))]
+        else:
+            k = int(rng.integers(1, 10))
+            pts = [(float(i), float(rng.uniform(0.0, 8.0))) for i in range(k)]
+        m0 = sum(r for _, r in pts)
+        m1 = sum(t * r for t, r in pts)
+        m2 = sum(t * t * r for t, r in pts)
+        com = (m1 / m0) if m0 > 0.0 else 0.0
+        vnum = m0 * sum(r * ((t - com) ** 2) for t, r in pts) if m0 > 0.0 else 0.0
+        assert vnum >= 0.0  # Theorem 116 Cauchy-Schwarz non-negativity
+        if idx % 5 == 0:
+            assert vnum <= 1e-24  # Theorem 115 exact 0 (two-pass avoids catastrophic cancellation: ~1e-27!)
+        elif idx % 5 == 1:
+            assert vnum > 0.0  # Theorem 117 strictly positive
+        py_v = (m0, m1, m2, vnum)[mode]
+        parts = " ".join(f"{_f2q(t)} {_f2q(r)}" for t, r in pts)
+        queries.append(f"MOMENT {mode} {k} {parts}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("MOMENT")
+
+    assert len(queries) == 31000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -798,7 +831,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_30000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_31000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

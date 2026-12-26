@@ -219,3 +219,38 @@ def test_calibrate_fleet_grades_peer_relative_suite175():
     assert by_tag["plain_chat"]["grade"] == "N/A" and by_tag["plain_chat"]["score_pct"] is None
 
 
+def test_compute_regret_spatial_moments_suite179():
+    from llmverify.forensics import compute_regret_spatial_moments
+
+    # 1. Clean honest baseline -> clean
+    c = compute_regret_spatial_moments([0.0] * 20)
+    assert c["regime"] == "clean" and c["com_tok"] is None and c["loc_ratio"] == 0.0
+
+    # 2. Exact 1-token Dirac impulse at k=13 (Lean Theorem 115)
+    dirac = [0.0] * 25
+    dirac[13] = 9.5
+    d = compute_regret_spatial_moments(dirac)
+    assert d["regime"] == "surgical_1tok_spike"
+    assert d["com_tok"] == 13.0 and d["spatial_var"] == 0.0 and d["loc_ratio"] == 0.0
+
+    # 3. Front-loaded multi-token gaslighting prefix -> norm_com < 0.40, peak_frac < 0.50
+    gas = [3.0, 2.5, 2.0, 2.0, 1.5, 1.5, 1.2, 1.0, 1.0, 0.8, 0.5, 0.5] + [0.0] * 20
+    g = compute_regret_spatial_moments(gas)
+    assert g["regime"] == "front_loaded_gaslighting" and g["norm_com"] < 0.40 and g["peak_frac"] < 0.50
+
+    # 4. Uniform chronic drift -> loc_ratio == 1.0 exactly!
+    unif = [1.2] * 32
+    u = compute_regret_spatial_moments(unif)
+    assert u["regime"] == "uniform_chronic_drift"
+    assert abs(u["loc_ratio"] - 1.0) < 1e-3 and abs(u["norm_com"] - 0.5) < 1e-3
+
+    # 5. Back-loaded payload shift -> norm_com > 0.65
+    back = [0.0] * 20 + [1.5, 1.5, 1.5, 1.5, 2.0, 2.0, 2.0, 2.0, 2.5, 2.5, 2.5, 2.5]
+    b = compute_regret_spatial_moments(back)
+    assert b["regime"] == "back_loaded_payload_shift" and b["norm_com"] > 0.65
+
+    # 6. Fail-closed on NaN / Inf (never silently treated as clean)
+    nf = compute_regret_spatial_moments([0.0, float("nan"), 0.0])
+    assert nf["regime"] == "nonfinite_error" and nf["peak_idx"] == 1
+
+

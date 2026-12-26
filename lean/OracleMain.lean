@@ -511,6 +511,22 @@ private def evalCommitDelay (args : List String) : Except String String :=
     .ok (fmtQ (cartelAppealEV (R := Q) p sv sb))
   | _ => .error s!"commit_delay_args:{args.length}"
 
+/-- `MOMENT <mode> <k> <t1_n t1_d r1_n r1_d ...>` -> exact `Q` evaluation of Module 25 (`SpatialMomentForensics.lean`):
+      mode 0 -> `moment0`, mode 1 -> `moment1`, mode 2 -> `moment2`, mode 3 -> `spatialVarNum` -/
+private def evalMoment (args : List String) : Except String String :=
+  match args with
+  | modeS :: kS :: rest => do
+    let mode ← parseNatStrict modeS
+    let k ← parseNatStrict kS
+    let pts ← parseQPairs4 k rest
+    match mode with
+    | 0 => .ok (fmtQ (moment0 (R := Q) pts))
+    | 1 => .ok (fmtQ (moment1 (R := Q) pts))
+    | 2 => .ok (fmtQ (moment2 (R := Q) pts))
+    | 3 => .ok (fmtQ (spatialVarNum (R := Q) pts))
+    | _ => .error s!"moment_bad_mode:{mode}"
+  | _ => .error s!"moment_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -571,6 +587,7 @@ private def handleLine (line : String) : String :=
     | "VBD"           :: rest => evalVBD rest
     | "GASLIGHT"      :: rest => evalGaslight rest
     | "COMMIT_DELAY"  :: rest => evalCommitDelay rest
+    | "MOMENT"        :: rest => evalMoment rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
