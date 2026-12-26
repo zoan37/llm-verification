@@ -26,3 +26,4 @@ import LLMVerifyProofs.StreamAndVisionIntegrity
 import LLMVerifyProofs.AntiCartelDiversity
 import LLMVerifyProofs.PublicAppealAndPrefixCache
 import LLMVerifyProofs.InputSafetyAndReplayIdempotency
+import LLMVerifyProofs.VerifyBeforeDisplay
