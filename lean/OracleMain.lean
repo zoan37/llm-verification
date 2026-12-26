@@ -495,6 +495,22 @@ private def evalGaslight (args : List String) : Except String String :=
     .ok (fmtQ (natScale (R := Q) k tp))
   | _ => .error s!"gaslight_args:{args.length}"
 
+/-- `COMMIT_DELAY <mode> ...` -> exact `Q` evaluation of Module 24 (`CommitDelayCommittee.lean`):
+      mode 0: `<p> <k>` -> `grindingCaptureProb`
+      mode 1: `<pCap> <sSaved> <sBond>` -> `cartelAppealEV` -/
+private def evalCommitDelay (args : List String) : Except String String :=
+  match args with
+  | ["0", pN, pD, kS] => do
+    let p ← parseQPair pN pD
+    let k ← parseNatStrict kS
+    .ok (fmtQ (grindingCaptureProb (R := Q) p k))
+  | ["1", pN, pD, svN, svD, sbN, sbD] => do
+    let p ← parseQPair pN pD
+    let sv ← parseQPair svN svD
+    let sb ← parseQPair sbN sbD
+    .ok (fmtQ (cartelAppealEV (R := Q) p sv sb))
+  | _ => .error s!"commit_delay_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -554,6 +570,7 @@ private def handleLine (line : String) : String :=
     | "INPUT_SAFE"    :: rest => evalInputSafe rest
     | "VBD"           :: rest => evalVBD rest
     | "GASLIGHT"      :: rest => evalGaslight rest
+    | "COMMIT_DELAY"  :: rest => evalCommitDelay rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

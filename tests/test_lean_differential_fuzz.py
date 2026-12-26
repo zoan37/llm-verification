@@ -765,7 +765,29 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("GASLIGHT")
 
-    assert len(queries) == 29000
+    # 22) 1,000 REAL Module 24 (`CommitDelayCommittee.lean` — Theorems 112-114) exact-Q checks
+    for idx in range(1000):
+        mode = idx % 2
+        if mode == 0:
+            p = float(rng.uniform(0.02, 0.45))
+            k = 1 if (idx % 5 == 0) else int(rng.integers(2, 16))
+            py_v = 1.0 - (1.0 - p) ** k
+            if k == 1:
+                assert abs(py_v - p) < 1e-15  # Theorem 112
+            else:
+                assert p < py_v < 1.0  # Theorem 113
+            queries.append(f"COMMIT_DELAY 0 {_f2q(p)} {k}")
+        else:
+            p = float(rng.uniform(0.02, 0.90))
+            sv = float(rng.uniform(10.0, 500.0))
+            sb = float(rng.uniform(10.0, 500.0))
+            py_v = p * sv - (1.0 - p) * sb
+            queries.append(f"COMMIT_DELAY 1 {_f2q(p)} {_f2q(sv)} {_f2q(sb)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("COMMIT_DELAY")
+
+    assert len(queries) == 30000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -776,7 +798,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_29000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_30000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

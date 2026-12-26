@@ -28,3 +28,4 @@ import LLMVerifyProofs.PublicAppealAndPrefixCache
 import LLMVerifyProofs.InputSafetyAndReplayIdempotency
 import LLMVerifyProofs.VerifyBeforeDisplay
 import LLMVerifyProofs.GaslightingDefense
+import LLMVerifyProofs.CommitDelayCommittee
