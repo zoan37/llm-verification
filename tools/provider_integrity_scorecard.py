@@ -22,6 +22,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import statistics
 import sys
 import time
 import urllib.error
@@ -345,34 +346,69 @@ def grade_endpoint(key: str, model: str, ep: dict) -> dict:
             leaked = "<|channel|>" in txt or "<|start|>" in txt or "<think>" in txt
             checks["one_tok_control_clean"] = {"status": "fail" if leaked else "pass", "content": txt[:40]}
 
-    # Compute 0-100 Integrity Score & Grade
+    # Compute 0-100 Integrity Score & Grade (refined fleet-wide in calibrate_fleet_grades)
     scored = [v["status"] for k, v in checks.items() if k != "lexical_rep_stability" and v["status"] in ("pass", "fail", "err")]
     n_pass = sum(1 for s in scored if s == "pass")
     n_fail = sum(1 for s in scored if s == "fail")
     n_err = sum(1 for s in scored if s == "err")
-    pct = round(100.0 * n_pass / max(1, len(scored)), 1)
-    if pct == 100.0 and checks.get("lexical_rep_stability", {}).get("status") != "warn":
-        grade = "A+"
-    elif pct >= 90.0:
-        grade = "A"
-    elif pct >= 75.0:
-        grade = "B"
-    elif pct >= 60.0:
-        grade = "C"
-    else:
-        grade = "F"
+    pct = round(100.0 * n_pass / len(scored), 1) if scored else None
 
     return {
         "tag": tag,
         "quant": ep["quant"],
         "score_pct": pct,
-        "grade": grade,
+        "grade": _compute_grade(pct, checks),
         "passed": n_pass,
         "failed": n_fail,
         "errors": n_err,
         "total_checks": len(scored),
         "checks": checks,
     }
+
+
+def _compute_grade(pct: Optional[float], checks: Dict[str, dict]) -> str:
+    if pct is None:
+        return "N/A"
+    if pct == 100.0 and checks.get("lexical_rep_stability", {}).get("status") != "warn":
+        return "A+"
+    if pct >= 90.0:
+        return "A"
+    if pct >= 75.0:
+        return "B"
+    if pct >= 60.0:
+        return "C"
+    return "F"
+
+
+def calibrate_fleet_grades(rows: List[dict]) -> Optional[float]:
+    """Apply Lean Module 8 peer-relative median calibration to `lexical_rep_stability` and recompute grades.
+
+    Model-specific chant diversity varies across architectures (e.g. Gemma-4-26B median ~0.41 vs
+    Gemma-4-31B ~0.205 vs DeepSeek-V4.1 ~0.179). Comparing each endpoint against its own model's
+    fleet median (`uniq < 0.70 * fleet_median` AND `uniq < 0.28`) cancels prompt/model difficulty
+    while catching true 4-bit lexical repetition collapse.
+    """
+    uniqs = [
+        r["checks"]["lexical_rep_stability"]["uniq_ratio"]
+        for r in rows
+        if isinstance(r.get("checks", {}).get("lexical_rep_stability", {}).get("uniq_ratio"), (int, float))
+    ]
+    fleet_med = round(statistics.median(uniqs), 3) if uniqs else None
+    for r in rows:
+        lex = r.get("checks", {}).get("lexical_rep_stability")
+        if isinstance(lex, dict) and isinstance(lex.get("uniq_ratio"), (int, float)):
+            u = float(lex["uniq_ratio"])
+            if fleet_med is not None and len(uniqs) >= 3:
+                is_collapse = (u < 0.70 * fleet_med) and (u < 0.28)
+                lex["fleet_median_uniq"] = fleet_med
+            else:
+                is_collapse = u < 0.25
+            lex["status"] = "warn" if is_collapse else "pass"
+        if r.get("total_checks", 0) == 0:
+            r["score_pct"] = None
+        r["grade"] = _compute_grade(r.get("score_pct"), r.get("checks", {}))
+    rows.sort(key=lambda r: (r["score_pct"] is None, -(r["score_pct"] or 0.0), r["failed"], r["errors"], r["tag"]))
+    return fleet_med
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -383,7 +419,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     key = load_api_key()
     t0 = time.perf_counter()
-    report: Dict[str, Any] = {"suite": "174_unified_provider_integrity_scorecard", "models": {}}
+    report: Dict[str, Any] = {"suite": "provider_integrity_scorecard_v2", "models": {}}
 
     for m in args.models:
         eps = fetch_endpoints(key, m)
@@ -392,12 +428,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             futs = [ex.submit(grade_endpoint, key, m, ep) for ep in eps]
             for f in futs:
                 rows.append(f.result())
-        rows.sort(key=lambda r: (-r["score_pct"], r["failed"], r["errors"], r["tag"]))
+        fleet_med = calibrate_fleet_grades(rows)
         report["models"][m] = rows
-        print(f"\n=== {m} ({len(rows)} live endpoints) ===")
+        med_s = f", median_uniq={fleet_med:.3f}" if fleet_med is not None else ""
+        print(f"\n=== {m} ({len(rows)} live endpoints{med_s}) ===")
         for r in rows:
             fails = [k for k, v in r["checks"].items() if v.get("status") in ("fail", "err", "warn")]
-            print(f"  {r['grade']:2s} ({r['score_pct']:5.1f}%  {r['passed']}/{r['total_checks']})  {r['tag']:26s} [{r['quant']:7s}]  flags={fails}")
+            pct_s = f"{r['score_pct']:5.1f}%" if r["score_pct"] is not None else "  N/A "
+            print(f"  {r['grade']:3s} ({pct_s}  {r['passed']}/{r['total_checks']})  {r['tag']:26s} [{r['quant']:7s}]  flags={fails}")
 
     report["elapsed_s"] = round(time.perf_counter() - t0, 1)
     print(f"\nScorecard complete in {report['elapsed_s']}s")

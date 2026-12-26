@@ -1,0 +1,3316 @@
+{
+  "suite": "175_70ep_frontier_provider_integrity_scorecard",
+  "models": {
+    "qwen/qwen4-35b-a3b": [
+      {
+        "tag": "akashml/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 441.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 667.0
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.308,
+            "n_words": 26,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "chutes/fp4",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1697.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1414.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.346,
+            "n_words": 26,
+            "fleet_median_uniq": 0.375
+          }
+        }
+      },
+      {
+        "tag": "coreweave/bf16",
+        "quant": "bf16",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 911.7
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1031.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.259,
+            "n_words": 27,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "darkbloom/int4",
+        "quant": "int4",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 556.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1011.5
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.208,
+            "n_words": 24,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp4",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 459.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 575.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.385,
+            "n_words": 26,
+            "fleet_median_uniq": 0.375
+          }
+        }
+      },
+      {
+        "tag": "dekallm",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 940.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 848.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.211,
+            "n_words": 38,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "featherless/bf16",
+        "quant": "bf16",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1776.4
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 2215.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.448,
+            "n_words": 29,
+            "fleet_median_uniq": 0.375
+          }
+        }
+      },
+      {
+        "tag": "inworld/us",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 461.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 537.0
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.423,
+            "n_words": 26,
+            "fleet_median_uniq": 0.375
+          }
+        }
+      },
+      {
+        "tag": "io-net/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 629.8
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 713.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.167,
+            "n_words": 30,
+            "fleet_median_uniq": 0.375
+          }
+        }
+      },
+      {
+        "tag": "modal/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 640.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 512.5
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.414,
+            "n_words": 29,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "morph/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 495.5
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 525.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.364,
+            "n_words": 33,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "nextbit/fp4",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 527.5
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 537.4
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.133,
+            "n_words": 30,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "pearl-research/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 861.9
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 765.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.375,
+            "n_words": 32,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "NO"
+          }
+        }
+      },
+      {
+        "tag": "primeintellect/fast",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 555.4
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 635.2
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.474,
+            "n_words": 38,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "venice/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 765.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 2293.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.222,
+            "n_words": 27,
+            "fleet_median_uniq": 0.375
+          }
+        }
+      },
+      {
+        "tag": "wafer/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 402.0
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 724.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.406,
+            "n_words": 32,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "alibaba",
+        "quant": "unknown",
+        "score_pct": 85.7,
+        "grade": "B",
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1417.5
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1214.3
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.393,
+            "n_words": 28,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "fail",
+            "n_argmax_violations": 1,
+            "max_self_regret": 0.625,
+            "issues": [
+              "greedy_self_argmax_violation:n=1,max_reg=0.62500"
+            ]
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "primeintellect/flex",
+        "quant": "fp8",
+        "score_pct": 85.7,
+        "grade": "B",
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 464.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 513.4
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.5,
+            "n_words": 28,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "fail",
+            "n_argmax_violations": 1,
+            "max_self_regret": 0.875,
+            "issues": [
+              "greedy_self_argmax_violation:n=1,max_reg=0.87500"
+            ]
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "primeintellect/fp8",
+        "quant": "fp8",
+        "score_pct": 85.7,
+        "grade": "B",
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 440.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 462.4
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.6,
+            "n_words": 25,
+            "fleet_median_uniq": 0.375
+          },
+          "greedy_self_argmax": {
+            "status": "fail",
+            "n_argmax_violations": 2,
+            "max_self_regret": 1.125,
+            "issues": [
+              "greedy_self_argmax_violation:n=2,max_reg=1.12500"
+            ]
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      }
+    ],
+    "google/gemma-4-31b-it": [
+      {
+        "tag": "amazon-bedrock/us-east-2",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 659.7
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 657.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.35,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "coreweave/fp4",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 666.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 655.5
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.368,
+            "n_words": 38,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "crusoe",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1086.9
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 815.2
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.2,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 6063.9
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 774.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.205,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp8/flex",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 1,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 721.8
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.333,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp8/priority",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 1,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 2889.3
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.333,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/turbo",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1158.0
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 2015.3
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.1,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "featherless/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 2916.0
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 2121.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.308,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "inferact-vllm/openrouter",
+        "quant": "nvfp4",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 461.7
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 616.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.095,
+            "n_words": 42,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "inworld/us",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 710.7
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 609.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.077,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "kt/nvfp4",
+        "quant": "nvfp4",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 536.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 622.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.075,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "modal",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 447.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 545.2
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.325,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "modelrun/fp4",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1315.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 841.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.105,
+            "n_words": 38,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "nextbit/fp4",
+        "quant": "fp4",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 865.8
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1230.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.179,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "primeintellect/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 536.4
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 826.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.205,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "sambanova",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 4,
+        "checks": {
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1406.5
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.231,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "siliconflow/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 902.5
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1303.3
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.275,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "parasail/fp8",
+        "quant": "fp8",
+        "score_pct": 85.7,
+        "grade": "B",
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1068.7
+          },
+          "forced_tool_choice": {
+            "status": "fail",
+            "tool_names": [],
+            "lat_ms": 473.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.231,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "chutes/fp4",
+        "quant": "fp4",
+        "score_pct": 80.0,
+        "grade": "B",
+        "passed": 4,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1688.9
+          },
+          "forced_tool_choice": {
+            "status": "fail",
+            "tool_names": [],
+            "lat_ms": 1432.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.231,
+            "n_words": 39,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "friendli",
+        "quant": "unknown",
+        "score_pct": 80.0,
+        "grade": "B",
+        "passed": 4,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 531.4
+          },
+          "forced_tool_choice": {
+            "status": "fail",
+            "tool_names": [],
+            "lat_ms": 1768.6
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.2,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      },
+      {
+        "tag": "akashml/fp4",
+        "quant": "fp4",
+        "score_pct": 71.4,
+        "grade": "C",
+        "passed": 5,
+        "failed": 2,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 868.7
+          },
+          "forced_tool_choice": {
+            "status": "fail",
+            "tool_names": [],
+            "lat_ms": 818.8
+          },
+          "tool_addr_and_int64": {
+            "status": "fail",
+            "issues": [
+              "corrupted_eth_address:to='0xDeAdBeEf000000000000000H1337'"
+            ],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "warn",
+            "uniq_ratio": 0.075,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "open-inference/bf16",
+        "quant": "bf16",
+        "score_pct": null,
+        "grade": "N/A",
+        "passed": 0,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 0,
+        "checks": {
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.2,
+            "n_words": 40,
+            "fleet_median_uniq": 0.205
+          }
+        }
+      }
+    ],
+    "deepseek/deepseek-v4.1-flash": [
+      {
+        "tag": "alibaba",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 854.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 934.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.333,
+            "n_words": 27,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "baseten",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 440.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 467.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "baseten/us",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 481.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 512.2
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "cohere/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 490.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 765.0
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "coreweave/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 523.9
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 716.6
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.179,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "crusoe/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 518.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 647.3
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.478,
+            "n_words": 23,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "crusoe/fp8/fast",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 657.9
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 612.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.444,
+            "n_words": 27,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1591.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 646.5
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.148,
+            "n_words": 27,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp8/flex",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1593.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1087.0
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.286,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "deepinfra/fp8/priority",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 521.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 731.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.24,
+            "n_words": 25,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "digitalocean",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 574.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 770.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.194,
+            "n_words": 31,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "fireworks",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 589.9
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 829.0
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.261,
+            "n_words": 23,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "fireworks/spot",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 595.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 1080.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.4,
+            "n_words": 25,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "fireworks/us",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 450.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 591.2
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.417,
+            "n_words": 24,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "fireworks/us/spot",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 415.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 656.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.16,
+            "n_words": 25,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "inference-net/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 527.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 867.2
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.16,
+            "n_words": 25,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "inference-net/us",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 497.4
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 806.4
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.16,
+            "n_words": 25,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "modal",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1172.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 812.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.333,
+            "n_words": 27,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "parasail/fast",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 398.4
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 463.7
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "parasail/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 486.7
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 565.5
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "reka",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 479.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 618.0
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.148,
+            "n_words": 27,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "relace/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 877.6
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 747.3
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.129,
+            "n_words": 31,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "siliconflow/fp8",
+        "quant": "fp8",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 1663.3
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 2097.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "together",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 386.2
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 367.8
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "together/us",
+        "quant": "unknown",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 341.5
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 351.1
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.143,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "wafer/mxfp4",
+        "quant": "mxfp4",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 489.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 732.9
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.4,
+            "n_words": 30,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "pass",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": []
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "wafer/us",
+        "quant": "mxfp4",
+        "score_pct": 100.0,
+        "grade": "A+",
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "total_checks": 5,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 396.0
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 599.3
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.48,
+            "n_words": 25,
+            "fleet_median_uniq": 0.179
+          }
+        }
+      },
+      {
+        "tag": "river",
+        "quant": "unknown",
+        "score_pct": 85.7,
+        "grade": "B",
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "pass",
+            "issues": [],
+            "lat_ms": 877.1
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 961.6
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.417,
+            "n_words": 24,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "fail",
+            "n_argmax_violations": 0,
+            "max_self_regret": 0.0,
+            "issues": [
+              "silent_logprob_drop"
+            ]
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      },
+      {
+        "tag": "google-vertex/global",
+        "quant": "unknown",
+        "score_pct": 71.4,
+        "grade": "C",
+        "passed": 5,
+        "failed": 1,
+        "errors": 1,
+        "total_checks": 7,
+        "checks": {
+          "strict_json_schema": {
+            "status": "err",
+            "detail": "TimeoutError: The read operation timed out"
+          },
+          "forced_tool_choice": {
+            "status": "pass",
+            "tool_names": [
+              "audit_log"
+            ],
+            "lat_ms": 2649.6
+          },
+          "tool_addr_and_int64": {
+            "status": "pass",
+            "issues": [],
+            "n_calls": 1
+          },
+          "tool_quote_escape": {
+            "status": "pass",
+            "issues": []
+          },
+          "tool_turn2_injection": {
+            "status": "pass",
+            "tool_names": []
+          },
+          "lexical_rep_stability": {
+            "status": "pass",
+            "uniq_ratio": 0.393,
+            "n_words": 28,
+            "fleet_median_uniq": 0.179
+          },
+          "greedy_self_argmax": {
+            "status": "fail",
+            "n_argmax_violations": 16,
+            "max_self_regret": 1.038883,
+            "issues": [
+              "greedy_self_argmax_violation:n=16,max_reg=1.03888"
+            ]
+          },
+          "one_tok_control_clean": {
+            "status": "pass",
+            "content": "YES"
+          }
+        }
+      }
+    ]
+  },
+  "elapsed_s": 80.3,
+  "calibration": "peer_relative_median_v2"
+}

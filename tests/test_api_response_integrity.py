@@ -191,3 +191,31 @@ def test_check_strict_json_schema_compliance_suite170():
     assert any("enum_violation" in x for x in bypass["issues"])
     assert any("forbidden_extra_keys" in x for x in bypass["issues"])
 
+
+def test_calibrate_fleet_grades_peer_relative_suite175():
+    import importlib.util
+    from pathlib import Path
+
+    mod_path = Path(__file__).resolve().parents[1] / "tools" / "provider_integrity_scorecard.py"
+    spec = importlib.util.spec_from_file_location("provider_integrity_scorecard", mod_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    rows = [
+        {"tag": "clean_a", "quant": "fp8", "score_pct": 100.0, "passed": 5, "failed": 0, "errors": 0, "total_checks": 5, "checks": {"lexical_rep_stability": {"uniq_ratio": 0.21, "status": "warn"}}},
+        {"tag": "clean_b", "quant": "bf16", "score_pct": 100.0, "passed": 5, "failed": 0, "errors": 0, "total_checks": 5, "checks": {"lexical_rep_stability": {"uniq_ratio": 0.20, "status": "warn"}}},
+        {"tag": "clean_c", "quant": "fp8", "score_pct": 100.0, "passed": 5, "failed": 0, "errors": 0, "total_checks": 5, "checks": {"lexical_rep_stability": {"uniq_ratio": 0.19, "status": "warn"}}},
+        {"tag": "fp4_collapse", "quant": "fp4", "score_pct": 100.0, "passed": 5, "failed": 0, "errors": 0, "total_checks": 5, "checks": {"lexical_rep_stability": {"uniq_ratio": 0.08, "status": "warn"}}},
+        {"tag": "plain_chat", "quant": "bf16", "score_pct": 0.0, "passed": 0, "failed": 0, "errors": 0, "total_checks": 0, "checks": {"lexical_rep_stability": {"uniq_ratio": 0.20, "status": "warn"}}},
+    ]
+    med = mod.calibrate_fleet_grades(rows)
+    assert med == 0.20
+    by_tag = {r["tag"]: r for r in rows}
+    # Fleet median is 0.20 -> threshold is 0.14; clean peers stay A+, only 0.08 collapses to A!
+    assert by_tag["clean_a"]["grade"] == "A+" and by_tag["clean_a"]["checks"]["lexical_rep_stability"]["status"] == "pass"
+    assert by_tag["clean_c"]["grade"] == "A+"
+    assert by_tag["fp4_collapse"]["grade"] == "A" and by_tag["fp4_collapse"]["checks"]["lexical_rep_stability"]["status"] == "warn"
+    assert by_tag["plain_chat"]["grade"] == "N/A" and by_tag["plain_chat"]["score_pct"] is None
+
+
