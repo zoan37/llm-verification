@@ -723,7 +723,49 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("VBD")
 
-    assert len(queries) == 28000
+    # 21) 1,000 REAL Module 23 (`GaslightingDefense.lean` — Theorems 109-111) exact-Q checks
+    for idx in range(1000):
+        mode = idx % 4
+        if mode == 0:
+            k = int(rng.integers(1, 10))
+            rs = [float(rng.uniform(0.0, 5.0)) for _ in range(k)]
+            py_v = sum(rs)
+            parts = " ".join(_f2q(x) for x in rs)
+            queries.append(f"GASLIGHT 0 {k} {parts}")
+        elif mode == 1:
+            k = int(rng.integers(1, 10))
+            rs = [float(rng.uniform(0.0, 5.0)) for _ in range(k)]
+            py_v = max(rs)
+            parts = " ".join(_f2q(x) for x in rs)
+            queries.append(f"GASLIGHT 1 {k} {parts}")
+        elif mode == 2:
+            tp = float(rng.uniform(1.5, 4.0))
+            ts = float(rng.uniform(4.0, 12.0))
+            k = int(rng.integers(2, 10))
+            if idx % 3 == 0:
+                rs = [0.0] * k  # Theorem 110(a) exact honest -> 0
+            elif idx % 3 == 1:
+                # Theorem 110(b) surprise-splitting below tp yet sum > ts -> 1
+                rs = [min(tp * 0.9, (ts + 1.0) / k)] * k
+                if sum(rs) <= ts:
+                    rs = [tp * 0.95] * int(math.ceil((ts + 0.5) / (tp * 0.95)))
+                    k = len(rs)
+            else:
+                rs = [float(rng.uniform(0.0, tp * 1.4)) for _ in range(k)]
+            blocked = (max(rs) > tp) or (sum(rs) > ts)
+            py_v = 1.0 if blocked else 0.0
+            parts = " ".join(_f2q(x) for x in rs)
+            queries.append(f"GASLIGHT 2 {_f2q(tp)} {_f2q(ts)} {k} {parts}")
+        else:
+            k = int(rng.integers(0, 16))
+            tp = float(rng.uniform(0.1, 5.0))
+            py_v = k * tp
+            queries.append(f"GASLIGHT 3 {k} {_f2q(tp)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("GASLIGHT")
+
+    assert len(queries) == 29000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -734,7 +776,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_28000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_29000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

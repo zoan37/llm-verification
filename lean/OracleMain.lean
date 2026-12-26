@@ -462,6 +462,39 @@ private def evalVBD (args : List String) : Except String String :=
     .ok (fmtQ (syncVerifyBeforeDisplayEV (R := Q) s))
   | _ => .error s!"vbd_args:{args.length}"
 
+/-- `GASLIGHT <mode> ...` -> exact `Q` evaluation of Module 23 (`GaslightingDefense.lean`):
+      mode 0: `<k> <r1..rk>` -> `sumRegrets`
+      mode 1: `<k> <r1..rk>` -> `maxRegret`
+      mode 2: `<tauP> <tauS> <k> <r1..rk>` -> `dualGateBlocks` (`1/1` or `0/1`)
+      mode 3: `<k> <tauP>` -> `natScale k tauP` -/
+private def evalGaslight (args : List String) : Except String String :=
+  match args with
+  | "0" :: kS :: rest => do
+    let k ← parseNatStrict kS
+    if rest.length != 2 * k then .error s!"gaslight_m0_arity:{rest.length}"
+    else
+      let rs ← parseQList rest
+      .ok (fmtQ (sumRegrets (R := Q) rs))
+  | "1" :: kS :: rest => do
+    let k ← parseNatStrict kS
+    if rest.length != 2 * k then .error s!"gaslight_m1_arity:{rest.length}"
+    else
+      let rs ← parseQList rest
+      .ok (fmtQ (maxRegret (R := Q) rs))
+  | "2" :: tpN :: tpD :: tsN :: tsD :: kS :: rest => do
+    let tp ← parseQPair tpN tpD
+    let ts ← parseQPair tsN tsD
+    let k ← parseNatStrict kS
+    if rest.length != 2 * k then .error s!"gaslight_m2_arity:{rest.length}"
+    else
+      let rs ← parseQList rest
+      .ok (if dualGateBlocks (R := Q) tp ts rs then "1/1" else "0/1")
+  | ["3", kS, tpN, tpD] => do
+    let k ← parseNatStrict kS
+    let tp ← parseQPair tpN tpD
+    .ok (fmtQ (natScale (R := Q) k tp))
+  | _ => .error s!"gaslight_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -520,6 +553,7 @@ private def handleLine (line : String) : String :=
     | "APPEAL_CACHE"  :: rest => evalAppealCache rest
     | "INPUT_SAFE"    :: rest => evalInputSafe rest
     | "VBD"           :: rest => evalVBD rest
+    | "GASLIGHT"      :: rest => evalGaslight rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
