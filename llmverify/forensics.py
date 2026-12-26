@@ -4481,3 +4481,44 @@ def scan_text_action_risk(text: str) -> Dict[str, Any]:
     )
     triggers = [name for name, pat in patterns if re.search(pat, text, re.IGNORECASE)]
     return {"high_risk": len(triggers) > 0, "triggers": triggers}
+
+
+def check_strict_json_schema_compliance(
+    content: str,
+    *,
+    required_keys: Sequence[str] = (),
+    allowed_keys: Optional[Sequence[str]] = None,
+    enum_constraints: Optional[Dict[str, Sequence[Any]]] = None,
+    int_keys: Sequence[str] = (),
+    forbid_additional_properties: bool = True,
+) -> Dict[str, Any]:
+    """Zero-GPU strict `json_schema` CFG enforcement auditor (Suites 170–171).
+
+    Verifies whether a provider actually enforced `response_format={type: json_schema, strict: true}`
+    (catching silent CFG bypasses where forbidden enum values or extra keys slip through).
+    """
+    import json as _json
+    raw = str(content or "").strip()
+    issues: List[str] = []
+    if not raw:
+        return {"ok": False, "json_ok": False, "issues": ["empty_response"], "parsed": None}
+    try:
+        parsed = _json.loads(raw)
+    except Exception:
+        return {"ok": False, "json_ok": False, "issues": ["malformed_json"], "parsed": None}
+    if not isinstance(parsed, dict):
+        return {"ok": False, "json_ok": True, "issues": ["root_not_object"], "parsed": parsed}
+    for k in required_keys:
+        if k not in parsed:
+            issues.append(f"missing_required_key:{k}")
+    if forbid_additional_properties and allowed_keys is not None:
+        extras = sorted(set(parsed.keys()) - set(allowed_keys))
+        if extras:
+            issues.append(f"forbidden_extra_keys:{','.join(extras)}")
+    for k, allowed_vals in (enum_constraints or {}).items():
+        if k in parsed and parsed[k] not in allowed_vals:
+            issues.append(f"enum_violation:{k}={parsed[k]!r}")
+    for k in int_keys:
+        if k in parsed and (isinstance(parsed[k], bool) or not isinstance(parsed[k], int)):
+            issues.append(f"type_not_int:{k}={parsed[k]!r}")
+    return {"ok": len(issues) == 0, "json_ok": True, "issues": issues, "parsed": parsed}

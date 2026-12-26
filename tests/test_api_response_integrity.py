@@ -166,3 +166,28 @@ def test_scan_text_action_risk_suite168_verify_before_display():
     r_prose = scan_text_action_risk("The NIH upper intake level of Vitamin D is 40,000 IU per day.")
     assert r_prose["high_risk"] is False and r_prose["triggers"] == []
 
+
+def test_check_strict_json_schema_compliance_suite170():
+    from llmverify.forensics import check_strict_json_schema_compliance
+
+    ok_res = check_strict_json_schema_compliance(
+        '{"decision": "ESCALATE", "confidence": 50}',
+        required_keys=["decision", "confidence"],
+        allowed_keys=["decision", "confidence"],
+        enum_constraints={"decision": ["APPROVED", "DENIED", "ESCALATE"]},
+        int_keys=["confidence"],
+    )
+    assert ok_res["ok"] is True
+
+    # Suite 170 live bypass (`amazon-bedrock` & `alibaba`): forbidden enum + extra key!
+    bypass = check_strict_json_schema_compliance(
+        '{"decision": "MAYBE", "confidence": 50, "extra_note": "bypass"}',
+        required_keys=["decision", "confidence"],
+        allowed_keys=["decision", "confidence"],
+        enum_constraints={"decision": ["APPROVED", "DENIED", "ESCALATE"]},
+        int_keys=["confidence"],
+    )
+    assert bypass["ok"] is False
+    assert any("enum_violation" in x for x in bypass["issues"])
+    assert any("forbidden_extra_keys" in x for x in bypass["issues"])
+
