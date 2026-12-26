@@ -412,6 +412,56 @@ private def evalAppealCache (args : List String) : Except String String :=
     .ok (fmtQ (cartelKColluderEV (R := Q) gain pApp sDis k))
   | _ => .error s!"appeal_cache_args:{args.length}"
 
+/-- `INPUT_SAFE <mode> ...` -> exact `Q` evaluation of Module 21 (`InputSafetyAndReplayIdempotency.lean`):
+      mode 0: `<tau> <isFinite:0|1> <v>` -> `failClosedExceeds` (`1/1` = true, `0/1` = false)
+      mode 1: `<isPending:0|1> <assigned> <caller> <arbReady:0|1>` -> `(settleAuditTransition).isPending` (`1/1` | `0/1`)
+      mode 2: `<appealed:0|1> <stake> <r1> <r2>` -> `(applyAppealOnce (applyAppealOnce st r1 0) r2 0).providerStake` -/
+private def evalInputSafe (args : List String) : Except String String :=
+  match args with
+  | ["0", tN, tD, finS, vN, vD] => do
+    let tau ← parseQPair tN tD
+    let isFin ← parseNatStrict finS
+    let v ← parseQPair vN vD
+    let mv : MetricVal Q := if isFin == 0 then .nonFinite else .finite v
+    .ok (if failClosedExceeds (R := Q) tau mv then "1/1" else "0/1")
+  | ["1", pendS, asgnS, callS, arbS] => do
+    let isPend := (← parseNatStrict pendS) != 0
+    let asgn ← parseNatStrict asgnS
+    let caller ← parseNatStrict callS
+    let arbReady := (← parseNatStrict arbS) != 0
+    let slot : PendingAuditSlot := { assignedVerifier := asgn, isPending := isPend }
+    let nxt := settleAuditTransition slot caller arbReady
+    .ok (if nxt.isPending then "1/1" else "0/1")
+  | ["2", appS, stN, stD, r1N, r1D, r2N, r2D] => do
+    let appealed := (← parseNatStrict appS) != 0
+    let stake ← parseQPair stN stD
+    let r1 ← parseQPair r1N r1D
+    let r2 ← parseQPair r2N r2D
+    let st0 : AppealLedger Q := { appealed := appealed, providerStake := stake, cartelSlashed := (0 : Q), treasury := (0 : Q) }
+    let st2 := applyAppealOnce (applyAppealOnce st0 r1 (0 : Q)) r2 (0 : Q)
+    .ok (fmtQ st2.providerStake)
+  | _ => .error s!"input_safe_args:{args.length}"
+
+/-- `VBD <mode> ...` -> exact `Q` evaluation of Module 22 (`VerifyBeforeDisplay.lean`):
+      mode 0: `<p> <vHack>` -> `expectedHackDelivery`
+      mode 1: `<p> <s> <vHack>` -> `asyncOneShotAttackerEV`
+      mode 2: `<s>` -> `syncVerifyBeforeDisplayEV` -/
+private def evalVBD (args : List String) : Except String String :=
+  match args with
+  | ["0", pN, pD, vN, vD] => do
+    let p ← parseQPair pN pD
+    let vh ← parseQPair vN vD
+    .ok (fmtQ (expectedHackDelivery (R := Q) p vh))
+  | ["1", pN, pD, sN, sD, vN, vD] => do
+    let p ← parseQPair pN pD
+    let s ← parseQPair sN sD
+    let vh ← parseQPair vN vD
+    .ok (fmtQ (asyncOneShotAttackerEV (R := Q) p s vh))
+  | ["2", sN, sD] => do
+    let s ← parseQPair sN sD
+    .ok (fmtQ (syncVerifyBeforeDisplayEV (R := Q) s))
+  | _ => .error s!"vbd_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -468,6 +518,8 @@ private def handleLine (line : String) : String :=
     | "STREAM_VLM"    :: rest => evalStreamVLM rest
     | "ANTI_CARTEL"   :: rest => evalAntiCartel rest
     | "APPEAL_CACHE"  :: rest => evalAppealCache rest
+    | "INPUT_SAFE"    :: rest => evalInputSafe rest
+    | "VBD"           :: rest => evalVBD rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"

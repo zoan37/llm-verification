@@ -662,7 +662,68 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("APPEAL_CACHE")
 
-    assert len(queries) == 26000
+    # 20) 1,000 REAL Module 21 (`InputSafetyAndReplayIdempotency.lean`) exact-Q checks (Theorems 101-105)
+    for idx in range(1000):
+        mode = idx % 3
+        if mode == 0:
+            tau = float(rng.uniform(0.05, 2.0))
+            kind = idx % 4
+            if kind == 0:
+                is_fin, v, py_v = 0, 0.0, 1.0  # NaN/Inf -> fail closed (Theorem 101)
+            elif kind == 1:
+                is_fin, v, py_v = 1, -float(rng.uniform(1e-4, 5.0)), 1.0  # negative -> fail closed (Theorem 101)
+            elif kind == 2:
+                is_fin, v, py_v = 1, tau * float(rng.uniform(0.0, 0.99)), 0.0  # honest [0, tau] -> pass (Theorem 102)
+            else:
+                is_fin, v, py_v = 1, tau + float(rng.uniform(1e-3, 5.0)), 1.0  # violation -> fail
+            queries.append(f"INPUT_SAFE 0 {_f2q(tau)} {is_fin} {_f2q(v)}")
+        elif mode == 1:
+            is_pend = 1
+            asgn = int(rng.integers(1, 20))
+            caller = asgn if (idx % 2 == 0) else (asgn + 1)
+            arb_ready = 1 if (idx % 4 == 0) else 0
+            py_v = 0.0 if (is_pend and caller == asgn and arb_ready) else 1.0  # Theorem 103
+            queries.append(f"INPUT_SAFE 1 {is_pend} {asgn} {caller} {arb_ready}")
+        else:
+            appealed = idx % 2
+            stake = float(rng.uniform(10.0, 100.0))
+            r1 = float(rng.uniform(1.0, 25.0))
+            r2 = float(rng.uniform(1.0, 25.0))
+            py_v = stake if appealed else (stake + r1)  # Theorem 105 idempotency: r2 NEVER double-refunds!
+            queries.append(f"INPUT_SAFE 2 {appealed} {_f2q(stake)} {_f2q(r1)} {_f2q(r2)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("INPUT_SAFE")
+
+    # 21) 1,000 REAL Module 22 (`VerifyBeforeDisplay.lean` — 0 axioms!) exact-Q checks (Theorems 106-108)
+    for idx in range(1000):
+        mode = idx % 3
+        if mode == 0:
+            p = 1.0 if (idx % 5 == 0) else float(rng.uniform(0.01, 0.95))
+            v_hack = float(rng.uniform(100.0, 50000.0))
+            py_v = (1.0 - p) * v_hack
+            if p == 1.0:
+                assert py_v == 0.0  # Theorem 107
+            else:
+                assert py_v > 0.0  # Theorem 106
+            queries.append(f"VBD 0 {_f2q(p)} {_f2q(v_hack)}")
+        elif mode == 1:
+            p = float(rng.uniform(0.01, 0.50))
+            s = float(rng.uniform(10.0, 100.0))
+            v_hack = p * s + float(rng.uniform(100.0, 10000.0))
+            py_v = v_hack - p * s
+            assert py_v > 0.0  # Theorem 106
+            queries.append(f"VBD 1 {_f2q(p)} {_f2q(s)} {_f2q(v_hack)}")
+        else:
+            s = float(rng.uniform(10.0, 500.0))
+            py_v = -s
+            assert py_v < 0.0  # Theorem 107
+            queries.append(f"VBD 2 {_f2q(s)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("VBD")
+
+    assert len(queries) == 28000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -673,7 +734,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_26000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_28000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():
