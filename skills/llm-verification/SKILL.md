@@ -99,6 +99,10 @@ Never stop at aggregate PASS/FAIL. Inspect the raw `.jsonl.gz` turns for the top
 | **Literal `<\|im_end\|>` / `<\|endoftext\|>` in user input breaks reply or cuts turn early** | Endpoint tokenizes user text with `special=True` instead of isolating control tokens | Run `special_tokens` probe; compare local `tokenize(special=False)` vs `special=True` |
 | **Middle needles vanish, Turn-2 tool `cached_tokens == 0`, or cached replies drift vs cold** | Silent middle-out context truncation, broken tool prefix cache (e.g. shifting suffix), or lossy/corrupted KV-cache reuse | Run `cold_context` (5-needle 10–90% depth), `multiturn_tool_cache`, and cold-vs-warm logit-drift check |
 | **Independent Account B gets `cached_tokens > 0` on Account A's unique prefix** | Cross-tenant KV-cache bleed (privacy / ZDR side-channel) | Run `kv_cache_isolation` across two independent API keys with a fresh ~2.4k-token unique prefix |
+| **`EU`/`Asia` endpoint charges `3×–40×` more yet hits `90%+` KV cache from US/Global** | Fake data-residency alias routing to the same physical cluster | Send a unique ~2K-token nonce to `global` then immediately to `eu`/`asia` (`llmverify.exchange_forensics.detect_fake_residency_kv`) |
+| **9-decimal catalog prices re-roll inside `±0.25%` with identical `in/out` ratio per model** | Live `Uniform(±0.25%)` price-jitter bot masking an undisclosed upstream aggregator (e.g., NanoGPT/OpenRouter), or `-1 bps`/`-1%` penny-jumper bot | Snapshot book ~12h apart and test `Triangular(±0.50%)` PDF (`σ ≈ 0.204%`) + cross-match public aggregator catalogs (`detect_price_jitter_bot`, `detect_penny_jumper`) |
+| **Turn-2 or `≥4,093`-byte prompt wipes 100% of KV cache (`cached_tokens: 0`) & adds `+12..+22` prompt tokens** | Router strips `prompt_cache_key`/`cache_salt` and injects a hidden per-tenant prefix above a byte/turn threshold | Binary-search prompt byte length across `4,092→4,093B` and compare Turn-1 vs Turn-2 `prompt_tokens` (`detect_prefix_injection_cliff`) |
+| **Settled buyer/seller payout drops `15%–96%` on short English, dense IDs, embeddings, or VLMs** | Pre-flight `ceil(utf8_bytes/4)` or hardcoded GPT-4V tile cap clipping actual tokenized settlement | Reconcile settled balance delta vs `usage` & cap headers on dense digits, embeddings (`max_tokens=0`), and `1024×1024` images (`audit_clearinghouse_settlement`) |
 
 ---
 
@@ -133,4 +137,4 @@ Never stop at aggregate PASS/FAIL. Inspect the raw `.jsonl.gz` turns for the top
 - Complete attack matrix, soundness proofs, and tie-steering bounds: `docs/soundness.md`
 - Cooperative signed receipt & Merkle SpanProof wire spec: `docs/receipt-spec.md`
 - Exact batch-invariant vLLM tier: `docs/exact-tier.md`
-- Probe catalog implementation: `llmverify/suite.py` & `llmverify/forensics.py`
+- Probe catalog & exchange forensics implementation: `llmverify/suite.py`, `llmverify/forensics.py`, & `llmverify/exchange_forensics.py`
