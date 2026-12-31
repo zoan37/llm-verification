@@ -128,6 +128,7 @@ Never stop at aggregate PASS/FAIL. Inspect the raw `.jsonl.gz` turns for the top
 - **Lossless optimizations are indistinguishable:** FP8 vs BF16 (often within honest noise) and lossless speculative decoding preserve the target distribution.
 - **Static probes can be fingerprinted:** Use `--rotate-prompts` for radar, and `llmverify audit-trace` on real production traffic (or cooperative commit-then-challenge receipts) for adversarial assurance.
 - **Report distance, not speculation:** Black-box distance shows *that* an endpoint diverges and *how* (front-loaded, back-loaded, sampler-clamped), not definitively *why* — share minimal repros collaboratively with providers to confirm root cause.
+- **Beware multi-hop reseller chains & service-level loops:** Resellers frequently resell other resellers (`Router A → Aggregator B → Router C → GPU Host`, or even circular service-level loops where a provider on Router A routes back through Router A). Never attribute an entire catalog to the first matching upstream without checking **unmatched residuals**, **price tie-breakers** where candidate upstreams disagree, and **error/clamping cliffs** (remember: a KV-cache hit proves two endpoints share the same *bottom-layer GPU*, not how many HTTP middlemen sit in between).
 
 ---
 
