@@ -1,7 +1,8 @@
 # AGENTS.md — Quick Guide for Coding Agents
 
-This repo (`llmverify`) checks whether an LLM endpoint is actually running the weights and sampling rules it claims.
+This repo (`llmverify`) checks whether an LLM endpoint is actually running the weights, samplers, grammars, and privacy guarantees it claims.
 Keep claims strictly grounded in [docs/soundness.md](docs/soundness.md): never overclaim what a statistical test proves.
+For the concise, portable procedural workflow and Symptom → Root Cause table, see [skills/llm-verification/SKILL.md](skills/llm-verification/SKILL.md) and [docs/detective-playbook.md](docs/detective-playbook.md).
 
 ## 1. Fast Setup & Zero-GPU Sanity Check
 
@@ -14,26 +15,39 @@ pytest -q                            # full test suite (runs on ToyLM, no GPU re
 
 ## 2. Common Tasks
 
-### A. Fast Zero-GPU Provider Vetting (`llmverify eval-model`, `diff`, `vision-canary`)
-When vetting a new model (including 200B–700B+ models too large to run locally) across OpenRouter endpoints:
+### A. Fast Zero-GPU Provider Vetting (`suite`, `detective`, `eval-model`, `diff`, `vision-canary`, `scorecard`, `exchange_forensics`)
+When vetting a new model (including 200B–700B+ models too large to run locally) or multi-provider router/exchange:
 
 ```bash
-# 1. Referee-free multi-provider consensus, shared-backend detection & reference-free invariants (zero GPU!)
+# 1. Unified Tier A + B live probe battery (18 probes, hard USD budget cap, polymorphic prompt rotation)
+llmverify catalog
+llmverify suite --model qwen/qwen4-35b-a3b --budget-usd 2.0 --rotate-prompts \
+  --raw-out data/live --out q4.json --html q4.html
+llmverify detective q4.json --raw-dir data/live/<date>/qwen__qwen4-35b-a3b
+
+# 2. Push-button 8-probe A+..F provider integrity scorecard across live OpenRouter endpoints
+python tools/provider_integrity_scorecard.py --models openai/gpt-oss-120b google/gemma-4-26b-a4b-it
+
+# 3. Referee-free multi-provider consensus, shared-backend detection & reference-free invariants (zero GPU!)
 llmverify eval-model --model deepseek/deepseek-v4.1-flash --n 16 --budget-usd 1.5 \
   --out ds.json --html ds_scorecard.html
 
 # Offline re-analysis of any saved capture directory (supports optional --anchor <tag>)
 llmverify eval-model --raw-dir data/raw/qwen__qwen3.8-27b --html qwen38.html
 
-# 2. On-demand drift diff between any two eval-model or snapshot JSON reports
+# 4. On-demand drift diff between any two eval-model or snapshot JSON reports
 llmverify diff old.json new.json --fail-on-regression
 
-# 3. Vision token-ceiling, silent downscaling & undocumented max_images cap canary (pure stdlib PNGs)
+# 5. Vision token-ceiling, silent downscaling & undocumented max_images cap canary (pure stdlib PNGs)
 llmverify vision-canary --base-url https://openrouter.ai/api/v1 --model z-ai/glm-5.3-flash --probe-max-images
 llmverify vision-canary --from-receipts experiments/vision_charts/results/bench_results.json
+
+# 6. Zero-PyTorch sub-1-MiB neural verifier self-test (all 4 INT8 roles, ~145 ms on CPU)
+llmverify neural-selftest
 ```
 
-**Epistemic note:** `eval-model` separates **Tier A reference-free invariants** (logprob alignment, `T=1` self-consistency, MoE-calibrated `T=0` determinism, response-caching, stalls — which hold even if 100% of providers are degraded) from **Tier B peer consensus** (which proves relative divergence and hidden shared backends, but *cannot* rule out universal degradation shared across all endpoints without a real referee below).
+- **Exchange & router forensics (`llmverify/exchange_forensics.py`):** pure-Python detectors for `±0.25%` Triangular-PDF price-jitter bots (with constant-FX exoneration), penny-jumper undercut bots, clearinghouse `ceil(bytes/4)` / GPT-4V tile payout haircuts, byte/turn prefix-injection KV wipes, fake-residency cross-region KV collisions, and parameter compliance (`detect_price_jitter_bot`, `detect_penny_jumper`, `audit_clearinghouse_settlement`, `detect_prefix_injection_cliff`, `detect_fake_residency_kv`, `audit_parameter_compliance`).
+- **Epistemic note:** `eval-model` / `suite` separate **Tier A reference-free invariants** (logprob alignment, `T=1` self-consistency, MoE-calibrated `T=0` determinism, response-caching, tool-CFG & parser integrity, stalls — which hold even if 100% of providers are degraded) from **Tier B peer consensus** (which has a `<50%` breakdown point and *cannot* rule out universal degradation without a Tier C referee below). Always run the `no_sys` vs `system: ""` + `3×` `T=0, seed=42` disambiguation pair and check BPE `aligned_frac` before attributing divergence to bad weights.
 
 ### B. Black-box referee audit of any OpenAI-compatible endpoint
 Works with either a **zero-compile HTTP referee** (any stock `llama-server` or `vLLM` you already have running!) or the faster native C++ `lv-engine`:
