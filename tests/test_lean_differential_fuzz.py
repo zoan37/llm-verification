@@ -820,7 +820,134 @@ def test_lean_python_differential_fuzz_10000_cases():
         tols.append(1e-13)
         tags.append("MOMENT")
 
-    assert len(queries) == 31000
+    # 24) Module 26: First-Principles DOST & Discrete Ville's Inequality (1,000 exact-Q cases)
+    for idx in range(1000):
+        mode = idx % 3
+        w0 = 1.0
+        p0 = float(rng.uniform(0.1, 0.9))
+        p1 = 1.0 - p0
+        # Build a genuine nonnegative supermartingale: p0 * w1a + p1 * w1b <= w0
+        e1a = float(rng.uniform(0.2, min(1.8, 0.98 / p0)))
+        w1a = w0 * e1a
+        w1b = max(0.0, (w0 - p0 * w1a) / p1 * float(rng.uniform(0.5, 1.0)))
+        q0 = float(rng.uniform(0.1, 0.9))
+        q1 = 1.0 - q0
+        e2a = float(rng.uniform(0.2, min(2.5, 0.98 / q0)))
+        w2a = w1a * e2a
+        w2b = max(0.0, (w1a - q0 * w2a) / q1 * float(rng.uniform(0.5, 1.0)))
+        alpha_inv = float(rng.uniform(0.8, 3.0))
+        # Exact Python recursion mirroring OptionalStopping.lean
+        if w0 >= alpha_inv:
+            hp = 1.0
+            sh = w0
+        else:
+            if w1a >= alpha_inv:
+                hp_l, sh_l = 1.0, w1a
+            else:
+                hp_l = q0 * (1.0 if w2a >= alpha_inv else 0.0) + q1 * (1.0 if w2b >= alpha_inv else 0.0)
+                sh_l = q0 * w2a + q1 * w2b
+            hp_r = 1.0 if w1b >= alpha_inv else 0.0
+            sh_r = w1b
+            hp = p0 * hp_l + p1 * hp_r
+            sh = p0 * sh_l + p1 * sh_r
+        es_d1 = p0 * w1a + p1 * w1b
+        assert hp <= w0 / alpha_inv + 1e-12  # Theorem 121: Ville's inequality from scratch!
+        assert sh <= w0 + 1e-12              # Theorem 119: threshold DOST
+        assert es_d1 <= w0 + 1e-12           # Theorem 118: general adapted DOST
+        py_v = (hp, sh, es_d1)[mode]
+        nums = [alpha_inv, w0, p0, w1a, p1, w1b, q0, w2a, q1, w2b]
+        queries.append(f"DOST {mode} " + " ".join(_f2q(v) for v in nums))
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("DOST")
+
+    # 25) Module 27: Logit Crystallography & ULP-Cliff Inversion (1,000 exact-Q cases)
+    for idx in range(1000):
+        mode = idx % 5
+        if mode == 0:
+            z0 = float(rng.uniform(10.0, 40.0))
+            zi = z0 - float(rng.uniform(0.0, 12.0))
+            c = float(rng.uniform(5.0, 25.0))
+            py_v = (z0 - c) - (zi - c)
+            queries.append(f"CRYSTAL 0 {_f2q(z0)} {_f2q(zi)} {_f2q(c)}")
+        elif mode == 1:
+            z0 = float(rng.uniform(10.0, 40.0))
+            zi = z0 - float(rng.uniform(0.5, 12.0))
+            T = float(rng.uniform(0.25, 2.0))
+            c = float(rng.uniform(5.0, 25.0))
+            py_v = (z0 - zi) / T
+            queries.append(f"CRYSTAL 1 {_f2q(z0)} {_f2q(zi)} {_f2q(T)} {_f2q(c)}")
+        elif mode == 2:
+            B = float(2 ** int(rng.integers(2, 6)))
+            z0 = B + float(rng.uniform(1.0, 12.0))
+            z_hi = B + float(rng.uniform(0.0, z0 - B))
+            d_hi = z0 - z_hi
+            py_v = B + d_hi
+            assert py_v <= z0 + 1e-12
+            queries.append(f"CRYSTAL 2 {_f2q(B)} {_f2q(d_hi)}")
+        elif mode == 3:
+            B = float(2 ** int(rng.integers(2, 6)))
+            z0 = B + float(rng.uniform(1.0, 12.0))
+            z_lo = B - float(rng.uniform(0.1, 4.0))
+            d_lo = z0 - z_lo
+            py_v = B + d_lo
+            assert z0 < py_v + 1e-12
+            queries.append(f"CRYSTAL 3 {_f2q(B)} {_f2q(d_lo)}")
+        else:
+            u = float(2.0 ** (-int(rng.integers(3, 8))))
+            n = float(rng.integers(0, 64))
+            delta = (n * u) if (idx % 10 == 4) else (n * u + float(rng.uniform(0.05, 0.95)) * u)
+            r = delta / u - n
+            py_v = r * r
+            if idx % 10 == 4:
+                assert py_v <= 1e-24  # exact on-grid -> 0
+            else:
+                assert py_v > 0.0     # off-grid -> strictly > 0
+            queries.append(f"CRYSTAL 4 {_f2q(delta)} {_f2q(u)} {_f2q(n)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("CRYSTAL")
+
+    # 26) Module 28: Exchange & Clearinghouse Forensics (1,000 exact-Q cases)
+    for idx in range(1000):
+        mode = idx % 6
+        if mode == 0:
+            eps = float(rng.uniform(0.0005, 0.05))
+            py_v = ((2.0 * eps) ** 2) / 6.0
+            queries.append(f"EXCHANGE 0 {_f2q(eps)}")
+        elif mode == 1:
+            s = float(rng.uniform(0.99, 1.01))
+            r_in = float(rng.uniform(0.05, 10.0))
+            r_out = float(rng.uniform(0.1, 40.0))
+            py_v = 0.0  # Theorem 130(b): exact locked coupling = 0
+            queries.append(f"EXCHANGE 1 {_f2q(s)} {_f2q(r_in)} {_f2q(r_out)}")
+        elif mode == 2:
+            act = float(rng.uniform(0.0001, 5.0))
+            cap = float(rng.uniform(0.0001, 5.0))
+            py_v = min(act, cap)
+            queries.append(f"EXCHANGE 2 {_f2q(act)} {_f2q(cap)}")
+        elif mode == 3:
+            act = float(rng.uniform(0.0001, 5.0))
+            cap = float(rng.uniform(0.0001, 5.0))
+            py_v = max(0.0, act - cap)
+            queries.append(f"EXCHANGE 3 {_f2q(act)} {_f2q(cap)}")
+        elif mode == 4:
+            act = float(rng.uniform(0.0001, 5.0))
+            cap = float(rng.uniform(0.0001, 5.0))
+            fee = float(rng.uniform(0.0, 0.15))
+            py_v = (1.0 + fee) * min(act, cap)
+            queries.append(f"EXCHANGE 4 {_f2q(act)} {_f2q(cap)} {_f2q(fee)}")
+        else:
+            toks = float(rng.integers(5, 2000))
+            b = float(rng.uniform(1.0, 3.9 * toks))
+            py_v = (b / 4.0) / toks
+            assert py_v < 1.0  # Theorem 132: strict seller haircut
+            queries.append(f"EXCHANGE 5 {_f2q(b)} {_f2q(toks)}")
+        py_vals.append(py_v)
+        tols.append(1e-13)
+        tags.append("EXCHANGE")
+
+    assert len(queries) == 34000
     raw_outs = _run_oracle_raw(queries)
     max_rel_err_by_tag = {}
     for q_idx, (py_v, raw_o, tol, tag) in enumerate(zip(py_vals, raw_outs, tols, tags)):
@@ -831,7 +958,7 @@ def test_lean_python_differential_fuzz_10000_cases():
             f"Mismatch #{q_idx} [{tag}]: python={py_v} vs lean={ln_v} "
             f"(rel_err={rel_err:.3e} > tol={tol:.3e})"
         )
-    print("LEAN_Q_DIFF_FUZZ_31000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
+    print("LEAN_Q_DIFF_FUZZ_34000_OK:", {k: f"{v:.2e}" for k, v in max_rel_err_by_tag.items()})
 
 
 def test_p0_audit_regressions_fixed():

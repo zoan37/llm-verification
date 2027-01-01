@@ -27,7 +27,7 @@ Two modes, the second with a stricter exact tier:
 [experiments/README.md](experiments/README.md), and as a website at
 [zoan.space/llm-verification](https://zoan.space/llm-verification/) — including our
 [**510 GB `DeepSeek-V4.1-Flash-1214` Datacenter-GPU Audit (Day-0 26 → Wave 6 48 Live Endpoints + 49-Endpoint Tool-Schema CFG Audit)**](https://zoan.space/llm-verification/deepseek-v41-audit.html) ([Markdown report](docs/suite102-deepseek-v41-datacenter-audit.md), [canonical JSON](experiments/results/suite102_deepseek_v41_1214_datacenter_audit.json)),
-[**Shipped Sub-1-MiB Zero-PyTorch Neural Verifiers (`Axial2D v2/v3` + `71 KiB` `BlackBox1D-Sample` + 0-Weight White-Box `TailRankCoherence` & Spatial-Moment Regret Torque) & 117 Lean 4 Theorems (25 Modules, 31k Exact-`Q` Fuzz)**](https://zoan.space/llm-verification/neural-verifier.html) ([`lean/README.md`](lean/README.md)),
+[**Shipped Sub-1-MiB Zero-PyTorch Neural Verifiers (`Axial2D v2/v3` + `71 KiB` `BlackBox1D-Sample` + 0-Weight White-Box `TailRankCoherence` & Spatial-Moment Regret Torque) & 133 Lean 4 Theorems (28 Modules, 34k Exact-`Q` Fuzz)**](https://zoan.space/llm-verification/neural-verifier.html) ([`lean/README.md`](lean/README.md)),
 [21-Provider + Big Tech (Apple PCC & Google Oak) Confidential AI Scorecard](https://zoan.space/llm-verification/confidential-ai.html),
 [4-Engine Silent Log-Leak Study](https://zoan.space/llm-verification/engine-leaks.html) (SGLang, vLLM, `llama.cpp`, Ollama),
 [Chart-Vision Token Ceilings & `max_images` Study](https://zoan.space/llm-verification/vision-charts.html),
@@ -123,7 +123,7 @@ llmverify gauntlet --html gauntlet.html                                         
 llmverify privacy --engine sglang -- --disable-radix-cache                                     # 4-engine silent log-leak & KV-bleed CI gate
 ```
 
-**Using a coding agent (Claude Code, Codex, Cursor, etc.)?** Point it at this repo — [AGENTS.md](AGENTS.md) gives it the exact setup, auditing, and `VerifyBeforeActGuard` recipes.
+**Using a coding agent (Claude Code, Codex, Grok Build, etc.)?** Point it at this repo — [AGENTS.md](AGENTS.md) gives it the exact setup, auditing, and `VerifyBeforeActGuard` recipes.
 
 ## Status
 

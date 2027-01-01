@@ -30,3 +30,6 @@ import LLMVerifyProofs.VerifyBeforeDisplay
 import LLMVerifyProofs.GaslightingDefense
 import LLMVerifyProofs.CommitDelayCommittee
 import LLMVerifyProofs.SpatialMomentForensics
+import LLMVerifyProofs.OptionalStopping
+import LLMVerifyProofs.LogitCrystallography
+import LLMVerifyProofs.ExchangeForensics

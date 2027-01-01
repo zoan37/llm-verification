@@ -527,6 +527,96 @@ private def evalMoment (args : List String) : Except String String :=
     | _ => .error s!"moment_bad_mode:{mode}"
   | _ => .error s!"moment_args:{args.length}"
 
+/-- `DOST <mode> <alphaInv> <w0> <p0> <w1a> <p1> <w1b> <q0> <w2a> <q1> <w2b>` (10 Q pairs)
+    -> exact `Q` evaluation of Module 26 (`OptionalStopping.lean`) on a 2-level binary `WealthTree Q`:
+      mode 0 -> `hitProb`, mode 1 -> `stoppedAtHit`, mode 2 -> `expectedStopped (depth == 1)` -/
+private def evalDost (args : List String) : Except String String :=
+  match args with
+  | [modeS, aN, aD, w0N, w0D, p0N, p0D, w1aN, w1aD, p1N, p1D, w1bN, w1bD,
+     q0N, q0D, w2aN, w2aD, q1N, q1D, w2bN, w2bD] => do
+    let mode ← parseNatStrict modeS
+    let alphaInv ← parseQPair aN aD
+    let w0 ← parseQPair w0N w0D
+    let p0 ← parseQPair p0N p0D
+    let w1a ← parseQPair w1aN w1aD
+    let p1 ← parseQPair p1N p1D
+    let w1b ← parseQPair w1bN w1bD
+    let q0 ← parseQPair q0N q0D
+    let w2a ← parseQPair w2aN w2aD
+    let q1 ← parseQPair q1N q1D
+    let w2b ← parseQPair w2bN w2bD
+    let leftSub : WealthTree Q := .branch w1a [(q0, .leaf w2a), (q1, .leaf w2b)]
+    let tree : WealthTree Q := .branch w0 [(p0, leftSub), (p1, .leaf w1b)]
+    match mode with
+    | 0 => .ok (fmtQ (hitProb (R := Q) alphaInv tree))
+    | 1 => .ok (fmtQ (stoppedAtHit (R := Q) alphaInv tree))
+    | 2 => .ok (fmtQ (expectedStopped (R := Q) (fun h => h.length == 1) [] tree))
+    | _ => .error s!"dost_bad_mode:{mode}"
+  | _ => .error s!"dost_args:{args.length}"
+
+/-- `CRYSTAL <mode> ...` -> exact `Q` evaluation of Module 27 (`LogitCrystallography.lean`):
+      mode 0 -> `logSoftmaxGap`, mode 1 -> `tempScaledGap`, mode 2 -> `ulpCliffLower`,
+      mode 3 -> `ulpCliffUpper`, mode 4 -> `latticeResidualSq` -/
+private def evalCrystal (args : List String) : Except String String :=
+  match args with
+  | ["0", z0N, z0D, ziN, ziD, cN, cD] => do
+    let z0 ← parseQPair z0N z0D
+    let zi ← parseQPair ziN ziD
+    let c ← parseQPair cN cD
+    .ok (fmtQ (logSoftmaxGap (R := Q) z0 zi c))
+  | ["1", z0N, z0D, ziN, ziD, tN, tD, cN, cD] => do
+    let z0 ← parseQPair z0N z0D
+    let zi ← parseQPair ziN ziD
+    let t ← parseQPair tN tD
+    let c ← parseQPair cN cD
+    .ok (fmtQ (tempScaledGap (R := Q) z0 zi t c))
+  | ["2", bN, bD, dN, dD] => do
+    let b ← parseQPair bN bD
+    let d ← parseQPair dN dD
+    .ok (fmtQ (ulpCliffLower (R := Q) b d))
+  | ["3", bN, bD, dN, dD] => do
+    let b ← parseQPair bN bD
+    let d ← parseQPair dN dD
+    .ok (fmtQ (ulpCliffUpper (R := Q) b d))
+  | ["4", dN, dD, uN, uD, nN, nD] => do
+    let d ← parseQPair dN dD
+    let u ← parseQPair uN uD
+    let n ← parseQPair nN nD
+    .ok (fmtQ (latticeResidualSq (R := Q) d u n))
+  | _ => .error s!"crystal_args:{args.length}"
+
+/-- `EXCHANGE <mode> ...` -> exact `Q` evaluation of Module 28 (`ExchangeForensics.lean`):
+      mode 0 -> `triangularVar`, mode 1 -> `coupledInOutDiff`, mode 2 -> `settledUsd`,
+      mode 3 -> `capHeldUsd`, mode 4 -> `buyerChargeUsd`, mode 5 -> `bytesDiv4PayoutRatio` -/
+private def evalExchange (args : List String) : Except String String :=
+  match args with
+  | ["0", eN, eD] => do
+    let eps ← parseQPair eN eD
+    .ok (fmtQ (triangularVar (R := Q) eps))
+  | ["1", sN, sD, iN, iD, oN, oD] => do
+    let s ← parseQPair sN sD
+    let rIn ← parseQPair iN iD
+    let rOut ← parseQPair oN oD
+    .ok (fmtQ (coupledInOutDiff (R := Q) s rIn rOut))
+  | ["2", aN, aD, cN, cD] => do
+    let act ← parseQPair aN aD
+    let cap ← parseQPair cN cD
+    .ok (fmtQ (settledUsd (R := Q) act cap))
+  | ["3", aN, aD, cN, cD] => do
+    let act ← parseQPair aN aD
+    let cap ← parseQPair cN cD
+    .ok (fmtQ (capHeldUsd (R := Q) act cap))
+  | ["4", aN, aD, cN, cD, fN, fD] => do
+    let act ← parseQPair aN aD
+    let cap ← parseQPair cN cD
+    let fee ← parseQPair fN fD
+    .ok (fmtQ (buyerChargeUsd (R := Q) act cap fee))
+  | ["5", bN, bD, tN, tD] => do
+    let b ← parseQPair bN bD
+    let t ← parseQPair tN tD
+    .ok (fmtQ (bytesDiv4PayoutRatio (R := Q) b t))
+  | _ => .error s!"exchange_args:{args.length}"
+
 /-- `FSM <k> <shift_bits> <r1..rk_bits> <w1..wk_bits>` -> exact IEEE-754 `conditional_fsm_wgap`. -/
 private def parseFloatList : List String → Except String (List Float)
   | [] => .ok []
@@ -588,6 +678,9 @@ private def handleLine (line : String) : String :=
     | "GASLIGHT"      :: rest => evalGaslight rest
     | "COMMIT_DELAY"  :: rest => evalCommitDelay rest
     | "MOMENT"        :: rest => evalMoment rest
+    | "DOST"          :: rest => evalDost rest
+    | "CRYSTAL"       :: rest => evalCrystal rest
+    | "EXCHANGE"      :: rest => evalExchange rest
     | "FSM"           :: rest => evalFSM rest
     | cmd    :: _    => .error s!"unknown_cmd:{cmd}"
     | []             => .error "empty_line"
